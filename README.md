@@ -170,6 +170,7 @@ After each answer the whole pattern is read back with a little pause after each 
 shaded, so the part that repeats can be seen and heard. **Little** uses AB and AAB patterns; **Big** adds ABB and
 ABC. Settings: game (or Mix), level, and 3, 5 or 8 per round. On a computer, 1–3 pick an answer. Covers the Ontario
 Kindergarten (2026) expectations A7.1, A7.3 and A7.4 (patterns and relationships). Its grown-ups extras come later.
+
 ### 📏 Measure Mates (ages 3–6)
 Three ways to measure, each asked both ways ("Which one is longer?" / "Which one is shorter?"):
 - **Longer?**: pencils, snakes, scarves or caterpillars lined up at one start line. Tap the longer (or shorter) one:
@@ -184,6 +185,7 @@ Three ways to measure, each asked both ways ("Which one is longer?" / "Which one
 Settings: Longer?, Heavier?, Holds more? or all three, Little or Big measurer, and 3, 6 or 9 in a round. On a
 computer, 1–3 pick an answer. Ontario Kindergarten (2026) A10.2: compare length, mass and capacity.
 Montessori-inspired (line the ends up, use a balance, pour and see). Its grown-ups extras are coming later.
+
 ### 🐻 Sorting Bears (ages 3–6)
 Sorting and picture graphs, the way a kindergarten does it with a tray of counting bears. Three games, mixed in each
 round:
@@ -198,6 +200,7 @@ round:
 Ontario Kindergarten (2026) Data Literacy: sorting by one attribute (A8.1), recording data in a picture graph
 (A8.2) and reading one (A8.3). Settings: Sort, Make a graph, Which has more? or all three, and 3, 5 or 10 questions
 per round. On a computer, 1–3 pick a bin or column. Its grown-ups page, prints and book come later.
+
 ### 🪙 Coin Buddies (ages 4–6)
 Canadian money, from the nickel to the toonie. Three games, mixed in each round (or one at a time in ⚙ Settings):
 - **Name it**: "Find the dime!" Tap the right coin out of three. A wrong coin says what it is worth ("A nickel is
@@ -211,6 +214,7 @@ Canadian money, from the nickel to the toonie. Three games, mixed in each round 
 The coins are simple drawings (colour, size and the number on them, a bird on the loonie), not pictures of real
 money. Settings: game, Little or Big, and 3, 5 or 10 questions per round. On a computer, 1–3 pick a coin.
 Ontario Kindergarten (2026) A6.13. Its grown-ups page, prints and book come later.
+
 ### 🐰 Bunny Hops (ages 4–6)
 First coding with arrow cards. Bunny wants the carrot; the child plans the way there step by step. Two games, mixed in
 each round:
