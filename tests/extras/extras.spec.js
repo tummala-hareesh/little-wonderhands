@@ -55,8 +55,13 @@ function watch(page) {
 }
 
 // The Shape Friends pilot was confirmed (2026-12-17): every game has its grown-ups extras.
-test("every game has extras", () => {
-  expect(WITH_EXTRAS.map((a) => a.id).sort()).toEqual(hubApps().map((a) => a.id).sort());
+// A new game may join first with `extras: false` (owner 2026-12-21: its extras come later), said on purpose.
+test("every game has extras, or says extras: false on purpose", () => {
+  const pending = hubApps().filter((a) => a.extras === false).map((a) => a.id);
+  expect(WITH_EXTRAS.map((a) => a.id).concat(pending).sort()).toEqual(hubApps().map((a) => a.id).sort());
+  for (const id of pending) {
+    expect(fs.existsSync(path.join(ROOT, "apps", id, "extras")), `${id} says extras: false but has an extras folder`).toBe(false);
+  }
 });
 
 test("pages a child can reach never link out: the hub and every game", () => {

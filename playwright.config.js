@@ -1,7 +1,8 @@
 // @ts-check
 const { defineConfig, devices } = require("@playwright/test");
 
-const PORT = 4173;
+// PORT lets several checkouts (git worktrees) run their tests at once without sharing a server.
+const PORT = Number(process.env.PORT) || 4173;
 
 module.exports = defineConfig({
   testDir: "tests",
