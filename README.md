@@ -153,6 +153,20 @@ picked in ⚙ Settings, each with its own games. (It used to be called World Puz
 On a computer, ↑ ↓ move between the continents (west to east, Antarctica last), the flags and buttons, and Enter
 picks. With reduced motion the plane jumps instead of flying and the globe doesn't turn.
 
+### 🦓 Pattern Parade (ages 3–6)
+Repeating patterns, made of the same idea shown three ways: colours, shapes or sounds (👏 clap, 🦶 stomp, 🥁 drum).
+Three games, mixed in each round:
+- **What comes next?**: a row of six beads ends in a gap. The pattern is read aloud, then tap what comes next.
+- **What's missing?**: the gap can be anywhere, even at the start, so the pattern is followed both ways.
+- **Make it with sounds**: a colour or shape pattern with a row of empty slots below. The first repeat is made for
+  you ("red: clap, blue: stomp"); tap the sounds to make the same pattern. When it's done it plays back: "Same
+  pattern!"
+
+After each answer the whole pattern is read back with a little pause after each repeat, and every second repeat is
+shaded, so the part that repeats can be seen and heard. **Little** uses AB and AAB patterns; **Big** adds ABB and
+ABC. Settings: game (or Mix), level, and 3, 5 or 8 per round. On a computer, 1–3 pick an answer. Covers the Ontario
+Kindergarten (2026) expectations A7.1, A7.3 and A7.4 (patterns and relationships). Its grown-ups extras come later.
+
 ### In every game
 - 🔊 **Say it** repeats the question, and 💡 **Help me** highlights the right answer.
 - A hint also appears by itself after 10 seconds without progress.
@@ -219,6 +233,7 @@ apps/
   cloud-makers/          index.html + audio/ + audio-m/
   animal-detectives/     index.html + audio/ + audio-m/
   world-explorer/        index.html + audio/ + audio-m/
+  pattern-parade/        index.html + audio/ + audio-m/ (extras/ to come)
 hub/                     home-screen name clips (audio/, audio-m/)
 welcome/index.html       welcome page for grown-ups: how to use Little Wonderhands at home
 books/<id>/book.html     a game's print-on-demand book interior (not published on the site)
