@@ -87,6 +87,7 @@ main {
   font-size: clamp(1.3rem, min(5.5vw, 4.5vh), 2.2rem); font-weight: 700;
   box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
 }
+#prompt .nl { display: block; }
 #prompt .big { color: var(--accent); font-size: 1.35em; line-height: 1; }
 
 /* Objects: rows of 5 (a ten-frame shape), so counting order is easy to follow. */
@@ -120,6 +121,42 @@ main {
   background: #fff7ec; outline: 4px dashed var(--slot-edge); outline-offset: -4px;
 }
 #basket.wobble { animation: wobble 0.45s; }
+/* Teen numbers: a Montessori-inspired ten bar (ten things in one piece, worth 10) beside up to 10 ones.
+   The bar stands two cells tall, so 20 still fits two rows on a 320 px phone. */
+.grid.has-bar { gap: 4px; padding: 6px; --cell: clamp(44px, calc((min(100vw, 560px) - 150px) / 6), 64px); }
+.obj.bar {
+  grid-column: 1; grid-row: span 2; height: calc(var(--cell) * 2 + 4px); background: #fff3c4;
+  box-shadow: inset 0 0 0 3px var(--yel); display: grid; grid-template-columns: repeat(2, 1fr); align-content: space-evenly;
+  font-size: calc(var(--cell) * 0.3);
+}
+.obj.bar.counted { background: #fff3c4; box-shadow: inset 0 0 0 3px var(--ok); }
+.obj.bar .bead { line-height: 1; }
+.obj.bar .badge { right: auto; left: -6px; }
+/* One more: the new thing has a +1 tag. Take one away: the one that went is a faded, dashed space. */
+.obj.new { box-shadow: inset 0 0 0 3px var(--blue); }
+.obj .tag, .ghost .tag {
+  position: absolute; top: -6px; left: -6px; padding: 0 5px; height: 22px; border-radius: 999px;
+  background: var(--card); color: var(--ink); font-size: 0.9rem; font-weight: 700; display: grid; place-items: center;
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.ghost {
+  position: relative; width: var(--cell); height: var(--cell); border-radius: 18px; outline: 3px dashed var(--soft);
+  outline-offset: -3px; display: grid; place-items: center; font-size: calc(var(--cell) * 0.62); line-height: 1;
+}
+.ghost .pic { opacity: 0.3; }
+/* Share fairly: a friend button, then that friend's plate. */
+#stage[hidden], #plates[hidden] { display: none; }
+#plates { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.plate-row { display: flex; align-items: center; gap: 6px; padding: 4px; border-radius: 22px; background: var(--card);
+  box-shadow: 0 5px 0 rgba(29, 53, 87, 0.12); }
+.plate-row.wobble { animation: wobble 0.45s; }
+.friend {
+  flex: none; width: 48px; height: 48px; border: none; border-radius: 50%; background: var(--slot); cursor: pointer;
+  font-size: 1.9rem; line-height: 1; padding: 0; display: grid; place-items: center;
+}
+.friend:active { transform: translateY(3px); }
+.friend.hint, .plate .obj.hint { animation: pulse 0.8s ease-in-out infinite; outline: 5px solid var(--hl); }
+.plate { --cell: 44px; display: flex; flex-wrap: wrap; gap: 4px; min-height: 44px; min-width: 136px; max-width: 236px; }
 #stage .emo { font-size: clamp(70px, min(30vw, 18vh), 150px); line-height: 1; }
 #msg { min-height: 1.5em; font-size: clamp(1rem, 3.5vw, 1.4rem); font-weight: 600; text-align: center; }
 #choices { display: flex; gap: clamp(8px, 2vw, 16px); flex-wrap: wrap; justify-content: center; }
@@ -163,6 +200,7 @@ main {
   .buttons { position: fixed; bottom: 6px; left: 50%; transform: translateX(-50%); z-index: 5; flex-wrap: nowrap; }
   .buttons .btn { min-width: 52px; min-height: 52px; padding: 6px 12px; font-size: 1.4rem; }
   .buttons .lbl { display: none; }
+  .grid.has-bar { --cell: clamp(44px, calc((100vw - 56px) / 6), 60px); }
 }
 canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
@@ -243,11 +281,14 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
     <button class="chip" data-group="mode" data-val="how" aria-pressed="false">How many?</button>
     <button class="chip" data-group="mode" data-val="show" aria-pressed="false">Show me</button>
     <button class="chip" data-group="mode" data-val="both" aria-pressed="true">Both</button>
+    <button class="chip" data-group="mode" data-val="more" aria-pressed="false">One more, one less</button>
+    <button class="chip" data-group="mode" data-val="share" aria-pressed="false">Share fairly</button>
   </div>
   <div class="opt">
     <span>Numbers</span>
     <button class="chip" data-group="range" data-val="5" aria-pressed="false">1–5</button>
     <button class="chip" data-group="range" data-val="10" aria-pressed="true">1–10</button>
+    <button class="chip" data-group="range" data-val="20" aria-pressed="false">1–20</button>
   </div>
   <div class="opt">
     <span>Questions per round</span>
@@ -276,6 +317,7 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
     <span class="basket-label" aria-hidden="true">🧺</span>
     <div id="basket" class="grid" aria-label="Basket"></div>
   </div>
+  <div id="plates" aria-label="Friends" hidden></div>
   <div id="msg" aria-live="polite"></div>
   <div id="choices" aria-label="Choices"></div>
   <div class="buttons">
@@ -290,10 +332,15 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 
 <script>
 /* ---------- content ---------- */
-// Numbers 1..10 and their words (the words are used by the planned "Number words" mode).
+// Ontario Kindergarten (2026), A6 Number Sense: A6.3 numbers to 20 (identify), A6.8 count to 20 by 1s, counting on
+// from 10; A6.10 one more / one less to 20; A6.11 and A6.12 add one and take one away (within 5, within 10, with
+// pictured objects); A6.9 equal shares between 2 or 3 friends.
+// Numbers 1..20 and their words (n-<n> clips; the words are also for a planned "Number words" mode).
 const NUMBERS = [
   { n: 1, w: "ONE" }, { n: 2, w: "TWO" }, { n: 3, w: "THREE" }, { n: 4, w: "FOUR" }, { n: 5, w: "FIVE" },
   { n: 6, w: "SIX" }, { n: 7, w: "SEVEN" }, { n: 8, w: "EIGHT" }, { n: 9, w: "NINE" }, { n: 10, w: "TEN" },
+  { n: 11, w: "ELEVEN" }, { n: 12, w: "TWELVE" }, { n: 13, w: "THIRTEEN" }, { n: 14, w: "FOURTEEN" }, { n: 15, w: "FIFTEEN" },
+  { n: 16, w: "SIXTEEN" }, { n: 17, w: "SEVENTEEN" }, { n: 18, w: "EIGHTEEN" }, { n: 19, w: "NINETEEN" }, { n: 20, w: "TWENTY" },
 ];
 // Things to count: key (clip names thing-<k>-one / thing-<k>-many), singular, plural, emoji.
 const THINGS = [
@@ -306,11 +353,20 @@ const THINGS = [
   { k: "chick", one: "chick", many: "chicks", e: "🐥" },
   { k: "cookie", one: "cookie", many: "cookies", e: "🍪" },
 ];
+// Friends to share with ("Share fairly"): key, name (shown, and read by screen readers), emoji.
+const FRIENDS = [
+  { k: "bear", name: "bear", e: "🐻" },
+  { k: "rabbit", name: "rabbit", e: "🐰" },
+  { k: "frog", name: "frog", e: "🐸" },
+];
 const PRAISE = ["Amazing!", "You did it!", "Super counting!", "Wow, you're a star!", "Hooray!"];
 // Spoken text for the device voices (the clip files use the same words)
 const PHRASES = { "how-many": "How many", "show-me": "Show me", "put-in": "in the basket", "count-again": "Let's count again!",
   "here-it-is": "Here it is!", "all-right": "You got them all! Here is your shield!",
   "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!",
+  "and-one-more": "and one more!", "take-one-away": "take one away!", "how-many-now": "How many now?",
+  "share": "Share", "with-2": "with two friends", "with-3": "with three friends", "each": "each!",
+  "make-fair": "Let's make it fair! Each friend gets the same.", "tap-friend": "Tap a friend to give them one!",
 };
 const DEVICE_PHRASES = { "great": "Great counting! You are a super star!" };
 // The girl/boy clips (audio/, audio-m/) are made with Kokoro (tools/voices) from clipText(), so they say
@@ -318,13 +374,14 @@ const DEVICE_PHRASES = { "great": "Great counting! You are a super star!" };
 // (tests/number-pals/content.spec.js fails if this is out of date either way).
 let CLIPS_RECORDED = true;
 const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff8fab"];
-const CHOICES = 3; // numerals offered in "How many?"
+const CHOICES = 3; // numerals offered in "How many?" and "One more, one less"
+const SHARE_MAX = 10; // things to share, at most
 
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
 let mode = "both", rangeMax = 10, roundSize = 5;
 let deck = [];       // questions in this round
-let states = [];     // per question: { solved, counted: [object order numbers], basket: [pool indexes] }
+let states = [];     // per question: { solved, counted: [object order numbers], basket: [pool indexes], plates: [[pool indexes] per friend] }
 let index = 0;       // deck.length means the finish screen
 let hintTimer = null;
 let seq = 0;         // changes whenever audio is stopped, so old callbacks do nothing
@@ -369,20 +426,54 @@ function noun(thing, n) { return n === 1 ? thing.one : thing.many; }
 function article(word) { return /^[aeiou]/i.test(word) ? "an" : "a"; }
 function thingClip(thing, n) { return `thing-${thing.k}-${n === 1 ? "one" : "many"}`; }
 function countClips(k) { return Array.from({ length: k }, (_, i) => `n-${i + 1}`); }
+// With a ten bar, counting starts at the bar ("ten") and goes on: ten, eleven, twelve...
+function countStart(q) { return q.bar ? 10 : 1; }
+function countFrom(q, upTo = q.n) { const s = countStart(q); return Array.from({ length: upTo - s + 1 }, (_, i) => `n-${s + i}`); }
+// Pool item i is worth 10 when it is the ten bar (always item 0), else 1.
+function worth(q, i) { return q.bar && i === 0 ? 10 : 1; }
+function basketTotal(q, st) { return st.basket.reduce((t, i) => t + worth(q, i), 0); }
 
 // "How many?": n things to count, then pick the numeral from CHOICES (shown smallest first).
 // "Show me N": tap N things from a pool into the basket, then tap ✅.
+// Over 10, the things come as a ten bar plus ones (bar: true).
+// "One more, one less" (type "more"): `from` things and one more (dir 1) or one taken away (dir -1); n is the answer.
+// "Share fairly": n = friends × each things, shared out between 2 or 3 friends.
 function makeQuestion() {
+  if (mode === "more") return makeMore();
+  if (mode === "share") return makeShare();
   const type = mode === "both" ? (Math.random() < 0.5 ? "how" : "show") : mode;
   const n = randInt(1, rangeMax);
   const thing = pick(THINGS);
+  const bar = n > 10;
   if (type === "how") {
     const others = shuffle(Array.from({ length: rangeMax }, (_, i) => i + 1).filter(x => x !== n)).slice(0, CHOICES - 1);
-    return { type, n, thing, choices: [n, ...others].sort((a, b) => a - b) };
+    return { type, n, thing, choices: [n, ...others].sort((a, b) => a - b), bar };
   }
-  return { type, n, thing, pool: Math.min(10, n + 3) };
+  return { type, n, thing, pool: bar ? 1 + Math.min(10, n - 10 + 3) : Math.min(10, n + 3), bar };
 }
-function freshState() { return { solved: false, lost: false, tries: 0, wrong: [], counted: [], basket: [] }; }
+function makeMore() {
+  const dir = Math.random() < 0.5 ? 1 : -1;
+  const from = dir > 0 ? randInt(1, rangeMax - 1) : randInt(2, rangeMax);
+  const n = from + dir;
+  const thing = pick(THINGS);
+  // the choices: the answer, the number we started from, and one more step the same way (or back)
+  const ok = x => x >= 1 && x <= rangeMax && x !== n && x !== from;
+  const third = [n + dir, from - dir, n + 2 * dir, from - 2 * dir].find(ok);
+  return { type: "more", n, from, dir, thing, choices: [n, from, third].sort((a, b) => a - b), bar: Math.max(n, from) > 10 };
+}
+function makeShare() {
+  const cap = Math.min(rangeMax, SHARE_MAX);
+  const friends = cap >= 6 ? pick([2, 3]) : 2;
+  const most = Math.floor(cap / friends);
+  const each = randInt(Math.min(2, most), most);
+  return { type: "share", n: friends * each, friends, each, thing: pick(THINGS) };
+}
+function freshState(q) {
+  const plates = q && q.type === "share" ? Array.from({ length: q.friends }, () => []) : [];
+  return { solved: false, lost: false, tries: 0, wrong: [], counted: [], basket: [], plates };
+}
+// Share fairly: the things still in the pile, not on any plate.
+function pileOf(q, st) { const given = st.plates.flat(); return Array.from({ length: q.n }, (_, i) => i).filter(i => !given.includes(i)); }
 
 /* ---------- audio ---------- */
 function stopAudio() {
@@ -464,14 +555,27 @@ function playBlocked() {
 }
 ["click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, playBlocked, true));
 // Spoken prompt before the child answers: "How many bugs?" / "Show me four bugs in the basket"
+// "3 bugs and one more! How many now?" / "Share six cookies with two friends"
 function promptClips(q) {
   if (q.type === "how") return ["how-many", thingClip(q.thing, 2)];
+  if (q.type === "more") return [`n-${q.from}`, thingClip(q.thing, q.from), q.dir > 0 ? "and-one-more" : "take-one-away", "how-many-now"];
+  if (q.type === "share") return ["share", `n-${q.n}`, thingClip(q.thing, q.n), `with-${q.friends}`];
   return ["show-me", `n-${q.n}`, thingClip(q.thing, q.n), "put-in"];
 }
 function promptHTML(q, st) {
+  if (st.solved && q.type === "share") return `<span class="big">${q.each}</span> ${noun(q.thing, q.each)} each!`;
   if (st.solved) return `<span class="big">${q.n}</span> ${noun(q.thing, q.n)}!`;
   if (q.type === "how") return `How many ${q.thing.many}?`;
+  if (q.type === "more") {
+    const start = `<span class="big">${q.from}</span> ${noun(q.thing, q.from)}`;
+    return `<span>${start}${q.dir > 0 ? " and one more." : ", take one away."} <span class="nl">How many now?</span></span>`;
+  }
+  if (q.type === "share") return `Share <span class="big">${q.n}</span> ${q.thing.many}!`;
   return `Show me <span class="big">${q.n}</span> ${noun(q.thing, q.n)}`;
+}
+function solvedText(q) { return q.type === "share" ? `${q.each} ${noun(q.thing, q.each)} each!` : `${q.n} ${noun(q.thing, q.n)}!`; }
+function solvedClips(q) {
+  return q.type === "share" ? [`n-${q.each}`, thingClip(q.thing, q.each), "each"] : [`n-${q.n}`, thingClip(q.thing, q.n)];
 }
 
 /* ---------- game flow ---------- */
@@ -528,7 +632,7 @@ function newGame() {
 function sayPrompt() {
   if (index >= deck.length) return;
   const q = deck[index];
-  if (states[index].solved) playSequence([...countClips(q.n).slice(-1), thingClip(q.thing, q.n)]);
+  if (states[index].solved) playSequence(solvedClips(q));
   else playSequence(promptClips(q));
 }
 function renderDots() {
@@ -548,37 +652,101 @@ function objButton(q, label, badge, extra) {
   b.innerHTML = `<span aria-hidden="true">${q.thing.e}</span>` + (badge ? `<span class="badge" aria-hidden="true">${badge}</span>` : "");
   return b;
 }
+// Pool item i: the ten bar (item 0 when q.bar) or one thing.
+function itemButton(q, i, label, badge, extra) {
+  if (!(q.bar && i === 0)) { const b = objButton(q, label, badge, extra); b.dataset.i = i; return b; }
+  const b = document.createElement("button");
+  b.className = "obj bar" + (extra ? " " + extra : "");
+  b.dataset.i = 0;
+  b.setAttribute("aria-label", `bar of ten ${q.thing.many}, 10`);
+  b.innerHTML = `<span class="bead" aria-hidden="true">${q.thing.e}</span>`.repeat(10) + '<span class="badge" aria-hidden="true">10</span>';
+  return b;
+}
+// Columns for a grid of `cells` ones (plus the bar's column when there is a bar).
+function setCols(el, q, cells) {
+  el.classList.toggle("has-bar", !!q.bar);
+  el.style.setProperty("--cols", q.bar ? 1 + Math.max(1, Math.min(5, cells)) : Math.max(1, Math.min(5, cells)));
+}
+// "How many?" and "One more, one less": the things to count are items 0..present-1.
+function renderCountStage(q, st, stage) {
+  const ghost = q.type === "more" && q.dir < 0;
+  const present = q.bar ? 1 + q.n - 10 : q.n;
+  setCols(stage, q, (q.bar ? present - 1 : present) + (ghost ? 1 : 0));
+  const start = countStart(q);
+  for (let i = 0; i < present; i++) {
+    const isNew = q.type === "more" && q.dir > 0 && i === present - 1;
+    const badge = st.solved ? start + i : st.counted[i];
+    const b = itemButton(q, i, isNew ? `${q.thing.one}, one more` : q.thing.one, badge, isNew ? "new" : "");
+    if (isNew) b.insertAdjacentHTML("beforeend", '<span class="tag" aria-hidden="true">+1</span>');
+    stage.appendChild(b);
+  }
+  if (ghost) {
+    const g = document.createElement("div");
+    g.className = "ghost";
+    g.setAttribute("role", "img");
+    g.setAttribute("aria-label", `${q.thing.one}, taken away`);
+    g.innerHTML = `<span class="pic" aria-hidden="true">${q.thing.e}</span><span class="tag" aria-hidden="true">−1</span>`;
+    stage.appendChild(g);
+  }
+}
+// The basket, bar first, each thing showing the running total.
+function renderBasket(q, st) {
+  const basket = $("basket");
+  basket.innerHTML = "";
+  const items = [...st.basket].sort((a, b) => worth(q, b) - worth(q, a));
+  const hasBar = items.some(i => worth(q, i) === 10);
+  basket.classList.toggle("has-bar", !!q.bar);
+  const ones = items.length - (hasBar ? 1 : 0);
+  basket.style.setProperty("--cols", hasBar ? 1 + Math.max(2, Math.min(5, ones)) : Math.max(3, Math.min(5, ones)));
+  let total = 0;
+  items.forEach(p => {
+    total += worth(q, p);
+    basket.appendChild(itemButton(q, p, `${q.thing.one} in the basket`, total));
+  });
+}
+function renderPlates(q, st) {
+  const box = $("plates");
+  box.innerHTML = "";
+  st.plates.forEach((items, f) => {
+    const fr = FRIENDS[f];
+    const row = document.createElement("div");
+    row.className = "plate-row";
+    row.dataset.f = f;
+    row.innerHTML = `<button class="friend" data-f="${f}" aria-label="Give one to the ${fr.name}">${fr.e}</button>` +
+      `<div class="plate" data-f="${f}" aria-label="The ${fr.name}'s plate"></div>`;
+    items.forEach((p, j) => {
+      const b = objButton(q, `${q.thing.one} for the ${fr.name}`, j + 1);
+      b.dataset.i = p;
+      row.querySelector(".plate").appendChild(b);
+    });
+    box.appendChild(row);
+  });
+}
 function renderStage() {
   const q = deck[index], st = states[index];
   const stage = $("stage");
   stage.innerHTML = "";
   stage.className = "grid";
-  if (q.type === "how") {
-    stage.style.setProperty("--cols", Math.min(5, q.n));
-    for (let i = 0; i < q.n; i++) {
-      const badge = st.solved ? i + 1 : st.counted[i];
-      const b = objButton(q, q.thing.one, badge);
-      b.dataset.i = i;
-      stage.appendChild(b);
-    }
-    $("basketWrap").hidden = true;
+  stage.hidden = false;
+  $("basketWrap").hidden = q.type !== "show";
+  $("plates").hidden = q.type !== "share";
+  if (q.type !== "show") $("basket").innerHTML = "";
+  if (q.type !== "share") $("plates").innerHTML = "";
+  if (q.type === "how" || q.type === "more") renderCountStage(q, st, stage);
+  else if (q.type === "share") {
+    const pile = pileOf(q, st);
+    stage.style.setProperty("--cols", Math.max(1, Math.min(5, pile.length)));
+    pile.forEach(i => { const b = objButton(q, `${q.thing.one} to share`, 0); b.dataset.i = i; stage.appendChild(b); });
+    stage.hidden = !pile.length;
+    renderPlates(q, st);
   } else {
-    stage.style.setProperty("--cols", Math.min(5, q.pool));
+    setCols(stage, q, q.pool - (q.bar ? 1 : 0));
     for (let i = 0; i < q.pool; i++) {
-      const b = objButton(q, q.thing.one, 0, st.basket.includes(i) ? "gone" : "");
-      b.dataset.i = i;
+      const b = itemButton(q, i, q.thing.one, 0, st.basket.includes(i) ? "gone" : "");
       if (st.basket.includes(i)) { b.tabIndex = -1; b.setAttribute("aria-hidden", "true"); }
       stage.appendChild(b);
     }
-    const basket = $("basket");
-    basket.innerHTML = "";
-    basket.style.setProperty("--cols", Math.max(3, Math.min(5, st.basket.length)));
-    st.basket.forEach((p, j) => {
-      const b = objButton(q, `${q.thing.one} in the basket`, j + 1);
-      b.dataset.i = p;
-      basket.appendChild(b);
-    });
-    $("basketWrap").hidden = false;
+    renderBasket(q, st);
   }
 }
 function renderQuestion() {
@@ -593,7 +761,7 @@ function renderQuestion() {
 
   const box = $("choices");
   box.innerHTML = "";
-  if (q.type === "how") {
+  if (q.type === "how" || q.type === "more") {
     q.choices.forEach(c => {
       const b = document.createElement("button");
       b.className = "choice" + (c === q.n ? (st.solved ? " done" : st.lost ? " answer" : "") : (!isLocked(st) && (st.wrong || []).includes(c) ? " tried" : ""));
@@ -602,7 +770,7 @@ function renderQuestion() {
       b.textContent = c;
       box.appendChild(b);
     });
-  } else {
+  } else if (q.type === "show") {
     const b = document.createElement("button");
     b.className = "btn check" + (st.solved ? " done" : "");
     b.id = "checkBtn";
@@ -611,9 +779,11 @@ function renderQuestion() {
     box.appendChild(b);
   }
 
-  if (st.solved) $("msg").textContent = `Yes! ${q.n} ${noun(q.thing, q.n)}!`;
-  else if (st.lost) $("msg").textContent = `Here it is! ${q.n} ${noun(q.thing, q.n)}!`;
-  else $("msg").textContent = q.type === "how" ? `Tap each ${q.thing.one} to count!` : `Tap the ${q.thing.many} to put them in the basket!`;
+  if (st.solved) $("msg").textContent = `Yes! ${solvedText(q)}`;
+  else if (st.lost) $("msg").textContent = `Here it is! ${solvedText(q)}`;
+  else if (q.type === "share") $("msg").textContent = "Tap a friend to give them one!";
+  else if (q.type === "show") $("msg").textContent = `Tap the ${q.thing.many} to put them in the basket!`;
+  else $("msg").textContent = q.bar ? "The bar is ten. Count on!" : `Tap each ${q.thing.one} to count!`;
   setNav();
   resetHint();
 }
@@ -627,7 +797,9 @@ function renderFinish() {
   const stage = $("stage");
   stage.className = "";
   stage.innerHTML = finishHTML();
+  stage.hidden = false;
   $("basketWrap").hidden = true;
+  $("plates").hidden = true;
   $("choices").innerHTML = "";
   $("msg").textContent = finishText();
   clearTimeout(hintTimer);
@@ -672,8 +844,12 @@ function wobble(el) {
 function tapCount(btn) {
   const st = states[index];
   const i = Number(btn.dataset.i);
-  if (!st.solved && st.counted[i] === undefined) st.counted[i] = st.counted.filter(x => x).length + 1;
-  const num = st.solved ? i + 1 : st.counted[i];
+  const q = deck[index];
+  if (q.bar && i === 0) st.counted[0] = 10; // the bar is always ten
+  else if (!st.solved && st.counted[i] === undefined) {
+    st.counted[i] = (q.bar ? 10 : 0) + st.counted.filter((x, k) => x && !(q.bar && k === 0)).length + 1;
+  }
+  const num = st.solved ? countStart(q) + i : st.counted[i];
   renderStage();
   const el = $("stage").querySelector(`.obj[data-i="${i}"]`);
   hop(el);
@@ -687,16 +863,19 @@ function countAlong(lead, after = []) {
   const at = index;
   if (!st.solved) st.counted = [];
   renderStage();
-  const clips = [...lead, ...countClips(q.n), ...after];
+  const counts = countFrom(q), start = countStart(q);
+  const clips = [...lead, ...counts, ...after];
   playSequence(clips, k => {
     const j = k - lead.length;
-    if (index !== at || j < 0 || j >= q.n) return;
-    if (!states[at].solved) states[at].counted[j] = j + 1;
+    if (index !== at || j < 0 || j >= counts.length) return;
+    if (!states[at].solved) states[at].counted[j] = start + j;
     const el = $("stage").querySelector(`.obj[data-i="${j}"]`);
     if (el) {
       el.classList.add("counted");
-      if (!el.querySelector(".badge")) el.insertAdjacentHTML("beforeend", `<span class="badge" aria-hidden="true">${j + 1}</span>`);
-      el.setAttribute("aria-label", `${q.thing.one}, ${j + 1}`);
+      if (!el.querySelector(".badge")) {
+        el.insertAdjacentHTML("beforeend", `<span class="badge" aria-hidden="true">${start + j}</span>`);
+        el.setAttribute("aria-label", `${el.getAttribute("aria-label")}, ${start + j}`);
+      }
       hop(el);
     }
   });
@@ -705,7 +884,7 @@ function chooseNumber(value, btn) {
   if (index >= deck.length) return;
   const st = states[index];
   const q = deck[index];
-  if (isLocked(st) || q.type !== "how") return;
+  if (isLocked(st) || (q.type !== "how" && q.type !== "more")) return;
   st.wrong = st.wrong || []; st.tries = st.tries || 0;
   if (st.wrong.includes(value) || tapBusy()) return;
   if (value !== q.n) {
@@ -731,12 +910,11 @@ function tapField(btn) {
   if (st.basket.includes(i)) return;
   st.basket.push(i);
   renderStage();
-  const el = $("basket").lastElementChild;
-  hop(el);
+  hop($("basket").querySelector(`.obj[data-i="${i}"]`));
   // keep keyboard focus in the field: the next thing still out of the basket
   const nextOut = $("stage").querySelector(".obj:not(.gone)");
   if (nextOut) nextOut.focus();
-  playSequence([`n-${st.basket.length}`]);
+  playSequence([`n-${basketTotal(deck[index], st)}`]);
   resetHint();
 }
 function tapBasket(btn) {
@@ -748,7 +926,8 @@ function tapBasket(btn) {
   const back = $("stage").querySelector(`.obj[data-i="${i}"]`);
   hop(back);
   if (back) back.focus();
-  if (st.basket.length) playSequence([`n-${st.basket.length}`]);
+  const total = basketTotal(deck[index], st);
+  if (total) playSequence([`n-${total}`]);
   else stopAudio();
   resetHint();
 }
@@ -757,17 +936,63 @@ function checkBasket() {
   const st = states[index];
   const q = deck[index];
   if (st.solved || q.type !== "show") return;
-  if (st.basket.length === q.n) { celebrate(); return; }
+  const total = basketTotal(q, st);
+  if (total === q.n) { celebrate(); return; }
   wobble($("basket"));
   beep(220, 0.15, "sine");
   $("msg").textContent = "Let's count again!";
   const at = index;
-  const clips = ["count-again", ...countClips(st.basket.length), ...promptClips(q)];
+  const hasBar = st.basket.some(i => worth(q, i) === 10);
+  const counted = total ? countFrom({ bar: hasBar }, total) : [];
+  const clips = ["count-again", ...counted, ...promptClips(q)];
   playSequence(clips, k => {
     const j = k - 1;
-    if (index !== at || j < 0 || j >= states[at].basket.length) return;
+    if (index !== at || j < 0 || j >= counted.length) return;
     hop($("basket").children[j]);
   });
+  resetHint();
+}
+
+/* ---------- Share fairly (a free activity: done when every friend has the same) ---------- */
+function giveTo(f) {
+  if (index >= deck.length) return;
+  const q = deck[index], st = states[index];
+  if (st.solved || q.type !== "share") return;
+  const pile = pileOf(q, st);
+  if (!pile.length) { checkFair(); return; }
+  st.plates[f].push(pile[0]);
+  renderStage();
+  hop($("plates").querySelector(`.plate[data-f="${f}"]`).lastElementChild);
+  const fb = $("plates").querySelector(`.friend[data-f="${f}"]`);
+  if (fb) fb.focus();
+  resetHint();
+  if (pile.length === 1) checkFair();
+  else playSequence([`n-${st.plates[f].length}`]);
+}
+function takeBack(f, i) {
+  const q = deck[index], st = states[index];
+  if (st.solved || q.type !== "share") return;
+  st.plates[f] = st.plates[f].filter(x => x !== i);
+  renderStage();
+  const fb = $("plates").querySelector(`.friend[data-f="${f}"]`);
+  if (fb) fb.focus();
+  if (st.plates[f].length) playSequence([`n-${st.plates[f].length}`]); else stopAudio();
+  resetHint();
+}
+function tapPile(btn) {
+  hop(btn);
+  $("msg").textContent = "Tap a friend to give them one!";
+  playSequence(["tap-friend"]);
+  resetHint();
+}
+// All shared out: fair is done; otherwise say how many each friend has, and ask to make it fair.
+function checkFair() {
+  const q = deck[index], st = states[index];
+  if (st.plates.every(p => p.length === q.each)) { celebrate(); return; }
+  document.querySelectorAll(".plate-row").forEach(wobble);
+  beep(220, 0.15, "sine");
+  $("msg").textContent = "Let's make it fair! Each friend gets the same.";
+  playSequence(["make-fair", ...st.plates.filter(p => p.length).map(p => `n-${p.length}`)]);
   resetHint();
 }
 
@@ -778,7 +1003,7 @@ function lockMissed() {
   states[index].lost = true;
   clearTimeout(hintTimer);
   renderQuestion();
-  playSequence(["here-it-is", ...countClips(q.n), thingClip(q.thing, q.n)]);
+  playSequence(["here-it-is", ...countFrom(q), thingClip(q.thing, q.n)]);
 }
 function celebrate() {
   states[index].solved = true;
@@ -792,14 +1017,22 @@ function celebrate() {
   if (done) { done.classList.add("grow"); done.focus(); }
   const pi = Math.floor(Math.random() * PRAISE.length);
   const q = deck[index];
-  $("msg").textContent = `${PRAISE[pi]} ${q.n} ${noun(q.thing, q.n)}!`;
-  // Count the whole set back: "Amazing! one, two, three bugs"
+  $("msg").textContent = `${PRAISE[pi]} ${solvedText(q)}`;
   const at = index;
-  const group = () => (q.type === "how" ? $("stage") : $("basket")).querySelectorAll(".obj");
-  playSequence([`p-${pi}`, ...countClips(q.n), thingClip(q.thing, q.n)], k => {
-    if (index !== at || k < 1 || k > q.n) return;
-    hop(group()[k - 1]);
-  });
+  if (q.type === "share") {
+    // "Amazing! three cookies each!", each plate hopping
+    playSequence([`p-${pi}`, ...solvedClips(q)], k => {
+      if (index === at && k === 1) document.querySelectorAll(".plate-row").forEach(hop);
+    });
+  } else {
+    // Count the whole set back: "Amazing! one, two, three bugs"
+    const counts = countFrom(q);
+    const group = () => (q.type === "show" ? $("basket") : $("stage")).querySelectorAll(".obj");
+    playSequence([`p-${pi}`, ...counts, thingClip(q.thing, q.n)], k => {
+      if (index !== at || k < 1 || k > counts.length) return;
+      hop(group()[k - 1]);
+    });
+  }
   fanfare();
   burst();
 }
@@ -828,7 +1061,23 @@ function showHint(auto = false) {
   }
   const q = deck[index];
   document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
-  if (q.type === "how") {
+  if (q.type === "share") {
+    const sizes = st.plates.map(p => p.length);
+    if (pileOf(q, st).length) {
+      const f = sizes.indexOf(Math.min(...sizes));
+      $("plates").querySelector(`.friend[data-f="${f}"]`).classList.add("hint");
+      $("msg").textContent = `Give one to the ${FRIENDS[f].name}!`;
+      playSequence(promptClips(q));
+    } else {
+      const f = sizes.indexOf(Math.max(...sizes));
+      const last = $("plates").querySelector(`.plate[data-f="${f}"]`).lastElementChild;
+      if (last) last.classList.add("hint");
+      $("msg").textContent = `Take one back from the ${FRIENDS[f].name}!`;
+      playSequence(["make-fair"]);
+    }
+    return;
+  }
+  if (q.type === "how" || q.type === "more") {
     const right = $("choices").querySelector(`.choice[data-value="${q.n}"]`);
     if (auto && st.counted.some(x => x)) {
       if (right) right.classList.add("hint");
@@ -840,10 +1089,14 @@ function showHint(auto = false) {
     if (right) right.classList.add("hint"); // countAlong redraws only the things, so this button stays
     return;
   }
-  const k = st.basket.length;
+  const k = basketTotal(q, st);
   let el;
-  if (k < q.n) {
-    el = $("stage").querySelector(".obj:not(.gone)");
+  const barOut = q.bar && !st.basket.includes(0);
+  if (k < q.n && barOut && q.n - k >= 10) {
+    el = $("stage").querySelector(".obj.bar");
+    $("msg").textContent = "Put the bar of ten in the basket!";
+  } else if (k < q.n) {
+    el = $("stage").querySelector(".obj:not(.gone):not(.bar)") || $("stage").querySelector(".obj:not(.gone)");
     $("msg").textContent = `Put ${article(q.thing.one)} ${q.thing.one} in the basket!`;
   } else if (k > q.n) {
     el = $("basket").lastElementChild;
@@ -943,7 +1196,14 @@ $("stage").addEventListener("click", e => {
   const b = e.target.closest(".obj");
   if (!b || index >= deck.length) return;
   audio();
-  if (deck[index].type === "how") tapCount(b); else tapField(b);
+  const t = deck[index].type;
+  if (t === "how" || t === "more") tapCount(b); else if (t === "share") tapPile(b); else tapField(b);
+});
+$("plates").addEventListener("click", e => {
+  const fb = e.target.closest(".friend");
+  if (fb) { audio(); giveTo(Number(fb.dataset.f)); return; }
+  const b = e.target.closest(".obj");
+  if (b) { audio(); takeBack(Number(b.closest(".plate").dataset.f), Number(b.dataset.i)); }
 });
 $("basket").addEventListener("click", e => {
   const b = e.target.closest(".obj");
@@ -956,7 +1216,7 @@ $("choices").addEventListener("click", e => {
 });
 // Up/Down move between the things and the answers (Enter/Space taps, as on any button).
 function moveFocus(step) {
-  const items = [...document.querySelectorAll("#stage .obj:not(.gone), #basket .obj, #choices button")];
+  const items = [...document.querySelectorAll("#stage .obj:not(.gone), #basket .obj, #plates button, #choices button")];
   if (!items.length) return;
   const at = items.indexOf(document.activeElement);
   const to = at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length;
@@ -971,8 +1231,8 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowLeft") { audio(); goBack(); return; }
   if (e.key === "ArrowDown") { e.preventDefault(); moveFocus(1); return; }
   if (e.key === "ArrowUp") { e.preventDefault(); moveFocus(-1); return; }
-  // Digits answer "How many?": 1–9, and 0 for ten.
-  if (/^[0-9]$/.test(e.key) && index < deck.length && deck[index].type === "how") {
+  // Digits answer "How many?" and "One more, one less": 1–9, and 0 for ten.
+  if (/^[0-9]$/.test(e.key) && index < deck.length && (deck[index].type === "how" || deck[index].type === "more")) {
     const v = e.key === "0" ? 10 : Number(e.key);
     if (v > rangeMax) return;
     audio();
