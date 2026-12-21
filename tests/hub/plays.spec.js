@@ -121,7 +121,7 @@ test("hub: this week shows rounds, days and stars per game; older days are ignor
   });
   await holdOpen(page);
   const rows = page.locator("#plays li");
-  await expect(rows).toHaveCount(8);
+  await expect(rows).toHaveCount(9);
   await expect(rows.nth(0)).toHaveText("🔺 Shape Friends · 6 rounds · 3 days · ⭐ 25");
   await expect(rows.nth(1)).toHaveText("🐱 Word Pictures · 0 rounds");
   await expect(rows.nth(2)).toHaveText("🐞 Number Pals · 1 round · 1 day · ⭐ 5");
@@ -130,6 +130,7 @@ test("hub: this week shows rounds, days and stars per game; older days are ignor
   await expect(rows.nth(5)).toHaveText("☁️ Cloud Makers · 0 rounds");
   await expect(rows.nth(6)).toHaveText("🐸 Animal Detectives · 0 rounds");
   await expect(rows.nth(7)).toHaveText("🌍 World Explorer · 0 rounds");
+  await expect(rows.nth(8)).toHaveText("🪙 Coin Buddies · 0 rounds");
 });
 
 test("hub: empty log shows the empty line", async ({ page }) => {
