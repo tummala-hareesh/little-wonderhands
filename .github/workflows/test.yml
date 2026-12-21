@@ -1,7 +1,7 @@
 name: Tests
 
 # Tests run on every PR and push. On main, a passing run also deploys the site to GitHub Pages:
-# https://tummala-hareesh.github.io/little-learners/
+# https://tummala-hareesh.github.io/little-wonderhands/
 
 on:
   push:
