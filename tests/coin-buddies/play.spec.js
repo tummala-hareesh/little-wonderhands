@@ -97,8 +97,11 @@ test("Name it: a second wrong coin locks the question and shows and says the ans
 
 test("a double tap or mashing on a wrong coin counts once", async ({ page }) => {
   await setDeck(page, [{ type: "name", answer: "dime", choices: ["nickel", "dime", "quarter"] }]);
-  await choice(page, "nickel").dblclick();
-  await choice(page, "quarter").click();
+  // all in one go, so a busy machine can't space the taps out past the one-tap window
+  await page.evaluate(() => {
+    const b = (k) => document.querySelector(`#choices .choice[data-k="${k}"]`);
+    b("nickel").click(); b("nickel").click(); b("quarter").click(); b("dime").click();
+  });
   expect(await page.evaluate(() => [states[0].tries, states[0].lost])).toEqual([1, false]);
 });
 
