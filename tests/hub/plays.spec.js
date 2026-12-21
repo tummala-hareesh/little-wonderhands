@@ -121,18 +121,17 @@ test("hub: this week shows rounds, days and stars per game; older days are ignor
   });
   await holdOpen(page);
   const rows = page.locator("#plays li");
-  // one row per game on the hub (a new game joins with 0 rounds), in APPS order
+  // One row per game, in playroom order (counted from APPS, so a new game needs no edit here).
   const apps = await page.evaluate(() => APPS.map((a) => `${a.e} ${a.name}`));
   await expect(rows).toHaveCount(apps.length);
-  for (let i = 8; i < apps.length; i++) await expect(rows.nth(i)).toHaveText(`${apps[i]} · 0 rounds`);
-  await expect(rows.nth(0)).toHaveText("🔺 Shape Friends · 6 rounds · 3 days · ⭐ 25");
-  await expect(rows.nth(1)).toHaveText("🐱 Word Pictures · 0 rounds");
-  await expect(rows.nth(2)).toHaveText("🐞 Number Pals · 1 round · 1 day · ⭐ 5");
-  await expect(rows.nth(3)).toHaveText("🚦 Sign Spotters · 0 rounds");
-  await expect(rows.nth(4)).toHaveText("🦔 Animal Explorers · 0 rounds");
-  await expect(rows.nth(5)).toHaveText("☁️ Cloud Makers · 0 rounds");
-  await expect(rows.nth(6)).toHaveText("🐸 Animal Detectives · 0 rounds");
-  await expect(rows.nth(7)).toHaveText("🌍 World Explorer · 0 rounds");
+  const played = {
+    "🔺 Shape Friends": "6 rounds · 3 days · ⭐ 25",
+    "🐞 Number Pals": "1 round · 1 day · ⭐ 5",
+  };
+  for (const [i, name] of apps.entries()) {
+    await expect(rows.nth(i)).toHaveText(`${name} · ${played[name] || "0 rounds"}`);
+  }
+  expect(apps.slice(0, 3)).toEqual(["🔺 Shape Friends", "🐱 Word Pictures", "🐞 Number Pals"]);
 });
 
 test("hub: empty log shows the empty line", async ({ page }) => {
