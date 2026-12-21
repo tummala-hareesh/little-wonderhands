@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sorting Bears</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- design tokens (the same in every page) ---------- */
+:root {
+  --ink: #1d3557; --soft: #53637a; --card: #fffdf8; --cream: #fbf7f0;
+  --accent: #e05252; --accent-dark: #b23b3b; --ok: #06d6a0; --hl: #ffd23f;
+  --pink: #ff8a9e; --blue: #3fb8e6; --yel: #ffc93c;
+}
+/* Evening mode: dimmer, warmer colours for the whole page, pictures and emoji included. */
+html[data-evening] { filter: brightness(0.8) sepia(0.08) saturate(0.9); }
+/* ---------- end design tokens ---------- */
+:root {
+  --bg: #f6ead8; --slot: #fff4e6; --slot-edge: #d9a066; --line: #e3cfb4;
+  --cellh: clamp(26px, 6.2vh, 44px);
+  /* three bins or columns side by side between the ◀ ▶ arrows */
+  --colw: clamp(56px, calc((100vw - 180px) / 3), 96px); --binw: clamp(76px, calc((100vw - 150px) / 3), 140px);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  display: flex; flex-direction: column; align-items: center;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+header { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; }
+h1 { margin: 0; font-size: clamp(1.2rem, 4vw, 1.7rem); font-weight: 700; }
+.head-right { display: flex; gap: 8px; align-items: center; }
+.head-left { display: flex; gap: 10px; align-items: center; flex: 1; min-width: 0; }
+.head-left h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#stars { white-space: nowrap; }
+@media (max-width: 360px) {
+  header { padding: 8px 10px; gap: 6px; }
+  .head-left { gap: 6px; }
+  .home { width: 44px; height: 44px; font-size: 1.3rem; }
+  .head-left h1 { font-size: 1.1rem; }
+}
+.home {
+  width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: var(--card); font-size: 1.5rem; text-decoration: none; box-shadow: 0 4px 0 rgba(29, 53, 87, 0.15);
+}
+.home:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+.home:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 53, 87, 0.15); }
+#stars {
+  background: var(--card); border-radius: 999px; padding: 6px 14px; font-size: 1.05rem; font-weight: 600;
+  box-shadow: 0 4px 0 rgba(29, 53, 87, 0.15);
+}
+#stars.pop { animation: pop 0.5s cubic-bezier(.2, 1.6, .4, 1); }
+.chip {
+  font-family: inherit; font-size: 1.05rem; font-weight: 600; min-width: 48px; min-height: 44px; padding: 6px 12px;
+  border: none; border-radius: 999px; background: var(--slot); color: var(--ink); cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+main {
+  flex: 1; min-height: 0; width: 100%; max-width: 600px;
+  padding: 0 60px 8px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(6px, 1.4vh, 14px);
+}
+#setup {
+  position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8;
+  width: min(94vw, 480px); display: none; flex-wrap: wrap; gap: 12px 20px; justify-content: center;
+  background: var(--card); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
+}
+#setup.open { display: flex; }
+.opt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.opt > span { font-weight: 600; }
+.voice-select {
+  font-family: inherit; font-size: 1rem; font-weight: 600; padding: 8px 12px; max-width: 240px;
+  border-radius: 999px; border: none; background: var(--slot); color: var(--ink); min-height: 44px;
+}
+#progress { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; min-height: 18px; }
+.dot { width: 14px; height: 14px; border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 2px var(--slot-edge); }
+.dot.lost { background: #c9d6e6; box-shadow: none; }
+.dot.on { background: var(--ok); box-shadow: none; }
+.dot.cur { outline: 3px solid var(--ink); outline-offset: 2px; }
+#prompt {
+  min-height: clamp(44px, 8vh, 64px); display: flex; align-items: center; justify-content: center;
+  background: var(--card); border-radius: 24px; padding: 6px 18px; text-align: center;
+  font-size: clamp(1.25rem, min(5.5vw, 4.5vh), 2rem); font-weight: 700;
+  box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
+}
+
+/* The thing to sort now (with the bear holding it) and the ones still waiting. */
+#stage { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 0; }
+#stage .bear { font-size: clamp(34px, min(10vw, 7vh), 56px); line-height: 1; }
+#item {
+  font-size: clamp(48px, min(16vw, 10vh), 96px); line-height: 1; background: var(--card); border-radius: 24px;
+  padding: 6px 12px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.15);
+}
+#item.hop { animation: hop 0.45s cubic-bezier(.2, 1.6, .4, 1); }
+#tray { display: flex; flex-wrap: wrap; gap: 2px; max-width: clamp(80px, 34vw, 200px); font-size: clamp(1rem, 4.5vw, 1.5rem); }
+#msg { min-height: 1.5em; font-size: clamp(1rem, 3.5vw, 1.3rem); font-weight: 600; text-align: center; }
+
+/* Bins (sort) and columns (picture graph) are the answers. */
+#choices { display: flex; gap: clamp(6px, 2vw, 14px); justify-content: center; align-items: stretch; }
+#choices.graph {
+  align-items: flex-end; background: var(--card); border-radius: 24px; padding: 8px clamp(6px, 2vw, 14px);
+  box-shadow: 0 6px 0 rgba(29, 53, 87, 0.15);
+}
+.bin, .col {
+  border: none; cursor: pointer; font-family: inherit; color: var(--ink); transition: transform 0.12s;
+}
+.bin {
+  width: var(--binw); min-height: clamp(96px, 17vh, 150px); padding: 8px 6px; border-radius: 22px;
+  background: var(--card); border-top: 10px solid var(--sw, var(--slot-edge));
+  box-shadow: 0 6px 0 rgba(29, 53, 87, 0.2);
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.bin .lab { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: clamp(0.9rem, 3.6vw, 1.1rem); font-weight: 700; line-height: 1.1; }
+.bin .pic { font-size: clamp(1.4rem, 6vw, 2rem); line-height: 1; }
+.bin .sw { width: 22px; height: 22px; flex: none; border-radius: 50%; background: var(--sw); box-shadow: inset 0 0 0 3px var(--ink); }
+.bin .ins { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+.bin .in { font-size: clamp(1.2rem, 5.5vw, 1.7rem); line-height: 1.1; }
+.col {
+  width: var(--colw); padding: 4px 4px 6px; border-radius: 16px; background: var(--slot);
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.col .cells { display: flex; flex-direction: column-reverse; gap: 3px; width: 100%; }
+.col .cell {
+  height: var(--cellh); border-radius: 8px; border: 2px dashed var(--line);
+  display: grid; place-items: center; font-size: calc(var(--cellh) * 0.72); line-height: 1;
+}
+.col .cell.on { border: 2px solid transparent; background: var(--card); }
+.col .cell.new { animation: hop 0.45s cubic-bezier(.2, 1.6, .4, 1); }
+.col .lab {
+  width: 100%; border-top: 4px solid var(--ink); padding-top: 4px; display: flex; align-items: center; justify-content: center;
+  gap: 4px; font-size: calc(var(--cellh) * 0.8); line-height: 1;
+}
+.col .count {
+  min-width: 26px; height: 26px; padding: 0 5px; border-radius: 999px; background: var(--ink); color: var(--card);
+  font-size: 1rem; font-weight: 700; display: grid; place-items: center;
+}
+.bin:active, .col:active { transform: translateY(4px); }
+.bin.wobble, .col.wobble { animation: wobble 0.45s; }
+.bin.hint, .col.hint { animation: pulse 0.8s ease-in-out infinite; outline: 5px solid var(--hl); }
+.col.done, .bin.full { background: #e3fcef; box-shadow: inset 0 0 0 3px var(--ok); }
+.buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.btn {
+  font-family: inherit; font-size: 1.1rem; font-weight: 600; border: none; border-radius: 999px;
+  padding: 10px 16px; min-height: 44px; background: var(--card); color: var(--ink);
+  box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); cursor: pointer;
+}
+.btn:disabled { opacity: 0.4; cursor: default; }
+.arrow {
+  position: fixed; top: 50%; transform: translateY(-50%); z-index: 5;
+  width: 52px; height: 52px; border-radius: 50%; border: none;
+  display: grid; place-items: center; background: var(--card); color: var(--ink); font-size: 1.5rem;
+  box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); cursor: pointer;
+}
+#back { left: 4px; }
+#next { right: 4px; }
+.arrow.primary { background: var(--accent); color: var(--card); box-shadow: 0 5px 0 var(--accent-dark); }
+.arrow:disabled { opacity: 0.3; cursor: default; box-shadow: none; }
+/* Narrow phones: the bins and columns need the full width, so the arrows move to the bottom corners. */
+@media (max-width: 399px) {
+  :root { --colw: min(90px, calc((100vw - 44px) / 3)); --binw: min(110px, calc((100vw - 32px) / 3)); }
+  main { padding: 0 8px 64px; justify-content: safe center; }
+  .arrow { top: auto; bottom: 6px; transform: none; }
+  /* 🔊 and 💡 join the arrows in a bottom bar, as icons */
+  .buttons { position: fixed; bottom: 6px; left: 50%; transform: translateX(-50%); z-index: 5; flex-wrap: nowrap; }
+  .buttons .btn { min-width: 52px; min-height: 52px; padding: 6px 12px; font-size: 1.4rem; }
+  .buttons .lbl { display: none; }
+}
+/* Phones on their side: the question on the left, the bins or graph on the right. */
+@media (max-height: 500px) and (min-width: 560px) {
+  :root { --cellh: clamp(24px, 6.4vh, 34px); }
+  main {
+    max-width: 900px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; row-gap: 6px;
+    grid-template-areas: "progress choices" "prompt choices" "stage choices" "msg choices" "buttons choices";
+    align-content: center; align-items: center; justify-items: center; padding: 0 64px 6px;
+  }
+  #progress { grid-area: progress; } #prompt { grid-area: prompt; } #stage { grid-area: stage; }
+  #msg { grid-area: msg; } .buttons { grid-area: buttons; } #choices { grid-area: choices; }
+  .bin { min-height: 120px; }
+}
+canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+@keyframes pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes hop { 0% { transform: translateY(0); } 40% { transform: translateY(-14px) scale(1.12); } 100% { transform: none; } }
+@keyframes wobble { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px) rotate(-4deg); } 75% { transform: translateX(8px) rotate(4deg); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* round rules: the victory shield, Practise again, a locked answer */
+.win { display: grid; place-items: center; }
+.win .shield { width: clamp(120px, min(36vw, 24vh), 200px); height: auto; animation: shieldIn 0.7s ease-out both; }
+@keyframes shieldIn { from { transform: scale(0.4) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.practise { min-height: 60px; padding: 0 28px; border-radius: 999px; border: 3px solid #1d3557; background: #ffd23f;
+  color: #1d3557; font: 700 clamp(1.1rem, 4.5vw, 1.5rem) Fredoka, "Trebuchet MS", system-ui, sans-serif; cursor: pointer; box-shadow: 0 5px 0 #1d3557; }
+.practise:active { transform: translateY(3px); box-shadow: 0 2px 0 #1d3557; }
+.practise:focus-visible { outline: 4px solid #1d3557; outline-offset: 4px; }
+.answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
+.tried { opacity: 0.4; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- settings gate (the same in every game) ---------- */
+#settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+#settingsBtn.holding { background: #ffd23f; }
+#settingsBtn.holding::after { content: ""; position: absolute; inset: -5px; border-radius: inherit; border: 4px solid #1d3557;
+  pointer-events: none; animation: gate-fill 2s linear forwards; }
+@keyframes gate-fill { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+#settingsBtn.nudge { animation: gate-nudge 0.4s; }
+@keyframes gate-nudge { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #settingsBtn.holding::after { animation: none; }
+  #settingsBtn.nudge { animation: none; outline: 4px dashed #1d3557; }
+}
+/* ---------- end settings gate ---------- */
+</style>
+<script>
+/* ---------- evening mode (the same in every page) ---------- */
+// Grown-ups choose Off, On or Match device (follows the device's dark mode) in the grown-ups corner or a game's
+// settings. Saved on this browser only (ll.evening). Runs in <head> so a page never flashes bright first.
+(() => {
+  const KEY = "ll.evening", dark = matchMedia("(prefers-color-scheme: dark)");
+  const get = () => { try { return localStorage.getItem(KEY) || "off"; } catch (e) { return "off"; } };
+  const apply = () => {
+    const m = get();
+    document.documentElement.toggleAttribute("data-evening", m === "on" || (m === "auto" && dark.matches));
+    document.querySelectorAll("[data-evening-choice]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.eveningChoice === m)));
+  };
+  window.setEvening = m => { try { localStorage.setItem(KEY, m); } catch (e) {} apply(); };
+  apply();
+  if (dark.addEventListener) dark.addEventListener("change", apply);
+  addEventListener("storage", e => { if (e.key === KEY) apply(); });
+  document.addEventListener("DOMContentLoaded", apply);
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-evening-choice]");
+    if (b) setEvening(b.dataset.eveningChoice);
+  });
+})();
+/* ---------- end evening mode ---------- */
+</script>
+</head>
+<body>
+<header>
+  <div class="head-left">
+    <a class="home" href="../../index.html" aria-label="Home">🏠</a>
+    <h1>Sorting Bears</h1>
+  </div>
+  <div class="head-right">
+    <div id="stars" aria-label="Stars">⭐ 0</div>
+    <button class="chip" id="settingsBtn" aria-expanded="false" aria-label="Settings (grown-ups: press and hold)">⚙️</button>
+  </div>
+</header>
+
+<div id="setup" aria-label="Settings">
+  <div class="opt">
+    <span>Game</span>
+    <button class="chip" data-group="mode" data-val="sort" aria-pressed="false">Sort</button>
+    <button class="chip" data-group="mode" data-val="graph" aria-pressed="false">Make a graph</button>
+    <button class="chip" data-group="mode" data-val="more" aria-pressed="false">Which has more?</button>
+    <button class="chip" data-group="mode" data-val="all" aria-pressed="true">All</button>
+  </div>
+  <div class="opt">
+    <span>Questions per round</span>
+    <button class="chip" data-group="round" data-val="3" aria-pressed="false">3</button>
+    <button class="chip" data-group="round" data-val="5" aria-pressed="true">5</button>
+    <button class="chip" data-group="round" data-val="10" aria-pressed="false">10</button>
+  </div>
+  <div class="opt">
+    <span>Voice</span>
+    <select id="voice" class="voice-select" aria-label="Voice">
+      <option value="girl">Girl voice (built in)</option>
+      <option value="boy">Boy voice (built in)</option>
+    </select>
+  </div>
+  <div class="opt">
+    <span>Evening colours</span>
+    <button class="chip" data-evening-choice="off" aria-pressed="true">Off</button><button class="chip" data-evening-choice="on" aria-pressed="false">On</button><button class="chip" data-evening-choice="auto" aria-pressed="false">Match device</button>
+  </div>
+</div>
+
+<main>
+  <div id="progress" aria-label="Round progress"></div>
+  <div id="prompt" aria-live="polite"></div>
+  <div id="stage"></div>
+  <div id="msg" aria-live="polite"></div>
+  <div id="choices" aria-label="Choices"></div>
+  <div class="buttons">
+    <button class="btn" id="sayBtn" aria-label="Say it">🔊<span class="lbl"> Say it</span></button>
+    <button class="btn" id="hintBtn" aria-label="Help me">💡<span class="lbl"> Help me</span></button>
+  </div>
+</main>
+
+<button class="arrow" id="back" aria-label="Previous question">◀</button>
+<button class="arrow primary" id="next" aria-label="Next question">▶</button>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ---------- content ---------- */
+// Counting words for the picture graph (a column holds at most MAX_COUNT pictures).
+const NUMBERS = [{ n: 1, w: "one" }, { n: 2, w: "two" }, { n: 3, w: "three" }, { n: 4, w: "four" }, { n: 5, w: "five" }];
+const MAX_COUNT = 5;
+// Two ways to sort (one attribute at a time): by colour, or by what a thing is. A bin shows a colour swatch (sw)
+// and its name, or a picture (e) and its name; its clip b-<k> says the name.
+const BINS = {
+  color: [
+    { k: "red", name: "Red", sw: "#e63946" },
+    { k: "yellow", name: "Yellow", sw: "#ffc93c" },
+    { k: "green", name: "Green", sw: "#43aa8b" },
+  ],
+  kind: [
+    { k: "animal", name: "Animals", e: "🐾" },
+    { k: "food", name: "Food", e: "🍽️" },
+    { k: "go", name: "Things that go", e: "💨" },
+  ],
+};
+// Things to sort and graph: key (clips i-<k>-one / i-<k>-many), singular, plural, emoji, and the bin it goes in
+// for each way to sort (null = not used for that sort). Pick emoji whose colour is the same on every device.
+const ITEMS = [
+  { k: "apple", one: "apple", many: "apples", e: "🍎", color: "red", kind: "food" },
+  { k: "strawberry", one: "strawberry", many: "strawberries", e: "🍓", color: "red", kind: "food" },
+  { k: "tomato", one: "tomato", many: "tomatoes", e: "🍅", color: "red", kind: "food" },
+  { k: "ladybug", one: "ladybug", many: "ladybugs", e: "🐞", color: "red", kind: "animal" },
+  { k: "car", one: "car", many: "cars", e: "🚗", color: "red", kind: "go" },
+  { k: "banana", one: "banana", many: "bananas", e: "🍌", color: "yellow", kind: "food" },
+  { k: "lemon", one: "lemon", many: "lemons", e: "🍋", color: "yellow", kind: "food" },
+  { k: "chick", one: "chick", many: "chicks", e: "🐥", color: "yellow", kind: "animal" },
+  { k: "star", one: "star", many: "stars", e: "⭐", color: "yellow", kind: null },
+  { k: "sunflower", one: "sunflower", many: "sunflowers", e: "🌻", color: "yellow", kind: null },
+  { k: "frog", one: "frog", many: "frogs", e: "🐸", color: "green", kind: "animal" },
+  { k: "turtle", one: "turtle", many: "turtles", e: "🐢", color: "green", kind: "animal" },
+  { k: "broccoli", one: "broccoli", many: "broccoli", e: "🥦", color: "green", kind: "food" },
+  { k: "cucumber", one: "cucumber", many: "cucumbers", e: "🥒", color: "green", kind: "food" },
+  { k: "clover", one: "clover", many: "clovers", e: "🍀", color: "green", kind: null },
+  { k: "dog", one: "dog", many: "dogs", e: "🐶", color: null, kind: "animal" },
+  { k: "cat", one: "cat", many: "cats", e: "🐱", color: null, kind: "animal" },
+  { k: "fish", one: "fish", many: "fish", e: "🐟", color: null, kind: "animal" },
+  { k: "bus", one: "bus", many: "buses", e: "🚌", color: null, kind: "go" },
+  { k: "bike", one: "bike", many: "bikes", e: "🚲", color: null, kind: "go" },
+  { k: "plane", one: "plane", many: "planes", e: "✈️", color: null, kind: "go" },
+  { k: "train", one: "train", many: "trains", e: "🚂", color: null, kind: "go" },
+  { k: "boat", one: "boat", many: "boats", e: "⛵", color: null, kind: "go" },
+];
+const PRAISE = ["Amazing!", "You did it!", "Super sorting!", "Wow, you're a star!", "Hooray!"];
+// Spoken text for the device voices (the clip files use the same words)
+const PHRASES = {
+  "sort-color": "Sort by colour!", "sort-kind": "Sort by what it is!", "make-graph": "Make a picture graph!",
+  "where-go": "Where does it go?", "try-again": "Try again!", "sorted": "All sorted!", "graph-done": "Your graph is done!",
+  "which-more": "Which has more?", "which-fewer": "Which has fewer?",
+  "which-most": "Which has the most?", "which-fewest": "Which has the fewest?",
+  "here-it-is": "Here it is!", "all-right": "You got them all! Here is your shield!",
+  "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!",
+};
+const DEVICE_PHRASES = {};
+// The girl/boy clips (audio/, audio-m/) are made with Kokoro (tools/voices) from clipText(), so they say
+// the same words as the device voice. false = the built-in voices use the device voice instead
+// (tests/sorting-bears/content.spec.js fails if this is out of date either way).
+let CLIPS_RECORDED = true;
+const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff8fab"];
+const SORT_ITEMS = 6;     // things to sort in one question
+const GRAPH_MAX = 4;      // most pictures of one kind when the child builds the graph
+const TYPES = ["sort", "graph", "more"];
+
+/* ---------- state ---------- */
+const $ = id => document.getElementById(id);
+let mode = "all", roundSize = 5;
+let deck = [];       // questions in this round
+let states = [];     // per question: { solved, lost, tries, wrong: [column indexes], placed: things sorted or graphed }
+let index = 0;       // deck.length means the finish screen
+let hintTimer = null;
+let seq = 0;         // changes whenever audio is stopped, so old callbacks do nothing
+// One audio element for every clip: iOS only keeps letting a page play through an element a touch started.
+const player = new Audio();
+let blocked = null;  // what the browser refused to play before the child touched the page
+
+/* ---------- helpers ---------- */
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function randInt(lo, hi) { return lo + Math.floor(Math.random() * (hi - lo + 1)); }
+function solvedCount() { return states.filter(s => s.solved).length; }
+
+/* ---------- play log: finished rounds, on this device only (shown in the hub's grown-ups corner) ---------- */
+const PLAYS_KEY = "ll.plays";
+let logged = false; // this round's finish is already in the log
+function dayKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function recordRound(app, stars) {
+  try {
+    let log = null;
+    try { log = JSON.parse(localStorage.getItem(PLAYS_KEY)); } catch (e) {}
+    if (!log || log.v !== 1 || typeof log.days !== "object" || !log.days) log = { v: 1, days: {} };
+    const cut = new Date(); cut.setDate(cut.getDate() - 30);
+    const oldest = dayKey(cut);
+    Object.keys(log.days).forEach(k => { if (k < oldest) delete log.days[k]; });
+    const today = dayKey(new Date());
+    const day = log.days[today] = log.days[today] || {};
+    const entry = day[app] = day[app] || { rounds: 0, stars: 0 };
+    entry.rounds += 1; entry.stars += stars;
+    localStorage.setItem(PLAYS_KEY, JSON.stringify(log));
+  } catch (e) {} // storage blocked or full: play goes on
+}
+function noun(item, n) { return n === 1 ? item.one : item.many; }
+function itemClip(item, n = 1) { return `i-${item.k}-${n === 1 ? "one" : "many"}`; }
+function binOf(by, k) { return BINS[by].find(b => b.k === k); }
+
+// Sort: SORT_ITEMS things for 2 or 3 bins, at least one in every bin.
+// Graph: 2 or 3 kinds of thing, 1..GRAPH_MAX of each, in a mixed pile (pile = column indexes, in order).
+// More: a finished graph with different counts in each column, and "more" or "fewer".
+function makeQuestion(type) {
+  if (type === "sort") {
+    const by = pick(Object.keys(BINS));
+    const chosen = shuffle(BINS[by].map(b => b.k)).slice(0, randInt(2, 3));
+    const bins = BINS[by].map(b => b.k).filter(k => chosen.includes(k));
+    const pool = shuffle(ITEMS.filter(t => bins.includes(t[by])));
+    const first = bins.map(b => pool.find(t => t[by] === b));
+    const items = shuffle(first.concat(pool.filter(t => !first.includes(t)).slice(0, SORT_ITEMS - first.length)));
+    return { type, by, bins, items };
+  }
+  const cols = shuffle(ITEMS.slice()).slice(0, randInt(2, 3));
+  if (type === "graph") {
+    const counts = cols.map(() => randInt(1, GRAPH_MAX));
+    const pile = shuffle(counts.flatMap((n, c) => Array(n).fill(c)));
+    return { type, cols, counts, pile };
+  }
+  const counts = shuffle(NUMBERS.map(x => x.n)).slice(0, cols.length);
+  return { type: "more", ask: Math.random() < 0.5 ? "more" : "fewer", cols, counts };
+}
+function answerOf(q) {
+  const want = q.ask === "more" ? Math.max(...q.counts) : Math.min(...q.counts);
+  return q.counts.indexOf(want);
+}
+function freshState() { return { solved: false, lost: false, tries: 0, wrong: [], placed: 0 }; }
+function total(q) { return q.type === "sort" ? q.items.length : q.pile.length; }
+// The thing to sort or graph now (null when they're all done).
+function currentItem(q, st) {
+  if (st.placed >= total(q)) return null;
+  return q.type === "sort" ? q.items[st.placed] : q.cols[q.pile[st.placed]];
+}
+// How many pictures each column shows now.
+function shown(q, st) {
+  if (q.type === "more") return q.counts.slice();
+  return q.cols.map((_, c) => q.pile.slice(0, st.solved ? q.pile.length : st.placed).filter(x => x === c).length);
+}
+
+/* ---------- audio ---------- */
+function stopAudio() {
+  seq++;
+  blocked = null;
+  try { player.pause(); } catch (e) {}
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
+}
+function clipText(name) {
+  let m = name.match(/^n-(\d+)$/);
+  if (m) { const x = NUMBERS.find(o => o.n === Number(m[1])); return x ? x.w : ""; }
+  m = name.match(/^i-([a-z]+)-(one|many)$/);
+  if (m) { const t = ITEMS.find(x => x.k === m[1]); return t ? t[m[2]] : ""; }
+  m = name.match(/^b-([a-z]+)$/);
+  if (m) { const b = Object.values(BINS).flat().find(x => x.k === m[1]); return b ? b.name.toLowerCase() : ""; }
+  if (name.startsWith("p-")) return PRAISE[Number(name.slice(2))] || "";
+  return PHRASES[name] || DEVICE_PHRASES[name] || "";
+}
+function speakDevice(text, voiceName, done, pitch = 1.2) {
+  let fired = false;
+  const fin = () => { if (!fired) { fired = true; setTimeout(done, 300); } };
+  try {
+    if (!("speechSynthesis" in window) || !text) return fin();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = voiceName && speechSynthesis.getVoices().find(x => x.name === voiceName);
+    if (v) u.voice = v;
+    u.rate = 0.85; u.pitch = pitch;
+    u.onend = fin; u.onerror = fin;
+    window.__utter = u;
+    speechSynthesis.resume();
+    speechSynthesis.speak(u);
+    setTimeout(fin, 4000);
+  } catch (e) { fin(); }
+}
+// Play one clip with the chosen voice, then call done exactly once.
+// Built-in voices without recorded clips (or a clip that fails to play) use the device voice.
+// If the browser refuses to play before the first touch, call refused instead (no device voice: it would be refused too).
+function playOne(name, done, refused) {
+  let fired = false;
+  const d = () => { if (!fired) { fired = true; done(); } };
+  if (name === null) { setTimeout(d, 450); return; }
+  const voice = $("voice").value;
+  if (voice.startsWith("dev:")) { speakDevice(clipText(name), voice.slice(4), d); return; }
+  const pitch = voice === "boy" ? 0.95 : 1.25;
+  if (!CLIPS_RECORDED) { speakDevice(clipText(name), null, d, pitch); return; }
+  const token = seq;
+  let fell = false;
+  const fallback = () => {
+    if (fell || fired) return;
+    fell = true;
+    if (token === seq) speakDevice(clipText(name), null, d, pitch); else d();
+  };
+  player.onended = d;
+  player.onerror = fallback;
+  player.src = (voice === "boy" ? "audio-m/" : "audio/") + name + ".wav";
+  const p = player.play();
+  if (p && typeof p.catch === "function") p.catch(e => {
+    if (e && e.name === "NotAllowedError" && refused && !fired && token === seq) { fired = true; refused(); }
+    else fallback();
+  });
+}
+// Play clips in order. onStep(i) runs as clip i starts (used to light up each column as it is counted).
+function playSequence(names, onStep) {
+  stopAudio();
+  const token = seq;
+  let i = 0;
+  const next = () => {
+    if (token !== seq) return;
+    if (i >= names.length) return;
+    const k = i++;
+    if (onStep) onStep(k);
+    playOne(names[k], next, () => { blocked = { names: names.slice(k), onStep, from: k }; });
+  };
+  next();
+}
+// The first touch or key press anywhere: play what the browser refused before it.
+function playBlocked() {
+  if (!blocked) return;
+  const { names, onStep, from } = blocked;
+  playSequence(names, onStep && (k => onStep(k + from)));
+}
+["click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, playBlocked, true));
+
+function askKey(q) { return `which-${q.ask === "more" ? (q.cols.length > 2 ? "most" : "more") : (q.cols.length > 2 ? "fewest" : "fewer")}`; }
+// "2 apples, 4 fish": every column's count, for the finished graph and for Help me.
+function graphClips(q, counts) { return q.cols.flatMap((t, c) => [`n-${counts[c]}`, itemClip(t, counts[c])]); }
+function answerClips(q) { const a = answerOf(q); return [`n-${q.counts[a]}`, itemClip(q.cols[a], q.counts[a])]; }
+// Spoken prompt before the child answers: "Sort by colour! apple. Where does it go?" / "Which has more?"
+function promptClips(q, st) {
+  if (q.type === "more") return [askKey(q)];
+  const t = currentItem(q, st);
+  return [q.type === "sort" ? `sort-${q.by}` : "make-graph", itemClip(t), "where-go"];
+}
+function promptText(q, st) {
+  if (q.type === "more") return PHRASES[askKey(q)];
+  if (q.type === "sort") return st.solved ? PHRASES.sorted : PHRASES[`sort-${q.by}`];
+  return st.solved ? PHRASES["graph-done"] : PHRASES["make-graph"];
+}
+function countText(q) { const a = answerOf(q); return `${q.counts[a]} ${noun(q.cols[a], q.counts[a])}`; }
+
+/* ---------- game flow ---------- */
+/* ---------- round rules (the same block is in every Little Wonderhands game; golden rules R1-R15) ---------- */
+// Pick-one questions: a burst of taps counts once; 1st wrong tap = "Try again!", 2nd wrong tap locks the
+// question as missed and shows + says the right answer. Right on either tap counts. The victory shield
+// shows only when every question is right; otherwise "Good job! Let's practise again" replays the missed ones.
+const SHIELD = '<svg class="shield" viewBox="0 -6 120 128" role="img" aria-label="Victory shield"><path d="M60 14L102 28V62C102 90 84 108 60 118C36 108 18 90 18 62V28Z" fill="#e05252" stroke="#1d3557" stroke-width="5" stroke-linejoin="round"/><path d="M60 24L92 35V62C92 84 78 98 60 106C42 98 28 84 28 62V35Z" fill="#fff8e6" stroke="#1d3557" stroke-width="3" stroke-linejoin="round" opacity="0.95"/><rect x="37" y="66" width="13" height="22" rx="2" fill="#ff8a9e" stroke="#1d3557" stroke-width="3"/><rect x="54" y="54" width="13" height="34" rx="2" fill="#3fb8e6" stroke="#1d3557" stroke-width="3"/><rect x="71" y="42" width="13" height="46" rx="2" fill="#ffc93c" stroke="#1d3557" stroke-width="3"/><path d="M32 88H89" stroke="#1d3557" stroke-width="3" stroke-linecap="round"/><polygon points="60.0,-7.0 64.1,2.3 74.3,3.4 66.7,10.2 68.8,20.1 60.0,15.0 51.2,20.1 53.3,10.2 45.7,3.4 55.9,2.3" fill="#ffd23f" stroke="#1d3557" stroke-width="4" stroke-linejoin="round"/></svg>';
+const RETRIES = 1;                         // wrong taps allowed before the question locks
+const TAP_GAP = 350;                       // ms: a double tap or a mash inside this counts once
+let tapLock = 0, tapOn = null;
+function tapBusy() {                       // true for a second tap on the same question within TAP_GAP
+  const t = Date.now(), st = states[index];
+  if (tapOn === st && t < tapLock) return true;
+  tapOn = st;
+  tapLock = t + TAP_GAP;
+  return false;
+}
+function isLocked(st) { return !!(st.solved || st.lost); }
+function rightCount() { return states.filter(s => s.solved).length; }
+function allRight() { return deck.length > 0 && rightCount() === deck.length; }
+function anyAnswered() { return states.some(s => s.solved || s.lost || s.tries); }
+function finishClips() { return [allRight() ? "all-right" : anyAnswered() ? "practise-again" : "lets-practise"]; }
+function finishText() {
+  const n = rightCount(), stars = n ? " " + "⭐".repeat(n) : "";
+  if (!anyAnswered()) return "Let's practise!";
+  return allRight() ? `You got ${n} of ${n}! Here is your shield!${stars}` : `Good job! You got ${n} of ${deck.length}. Let's practise again!${stars}`;
+}
+function finishHTML() {
+  return allRight()
+    ? `<div class="win">${SHIELD}</div>`
+    : '<button id="practise" class="practise" type="button">🔁 Practise again</button>';
+}
+function practiseAgain() {                 // a short round of just the missed and skipped ones
+  logged = false;
+  stopAudio();
+  deck = deck.filter((_, i) => !states[i].solved);
+  states = deck.map(freshState);
+  index = 0;
+  renderQuestion();
+  sayPrompt();
+}
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#practise")) practiseAgain(); });
+
+function newGame() {
+  logged = false;
+  stopAudio();
+  const types = mode === "all" ? shuffle(Array.from({ length: roundSize }, (_, i) => TYPES[i % TYPES.length])) : Array(roundSize).fill(mode);
+  deck = types.map(makeQuestion);
+  states = deck.map(freshState);
+  index = 0;
+  renderQuestion();
+  sayPrompt();
+}
+function sayPrompt() {
+  if (index >= deck.length) return;
+  const q = deck[index], st = states[index];
+  if (q.type === "more") playSequence(isLocked(st) ? answerClips(q) : promptClips(q, st));
+  else if (st.solved) playSequence(q.type === "sort" ? ["sorted"] : ["graph-done", ...graphClips(q, q.counts)]);
+  else playSequence(promptClips(q, st));
+}
+function renderDots() {
+  const box = $("progress");
+  box.innerHTML = "";
+  deck.forEach((_, i) => {
+    const d = document.createElement("span");
+    d.className = "dot" + (states[i] && states[i].solved ? " on" : "") + (states[i] && states[i].lost ? " lost" : "") + (i === index ? " cur" : "");
+    box.appendChild(d);
+  });
+  box.setAttribute("aria-label", `Question ${Math.min(index + 1, deck.length)} of ${deck.length}`);
+}
+// The bear holds the thing to sort now; the ones still waiting sit beside it.
+function renderStage(q, st) {
+  const stage = $("stage");
+  stage.innerHTML = "";
+  stage.removeAttribute("aria-label");
+  const t = q.type === "more" ? null : currentItem(q, st);
+  if (!t) return;
+  stage.innerHTML = `<span class="bear" aria-hidden="true">🐻</span><div id="item" role="img" aria-label="${t.one}">${t.e}</div>`;
+  const rest = (q.type === "sort" ? q.items : q.pile.map(c => q.cols[c])).slice(st.placed + 1);
+  if (rest.length) stage.insertAdjacentHTML("beforeend", `<div id="tray" aria-hidden="true">${rest.map(x => `<span class="left">${x.e}</span>`).join("")}</div>`);
+  stage.setAttribute("aria-label", rest.length ? `${rest.length} more after this one` : "The last one");
+}
+function binButton(q, st, k, i) {
+  const b = binOf(q.by, k);
+  const inside = q.items.slice(0, st.placed).filter(t => t[q.by] === k);
+  const el = document.createElement("button");
+  el.className = "bin" + (st.solved ? " full" : "");
+  el.dataset.k = k;
+  el.dataset.i = i;
+  if (b.sw) el.style.setProperty("--sw", b.sw);
+  const n = inside.length;
+  el.setAttribute("aria-label", `${b.name} bin, ${n ? `${n} ${n === 1 ? "thing" : "things"}` : "empty"}`);
+  const pic = b.sw ? '<span class="sw"></span>' : `<span class="pic">${b.e}</span>`;
+  el.innerHTML = `<span class="lab" aria-hidden="true">${pic}${b.name}</span><span class="ins" aria-hidden="true">${inside.map(t => `<span class="in">${t.e}</span>`).join("")}</span>`;
+  return el;
+}
+function colButton(q, st, c, counts) {
+  const t = q.cols[c], n = counts[c];
+  const el = document.createElement("button");
+  const quiz = q.type === "more";
+  const isAnswer = quiz && c === answerOf(q);
+  el.className = "col" + (isAnswer ? (st.solved ? " done" : st.lost ? " answer" : "") : (quiz && !isLocked(st) && st.wrong.includes(c) ? " tried" : ""));
+  el.dataset.i = c;
+  el.setAttribute("aria-label", `${t.many} column, ${n}` + (isAnswer && st.lost ? ", the answer" : ""));
+  const cells = Array.from({ length: MAX_COUNT }, (_, r) => `<span class="cell${r < n ? " on" : ""}">${r < n ? t.e : ""}</span>`).join("");
+  const showCount = quiz ? isLocked(st) : st.solved;
+  el.innerHTML = `<span class="cells" aria-hidden="true">${cells}</span><span class="lab" aria-hidden="true">${t.e}${showCount ? `<span class="count">${n}</span>` : ""}</span>`;
+  return el;
+}
+function renderChoices(q, st) {
+  const box = $("choices");
+  box.innerHTML = "";
+  if (q.type === "sort") {
+    box.className = "";
+    box.setAttribute("aria-label", "Bins");
+    q.bins.forEach((k, i) => box.appendChild(binButton(q, st, k, i)));
+    return;
+  }
+  box.className = "graph";
+  box.setAttribute("aria-label", "Picture graph");
+  const counts = shown(q, st);
+  q.cols.forEach((_, c) => box.appendChild(colButton(q, st, c, counts)));
+}
+function renderQuestion() {
+  if (index >= deck.length) { renderFinish(); return; }
+  const q = deck[index];
+  const st = states[index];
+
+  renderDots();
+  $("stars").textContent = "⭐ " + solvedCount();
+  $("prompt").textContent = promptText(q, st);
+  renderStage(q, st);
+  renderChoices(q, st);
+
+  const t = q.type === "more" ? null : currentItem(q, st);
+  if (q.type === "more") $("msg").textContent = st.solved ? `Yes! ${countText(q)}!` : st.lost ? `Here it is! ${countText(q)}!` : "Count the pictures!";
+  else if (st.solved) $("msg").textContent = q.type === "sort" ? "Every one is in its bin!" : "Count the pictures!";
+  else $("msg").textContent = `Where does the ${t.one} go?`;
+  setNav();
+  resetHint();
+}
+function renderFinish() {
+  const n = solvedCount();
+  if (!logged && anyAnswered()) { logged = true; recordRound("sorting-bears", n); }
+  $("progress").innerHTML = "";
+  $("progress").setAttribute("aria-label", "All done");
+  $("stars").textContent = "⭐ " + n;
+  $("prompt").textContent = "All done!";
+  const stage = $("stage");
+  stage.removeAttribute("aria-label");
+  stage.innerHTML = finishHTML();
+  $("choices").innerHTML = "";
+  $("choices").className = "";
+  $("msg").textContent = finishText();
+  clearTimeout(hintTimer);
+  setNav();
+}
+function setNav() {
+  const finished = index >= deck.length;
+  $("back").disabled = index === 0;
+  $("next").textContent = finished ? "🔁" : (index === deck.length - 1 ? "🏁" : "▶");
+  $("next").setAttribute("aria-label", finished ? "Play again" : (index === deck.length - 1 ? "Finish" : "Next question"));
+  $("sayBtn").disabled = finished;
+  $("hintBtn").disabled = finished;
+}
+function goNext() {
+  if (index >= deck.length) { newGame(); return; }
+  index++;
+  renderQuestion();
+  if (index < deck.length) sayPrompt();
+  else playSequence(finishClips());
+}
+function goBack() {
+  if (index === 0) return;
+  index = Math.min(index, deck.length) - 1;
+  renderQuestion();
+  sayPrompt();
+}
+function restart(el, cls) {
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+/* ---------- sort and graph (free activities: try until done, golden rules R7, R8) ---------- */
+// The child taps the bin (sort) or the column (graph) where the thing goes. The right one takes it;
+// another one wobbles and says "Try again!" (nothing locks). A burst of taps counts once.
+function place(i, btn) {
+  if (index >= deck.length) return;
+  const q = deck[index], st = states[index];
+  if (q.type === "more" || st.solved || tapBusy()) return;
+  const t = currentItem(q, st);
+  const right = q.type === "sort" ? t[q.by] === q.bins[i] : q.pile[st.placed] === i;
+  if (!right) {
+    restart(btn, "wobble");
+    $("msg").textContent = `Try again! Where does the ${t.one} go?`;
+    playSequence(["try-again", itemClip(t), "where-go"]);
+    resetHint();
+    return;
+  }
+  st.placed++;
+  if (st.placed >= total(q)) { celebrate(); return; }
+  renderQuestion();
+  const again = $("choices").children[i];
+  if (again) again.focus();
+  restart($("item"), "hop");
+  if (q.type === "sort") playSequence([`b-${q.bins[i]}`, itemClip(currentItem(q, st))]);
+  else {
+    const n = shown(q, st)[i];
+    restart(again && again.querySelectorAll(".cell")[n - 1], "new");
+    playSequence([`n-${n}`]);
+  }
+}
+
+/* ---------- Which has more? (a quiz question: one retry, then lock) ---------- */
+function chooseCol(i, btn) {
+  if (index >= deck.length) return;
+  const q = deck[index], st = states[index];
+  if (q.type !== "more" || isLocked(st)) return;
+  if (st.wrong.includes(i) || tapBusy()) return;
+  if (i !== answerOf(q)) {
+    st.tries++;
+    st.wrong.push(i);
+    if (st.tries > RETRIES) { lockMissed(); return; }
+    restart(btn, "wobble");
+    if (btn) btn.classList.add("tried");
+    beep(220, 0.15, "sine");
+    $("msg").textContent = "Try again!";
+    playSequence(["try-again"]);
+    resetHint();
+    return;
+  }
+  celebrate();
+}
+function choose(i) {
+  if (index >= deck.length) return;
+  const btn = $("choices").children[i];
+  if (!btn) return;
+  audio();
+  if (deck[index].type === "more") chooseCol(i, btn); else place(i, btn);
+}
+
+/* ---------- success ---------- */
+// Second wrong tap: lock the question, show the right column and say it. Never "wrong".
+function lockMissed() {
+  const q = deck[index];
+  states[index].lost = true;
+  clearTimeout(hintTimer);
+  renderQuestion();
+  playSequence(["here-it-is", ...answerClips(q)]);
+}
+function celebrate() {
+  const q = deck[index], st = states[index];
+  st.solved = true;
+  clearTimeout(hintTimer);
+  renderQuestion();
+  restart($("stars"), "pop");
+  const pi = Math.floor(Math.random() * PRAISE.length);
+  let say;
+  if (q.type === "more") {
+    const done = $("choices").querySelector(".done");
+    if (done) done.focus();
+    $("msg").textContent = `${PRAISE[pi]} ${countText(q)}!`;
+    say = answerClips(q);
+  } else if (q.type === "sort") {
+    $("msg").textContent = `${PRAISE[pi]} Every one is in its bin!`;
+    say = ["sorted"];
+  } else {
+    $("msg").textContent = `${PRAISE[pi]} ${q.cols.map((t, c) => `${q.counts[c]} ${noun(t, q.counts[c])}`).join(", ")}!`;
+    say = ["graph-done", ...graphClips(q, q.counts)];
+  }
+  if (q.type !== "more") { const first = $("choices").firstElementChild; if (first) first.focus(); }
+  playSequence([`p-${pi}`, ...say]);
+  fanfare();
+  burst();
+}
+
+/* ---------- help ---------- */
+function resetHint() {
+  clearTimeout(hintTimer);
+  document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
+  if (index < deck.length && !isLocked(states[index])) {
+    hintTimer = setTimeout(autoHint, 10000);
+  }
+}
+function autoHint() {
+  if (index >= deck.length || isLocked(states[index])) return;
+  if ($("setup").classList.contains("open") || document.hidden) { hintTimer = setTimeout(autoHint, 10000); return; }
+  showHint();
+}
+// Light up the right bin or column. Sort says the thing and its bin; graph says the thing;
+// Which has more? counts every column ("2 apples, 4 fish").
+function showHint() {
+  if (index >= deck.length) return;
+  const q = deck[index], st = states[index];
+  if (isLocked(st)) { $("msg").textContent = "You already did this one! 🎉"; return; }
+  document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
+  let target, clips;
+  if (q.type === "more") {
+    target = answerOf(q);
+    clips = graphClips(q, q.counts);
+  } else {
+    const t = currentItem(q, st);
+    target = q.type === "sort" ? q.bins.indexOf(t[q.by]) : q.pile[st.placed];
+    clips = q.type === "sort" ? [itemClip(t), `b-${t[q.by]}`] : [itemClip(t), "where-go"];
+  }
+  const el = $("choices").children[target];
+  if (el) el.classList.add("hint");
+  playSequence(clips);
+}
+
+/* ---------- sound effects and confetti ---------- */
+let ac = null;
+function audio() {
+  try {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+  } catch (e) { ac = null; }
+  return ac;
+}
+function beep(freq, dur = 0.2, type = "triangle", when = 0) {
+  const a = audio();
+  if (!a) return;
+  try {
+    const o = a.createOscillator(), g = a.createGain();
+    const t = a.currentTime + when;
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.25, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  } catch (e) {}
+}
+function fanfare() { [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.3, "triangle", i * 0.13)); }
+
+const cv = $("confetti");
+const cx = cv.getContext ? cv.getContext("2d") : null;
+let parts = [], running = false;
+function sizeCanvas() { cv.width = innerWidth; cv.height = innerHeight; }
+sizeCanvas();
+addEventListener("resize", sizeCanvas);
+function burst() {
+  if (!cx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < 140; i++) {
+    parts.push({
+      x: innerWidth / 2 + (Math.random() - 0.5) * 120, y: innerHeight * 0.35,
+      vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 16 - 4,
+      s: Math.random() * 8 + 6, c: TILE_COLORS[i % TILE_COLORS.length],
+      r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, life: 0
+    });
+  }
+  if (!running) { running = true; requestAnimationFrame(tick); }
+}
+function tick() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts.forEach(p => {
+    p.vy += 0.35; p.vx *= 0.99;
+    p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life++;
+    cx.save();
+    cx.translate(p.x, p.y); cx.rotate(p.r);
+    cx.fillStyle = p.c;
+    cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+    cx.restore();
+  });
+  parts = parts.filter(p => p.y < cv.height + 20 && p.life < 100);
+  if (parts.length) requestAnimationFrame(tick); else running = false;
+}
+
+/* ---------- voices ---------- */
+function fillVoices() {
+  const sel = $("voice");
+  if (!("speechSynthesis" in window)) return;
+  const prev = sel.value;
+  const keep = [...sel.querySelectorAll("option")].filter(o => !o.value.startsWith("dev:"));
+  sel.innerHTML = "";
+  keep.forEach(o => sel.appendChild(o));
+  speechSynthesis.getVoices()
+    .filter(v => /^en/i.test(v.lang))
+    .forEach(v => {
+      const o = document.createElement("option");
+      o.value = "dev:" + v.name;
+      o.textContent = "Device: " + v.name;
+      sel.appendChild(o);
+    });
+  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+
+/* ---------- settings panel ---------- */
+function setSettings(open) {
+  $("setup").classList.toggle("open", open);
+  $("settingsBtn").setAttribute("aria-expanded", String(open));
+}
+
+/* ---------- wiring ---------- */
+$("choices").addEventListener("click", e => {
+  const b = e.target.closest(".bin, .col");
+  if (b) choose([...$("choices").children].indexOf(b));
+});
+// Up/Down move between the bins or columns (Enter/Space taps, as on any button).
+function moveFocus(step) {
+  const items = [...document.querySelectorAll("#choices button, #practise")];
+  if (!items.length) return;
+  const at = items.indexOf(document.activeElement);
+  const to = at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length;
+  items[to].focus();
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { setSettings(false); return; }
+  if (e.target.closest && e.target.closest("#setup")) return; // keys inside settings belong to the controls
+  if (e.altKey || e.ctrlKey || e.metaKey) return; // browser shortcuts (Alt+← is Back)
+  if (e.repeat && (e.key === "ArrowRight" || e.key === "ArrowLeft")) return; // a held key must not race past the finish
+  if (e.key === "ArrowRight") { audio(); goNext(); return; }
+  if (e.key === "ArrowLeft") { audio(); goBack(); return; }
+  if (e.key === "ArrowDown") { e.preventDefault(); moveFocus(1); return; }
+  if (e.key === "ArrowUp") { e.preventDefault(); moveFocus(-1); return; }
+  // 1, 2, 3 pick a bin or a column, left to right.
+  if (/^[1-3]$/.test(e.key)) choose(Number(e.key) - 1);
+});
+// Swipe left for next question, right for previous
+let swipeX = null, swipeY = null;
+document.addEventListener("touchstart", e => {
+  const t = e.changedTouches[0];
+  swipeX = t.clientX; swipeY = t.clientY;
+}, { passive: true });
+document.addEventListener("touchend", e => {
+  if (swipeX === null) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - swipeX, dy = t.clientY - swipeY;
+  swipeX = null;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    audio();
+    if (dx < 0) goNext(); else goBack();
+  }
+}, { passive: true });
+$("sayBtn").addEventListener("click", () => { audio(); sayPrompt(); });
+$("hintBtn").addEventListener("click", () => { audio(); showHint(); });
+$("next").addEventListener("click", () => { audio(); goNext(); });
+$("back").addEventListener("click", () => { audio(); goBack(); });
+/* ---------- settings gate (the same in every game) ---------- */
+// Changing a setting starts a new game, so a child can't open settings by accident: hold ⚙ for SETTINGS_HOLD ms
+// (or hold Enter/Space on it). A quick tap only nudges it. Once open, one tap closes them.
+const SETTINGS_HOLD = 2000;
+const gate = { timer: null, opened: false, key: false };
+const setupOpen = () => $("setup").classList.contains("open");
+function gateStart() {
+  if (gate.timer || setupOpen()) return;
+  gate.opened = false;
+  $("settingsBtn").classList.add("holding");
+  gate.timer = setTimeout(() => { gateStop(); gate.opened = true; setSettings(true); }, SETTINGS_HOLD);
+}
+function gateStop() { clearTimeout(gate.timer); gate.timer = null; $("settingsBtn").classList.remove("holding"); }
+function gateNudge() { const b = $("settingsBtn"); b.classList.remove("nudge"); void b.offsetWidth; b.classList.add("nudge"); }
+$("settingsBtn").addEventListener("pointerdown", () => { if (setupOpen()) gate.opened = false; else gateStart(); });
+["pointerup", "pointerleave", "pointercancel"].forEach(ev => $("settingsBtn").addEventListener(ev, gateStop));
+$("settingsBtn").addEventListener("contextmenu", e => e.preventDefault());
+$("settingsBtn").addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  if (gate.key || !setupOpen()) e.preventDefault();
+  if (!setupOpen() && !e.repeat) { gate.key = true; gateStart(); }
+});
+$("settingsBtn").addEventListener("keyup", e => {
+  if ((e.key === "Enter" || e.key === " ") && gate.key) { e.preventDefault(); gate.key = false; gate.opened = false; gateStop(); }
+});
+$("settingsBtn").addEventListener("blur", () => { gate.key = false; gateStop(); });
+$("settingsBtn").addEventListener("click", () => {
+  if (gate.opened) { gate.opened = false; return; }
+  if (setupOpen()) setSettings(false); else gateNudge();
+});
+/* ---------- end settings gate ---------- */
+document.addEventListener("click", e => {
+  if (!$("setup").classList.contains("open")) return;
+  if ($("setup").contains(e.target) || $("settingsBtn").contains(e.target)) return;
+  setSettings(false);
+});
+document.querySelectorAll(".chip[data-group]").forEach(b => {
+  b.addEventListener("click", () => {
+    const g = b.dataset.group;
+    document.querySelectorAll(`.chip[data-group="${g}"]`).forEach(c => {
+      c.setAttribute("aria-pressed", c === b ? "true" : "false");
+    });
+    if (g === "mode") mode = b.dataset.val;
+    if (g === "round") roundSize = Number(b.dataset.val);
+    audio();
+    newGame();
+  });
+});
+$("voice").addEventListener("change", () => { audio(); sayPrompt(); });
+
+// Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
+addEventListener("pagehide", stopAudio);
+fillVoices();
+[300, 1000, 2500].forEach(t => setTimeout(fillVoices, t));
+if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = fillVoices;
+newGame();
+</script>
+</body>
+</html>
