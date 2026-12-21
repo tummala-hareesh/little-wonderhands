@@ -74,15 +74,19 @@ There are 52 words from 2 to 6 letters (ox, cat, fish, apple, rabbit…). Settin
 (pick several), and 3, 5 or 10 words per round. On a computer, children can also type the letters.
 
 ### 🐞 Number Pals (ages 3–6)
-Counting with a voice that counts along. Two kinds of question, mixed in each round:
+Counting with a voice that counts along. Four kinds of question, mixed in each round (or pick one):
 - **"How many bugs?"**: tap each thing to count it (each tap says the next number and shows it), then tap the
   right numeral. A wrong numeral just says "Let's count again!" and counts from one together.
 - **"Show me 4 bugs"**: tap things into the 🧺 basket (counted aloud), tap one in the basket to take it out,
   then press ✅.
+- **One more, one less**: "3 bugs and one more. How many now?" or "5 fish, take one away." Pick the answer.
+- **Share fairly**: split up to 10 things between 2 or 3 friends until each has the same.
 
-Settings: How many?, Show me or both, numbers 1–5 or 1–10, and 3, 5 or 10 questions per round. On a computer,
-the digit keys answer "How many?" (0 is ten). Its girl/boy clips are made with the Kokoro voice generator
-(see below). A "Number words" mode (spell ONE to TEN) is planned.
+Numbers 11–20 show as a bar of ten plus loose ones (Montessori-inspired), and counting goes on from ten.
+Settings: How many?, Show me, One more, one less, Share fairly or Mix; numbers 1–5, 1–10 or 1–20; 3, 5 or 10 questions per round.
+On a computer, the digit keys answer "How many?" up to ten (0 is ten); arrows and Enter answer the rest.
+Ontario Kindergarten (2026) A6.3, A6.8, A6.9, A6.10, A6.11, A6.12. Its girl/boy clips are made with the Kokoro
+voice generator (see below).
 
 ### 🚦 Sign Spotters (ages 3–6)
 Road signs are shapes that mean something. Two kinds of question, mixed in each round:
@@ -291,10 +295,10 @@ apps/
   animal-detectives/     index.html + audio/ + audio-m/
   world-explorer/        index.html + audio/ + audio-m/
   pattern-parade/        index.html + audio/ + audio-m/ (extras/ to come)
-  measure-mates/         index.html + audio/ + audio-m/ (extras/ coming later)
+  measure-mates/         index.html + audio/ + audio-m/ (extras/ to come)
   sorting-bears/         index.html + audio/ + audio-m/ (extras/ to come)
   coin-buddies/          index.html + audio/ + audio-m/ (extras/ to come)
-  bunny-hops/            index.html + audio/ + audio-m/ (extras coming later)
+  bunny-hops/            index.html + audio/ + audio-m/ (extras/ to come)
 hub/                     home-screen name clips (audio/, audio-m/)
 welcome/index.html       welcome page for grown-ups: how to use Little Wonderhands at home
 books/<id>/book.html     a game's print-on-demand book interior (not published on the site)
