@@ -11,7 +11,7 @@ at home, not the whole of it:
 Every game talks, so a child who can't read yet can still play on their own. Big pictures, big buttons, short
 happy words, and nothing to sign up for.
 
-**Play it:** https://tummala-hareesh.github.io/little-learners/
+**Play it:** https://tummala-hareesh.github.io/little-wonderhands/
 
 <p align="center">
   <img src="docs/images/hub.png" alt="The Little Wonderhands home screen with two big picture tiles" width="260">
@@ -184,7 +184,7 @@ These apps are made for small children, so:
 
 ## Using it
 
-**Online:** open https://tummala-hareesh.github.io/little-learners/ on a phone, tablet or computer.
+**Online:** open https://tummala-hareesh.github.io/little-wonderhands/ on a phone, tablet or computer.
 
 **Offline:** download the repository (Code → Download ZIP), unzip it, and open `index.html` in a browser.
 
@@ -204,7 +204,7 @@ free one-page prints (Letter or A4, black and white), previews of the game's pap
   `audio-m/<name>.wav` (boy), and the tests fail if either is missing.
 - **Device voices as a fallback.** If a clip is missing or a device voice is chosen, the text is spoken with the
   browser's speech engine.
-- **Relative links only**, so the same files work from disk, from a local server, and under `/little-learners/` on
+- **Relative links only**, so the same files work from disk, from a local server, and under `/little-wonderhands/` on
   GitHub Pages.
 
 ```
