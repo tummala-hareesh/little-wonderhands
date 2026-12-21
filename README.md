@@ -194,6 +194,19 @@ round:
 Ontario Kindergarten (2026) Data Literacy: sorting by one attribute (A8.1), recording data in a picture graph
 (A8.2) and reading one (A8.3). Settings: Sort, Make a graph, Which has more? or all three, and 3, 5 or 10 questions
 per round. On a computer, 1–3 pick a bin or column. Its grown-ups page, prints and book come later.
+### 🪙 Coin Buddies (ages 4–6)
+Canadian money, from the nickel to the toonie. Three games, mixed in each round (or one at a time in ⚙ Settings):
+- **Name it**: "Find the dime!" Tap the right coin out of three. A wrong coin says what it is worth ("A nickel is
+  worth five cents. Try again!").
+- **Which is more?**: two coins (Big: three); tap the one worth more. The coins keep their real sizes, so the small
+  dime beats the bigger nickel.
+- **Shop**: "The apple costs three dollars." Tap coins from the tray into the till (the total is said each time), tap
+  one in the till to take it back, then press ✅. Little pays $1–$5 with loonies; Big pays $2–$10 with loonies and
+  toonies, or 10¢–25¢ with nickels, dimes and quarters.
+
+The coins are simple drawings (colour, size and the number on them, a bird on the loonie), not pictures of real
+money. Settings: game, Little or Big, and 3, 5 or 10 questions per round. On a computer, 1–3 pick a coin.
+Ontario Kindergarten (2026) A6.13. Its grown-ups page, prints and book come later.
 
 ### In every game
 - 🔊 **Say it** repeats the question, and 💡 **Help me** highlights the right answer.
@@ -264,6 +277,7 @@ apps/
   pattern-parade/        index.html + audio/ + audio-m/ (extras/ to come)
   measure-mates/         index.html + audio/ + audio-m/ (extras/ coming later)
   sorting-bears/         index.html + audio/ + audio-m/ (extras/ to come)
+  coin-buddies/          index.html + audio/ + audio-m/ (extras/ to come)
 hub/                     home-screen name clips (audio/, audio-m/)
 welcome/index.html       welcome page for grown-ups: how to use Little Wonderhands at home
 books/<id>/book.html     a game's print-on-demand book interior (not published on the site)
