@@ -12,10 +12,26 @@ test.beforeEach(async ({ page }) => {
 
 const allClips = () => sharedAllClips(C);
 
-test("numbers are 1 to 10 in order, each with an UPPERCASE word of 2–6 letters", () => {
-  expect(C.NUMBERS.map((x) => x.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-  expect(C.NUMBERS.map((x) => x.w)).toEqual(["ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN"]);
-  for (const x of C.NUMBERS) expect(x.w).toMatch(/^[A-Z]{2,6}$/);
+test("numbers are 1 to 20 in order, each with its UPPERCASE word", () => {
+  expect(C.NUMBERS.map((x) => x.n)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+  expect(C.NUMBERS.map((x) => x.w)).toEqual(["ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN",
+    "ELEVEN", "TWELVE", "THIRTEEN", "FOURTEEN", "FIFTEEN", "SIXTEEN", "SEVENTEEN", "EIGHTEEN", "NINETEEN", "TWENTY"]);
+  for (const x of C.NUMBERS) expect(x.w).toMatch(/^[A-Z]{3,9}$/);
+});
+
+test("friends to share with have unique keys, a name and a picture emoji", () => {
+  expect(C.FRIENDS.length).toBeGreaterThanOrEqual(3);
+  expect(new Set(C.FRIENDS.map((f) => f.k)).size).toBe(C.FRIENDS.length);
+  for (const f of C.FRIENDS) {
+    expect(f.k).toMatch(/^[a-z]+$/);
+    expect(f.name, f.k).toBeTruthy();
+    expect(f.e, f.k).toBeTruthy();
+  }
+});
+
+test("the new prompts have their words", async ({ page }) => {
+  const texts = await page.evaluate(() => ["n-11", "n-20", "and-one-more", "take-one-away", "how-many-now", "share", "with-2", "with-3", "each", "make-fair"].map(clipText));
+  expect(texts).toEqual(["eleven", "twenty", "and one more!", "take one away!", "How many now?", "Share", "with two friends", "with three friends", "each!", "Let's make it fair! Each friend gets the same."]);
 });
 
 test("things have unique keys, a singular and plural name, and an emoji", () => {
@@ -54,7 +70,7 @@ test("generated questions are always answerable, for every mode and range", asyn
   const problems = await page.evaluate(() => {
     const out = [];
     for (const m of ["how", "show", "both"]) {
-      for (const r of [5, 10]) {
+      for (const r of [5, 10, 20]) {
         mode = m; rangeMax = r;
         const seen = new Set();
         for (let i = 0; i < 400; i++) {
@@ -64,16 +80,70 @@ test("generated questions are always answerable, for every mode and range", asyn
           if (m !== "both" && q.type !== m) out.push(`${tag}: wrong type`);
           if (!(q.n >= 1 && q.n <= r)) out.push(`${tag}: out of range`);
           if (!THINGS.includes(q.thing)) out.push(`${tag}: unknown thing`);
+          // teen numbers show a ten bar plus ones; 10 and under never do
+          if (!!q.bar !== q.n > 10) out.push(`${tag}: bar ${q.bar}`);
           if (q.type === "how") {
             if (q.choices.length !== CHOICES) out.push(`${tag}: ${q.choices.length} choices`);
             if (new Set(q.choices).size !== q.choices.length) out.push(`${tag}: duplicate choices`);
             if (!q.choices.includes(q.n)) out.push(`${tag}: answer missing`);
             if (q.choices.some((c) => c < 1 || c > r)) out.push(`${tag}: choice out of range`);
             if (q.choices.join() !== [...q.choices].sort((a, b) => a - b).join()) out.push(`${tag}: not in order`);
-          } else if (!(q.pool >= q.n && q.pool <= 10)) out.push(`${tag}: pool ${q.pool}`);
+          } else {
+            const ones = q.pool - (q.bar ? 1 : 0), total = ones + (q.bar ? 10 : 0);
+            if (!(total >= q.n && ones <= 10 && ones >= 1)) out.push(`${tag}: pool ${q.pool}`);
+            if (q.n <= 10 && q.pool !== Math.min(10, q.n + 3)) out.push(`${tag}: pool ${q.pool} changed`);
+          }
         }
         if (m === "both" && seen.size !== 2) out.push(`both/${r}: only ${[...seen]}`);
       }
+    }
+    return [...new Set(out)].slice(0, 20);
+  });
+  expect(problems).toEqual([]);
+});
+
+test("One more / take away questions: one more or one fewer, answer and start among the choices", async ({ page }) => {
+  const problems = await page.evaluate(() => {
+    const out = [];
+    for (const r of [5, 10, 20]) {
+      mode = "more"; rangeMax = r;
+      const dirs = new Set();
+      for (let i = 0; i < 400; i++) {
+        const q = makeQuestion();
+        const tag = `more/${r} ${q.from}${q.dir > 0 ? "+" : "-"}1=${q.n}`;
+        dirs.add(q.dir);
+        if (q.type !== "more") out.push(`${tag}: type ${q.type}`);
+        if (q.n !== q.from + q.dir || Math.abs(q.dir) !== 1) out.push(`${tag}: sum`);
+        if (!(q.n >= 1 && q.n <= r && q.from >= 1 && q.from <= r)) out.push(`${tag}: out of range`);
+        if (!!q.bar !== Math.max(q.n, q.from) > 10) out.push(`${tag}: bar ${q.bar}`);
+        if (q.choices.length !== CHOICES || new Set(q.choices).size !== CHOICES) out.push(`${tag}: choices ${q.choices}`);
+        if (!q.choices.includes(q.n) || !q.choices.includes(q.from)) out.push(`${tag}: choices ${q.choices}`);
+        if (q.choices.some((c) => c < 1 || c > r)) out.push(`${tag}: choice out of range`);
+        if (q.choices.join() !== [...q.choices].sort((a, b) => a - b).join()) out.push(`${tag}: not in order`);
+      }
+      if (dirs.size !== 2) out.push(`more/${r}: only ${[...dirs]}`);
+    }
+    return [...new Set(out)].slice(0, 20);
+  });
+  expect(problems).toEqual([]);
+});
+
+test("Share questions split evenly between 2 or 3 friends, never more than 10 things", async ({ page }) => {
+  const problems = await page.evaluate(() => {
+    const out = [];
+    for (const r of [5, 10, 20]) {
+      mode = "share"; rangeMax = r;
+      const friends = new Set();
+      for (let i = 0; i < 400; i++) {
+        const q = makeQuestion();
+        const tag = `share/${r} ${q.n}/${q.friends}`;
+        friends.add(q.friends);
+        if (q.type !== "share") out.push(`${tag}: type`);
+        if (![2, 3].includes(q.friends)) out.push(`${tag}: friends`);
+        if (!(q.each >= 1) || q.n !== q.each * q.friends) out.push(`${tag}: each ${q.each}`);
+        if (q.n > Math.min(r, 10)) out.push(`${tag}: too many`);
+      }
+      if (r >= 10 && friends.size !== 2) out.push(`share/${r}: only ${[...friends]} friends`);
     }
     return [...new Set(out)].slice(0, 20);
   });
