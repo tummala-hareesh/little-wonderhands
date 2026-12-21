@@ -207,6 +207,22 @@ Canadian money, from the nickel to the toonie. Three games, mixed in each round 
 The coins are simple drawings (colour, size and the number on them, a bird on the loonie), not pictures of real
 money. Settings: game, Little or Big, and 3, 5 or 10 questions per round. On a computer, 1–3 pick a coin.
 Ontario Kindergarten (2026) A6.13. Its grown-ups page, prints and book come later.
+### 🐰 Bunny Hops (ages 4–6)
+First coding with arrow cards. Bunny wants the carrot; the child plans the way there step by step. Two games, mixed in
+each round:
+- **Hop there**: tap the arrows (⬅ ⬆ ⬇ ➡) to lay down a path of cards (each one says its word: "up", "right"…), tap a
+  card to take it out, then press **Go!** and watch Bunny follow the cards one hop at a time, saying each step. An edge
+  or a tree is a "Bump!". A run that misses the carrot is the one retry: Bunny stays where it stopped so the child can
+  see why, the cards stay to change, and the next Go tries again. A second miss shows and runs a path that works.
+- **Fix it**: a path of cards with one mixed-up arrow. Press Go to watch where it goes, tap the mixed-up card, then
+  pick the arrow it should be and Bunny runs the fixed path. Tapping a card that is fine, or picking an arrow that
+  still misses, uses the one retry.
+
+**Little hopper**: a 4 × 4 meadow and paths of 2–3 hops. **Big hopper**: a 5 × 5 meadow with trees in the way and
+paths of 3–6 hops. Settings: Hop there, Fix it or both, the level, and 3, 5 or 8 puzzles in a round. On a computer
+the arrow keys lay down (or choose) arrows, Backspace takes the last card away, G or Enter presses Go, 1–9 pick a card
+in Fix it, and Page Up / Page Down move between puzzles. Its grown-ups extras (a tape floor grid, arrow cards to
+print) are coming later.
 
 ### In every game
 - 🔊 **Say it** repeats the question, and 💡 **Help me** highlights the right answer.
@@ -217,7 +233,7 @@ Ontario Kindergarten (2026) A6.13. Its grown-ups page, prints and book come late
 - **The victory shield** (each game has its own) appears only when every question is right. Otherwise the child
   hears "Good job! Let's practise again" and a **Practise again** button replays just the missed ones.
 - Stars count the right answers, and confetti and a fanfare celebrate each one.
-- Swipe left or right, or use ◀ ▶, to move between questions (on a computer the arrow keys do it too).
+- Swipe left or right, or use ◀ ▶, to move between questions (on a computer the arrow keys do it too; in Bunny Hops, Page Up and Page Down).
 - **⚙ Settings are for grown-ups:** press and hold ⚙ for 2 seconds (or hold Enter/Space on it). A quick tap only
   nudges it, so a child can't restart the round by accident. One tap closes the settings.
 
@@ -278,6 +294,7 @@ apps/
   measure-mates/         index.html + audio/ + audio-m/ (extras/ coming later)
   sorting-bears/         index.html + audio/ + audio-m/ (extras/ to come)
   coin-buddies/          index.html + audio/ + audio-m/ (extras/ to come)
+  bunny-hops/            index.html + audio/ + audio-m/ (extras coming later)
 hub/                     home-screen name clips (audio/, audio-m/)
 welcome/index.html       welcome page for grown-ups: how to use Little Wonderhands at home
 books/<id>/book.html     a game's print-on-demand book interior (not published on the site)
