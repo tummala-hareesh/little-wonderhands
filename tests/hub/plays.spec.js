@@ -121,7 +121,10 @@ test("hub: this week shows rounds, days and stars per game; older days are ignor
   });
   await holdOpen(page);
   const rows = page.locator("#plays li");
-  await expect(rows).toHaveCount(8);
+  // one row per game on the hub (a new game joins with 0 rounds), in APPS order
+  const apps = await page.evaluate(() => APPS.map((a) => `${a.e} ${a.name}`));
+  await expect(rows).toHaveCount(apps.length);
+  for (let i = 8; i < apps.length; i++) await expect(rows.nth(i)).toHaveText(`${apps[i]} · 0 rounds`);
   await expect(rows.nth(0)).toHaveText("🔺 Shape Friends · 6 rounds · 3 days · ⭐ 25");
   await expect(rows.nth(1)).toHaveText("🐱 Word Pictures · 0 rounds");
   await expect(rows.nth(2)).toHaveText("🐞 Number Pals · 1 round · 1 day · ⭐ 5");
