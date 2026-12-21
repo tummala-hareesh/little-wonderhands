@@ -148,6 +148,7 @@ test("evening mode: Match device follows the device's dark mode", async ({ page 
 });
 
 test("evening mode: every game's settings offer it, and choosing it keeps the game going", async ({ page }) => {
+  test.slow(); // a 2 s hold on ⚙ per game: 8 games already take 17 s of the 30 s
   await prepare(page);
   for (const g of GAMES) {
     await page.goto(`/apps/${g}/index.html`);
