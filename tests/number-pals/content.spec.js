@@ -69,7 +69,7 @@ test("clips exist in both voices, or CLIPS_RECORDED says they aren't recorded ye
 test("generated questions are always answerable, for every mode and range", async ({ page }) => {
   const problems = await page.evaluate(() => {
     const out = [];
-    for (const m of ["how", "show", "both"]) {
+    for (const m of ["how", "show", "mix"]) {
       for (const r of [5, 10, 20]) {
         mode = m; rangeMax = r;
         const seen = new Set();
@@ -77,7 +77,8 @@ test("generated questions are always answerable, for every mode and range", asyn
           const q = makeQuestion();
           const tag = `${m}/${r} ${q.type} ${q.n}`;
           seen.add(q.type);
-          if (m !== "both" && q.type !== m) out.push(`${tag}: wrong type`);
+          if (m !== "mix" && q.type !== m) out.push(`${tag}: wrong type`);
+          if (q.type === "more" || q.type === "share") continue; // checked in their own tests below
           if (!(q.n >= 1 && q.n <= r)) out.push(`${tag}: out of range`);
           if (!THINGS.includes(q.thing)) out.push(`${tag}: unknown thing`);
           // teen numbers show a ten bar plus ones; 10 and under never do
@@ -94,7 +95,7 @@ test("generated questions are always answerable, for every mode and range", asyn
             if (q.n <= 10 && q.pool !== Math.min(10, q.n + 3)) out.push(`${tag}: pool ${q.pool} changed`);
           }
         }
-        if (m === "both" && seen.size !== 2) out.push(`both/${r}: only ${[...seen]}`);
+        if (m === "mix" && seen.size !== 4) out.push(`mix/${r}: only ${[...seen]}`);
       }
     }
     return [...new Set(out)].slice(0, 20);

@@ -244,6 +244,25 @@ test("Share fairly: tapping a thing in the pile says to tap a friend; ▶ leaves
 
 /* ---------- settings, audio, layout ---------- */
 
+test("Mix is the default and mixes all four kinds of question", async ({ page }) => {
+  await expect(page.locator('.chip[data-group="mode"][data-val="mix"]')).toHaveText("Mix");
+  await expect(page.locator('.chip[data-group="mode"][data-val="mix"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('.chip[data-group="mode"][data-val="both"]')).toHaveCount(0);
+  const types = await page.evaluate(() => { const s = new Set(); for (let i = 0; i < 200; i++) s.add(makeQuestion().type); return [...s].sort(); });
+  expect(types).toEqual(["how", "more", "share", "show"]);
+});
+
+test("Mix: a Share question in a mixed round counts as right when it is fair (R7)", async ({ page }) => {
+  await setDeck(page, [{ type: "how", n: 2, choices: [1, 2, 3] }, { type: "share", friends: 2, each: 1 }]);
+  await choice(page, 2).click();
+  await page.locator("#next").click();
+  await friend(page, 0).click();
+  await friend(page, 1).click();
+  await page.locator("#next").click();
+  await expect(page.locator("#stage .win .shield")).toBeVisible();
+  await expect(page.locator("#msg")).toHaveText(/^You got 2 of 2!/);
+});
+
 test("settings: One more and Share each start a new game of just that kind", async ({ page }) => {
   await toggleSettings(page);
   await page.locator('.chip[data-group="mode"][data-val="more"]').click();
