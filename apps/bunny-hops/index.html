@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bunny Hops</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- design tokens (the same in every page) ---------- */
+:root {
+  --ink: #1d3557; --soft: #53637a; --card: #fffdf8; --cream: #fbf7f0;
+  --accent: #e05252; --accent-dark: #b23b3b; --ok: #06d6a0; --hl: #ffd23f;
+  --pink: #ff8a9e; --blue: #3fb8e6; --yel: #ffc93c;
+}
+/* Evening mode: dimmer, warmer colours for the whole page, pictures and emoji included. */
+html[data-evening] { filter: brightness(0.8) sepia(0.08) saturate(0.9); }
+/* ---------- end design tokens ---------- */
+:root {
+  --bg: #e7f6da; --slot: #eef6e4; --grass: #dcefc9; --grass-2: #cfe8b8; --trail: #fff1b8; --gap: 4px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  display: flex; flex-direction: column; align-items: center;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+header { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; flex: none; }
+h1 { margin: 0; font-size: clamp(1.2rem, 4vw, 1.7rem); font-weight: 700; }
+.head-right { display: flex; gap: 8px; align-items: center; }
+.head-left { display: flex; gap: 10px; align-items: center; flex: 1; min-width: 0; }
+.head-left h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#stars { white-space: nowrap; }
+@media (max-width: 360px) {
+  header { padding: 8px 10px; gap: 6px; }
+  .head-left { gap: 6px; }
+  .home { width: 44px; height: 44px; font-size: 1.3rem; }
+  .head-left h1 { font-size: 1.1rem; }
+}
+.home {
+  width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: var(--card); font-size: 1.5rem; text-decoration: none; box-shadow: 0 4px 0 rgba(29, 53, 87, 0.15);
+}
+.home:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+.home:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 53, 87, 0.15); }
+#stars {
+  background: var(--card); border-radius: 999px; padding: 6px 14px; font-size: 1.05rem; font-weight: 600;
+  box-shadow: 0 4px 0 rgba(29, 53, 87, 0.15);
+}
+#stars.pop { animation: pop 0.5s cubic-bezier(.2, 1.6, .4, 1); }
+.chip {
+  font-family: inherit; font-size: 1.05rem; font-weight: 600; min-width: 48px; min-height: 44px; padding: 6px 12px;
+  border: none; border-radius: 999px; background: var(--slot); color: var(--ink); cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+main {
+  flex: 1; min-height: 0; width: 100%; max-width: 620px;
+  padding: 0 60px 10px;
+  display: flex; flex-direction: column; align-items: center;
+  gap: clamp(4px, 1.2vh, 12px);
+}
+#setup {
+  position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8;
+  width: min(94vw, 480px); display: none; flex-wrap: wrap; gap: 12px 20px; justify-content: center;
+  background: var(--card); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
+}
+#setup.open { display: flex; }
+.opt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.opt > span { font-weight: 600; }
+.voice-select {
+  font-family: inherit; font-size: 1rem; font-weight: 600; padding: 8px 12px; max-width: 240px;
+  border-radius: 999px; border: none; background: var(--slot); color: var(--ink); min-height: 44px;
+}
+#progress { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; min-height: 16px; flex: none; }
+.dot { width: 14px; height: 14px; border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 2px #5b9a3c; }
+.dot.lost { background: #c9d6e6; box-shadow: none; }
+.dot.on { background: var(--ok); box-shadow: none; }
+.dot.cur { outline: 3px solid var(--ink); outline-offset: 2px; }
+#prompt {
+  flex: none; min-height: 44px; display: flex; align-items: center; justify-content: center;
+  background: var(--card); border-radius: 22px; padding: 6px 16px; text-align: center; max-width: 100%;
+  font-size: clamp(1.05rem, min(4.6vw, 3.6vh), 1.8rem); font-weight: 700; line-height: 1.15;
+  box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
+}
+
+/* The play area: the board takes whatever room the controls leave. */
+#play { flex: 1 1 0; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: clamp(4px, 1.2vh, 12px); }
+#play[hidden] { display: none; }
+#boardWrap { flex: 1 1 0; min-height: 0; width: 100%; display: grid; place-items: center; overflow: hidden; }
+#board {
+  --n: 4; --cell: 48px;
+  position: relative; display: grid; gap: var(--gap); padding: 6px;
+  grid-template-columns: repeat(var(--n), var(--cell)); grid-auto-rows: var(--cell);
+  background: var(--card); border-radius: 22px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.15);
+}
+.cell {
+  border-radius: 10px; background: var(--grass); display: grid; place-items: center;
+  font-size: calc(var(--cell) * 0.6); line-height: 1;
+}
+.cell.alt { background: var(--grass-2); }
+.cell.start { box-shadow: inset 0 0 0 3px rgba(29, 53, 87, 0.35); }
+.cell.trail { background: var(--trail); }
+.cell.goal.hint { animation: pulse 0.8s ease-in-out infinite; outline: 5px solid var(--hl); }
+#bunny {
+  position: absolute; left: 0; top: 0; width: var(--cell); height: var(--cell); z-index: 2;
+  display: grid; place-items: center; font-size: calc(var(--cell) * 0.7); line-height: 1;
+  transition: transform 0.3s ease-out; pointer-events: none;
+}
+#bunny.jump { transition: none; }
+#bunny .b { display: block; }
+#bunny.bump .b { animation: bump 0.4s; }
+#bunny.hop .b { animation: hop 0.3s ease-out; }
+
+#controls { flex: none; width: 100%; display: flex; flex-direction: column; align-items: center; gap: clamp(4px, 1vh, 10px); }
+#prog {
+  min-height: 56px; min-width: min(100%, 220px); max-width: 100%; padding: 4px 6px;
+  display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-items: center;
+  background: var(--card); border-radius: 18px; box-shadow: inset 0 0 0 3px #b9d7a3;
+}
+#prog.answer { box-shadow: inset 0 0 0 3px var(--ink); }
+.ghost { width: 44px; height: 44px; border-radius: 12px; border: 3px dashed #9cbf86; opacity: 0.8; }
+.card, .dir {
+  width: 44px; height: 44px; padding: 0; border: none; border-radius: 12px; cursor: pointer;
+  display: grid; place-items: center; color: var(--ink); font-family: inherit;
+  box-shadow: 0 4px 0 rgba(29, 53, 87, 0.2);
+}
+.card svg, .dir svg { width: 64%; height: 64%; pointer-events: none; }
+.dir { width: 52px; height: 52px; border-radius: 16px; }
+.d-up { background: #d9f0fb; } .d-right { background: #d6f3e5; } .d-down { background: #ffe3e8; } .d-left { background: #fff0c7; }
+.card.now { outline: 4px solid var(--ink); outline-offset: 1px; }
+.card.picked { outline: 4px dashed var(--ink); outline-offset: 2px; transform: translateY(-4px); }
+.card.wobble, #prog.wobble { animation: wobble 0.45s; }
+.card.hop { animation: hop 0.35s ease-out; }
+#palette { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: nowrap; }
+.dir:disabled, #goBtn:disabled { opacity: 0.35; cursor: default; box-shadow: none; }
+#goBtn {
+  min-width: 76px; height: 52px; padding: 0 14px; border: none; border-radius: 999px; cursor: pointer;
+  background: var(--ok); color: var(--ink); font: 700 1.3rem Fredoka, "Trebuchet MS", system-ui, sans-serif;
+  box-shadow: 0 5px 0 #048a67; margin-left: 6px;
+}
+#goBtn:active, .dir:active, .card:active { transform: translateY(3px); }
+.hint { animation: pulse 0.8s ease-in-out infinite; outline: 5px solid var(--hl) !important; }
+#msg { min-height: 1.3em; font-size: clamp(0.95rem, 3.4vw, 1.25rem); font-weight: 600; text-align: center; }
+#finish { display: grid; place-items: center; flex: 1 1 0; min-height: 0; }
+#finish[hidden] { display: none; }
+.buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.btn {
+  font-family: inherit; font-size: 1.05rem; font-weight: 600; border: none; border-radius: 999px;
+  padding: 8px 16px; min-height: 44px; background: var(--card); color: var(--ink);
+  box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); cursor: pointer;
+}
+.btn:disabled { opacity: 0.4; cursor: default; }
+.arrow {
+  position: fixed; top: 50%; transform: translateY(-50%); z-index: 5;
+  width: 52px; height: 52px; border-radius: 50%; border: none;
+  display: grid; place-items: center; background: var(--card); color: var(--ink); font-size: 1.5rem;
+  box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); cursor: pointer;
+}
+#back { left: 4px; }
+#next { right: 4px; }
+.arrow.primary { background: var(--accent); color: #fff; box-shadow: 0 5px 0 var(--accent-dark); }
+.arrow:disabled { opacity: 0.3; cursor: default; box-shadow: none; }
+/* Narrow phones: the play area needs the full width, so ◀ ▶ (with 🔊 and 💡 between them) sit in a bottom bar. */
+@media (max-width: 399px) {
+  main { padding: 0 8px 66px; }
+  .arrow { top: auto; bottom: 6px; transform: none; }
+  .buttons { position: fixed; bottom: 6px; left: 50%; transform: translateX(-50%); z-index: 5; flex-wrap: nowrap; }
+  .buttons .btn { min-width: 52px; min-height: 52px; padding: 6px 12px; font-size: 1.4rem; }
+  .buttons .lbl { display: none; }
+  .dir { width: 48px; height: 48px; }
+  #goBtn { height: 48px; min-width: 64px; margin-left: 2px; }
+}
+/* Low, wide screens (a phone on its side): the board on the left, the cards and arrows on the right. */
+@media (max-height: 520px) and (min-aspect-ratio: 4/3) {
+  #play { flex-direction: row; align-items: stretch; }
+  main { padding-bottom: 4px; }
+  #controls { width: 312px; flex: none; justify-content: center; gap: 4px; }
+  #prompt { min-height: 40px; padding: 4px 14px; }
+  .dir { width: 48px; height: 48px; }
+  #goBtn { height: 48px; }
+  #msg { font-size: 1rem; }
+}
+canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+@keyframes pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes hop { 0% { transform: translateY(0); } 45% { transform: translateY(-12px); } 100% { transform: none; } }
+@keyframes bump { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-7px) rotate(-8deg); } 75% { transform: translateX(7px) rotate(8deg); } }
+@keyframes wobble { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px) rotate(-4deg); } 75% { transform: translateX(8px) rotate(4deg); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* round rules: the victory shield, Practise again, a locked answer */
+.win { display: grid; place-items: center; }
+.win .shield { width: clamp(120px, min(36vw, 24vh), 200px); height: auto; animation: shieldIn 0.7s ease-out both; }
+@keyframes shieldIn { from { transform: scale(0.4) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.practise { min-height: 60px; padding: 0 28px; border-radius: 999px; border: 3px solid #1d3557; background: #ffd23f;
+  color: #1d3557; font: 700 clamp(1.1rem, 4.5vw, 1.5rem) Fredoka, "Trebuchet MS", system-ui, sans-serif; cursor: pointer; box-shadow: 0 5px 0 #1d3557; }
+.practise:active { transform: translateY(3px); box-shadow: 0 2px 0 #1d3557; }
+.practise:focus-visible { outline: 4px solid #1d3557; outline-offset: 4px; }
+.answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
+.tried { opacity: 0.4; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- settings gate (the same in every game) ---------- */
+#settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+#settingsBtn.holding { background: #ffd23f; }
+#settingsBtn.holding::after { content: ""; position: absolute; inset: -5px; border-radius: inherit; border: 4px solid #1d3557;
+  pointer-events: none; animation: gate-fill 2s linear forwards; }
+@keyframes gate-fill { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+#settingsBtn.nudge { animation: gate-nudge 0.4s; }
+@keyframes gate-nudge { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #settingsBtn.holding::after { animation: none; }
+  #settingsBtn.nudge { animation: none; outline: 4px dashed #1d3557; }
+}
+/* ---------- end settings gate ---------- */
+</style>
+<script>
+/* ---------- evening mode (the same in every page) ---------- */
+// Grown-ups choose Off, On or Match device (follows the device's dark mode) in the grown-ups corner or a game's
+// settings. Saved on this browser only (ll.evening). Runs in <head> so a page never flashes bright first.
+(() => {
+  const KEY = "ll.evening", dark = matchMedia("(prefers-color-scheme: dark)");
+  const get = () => { try { return localStorage.getItem(KEY) || "off"; } catch (e) { return "off"; } };
+  const apply = () => {
+    const m = get();
+    document.documentElement.toggleAttribute("data-evening", m === "on" || (m === "auto" && dark.matches));
+    document.querySelectorAll("[data-evening-choice]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.eveningChoice === m)));
+  };
+  window.setEvening = m => { try { localStorage.setItem(KEY, m); } catch (e) {} apply(); };
+  apply();
+  if (dark.addEventListener) dark.addEventListener("change", apply);
+  addEventListener("storage", e => { if (e.key === KEY) apply(); });
+  document.addEventListener("DOMContentLoaded", apply);
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-evening-choice]");
+    if (b) setEvening(b.dataset.eveningChoice);
+  });
+})();
+/* ---------- end evening mode ---------- */
+</script>
+</head>
+<body>
+<header>
+  <div class="head-left">
+    <a class="home" href="../../index.html" aria-label="Home">🏠</a>
+    <h1>Bunny Hops</h1>
+  </div>
+  <div class="head-right">
+    <div id="stars" aria-label="Stars">⭐ 0</div>
+    <button class="chip" id="settingsBtn" aria-expanded="false" aria-label="Settings (grown-ups: press and hold)">⚙️</button>
+  </div>
+</header>
+
+<div id="setup" aria-label="Settings">
+  <div class="opt">
+    <span>Game</span>
+    <button class="chip" data-group="mode" data-val="hop" aria-pressed="false">Hop there</button>
+    <button class="chip" data-group="mode" data-val="fix" aria-pressed="false">Fix it</button>
+    <button class="chip" data-group="mode" data-val="both" aria-pressed="true">Both</button>
+  </div>
+  <div class="opt">
+    <span>Level</span>
+    <button class="chip" data-group="level" data-val="little" aria-pressed="true">Little hopper</button>
+    <button class="chip" data-group="level" data-val="big" aria-pressed="false">Big hopper</button>
+  </div>
+  <div class="opt">
+    <span>Puzzles per round</span>
+    <button class="chip" data-group="round" data-val="3" aria-pressed="false">3</button>
+    <button class="chip" data-group="round" data-val="5" aria-pressed="true">5</button>
+    <button class="chip" data-group="round" data-val="8" aria-pressed="false">8</button>
+  </div>
+  <div class="opt">
+    <span>Voice</span>
+    <select id="voice" class="voice-select" aria-label="Voice">
+      <option value="girl">Girl voice (built in)</option>
+      <option value="boy">Boy voice (built in)</option>
+    </select>
+  </div>
+  <div class="opt">
+    <span>Evening colours</span>
+    <button class="chip" data-evening-choice="off" aria-pressed="true">Off</button><button class="chip" data-evening-choice="on" aria-pressed="false">On</button><button class="chip" data-evening-choice="auto" aria-pressed="false">Match device</button>
+  </div>
+</div>
+
+<main>
+  <div id="progress" aria-label="Round progress"></div>
+  <div id="prompt" aria-live="polite"></div>
+  <div id="play">
+    <div id="boardWrap">
+      <div id="board" role="img" aria-label="Board"></div>
+    </div>
+    <div id="controls">
+      <div id="prog" role="group" aria-label="Bunny's path"></div>
+      <div id="palette" role="group" aria-label="Arrows">
+        <button class="dir d-left" data-dir="left" aria-label="left"></button>
+        <button class="dir d-up" data-dir="up" aria-label="up"></button>
+        <button class="dir d-down" data-dir="down" aria-label="down"></button>
+        <button class="dir d-right" data-dir="right" aria-label="right"></button>
+        <button id="goBtn" aria-label="Go">Go!</button>
+      </div>
+      <div id="msg" aria-live="polite"></div>
+      <div class="buttons">
+        <button class="btn" id="sayBtn" aria-label="Say it">🔊<span class="lbl"> Say it</span></button>
+        <button class="btn" id="hintBtn" aria-label="Help me">💡<span class="lbl"> Help me</span></button>
+      </div>
+    </div>
+  </div>
+  <div id="finish" hidden></div>
+</main>
+
+<button class="arrow" id="back" aria-label="Previous puzzle">◀</button>
+<button class="arrow primary" id="next" aria-label="Next puzzle">▶</button>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ---------- content ---------- */
+// Montessori-inspired first coding: build a path of arrow cards, press Go, watch Bunny follow it step by step,
+// then test and fix it. Directions are said aloud every time a card is added or run.
+// The four moves: a step on the board (dx, dy), the word said for it, and how far its arrow picture is turned.
+const DIRS = {
+  up: { dx: 0, dy: -1, say: "up", turn: 0, key: "ArrowUp" },
+  right: { dx: 1, dy: 0, say: "right", turn: 90, key: "ArrowRight" },
+  down: { dx: 0, dy: 1, say: "down", turn: 180, key: "ArrowDown" },
+  left: { dx: -1, dy: 0, say: "left", turn: 270, key: "ArrowLeft" },
+};
+// Levels: board size (cells per side), shortest path length [min, max], trees in the way [min, max],
+// and the most cards the child can lay down.
+const LEVELS = {
+  little: { size: 4, steps: [2, 3], trees: [0, 0], maxCards: 5 },
+  big: { size: 5, steps: [3, 6], trees: [2, 4], maxCards: 8 },
+};
+const PICS = { bunny: "🐰", carrot: "🥕", tree: "🌳" };
+const PRAISE = ["Hooray!", "You did it!", "Super coding!", "Great hopping!", "Wow, you're a star!"];
+// Spoken text for the device voices (the clip files use the same words). Shown text uses the same words.
+const PHRASES = {
+  "hop-there": "Help Bunny hop to the carrot!",
+  "tap-arrows": "Tap the arrows, then press Go!",
+  "fix-it": "One arrow is mixed up. Fix it!",
+  "find-it": "Tap the mixed-up arrow!",
+  "which-way": "Which way should Bunny go?",
+  "go": "Go!",
+  "bump": "Bump!",
+  "try-again": "Try again!",
+  "add-arrows": "Tap the arrows to make a path!",
+  "next": "Next,",
+  "press-go": "Now press Go!",
+  "take-out": "Tap this arrow to take it out.",
+  "here-it-is": "Here it is!",
+  "yum": "Yum! Bunny got the carrot!",
+  "all-right": "You got them all! Here is your shield!",
+  "practise-again": "Good job! Let's practise again.",
+  "lets-practise": "Let's practise!",
+};
+// The girl/boy clips (audio/, audio-m/) are made with Kokoro (tools/voices) from clipText(), so they say
+// the same words as the device voice. false = the built-in voices use the device voice instead
+// (tests/bunny-hops/content.spec.js fails if this is out of date either way).
+let CLIPS_RECORDED = true;
+const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff8fab"];
+const ARROW_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 8.5h-5v10.5h-6V11H4z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+
+/* ---------- state ---------- */
+const $ = id => document.getElementById(id);
+let mode = "both", level = "little", roundSize = 5;
+let deck = [];       // puzzles in this round
+let states = [];     // per puzzle: { solved, lost, tries, prog: [cards], pick, triedCards, triedDirs }
+let index = 0;       // deck.length means the finish screen
+let hintTimer = null;
+let running = false; // Bunny is following the cards: taps wait until the run ends
+let bunnyAt = [0, 0];
+let seq = 0;         // changes whenever audio is stopped, so old callbacks do nothing
+// One audio element for every clip: iOS only keeps letting a page play through an element a touch started.
+const player = new Audio();
+let blocked = null;  // what the browser refused to play before the child touched the page
+
+/* ---------- helpers ---------- */
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function randInt(lo, hi) { return lo + Math.floor(Math.random() * (hi - lo + 1)); }
+function same(a, b) { return a[0] === b[0] && a[1] === b[1]; }
+function solvedCount() { return states.filter(s => s.solved).length; }
+
+/* ---------- play log: finished rounds, on this device only (shown in the hub's grown-ups corner) ---------- */
+const PLAYS_KEY = "ll.plays";
+let logged = false; // this round's finish is already in the log
+function dayKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function recordRound(app, stars) {
+  try {
+    let log = null;
+    try { log = JSON.parse(localStorage.getItem(PLAYS_KEY)); } catch (e) {}
+    if (!log || log.v !== 1 || typeof log.days !== "object" || !log.days) log = { v: 1, days: {} };
+    const cut = new Date(); cut.setDate(cut.getDate() - 30);
+    const oldest = dayKey(cut);
+    Object.keys(log.days).forEach(k => { if (k < oldest) delete log.days[k]; });
+    const today = dayKey(new Date());
+    const day = log.days[today] = log.days[today] || {};
+    const entry = day[app] = day[app] || { rounds: 0, stars: 0 };
+    entry.rounds += 1; entry.stars += stars;
+    localStorage.setItem(PLAYS_KEY, JSON.stringify(log));
+  } catch (e) {} // storage blocked or full: play goes on
+}
+
+/* ---------- the board: moves, runs and puzzles ---------- */
+function blockedCell(q, [x, y]) {
+  return x < 0 || y < 0 || x >= q.size || y >= q.size || q.trees.some(t => t[0] === x && t[1] === y);
+}
+// Follow the cards from the start. cells = where Bunny is after each step; bump = the card that hit an edge
+// or a tree (-1 if none; the run stops there); ok = every card ran and Bunny ends on the carrot.
+function simulate(q, prog) {
+  let at = q.start.slice();
+  const cells = [];
+  for (let k = 0; k < prog.length; k++) {
+    const d = DIRS[prog[k]];
+    const n = [at[0] + d.dx, at[1] + d.dy];
+    if (blockedCell(q, n)) return { ok: false, bump: k, end: at, cells };
+    at = n;
+    cells.push(at);
+  }
+  return { ok: prog.length > 0 && same(at, q.goal), bump: -1, end: at, cells };
+}
+// Steps from every cell to the goal (breadth-first), going round trees.
+function distances(q) {
+  const key = p => p[0] + "," + p[1];
+  const dist = new Map([[key(q.goal), 0]]);
+  const todo = [q.goal];
+  while (todo.length) {
+    const p = todo.shift();
+    for (const d of Object.values(DIRS)) {
+      const n = [p[0] + d.dx, p[1] + d.dy];
+      if (blockedCell(q, n) || dist.has(key(n))) continue;
+      dist.set(key(n), dist.get(key(p)) + 1);
+      todo.push(n);
+    }
+  }
+  return { get: p => dist.get(key(p)) };
+}
+// A shortest path from `from` to the carrot, with as few turns as possible (straight runs are easier to read).
+function bestPath(q, from = q.start) {
+  const dist = distances(q);
+  const total = dist.get(from);
+  if (total === undefined) return null;
+  const order = shuffle(Object.keys(DIRS));
+  let best = null, bestTurns = Infinity;
+  const walk = (p, path, turns) => {
+    if (turns >= bestTurns) return;
+    if (path.length === total) { best = path.slice(); bestTurns = turns; return; }
+    for (const k of order) {
+      const n = [p[0] + DIRS[k].dx, p[1] + DIRS[k].dy];
+      if (blockedCell(q, n) || dist.get(n) !== total - path.length - 1) continue;
+      path.push(k);
+      walk(n, path, turns + (path.length > 1 && path[path.length - 2] !== k ? 1 : 0));
+      path.pop();
+    }
+  };
+  walk(from, [], 0);
+  return best;
+}
+// Every single-card change that makes a program reach the carrot, as "card:direction".
+function fixesOf(q, prog) {
+  const out = [];
+  prog.forEach((cur, j) => Object.keys(DIRS).forEach(d => {
+    if (d === cur) return;
+    const p = prog.slice(); p[j] = d;
+    if (simulate(q, p).ok) out.push(j + ":" + d);
+  }));
+  return out;
+}
+// Fix it: mix up one card so that exactly one card, turned exactly one way, fixes it again.
+function mixUp(q) {
+  const tries = [];
+  q.path.forEach((d, i) => Object.keys(DIRS).forEach(w => { if (w !== d) tries.push([i, w]); }));
+  for (const [i, w] of shuffle(tries)) {
+    const prog = q.path.slice(); prog[i] = w;
+    if (simulate(q, prog).ok) continue;
+    const f = fixesOf(q, prog);
+    if (f.length === 1 && f[0] === i + ":" + q.path[i]) return { prog, mixAt: i };
+  }
+  return null;
+}
+function makeQuestion() {
+  const type = mode === "both" ? (Math.random() < 0.5 ? "hop" : "fix") : mode;
+  const L = LEVELS[level];
+  const all = [];
+  for (let y = 0; y < L.size; y++) for (let x = 0; x < L.size; x++) all.push([x, y]);
+  for (let attempt = 0; attempt < 2000; attempt++) {
+    const cells = shuffle(all.slice());
+    const q = { type, size: L.size, start: cells[0], goal: cells[1], trees: cells.slice(2, 2 + randInt(L.trees[0], L.trees[1])) };
+    const path = bestPath(q);
+    if (!path || path.length < L.steps[0] || path.length > L.steps[1]) continue;
+    q.path = path;
+    if (type === "fix") {
+      const m = mixUp(q);
+      if (!m) continue;
+      q.prog = m.prog; q.mixAt = m.mixAt;
+    }
+    return q;
+  }
+  throw new Error("no puzzle");
+}
+function levelOf(q) { return Object.values(LEVELS).find(l => l.size === q.size) || LEVELS[level]; }
+function freshState(q) {
+  return { solved: false, lost: false, tries: 0, prog: q && q.type === "fix" ? q.prog.slice() : [], pick: -1, triedCards: [], triedDirs: [] };
+}
+
+/* ---------- audio ---------- */
+function stopAudio() {
+  seq++;
+  blocked = null;
+  try { player.pause(); } catch (e) {}
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
+  if (running) { running = false; if (index < deck.length) renderBoard(); }
+}
+function clipText(name) {
+  if (name.startsWith("dir-")) { const d = DIRS[name.slice(4)]; return d ? d.say : ""; }
+  if (name.startsWith("p-")) return PRAISE[Number(name.slice(2))] || "";
+  return PHRASES[name] || "";
+}
+function speakDevice(text, voiceName, done, pitch = 1.2) {
+  let fired = false;
+  const fin = () => { if (!fired) { fired = true; setTimeout(done, 300); } };
+  try {
+    if (!("speechSynthesis" in window) || !text) return fin();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = voiceName && speechSynthesis.getVoices().find(x => x.name === voiceName);
+    if (v) u.voice = v;
+    u.rate = 0.85; u.pitch = pitch;
+    u.onend = fin; u.onerror = fin;
+    window.__utter = u;
+    speechSynthesis.resume();
+    speechSynthesis.speak(u);
+    setTimeout(fin, 4000);
+  } catch (e) { fin(); }
+}
+// Play one clip with the chosen voice, then call done exactly once.
+// Built-in voices without recorded clips (or a clip that fails to play) use the device voice.
+// If the browser refuses to play before the first touch, call refused instead (no device voice: it would be refused too).
+function playOne(name, done, refused) {
+  let fired = false;
+  const d = () => { if (!fired) { fired = true; done(); } };
+  if (name === null) { setTimeout(d, 450); return; }
+  const voice = $("voice").value;
+  if (voice.startsWith("dev:")) { speakDevice(clipText(name), voice.slice(4), d); return; }
+  const pitch = voice === "boy" ? 0.95 : 1.25;
+  if (!CLIPS_RECORDED) { speakDevice(clipText(name), null, d, pitch); return; }
+  const token = seq;
+  let fell = false;
+  const fallback = () => {
+    if (fell || fired) return;
+    fell = true;
+    if (token === seq) speakDevice(clipText(name), null, d, pitch); else d();
+  };
+  player.onended = d;
+  player.onerror = fallback;
+  player.src = (voice === "boy" ? "audio-m/" : "audio/") + name + ".wav";
+  const p = player.play();
+  if (p && typeof p.catch === "function") p.catch(e => {
+    if (e && e.name === "NotAllowedError" && refused && !fired && token === seq) { fired = true; refused(); }
+    else fallback();
+  });
+}
+// Play clips in order. onStep(i) runs as clip i starts (used to move Bunny one cell per spoken word);
+// onDone runs once after the last clip (not if the sequence is stopped first).
+function playSequence(names, onStep, onDone) {
+  stopAudio();
+  const token = seq;
+  let i = 0;
+  const next = () => {
+    if (token !== seq) return;
+    if (i >= names.length) { if (onDone) onDone(); return; }
+    const k = i++;
+    if (onStep) onStep(k);
+    playOne(names[k], next, () => { blocked = { names: names.slice(k), onStep, onDone, from: k }; });
+  };
+  next();
+}
+// The first touch or key press anywhere: play what the browser refused before it.
+function playBlocked() {
+  if (!blocked) return;
+  const { names, onStep, onDone, from } = blocked;
+  playSequence(names, onStep && (k => onStep(k + from)), onDone);
+}
+["click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, playBlocked, true));
+function promptClips(q, st) {
+  if (st.solved) return ["yum"];
+  if (st.lost) return ["here-it-is"];
+  if (q.type === "hop") return ["hop-there", "tap-arrows"];
+  return st.pick >= 0 ? ["which-way"] : ["fix-it"];
+}
+
+/* ---------- game flow ---------- */
+/* ---------- round rules (the same block is in every Little Wonderhands game; golden rules R1-R15) ---------- */
+// Pick-one questions: a burst of taps counts once; 1st wrong tap = "Try again!", 2nd wrong tap locks the
+// question as missed and shows + says the right answer. Right on either tap counts. The victory shield
+// shows only when every question is right; otherwise "Good job! Let's practise again" replays the missed ones.
+const SHIELD = '<svg class="shield" viewBox="0 -6 120 128" role="img" aria-label="Victory shield"><path d="M60 14L102 28V62C102 90 84 108 60 118C36 108 18 90 18 62V28Z" fill="#e05252" stroke="#1d3557" stroke-width="5" stroke-linejoin="round"/><path d="M60 24L92 35V62C92 84 78 98 60 106C42 98 28 84 28 62V35Z" fill="#fff8e6" stroke="#1d3557" stroke-width="3" stroke-linejoin="round" opacity="0.95"/><path d="M38 90H58V60H76" fill="none" stroke="#1d3557" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 11"/><path d="M41 90H58V60H70" fill="none" stroke="#1d3557" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="70,52 82,60 70,68" fill="#1d3557"/><path d="M84 54l-4 12 7-9z" fill="#5bb043"/><path d="M85 58l-9 26 15-22z" fill="#ff9f1c" stroke="#1d3557" stroke-width="2" stroke-linejoin="round"/><polygon points="60.0,-7.0 64.1,2.3 74.3,3.4 66.7,10.2 68.8,20.1 60.0,15.0 51.2,20.1 53.3,10.2 45.7,3.4 55.9,2.3" fill="#ffd23f" stroke="#1d3557" stroke-width="4" stroke-linejoin="round"/></svg>';
+const RETRIES = 1;                         // wrong taps allowed before the question locks
+const TAP_GAP = 350;                       // ms: a double tap or a mash inside this counts once
+let tapLock = 0, tapOn = null;
+function tapBusy() {                       // true for a second tap on the same question within TAP_GAP
+  const t = Date.now(), st = states[index];
+  if (tapOn === st && t < tapLock) return true;
+  tapOn = st;
+  tapLock = t + TAP_GAP;
+  return false;
+}
+function isLocked(st) { return !!(st.solved || st.lost); }
+function rightCount() { return states.filter(s => s.solved).length; }
+function allRight() { return deck.length > 0 && rightCount() === deck.length; }
+function anyAnswered() { return states.some(s => s.solved || s.lost || s.tries); }
+function finishClips() { return [allRight() ? "all-right" : anyAnswered() ? "practise-again" : "lets-practise"]; }
+function finishText() {
+  const n = rightCount(), stars = n ? " " + "⭐".repeat(n) : "";
+  if (!anyAnswered()) return "Let's practise!";
+  return allRight() ? `You got ${n} of ${n}! Here is your shield!${stars}` : `Good job! You got ${n} of ${deck.length}. Let's practise again!${stars}`;
+}
+function finishHTML() {
+  return allRight()
+    ? `<div class="win">${SHIELD}</div>`
+    : '<button id="practise" class="practise" type="button">🔁 Practise again</button>';
+}
+function practiseAgain() {                 // a short round of just the missed and skipped ones
+  logged = false;
+  stopAudio();
+  deck = deck.filter((_, i) => !states[i].solved);
+  states = deck.map(freshState);
+  index = 0;
+  renderQuestion();
+  sayPrompt();
+}
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#practise")) practiseAgain(); });
+function newGame() {
+  logged = false;
+  stopAudio();
+  deck = Array.from({ length: roundSize }, makeQuestion);
+  states = deck.map(freshState);
+  index = 0;
+  renderQuestion();
+  sayPrompt();
+}
+function sayPrompt() {
+  if (index >= deck.length) return;
+  playSequence(promptClips(deck[index], states[index]));
+}
+function renderDots() {
+  const box = $("progress");
+  box.innerHTML = "";
+  deck.forEach((_, i) => {
+    const d = document.createElement("span");
+    d.className = "dot" + (states[i] && states[i].solved ? " on" : "") + (states[i] && states[i].lost ? " lost" : "") + (i === index ? " cur" : "");
+    box.appendChild(d);
+  });
+  box.setAttribute("aria-label", `Puzzle ${Math.min(index + 1, deck.length)} of ${deck.length}`);
+}
+function promptText(q, st) {
+  if (st.solved) return PHRASES.yum;
+  return q.type === "hop" ? PHRASES["hop-there"] : PHRASES["fix-it"];
+}
+function where([x, y], n) { return `column ${x + 1}, row ${y + 1}`; }
+// Size the board to the room left for it (the controls keep their size; the board gets the rest).
+function sizeBoard() {
+  if (index >= deck.length) return;
+  const q = deck[index], wrap = $("boardWrap"), board = $("board");
+  const room = Math.min(wrap.clientWidth, wrap.clientHeight) - 12 - 4 * (q.size - 1);
+  const cell = Math.max(24, Math.min(76, Math.floor(room / q.size)));
+  board.style.setProperty("--n", q.size);
+  board.style.setProperty("--cell", cell + "px");
+  placeBunny(bunnyAt, true);
+}
+function cellEl(p) { return $("board").querySelector(`.cell[data-x="${p[0]}"][data-y="${p[1]}"]`); }
+function placeBunny(p, jump) {
+  bunnyAt = p.slice();
+  const b = $("bunny"), c = cellEl(p);
+  if (!b || !c) return;
+  b.classList.toggle("jump", !!jump);
+  b.style.transform = `translate(${c.offsetLeft}px, ${c.offsetTop}px)`;
+  if (jump) { void b.offsetWidth; b.classList.remove("jump"); }
+}
+// The board at rest: Bunny on the carrot once the puzzle is locked, otherwise at the start.
+function renderBoard() {
+  const q = deck[index], st = states[index];
+  const board = $("board");
+  board.innerHTML = "";
+  for (let y = 0; y < q.size; y++) for (let x = 0; x < q.size; x++) {
+    const c = document.createElement("div");
+    c.className = "cell" + ((x + y) % 2 ? " alt" : "") + (same([x, y], q.start) ? " start" : "") + (same([x, y], q.goal) ? " goal" : "");
+    c.dataset.x = x; c.dataset.y = y;
+    c.setAttribute("aria-hidden", "true");
+    if (same([x, y], q.goal)) c.innerHTML = `<span class="carrot">${PICS.carrot}</span>`;
+    else if (q.trees.some(t => same(t, [x, y]))) c.innerHTML = `<span class="tree">${PICS.tree}</span>`;
+    board.appendChild(c);
+  }
+  const b = document.createElement("div");
+  b.id = "bunny";
+  b.setAttribute("aria-hidden", "true");
+  b.innerHTML = `<span class="b">${PICS.bunny}</span>`;
+  board.appendChild(b);
+  const at = isLocked(st) ? q.goal : q.start;
+  board.setAttribute("aria-label", `Bunny at ${where(at)}. Carrot at ${where(q.goal)}.` + (q.trees.length ? ` Trees at ${q.trees.map(t => where(t)).join("; ")}.` : ""));
+  sizeBoard();
+  placeBunny(at, true);
+}
+function shownProg(q, st) { return st.lost ? q.path : st.prog; }
+function renderProg(override) {
+  const q = deck[index], st = states[index];
+  const box = $("prog");
+  const prog = override || shownProg(q, st);
+  box.innerHTML = "";
+  box.classList.toggle("answer", st.lost && q.type === "hop");
+  box.setAttribute("aria-label", "Bunny's path" + (st.lost && q.type === "hop" ? ", the answer" : ""));
+  if (!prog.length) { box.innerHTML = '<span class="ghost" aria-hidden="true"></span>'; sizeBoard(); return; }
+  prog.forEach((d, i) => {
+    const b = document.createElement("button");
+    const answer = st.lost && q.type === "fix" && i === q.mixAt;
+    b.className = `card d-${d}` + (q.type === "fix" && !isLocked(st) && st.triedCards.includes(i) ? " tried" : "")
+      + (q.type === "fix" && !isLocked(st) && st.pick === i ? " picked" : "") + (answer ? " answer" : "");
+    b.dataset.i = i; b.dataset.dir = d;
+    b.setAttribute("aria-label", `${DIRS[d].say}, step ${i + 1}` + (answer ? ", the answer" : ""));
+    b.innerHTML = ARROW_SVG;
+    b.firstChild.style.transform = `rotate(${DIRS[d].turn}deg)`;
+    box.appendChild(b);
+  });
+  sizeBoard(); // two rows of cards leave the board less room
+}
+function renderPalette() {
+  const q = deck[index], st = states[index], locked = isLocked(st);
+  document.querySelectorAll("#palette .dir").forEach(b => {
+    const d = b.dataset.dir;
+    b.disabled = locked || (q.type === "fix" && st.pick < 0);
+    b.classList.toggle("tried", q.type === "fix" && !locked && st.triedDirs.includes(d));
+  });
+  $("goBtn").disabled = locked;
+}
+function renderQuestion() {
+  running = false;
+  if (index >= deck.length) { renderFinish(); return; }
+  const q = deck[index], st = states[index];
+  $("play").hidden = false;
+  $("finish").hidden = true;
+  $("finish").innerHTML = "";
+  renderDots();
+  $("stars").textContent = "⭐ " + solvedCount();
+  $("prompt").textContent = promptText(q, st);
+  renderBoard();
+  renderProg();
+  renderPalette();
+  if (st.solved) $("msg").textContent = "";
+  else if (st.lost) $("msg").textContent = PHRASES["here-it-is"];
+  else if (q.type === "fix") $("msg").textContent = st.pick >= 0 ? PHRASES["which-way"] : PHRASES["find-it"];
+  else $("msg").textContent = PHRASES["tap-arrows"];
+  setNav();
+  resetHint();
+}
+function renderFinish() {
+  const n = solvedCount();
+  if (!logged && anyAnswered()) { logged = true; recordRound("bunny-hops", n); }
+  $("progress").innerHTML = "";
+  $("progress").setAttribute("aria-label", "All done");
+  $("stars").textContent = "⭐ " + n;
+  $("prompt").textContent = "All done!";
+  $("play").hidden = true;
+  $("finish").hidden = false;
+  $("finish").innerHTML = finishHTML();
+  $("msg").textContent = finishText();
+  $("finish").appendChild($("msg"));
+  clearTimeout(hintTimer);
+  setNav();
+}
+function setNav() {
+  const finished = index >= deck.length;
+  if (!finished && $("msg").parentElement !== $("controls")) $("controls").insertBefore($("msg"), $("controls").querySelector(".buttons"));
+  $("back").disabled = index === 0;
+  $("next").textContent = finished ? "🔁" : (index === deck.length - 1 ? "🏁" : "▶");
+  $("next").setAttribute("aria-label", finished ? "Play again" : (index === deck.length - 1 ? "Finish" : "Next puzzle"));
+  $("sayBtn").disabled = finished;
+  $("hintBtn").disabled = finished;
+}
+function goNext() {
+  if (index >= deck.length) { newGame(); return; }
+  index++;
+  renderQuestion();
+  if (index < deck.length) sayPrompt();
+  else playSequence(finishClips());
+}
+function goBack() {
+  if (index === 0) return;
+  index = Math.min(index, deck.length) - 1;
+  renderQuestion();
+  sayPrompt();
+}
+function restart(el, cls) {
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+/* ---------- running the cards ---------- */
+// Bunny follows prog one card per spoken word: lead clips first ("Go!"), then each direction as Bunny hops,
+// "Bump!" if it hits an edge or a tree, then the after clips. onEnd(result) runs when the words are done.
+function runProgram(prog, lead, after, onEnd) {
+  const q = deck[index], at = index, sim = simulate(q, prog);
+  const ran = sim.bump >= 0 ? sim.bump + 1 : prog.length;
+  const clips = [...lead, ...prog.slice(0, ran).map(d => "dir-" + d), ...(sim.bump >= 0 ? ["bump"] : []), ...after];
+  clearTimeout(hintTimer);
+  document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
+  document.querySelectorAll("#board .trail").forEach(c => c.classList.remove("trail"));
+  placeBunny(q.start, true);
+  playSequence(clips, i => {
+    if (index !== at) return;
+    const k = i - lead.length;
+    const cards = $("prog").querySelectorAll(".card");
+    cards.forEach((c, j) => c.classList.toggle("now", j === k));
+    if (k < 0 || k >= ran) return;
+    const b = $("bunny");
+    if (k === sim.bump) { restart(b, "bump"); return; }
+    placeBunny(sim.cells[k]);
+    restart(b, "hop");
+    const c = cellEl(sim.cells[k]);
+    if (c) c.classList.add("trail");
+  }, () => {
+    if (index !== at) return;
+    running = false;
+    $("prog").querySelectorAll(".card.now").forEach(c => c.classList.remove("now"));
+    onEnd(sim);
+  });
+  running = true;
+}
+function pressGo() {
+  if (index >= deck.length || running) return;
+  const q = deck[index], st = states[index];
+  if (isLocked(st) || tapBusy()) return;
+  if (!st.prog.length) {
+    $("msg").textContent = PHRASES["add-arrows"];
+    restart($("prog"), "wobble");
+    playSequence(["add-arrows"]);
+    resetHint();
+    return;
+  }
+  runProgram(st.prog.slice(), ["go"], [], sim => {
+    if (q.type === "fix") {               // Fix it: Go only watches the mixed-up path
+      $("msg").textContent = PHRASES["find-it"];
+      playSequence(["find-it"]);
+      resetHint();
+      return;
+    }
+    if (sim.ok) celebrate(); else missed($("prog"));
+  });
+}
+// A miss: the first one is the retry ("Try again!"), the second locks the puzzle (golden rules R2, R3).
+function missed(el) {
+  const st = states[index];
+  st.tries++;
+  if (st.tries > RETRIES) { lockMissed(); return; }
+  restart(el, "wobble");
+  beep(220, 0.15, "sine");
+  $("msg").textContent = PHRASES["try-again"];
+  playSequence(["try-again"]);
+  resetHint();
+}
+
+/* ---------- Hop there: lay down and take away cards ---------- */
+function tapDir(d, btn) {
+  if (index >= deck.length || running || !DIRS[d]) return;
+  const q = deck[index], st = states[index];
+  if (isLocked(st)) return;
+  if (q.type === "fix") { fixWith(d, btn); return; }
+  if (st.prog.length >= levelOf(q).maxCards) {
+    restart($("prog"), "wobble");
+    return;
+  }
+  st.prog.push(d);
+  renderBoard();
+  renderProg();
+  restart($("prog").lastElementChild, "hop");
+  playSequence(["dir-" + d]);
+  resetHint();
+}
+function removeCard(i) {
+  const st = states[index];
+  st.prog.splice(i, 1);
+  renderBoard();
+  renderProg();
+  const cards = $("prog").querySelectorAll(".card");
+  if (cards.length) cards[Math.min(i, cards.length - 1)].focus();
+  stopAudio();
+  resetHint();
+}
+
+/* ---------- Fix it: find the mixed-up card, then turn it the right way ---------- */
+function tapCard(i, btn) {
+  if (index >= deck.length || running) return;
+  const q = deck[index], st = states[index];
+  if (isLocked(st) || i < 0 || i >= st.prog.length) return;
+  if (q.type === "hop") { removeCard(i); return; }
+  if (st.triedCards.includes(i)) return;
+  if (i === q.mixAt) {           // found it: now pick the way it should go (not an answer yet)
+    st.pick = i;
+    renderBoard();
+    renderProg();
+    renderPalette();
+    $("msg").textContent = PHRASES["which-way"];
+    playSequence(["which-way"]);
+    resetHint();
+    return;
+  }
+  if (tapBusy()) return;
+  st.triedCards.push(i);
+  renderProg();
+  missed($("prog").querySelector(`.card[data-i="${i}"]`));
+}
+function fixWith(d, btn) {
+  const q = deck[index], st = states[index];
+  if (st.pick < 0 || st.triedDirs.includes(d)) return;
+  if (d === st.prog[st.pick]) { playSequence(["dir-" + d]); return; }
+  if (tapBusy()) return;
+  const prog = st.prog.slice();
+  prog[st.pick] = d;
+  renderProg(prog);
+  runProgram(prog, [], [], sim => {
+    if (sim.ok) { st.prog = prog; celebrate(); return; }
+    st.triedDirs.push(d);
+    renderProg();
+    renderPalette();
+    missed($("prog").querySelector(`.card[data-i="${st.pick}"]`));
+  });
+}
+
+/* ---------- locked: right or missed ---------- */
+// Second miss: lock the puzzle, show the path that works and run it, saying each step. Never "wrong".
+function lockMissed() {
+  const q = deck[index];
+  states[index].lost = true;
+  clearTimeout(hintTimer);
+  renderQuestion();
+  runProgram(q.path, ["here-it-is"], ["yum"], () => {});
+}
+function celebrate() {
+  states[index].solved = true;
+  clearTimeout(hintTimer);
+  renderQuestion();
+  const stars = $("stars");
+  restart(stars, "pop");
+  const pi = Math.floor(Math.random() * PRAISE.length);
+  $("msg").textContent = PRAISE[pi];
+  playSequence([`p-${pi}`, "yum"]);
+  fanfare();
+  burst();
+}
+
+/* ---------- help ---------- */
+function resetHint() {
+  clearTimeout(hintTimer);
+  document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
+  if (index < deck.length && !isLocked(states[index])) hintTimer = setTimeout(autoHint, 10000);
+}
+function autoHint() {
+  if (index >= deck.length || isLocked(states[index])) return;
+  if ($("setup").classList.contains("open") || document.hidden || running) { hintTimer = setTimeout(autoHint, 10000); return; }
+  showHint();
+}
+// The next arrow toward the carrot from where the cards so far leave Bunny (on the puzzle's own path if
+// the child is following it).
+function nextArrow(q, prog, end) {
+  if (prog.every((d, i) => q.path[i] === d) && prog.length < q.path.length) return q.path[prog.length];
+  const p = bestPath(q, end);
+  return p && p.length ? p[0] : null;
+}
+function showHint() {
+  if (index >= deck.length || running) return;
+  const q = deck[index], st = states[index];
+  if (isLocked(st)) return;
+  document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
+  const card = i => $("prog").querySelector(`.card[data-i="${i}"]`);
+  let el, text, clips;
+  if (q.type === "fix") {
+    if (st.pick < 0) { el = card(q.mixAt); text = PHRASES["find-it"]; clips = ["find-it"]; }
+    else { el = $("palette").querySelector(`.dir[data-dir="${q.path[q.mixAt]}"]`); text = PHRASES["which-way"]; clips = ["which-way"]; }
+  } else {
+    const sim = simulate(q, st.prog);
+    const next = sim.bump < 0 && !sim.ok ? nextArrow(q, st.prog, sim.end) : null;
+    if (sim.ok) { el = $("goBtn"); text = PHRASES["press-go"]; clips = ["press-go"]; }
+    else if (sim.bump >= 0 || !next || st.prog.length >= levelOf(q).maxCards) {
+      el = card(sim.bump >= 0 ? sim.bump : st.prog.length - 1); text = PHRASES["take-out"]; clips = ["take-out"];
+    } else { el = $("palette").querySelector(`.dir[data-dir="${next}"]`); text = `Next: ${DIRS[next].say}!`; clips = ["next", "dir-" + next]; }
+  }
+  if (el) el.classList.add("hint");
+  $("msg").textContent = text;
+  playSequence(clips);
+}
+
+/* ---------- sound effects and confetti ---------- */
+let ac = null;
+function audio() {
+  try {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+  } catch (e) { ac = null; }
+  return ac;
+}
+function beep(freq, dur = 0.2, type = "triangle", when = 0) {
+  const a = audio();
+  if (!a) return;
+  try {
+    const o = a.createOscillator(), g = a.createGain();
+    const t = a.currentTime + when;
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.25, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  } catch (e) {}
+}
+function fanfare() { [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.3, "triangle", i * 0.13)); }
+
+const cv = $("confetti");
+const cx = cv.getContext ? cv.getContext("2d") : null;
+let parts = [], confettiOn = false;
+function sizeCanvas() { cv.width = innerWidth; cv.height = innerHeight; }
+sizeCanvas();
+addEventListener("resize", () => { sizeCanvas(); sizeBoard(); });
+// The room for the board changes when fonts arrive or the cards wrap onto a second row.
+if (window.ResizeObserver) new ResizeObserver(() => sizeBoard()).observe($("boardWrap"));
+function burst() {
+  if (!cx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < 140; i++) {
+    parts.push({
+      x: innerWidth / 2 + (Math.random() - 0.5) * 120, y: innerHeight * 0.35,
+      vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 16 - 4,
+      s: Math.random() * 8 + 6, c: TILE_COLORS[i % TILE_COLORS.length],
+      r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, life: 0
+    });
+  }
+  if (!confettiOn) { confettiOn = true; requestAnimationFrame(tick); }
+}
+function tick() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts.forEach(p => {
+    p.vy += 0.35; p.vx *= 0.99;
+    p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life++;
+    cx.save();
+    cx.translate(p.x, p.y); cx.rotate(p.r);
+    cx.fillStyle = p.c;
+    cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+    cx.restore();
+  });
+  parts = parts.filter(p => p.y < cv.height + 20 && p.life < 300);
+  if (parts.length) requestAnimationFrame(tick); else confettiOn = false;
+}
+
+/* ---------- voices ---------- */
+function fillVoices() {
+  const sel = $("voice");
+  if (!("speechSynthesis" in window)) return;
+  const prev = sel.value;
+  const keep = [...sel.querySelectorAll("option")].filter(o => !o.value.startsWith("dev:"));
+  sel.innerHTML = "";
+  keep.forEach(o => sel.appendChild(o));
+  speechSynthesis.getVoices()
+    .filter(v => /^en/i.test(v.lang))
+    .forEach(v => {
+      const o = document.createElement("option");
+      o.value = "dev:" + v.name;
+      o.textContent = "Device: " + v.name;
+      sel.appendChild(o);
+    });
+  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+
+/* ---------- settings panel ---------- */
+function setSettings(open) {
+  $("setup").classList.toggle("open", open);
+  $("settingsBtn").setAttribute("aria-expanded", String(open));
+}
+
+/* ---------- wiring ---------- */
+document.querySelectorAll("#palette .dir").forEach(b => b.innerHTML = ARROW_SVG.replace("<svg ", `<svg style="transform:rotate(${DIRS[b.dataset.dir].turn}deg)" `));
+$("palette").addEventListener("click", e => {
+  const b = e.target.closest(".dir");
+  if (b && !b.disabled) { audio(); tapDir(b.dataset.dir, b); }
+});
+$("goBtn").addEventListener("click", () => { audio(); pressGo(); });
+$("prog").addEventListener("click", e => {
+  const c = e.target.closest(".card");
+  if (c) { audio(); tapCard(Number(c.dataset.i), c); }
+});
+const KEY_DIRS = Object.fromEntries(Object.entries(DIRS).map(([k, d]) => [d.key, k]));
+// Keys: the arrow keys lay down (or, in Fix it, choose) arrow cards, Backspace takes the last card away,
+// G or Enter presses Go, 1–9 pick a card in Fix it, Page Up / Page Down move between puzzles, Esc closes settings.
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { setSettings(false); return; }
+  if (e.target.closest && e.target.closest("#setup")) return; // keys inside settings belong to the controls
+  if (e.altKey || e.ctrlKey || e.metaKey) return; // browser shortcuts (Alt+← is Back)
+  if (e.key === "PageDown" || e.key === "PageUp") {
+    e.preventDefault();
+    if (e.repeat) return; // a held key must not race past the finish
+    audio();
+    if (e.key === "PageDown") goNext(); else goBack();
+    return;
+  }
+  if (index >= deck.length) return;
+  if (KEY_DIRS[e.key]) { e.preventDefault(); audio(); tapDir(KEY_DIRS[e.key]); return; }
+  if (e.key === "Backspace" || e.key === "Delete") {
+    e.preventDefault();
+    if (deck[index].type === "hop" && states[index].prog.length) { audio(); tapCard(states[index].prog.length - 1); }
+    return;
+  }
+  const onButton = e.target.closest && e.target.closest("button, a, select");
+  if (e.key === "g" || e.key === "G" || (e.key === "Enter" && !onButton)) { e.preventDefault(); audio(); pressGo(); return; }
+  if (/^[1-9]$/.test(e.key) && deck[index].type === "fix") { audio(); tapCard(Number(e.key) - 1); }
+});
+// Swipe left for the next puzzle, right for the previous one
+let swipeX = null, swipeY = null;
+document.addEventListener("touchstart", e => {
+  const t = e.changedTouches[0];
+  swipeX = t.clientX; swipeY = t.clientY;
+}, { passive: true });
+document.addEventListener("touchend", e => {
+  if (swipeX === null) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - swipeX, dy = t.clientY - swipeY;
+  swipeX = null;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    audio();
+    if (dx < 0) goNext(); else goBack();
+  }
+}, { passive: true });
+$("sayBtn").addEventListener("click", () => { audio(); if (!running) sayPrompt(); });
+$("hintBtn").addEventListener("click", () => { audio(); showHint(); });
+$("next").addEventListener("click", () => { audio(); goNext(); });
+$("back").addEventListener("click", () => { audio(); goBack(); });
+/* ---------- settings gate (the same in every game) ---------- */
+// Changing a setting starts a new game, so a child can't open settings by accident: hold ⚙ for SETTINGS_HOLD ms
+// (or hold Enter/Space on it). A quick tap only nudges it. Once open, one tap closes them.
+const SETTINGS_HOLD = 2000;
+const gate = { timer: null, opened: false, key: false };
+const setupOpen = () => $("setup").classList.contains("open");
+function gateStart() {
+  if (gate.timer || setupOpen()) return;
+  gate.opened = false;
+  $("settingsBtn").classList.add("holding");
+  gate.timer = setTimeout(() => { gateStop(); gate.opened = true; setSettings(true); }, SETTINGS_HOLD);
+}
+function gateStop() { clearTimeout(gate.timer); gate.timer = null; $("settingsBtn").classList.remove("holding"); }
+function gateNudge() { const b = $("settingsBtn"); b.classList.remove("nudge"); void b.offsetWidth; b.classList.add("nudge"); }
+$("settingsBtn").addEventListener("pointerdown", () => { if (setupOpen()) gate.opened = false; else gateStart(); });
+["pointerup", "pointerleave", "pointercancel"].forEach(ev => $("settingsBtn").addEventListener(ev, gateStop));
+$("settingsBtn").addEventListener("contextmenu", e => e.preventDefault());
+$("settingsBtn").addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  if (gate.key || !setupOpen()) e.preventDefault();
+  if (!setupOpen() && !e.repeat) { gate.key = true; gateStart(); }
+});
+$("settingsBtn").addEventListener("keyup", e => {
+  if ((e.key === "Enter" || e.key === " ") && gate.key) { e.preventDefault(); gate.key = false; gate.opened = false; gateStop(); }
+});
+$("settingsBtn").addEventListener("blur", () => { gate.key = false; gateStop(); });
+$("settingsBtn").addEventListener("click", () => {
+  if (gate.opened) { gate.opened = false; return; }
+  if (setupOpen()) setSettings(false); else gateNudge();
+});
+/* ---------- end settings gate ---------- */
+document.addEventListener("click", e => {
+  if (!$("setup").classList.contains("open")) return;
+  if ($("setup").contains(e.target) || $("settingsBtn").contains(e.target)) return;
+  setSettings(false);
+});
+document.querySelectorAll(".chip[data-group]").forEach(b => {
+  b.addEventListener("click", () => {
+    const g = b.dataset.group;
+    document.querySelectorAll(`.chip[data-group="${g}"]`).forEach(c => {
+      c.setAttribute("aria-pressed", c === b ? "true" : "false");
+    });
+    if (g === "mode") mode = b.dataset.val;
+    if (g === "level") level = b.dataset.val;
+    if (g === "round") roundSize = Number(b.dataset.val);
+    audio();
+    newGame();
+  });
+});
+$("voice").addEventListener("change", () => { audio(); sayPrompt(); });
+
+// Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
+addEventListener("pagehide", stopAudio);
+fillVoices();
+[300, 1000, 2500].forEach(t => setTimeout(fillVoices, t));
+if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = fillVoices;
+newGame();
+</script>
+</body>
+</html>
