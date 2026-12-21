@@ -3,7 +3,7 @@
 // tests always agree on the list).
 
 /** Globals of apps/number-pals/index.html that allClips() reads. */
-const TABLES = ["NUMBERS", "THINGS", "PRAISE", "PHRASES", "DEVICE_PHRASES"];
+const TABLES = ["NUMBERS", "THINGS", "FRIENDS", "PRAISE", "PHRASES", "DEVICE_PHRASES"];
 
 /** Clip names from the content tables C (an object holding the TABLES). */
 function allClips(C) {
@@ -21,6 +21,12 @@ const SAMPLES = [
   ["show-me", "n-1", "thing-fish-one", "put-in"],
   ["count-again", "n-1", "n-2", "n-3"],
   ["p-1", "n-1", "n-2", "thing-star-many"],
+  ["n-3", "thing-bug-many", "and-one-more", "how-many-now"],
+  ["n-5", "thing-fish-many", "take-one-away", "how-many-now"],
+  ["share", "n-6", "thing-cookie-many", "with-2"],
+  ["p-0", "n-3", "thing-cookie-many", "each"],
+  ["make-fair"],
+  ["n-10", "n-11", "n-12", "n-13", "n-14", "n-15", "n-16", "n-17", "n-18", "n-19", "n-20"],
   ["great"],
 ];
 
