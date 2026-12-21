@@ -153,6 +153,21 @@ picked in ⚙ Settings, each with its own games. (It used to be called World Puz
 On a computer, ↑ ↓ move between the continents (west to east, Antarctica last), the flags and buttons, and Enter
 picks. With reduced motion the plane jumps instead of flying and the globe doesn't turn.
 
+### 📏 Measure Mates (ages 3–6)
+Three ways to measure, each asked both ways ("Which one is longer?" / "Which one is shorter?"):
+- **Longer?**: pencils, snakes, scarves or caterpillars lined up at one start line. Tap the longer (or shorter) one:
+  "This one is longer! It goes further."
+- **Heavier?**: two things on a see-saw (a feather and a rock, an elephant and a mouse). The heavy side goes down:
+  "The rock is heavier! Its side of the see-saw goes down."
+- **Holds more?**: glasses, mugs, buckets or bowls of different sizes. Once answered, one pour fills them all at the
+  same speed, so the small one fills up first.
+
+**Little measurer** compares two things with a big difference, and the see-saw already shows which is heavier.
+**Big measurer** lines up three things with closer sizes, and the see-saw waits level until the child has guessed.
+Settings: Longer?, Heavier?, Holds more? or all three, Little or Big measurer, and 3, 6 or 9 in a round. On a
+computer, 1–3 pick an answer. Ontario Kindergarten (2026) A10.2: compare length, mass and capacity.
+Montessori-inspired (line the ends up, use a balance, pour and see). Its grown-ups extras are coming later.
+
 ### In every game
 - 🔊 **Say it** repeats the question, and 💡 **Help me** highlights the right answer.
 - A hint also appears by itself after 10 seconds without progress.
@@ -219,6 +234,7 @@ apps/
   cloud-makers/          index.html + audio/ + audio-m/
   animal-detectives/     index.html + audio/ + audio-m/
   world-explorer/        index.html + audio/ + audio-m/
+  measure-mates/         index.html + audio/ + audio-m/ (extras/ coming later)
 hub/                     home-screen name clips (audio/, audio-m/)
 welcome/index.html       welcome page for grown-ups: how to use Little Wonderhands at home
 books/<id>/book.html     a game's print-on-demand book interior (not published on the site)
