@@ -180,6 +180,20 @@ Three ways to measure, each asked both ways ("Which one is longer?" / "Which one
 Settings: Longer?, Heavier?, Holds more? or all three, Little or Big measurer, and 3, 6 or 9 in a round. On a
 computer, 1–3 pick an answer. Ontario Kindergarten (2026) A10.2: compare length, mass and capacity.
 Montessori-inspired (line the ends up, use a balance, pour and see). Its grown-ups extras are coming later.
+### 🐻 Sorting Bears (ages 3–6)
+Sorting and picture graphs, the way a kindergarten does it with a tray of counting bears. Three games, mixed in each
+round:
+- **Sort**: the bear holds up one thing at a time ("Sort by colour! Apple. Where does it go?"). Tap its bin: red,
+  yellow or green, or animals, food and things that go. A wrong bin wobbles and says "Try again!"; sorting stays free
+  to try until every thing is in a bin.
+- **Make a graph**: a mixed pile (apples, fish, cars…). Tap the column where each one goes; it joins the column and
+  the column's new count is said. When the pile is empty the game reads the graph back ("2 apples, 1 fish").
+- **Which has more?**: a finished picture graph. "Which has more?", "Which has fewer?", or with three columns "the
+  most" / "the fewest". One retry, then the answer is shown and said.
+
+Ontario Kindergarten (2026) Data Literacy: sorting by one attribute (A8.1), recording data in a picture graph
+(A8.2) and reading one (A8.3). Settings: Sort, Make a graph, Which has more? or all three, and 3, 5 or 10 questions
+per round. On a computer, 1–3 pick a bin or column. Its grown-ups page, prints and book come later.
 
 ### In every game
 - 🔊 **Say it** repeats the question, and 💡 **Help me** highlights the right answer.
@@ -249,6 +263,7 @@ apps/
   world-explorer/        index.html + audio/ + audio-m/
   pattern-parade/        index.html + audio/ + audio-m/ (extras/ to come)
   measure-mates/         index.html + audio/ + audio-m/ (extras/ coming later)
+  sorting-bears/         index.html + audio/ + audio-m/ (extras/ to come)
 hub/                     home-screen name clips (audio/, audio-m/)
 welcome/index.html       welcome page for grown-ups: how to use Little Wonderhands at home
 books/<id>/book.html     a game's print-on-demand book interior (not published on the site)
