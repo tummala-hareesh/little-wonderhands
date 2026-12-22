@@ -504,15 +504,17 @@ if (WANT === "all" || ONE) {
   $("printNow").addEventListener("click", () => print());
   // Long cards get slightly smaller words, so every card stays on one page whatever font the device has.
   const each = document.querySelectorAll(".sheet");
-  const squeeze = () => each.forEach(s => {
-    for (let k = 1; s.style.setProperty("--k", k), s.scrollHeight > s.clientHeight && k > 0.6; k -= 0.03);
-  });
-  // On a phone the sheet is shown smaller; printing always uses the real size.
-  const fit = () => {
-    each.forEach(s => { s.style.zoom = ""; });
-    squeeze();
-    each.forEach(s => { s.style.zoom = String(Math.min(1, (document.documentElement.clientWidth - 16) / s.offsetWidth)); });
+  const squeeze = s => {
+    for (let k = Number(s.style.getPropertyValue("--k")); s.scrollHeight > s.clientHeight && k > 0.6;) s.style.setProperty("--k", (k -= 0.03).toFixed(2));
   };
+  // On a phone the sheet is shown smaller; printing always uses the real size. Small type is spaced a little wider, so check both.
+  const fit = () => each.forEach(s => {
+    s.style.zoom = "";
+    s.style.setProperty("--k", "1");
+    squeeze(s);
+    s.style.zoom = String(Math.min(1, (document.documentElement.clientWidth - 16) / s.offsetWidth));
+    squeeze(s);
+  });
   addEventListener("resize", fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   fit();

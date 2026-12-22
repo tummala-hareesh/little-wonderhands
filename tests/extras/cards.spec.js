@@ -67,9 +67,10 @@ for (const g of GAMES) {
         expect(words).toContain("Ages");
         if (item.from) expect(words).toContain(item.from);
         if (idea) {
-          expect(words).toContain(item.time);
+          const facts = await page.locator(".sheet .facts").textContent();
+          expect(facts).toContain(item.time);
           expect(words).toContain(item.older);
-          expect(words).toMatch({ free: /free/i, $: /under \$5/, $$: /under \$10/, $$$: /under \$20/ }[item.cost]);
+          expect(facts).toMatch({ free: /free/, $: /under \$5/, $$: /under \$10/, $$$: /under \$20/ }[item.cost]);
           for (const s of item.src) expect(words).toContain(`Source: ${s.t}`);
         }
         expect(await spills(page), c.slug).toEqual([]);
@@ -77,10 +78,10 @@ for (const g of GAMES) {
       }
     });
 
-    test("cards still fit when the device's own font is wide", async ({ page, isMobile }) => {
-      test.skip(isMobile, "paper doesn't depend on the device; run once");
+    test("cards still fit when the device's own font is wide, on screen and on paper", async ({ page }) => {
       await prepare(page);
       await page.goto(`${url}?print=all`);
+      expect(await spills(page), "as the page opens").toEqual([]);
       await page.addStyleTag({ content: WIDE });
       await page.evaluate(() => dispatchEvent(new Event("resize")));
       expect(await spills(page)).toEqual([]);
