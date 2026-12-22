@@ -7,7 +7,7 @@ let C;
 
 test.beforeEach(async ({ page }) => {
   await openApp(page, "shape-friends");
-  C = await page.evaluate(() => ({ SHAPES_2D, SHAPES_3D, OBJECTS, PRAISE, PHRASES, DEVICE_PHRASES, NUMBERS, SHAPE_INFO, SCENES }));
+  C = await page.evaluate(() => ({ SHAPES_2D, SHAPES_3D, OBJECTS, PRAISE, PHRASES, DEVICE_PHRASES, NUMBERS, SHAPE_INFO, SCENES, HALVES }));
 });
 
 test("every shape has at least one real object, and every object has a known shape", () => {

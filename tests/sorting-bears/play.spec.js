@@ -1,4 +1,5 @@
-// Browser play-through tests for Sorting Bears: sort into bins, build a picture graph, "Which has more?".
+// Browser play-through tests for Sorting Bears: sort into bins, build a picture graph, "Which has more?",
+// "Will it happen?".
 const { test, expect } = require("@playwright/test");
 const TAP_GAP = 400; // ms, longer than the game's one-tap window (golden rule R1)
 const { openApp, playedClips, clipExists, swipe, toggleSettings } = require("../helpers");
@@ -8,12 +9,14 @@ const { openApp, playedClips, clipExists, swipe, toggleSettings } = require("../
  *   { type: "sort", by: "color", bins: ["red", "yellow"], items: ["apple", "banana"] }
  *   { type: "graph", cols: ["apple", "fish"], pile: [0, 1, 0] }        (counts follow from the pile)
  *   { type: "more", ask: "more", cols: ["apple", "fish"], counts: [2, 4] }
+ *   { type: "chance", ev: "fish" }
  */
 async function setDeck(page, qs) {
   await page.evaluate((qs) => {
     stopAudio();
     const item = (k) => ITEMS.find((t) => t.k === k);
     deck = qs.map((q) => {
+      if (q.type === "chance") return q;
       if (q.type === "sort") return { type: "sort", by: q.by, bins: q.bins, items: q.items.map(item) };
       const cols = q.cols.map(item);
       if (q.type === "graph") return { type: "graph", cols, counts: cols.map((_, c) => q.pile.filter((x) => x === c).length), pile: q.pile };
@@ -39,13 +42,14 @@ const stars = (page) => page.locator("#stars");
 
 const SORT = { type: "sort", by: "color", bins: ["red", "yellow"], items: ["apple", "banana", "lemon"] };
 const GRAPH = { type: "graph", cols: ["apple", "fish"], pile: [0, 1, 0] };
+const CHANCE = { type: "chance", ev: "fish" };
 const MORE = { type: "more", ask: "more", cols: ["apple", "fish"], counts: [2, 4] };
 
 test.beforeEach(async ({ page }) => {
   await openApp(page, "sorting-bears", { seed: 5 });
 });
 
-test("starts a 5-question round, mixing all three, and says the first prompt", async ({ page }) => {
+test("starts a 5-question round, mixing all four, and says the first prompt", async ({ page }) => {
   await expect(page.locator("#progress .dot")).toHaveCount(5);
   await expect(page.locator("h1")).toHaveText("Sorting Bears");
   await expect(page.locator("a.home")).toHaveAttribute("href", "../../index.html");
@@ -204,6 +208,68 @@ test("more: Help me counts each column and lights up the answer", async ({ page 
   await expect.poll(() => spoken(page)).toEqual(["two", "apples", "four", "fish"]);
 });
 
+/* ---------- Will it happen? (a quiz question) ---------- */
+
+const face = (page, k) => page.locator(`#choices .face[data-k="${k}"]`);
+
+test("will it happen: the event is told, then each bear lights up as its answer is said", async ({ page }) => {
+  await setDeck(page, [CHANCE]);
+  await expect(page.locator("#prompt")).toHaveText("Will it happen?");
+  await expect(page.locator("#msg")).toHaveText("A fish will drive the bus.");
+  await expect(page.locator("#stage .scene")).toHaveAttribute("aria-label", "A fish will drive the bus.");
+  await expect(page.locator("#choices .face")).toHaveCount(3);
+  await page.evaluate(() => {
+    window.__lit = [];
+    new MutationObserver(() => document.querySelectorAll(".face.lit").forEach((b) => { if (__lit.at(-1) !== b.dataset.k) __lit.push(b.dataset.k); }))
+      .observe(document.getElementById("choices"), { subtree: true, attributes: true });
+  });
+  await page.locator("#sayBtn").click();
+  await expect.poll(() => spoken(page)).toEqual(["A fish will drive the bus.", "Will it happen?", "It will happen!", "It might happen!", "It won't happen!"]);
+  await expect.poll(() => page.evaluate(() => __lit)).toEqual(["will", "might", "wont"]);
+  await expect(page.locator(".face.lit")).toHaveCount(0);
+});
+
+test("will it happen: right first time gives a star, the answer and the reason", async ({ page }) => {
+  await setDeck(page, [CHANCE, MORE]);
+  await face(page, "wont").click();
+  await expect(stars(page)).toHaveText("⭐ 1");
+  await expect(face(page, "wont")).toHaveClass(/done/);
+  await expect(page.locator("#prompt")).toHaveText("It won't happen!");
+  await expect(page.locator("#msg")).toHaveText(/ Fish live in water\. They can't drive!$/);
+  await expect.poll(async () => (await spoken(page)).slice(1)).toEqual(["It won't happen!", "Fish live in water. They can't drive!"]);
+});
+
+test("will it happen: one retry, then it locks and shows the answer; a double tap counts once", async ({ page }) => {
+  await setDeck(page, [{ type: "chance", ev: "spin" }, { type: "chance", ev: "morning" }]);
+  await face(page, "will").dblclick();
+  expect(await page.evaluate(() => [states[0].tries, states[0].lost])).toEqual([1, false]);
+  await expect(face(page, "will")).toHaveClass(/tried/);
+  await expect(page.locator("#msg")).toHaveText("Try again! You spin the spinner. It will stop on yellow.");
+  await page.waitForTimeout(TAP_GAP);
+  await face(page, "wont").click();
+  await expect(face(page, "might")).toHaveClass(/answer/);
+  await expect(face(page, "might")).toHaveAttribute("aria-label", "It might happen, the answer");
+  await expect(page.locator("#msg")).toHaveText("Here it is! It could stop on yellow, or it could stop on blue.");
+  await page.waitForTimeout(TAP_GAP);
+  await face(page, "might").click();
+  await expect(stars(page)).toHaveText("⭐ 0");
+  await page.locator("#next").click();
+  await face(page, "wont").click();
+  await page.waitForTimeout(TAP_GAP);
+  await face(page, "will").click(); // right on the second tap still counts
+  await expect(stars(page)).toHaveText("⭐ 1");
+  await page.locator("#back").click();
+  await expect(face(page, "might")).toHaveClass(/answer/);
+});
+
+test("will it happen: Help me says the reason and lights up the answer", async ({ page }) => {
+  await setDeck(page, [{ type: "chance", ev: "melt" }]);
+  await page.locator("#hintBtn").click();
+  await expect(face(page, "will")).toHaveClass(/hint/);
+  await expect(page.locator("#choices .hint")).toHaveCount(1);
+  await expect.poll(() => spoken(page)).toEqual(["Ice always melts when it gets warm."]);
+});
+
 test("a hint appears by itself after 10 seconds, not before", async ({ page }) => {
   await page.clock.install();
   await page.reload();
@@ -357,7 +423,7 @@ test("a clip that fails to play falls back to the device voice", async ({ page }
 });
 
 test("every control a child can reach has a name", async ({ page }) => {
-  for (const q of [SORT, GRAPH, MORE]) {
+  for (const q of [SORT, GRAPH, MORE, CHANCE]) {
     await setDeck(page, [q]);
     const unnamed = await page.evaluate(() => [...document.querySelectorAll("button, a")]
       .filter((e) => e.offsetParent !== null && !(e.getAttribute("aria-label") || e.textContent.trim()))
@@ -368,7 +434,7 @@ test("every control a child can reach has a name", async ({ page }) => {
 });
 
 // The ◀ ▶ arrows are fixed on screen; nothing a child taps may sit under them, even on small phones.
-for (const [w, h] of [[320, 568], [360, 740], [412, 915], [1280, 720], [740, 360]]) {
+for (const [w, h] of [[320, 568], [360, 740], [412, 915], [1280, 720], [740, 360], [844, 390]]) {
   test(`at ${w}×${h} everything fits: no sideways scroll, nothing under ◀ ▶, targets at least 44 px`, async ({ page, isMobile }) => {
     test.skip(isMobile, "viewport set explicitly; run once");
     await page.setViewportSize({ width: w, height: h });
@@ -377,15 +443,21 @@ for (const [w, h] of [[320, 568], [360, 740], [412, 915], [1280, 720], [740, 360
       { type: "sort", by: "kind", bins: ["animal", "food", "go"], items: ["frog", "apple", "car", "cat", "banana", "bus"] },
       { type: "graph", cols: ["apple", "fish", "car"], pile: [0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2] },
       { type: "more", ask: "fewer", cols: ["apple", "fish", "car"], counts: [5, 4, 3] },
+      { type: "chance", ev: "melt" }, { type: "chance", ev: "spin", solved: true },
     ]) {
       await setDeck(page, [q]);
       if (q.type === "sort") await page.evaluate(() => { states[0].placed = 5; renderQuestion(); });
+      if (q.solved) await page.evaluate(() => { states[0].solved = true; renderQuestion(); });
       problems.push(...(await page.evaluate(() => {
         const arrows = ["back", "next"].map((id) => document.getElementById(id).getBoundingClientRect());
         const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
         const out = [];
         if (document.documentElement.scrollWidth > innerWidth) out.push("sideways scroll");
-        for (const e of document.querySelectorAll("#choices button, .buttons .btn, #item")) {
+        const scene = document.querySelector("#stage .scene");
+        if (scene) for (const id of ["prompt", "msg", "choices"]) {
+          if (hit(scene.getBoundingClientRect(), document.getElementById(id).getBoundingClientRect())) out.push(`the picture covers #${id}`);
+        }
+        for (const e of document.querySelectorAll("#choices button, .buttons .btn, #item, #stage .scene, #msg")) {
           const r = e.getBoundingClientRect();
           if (arrows.some((a) => hit(a, r)) || r.bottom > innerHeight || r.right > innerWidth || r.left < 0 || r.top < 0
             || (e.tagName === "BUTTON" && (r.width < 44 || r.height < 44))) out.push(`${deck[0].type}: ${e.id || e.className} ${e.getAttribute("aria-label")}`);

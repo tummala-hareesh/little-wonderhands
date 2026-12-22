@@ -49,7 +49,7 @@ test("starts a 5-question mixed round: a pattern of 6 with a prompt, spoken", as
   await expect(page.locator("#strip .bead")).toHaveCount(6);
   await expect(page.locator("#back")).toBeDisabled();
   const q = await current(page);
-  const text = { next: "What comes next?", missing: "What's missing?", sounds: "Make it with sounds!" }[q.type];
+  const text = { next: "What comes next?", missing: "What's missing?", sounds: "Make it with sounds!", core: "Find the part that repeats!" }[q.type];
   await expect(page.locator("#prompt")).toHaveText(text);
   await expect.poll(() => spoken(page)).toContain(text);
 });
@@ -172,6 +172,70 @@ test("Make it with sounds: the first part is given, right sounds fill the rest, 
   // done: no more sounds are placed
   await choice(page, "clap").click();
   await expect(page.locator("#make .bead.made")).toHaveCount(4);
+});
+
+test("Find the part that repeats: the row is read, three parts to choose from, none of them a gap", async ({ page }) => {
+  await setDeck(page, [{ type: "core", core: "AAB", keys: ["red", "blue"] }]);
+  await expect(page.locator("#prompt")).toHaveText("Find the part that repeats!");
+  await expect(page.locator("#strip .bead")).toHaveCount(6);
+  await expect(page.locator("#strip .gap")).toHaveCount(0);
+  await expect(page.locator("#choices .choice")).toHaveCount(3);
+  await expect(choice(page, "AAB")).toHaveAttribute("aria-label", "red, red, blue");
+  await expect(choice(page, "AAB").locator(".bit")).toHaveCount(3);
+  await page.locator("#sayBtn").click();
+  await expect.poll(() => spoken(page)).toEqual(["red", "red", "blue", "red", "red", "blue", "Find the part that repeats!"]);
+});
+
+test("Find the part that repeats: the right part slides along the row and fits each time", async ({ page }) => {
+  await setDeck(page, [{ type: "core", core: "AB", keys: ["yellow", "blue"] }, { type: "next" }]);
+  await page.evaluate(() => {
+    window.__at = [];
+    new MutationObserver(() => {
+      const f = document.querySelector("#strip .frame"), a = f && f.style.getPropertyValue("--at");
+      if (a && __at.at(-1) !== a) __at.push(a);
+    }).observe(document.getElementById("stage"), { subtree: true, childList: true, attributes: true });
+  });
+  await choice(page, "AB").click();
+  await expect(page.locator("#stars")).toHaveText("⭐ 1");
+  await expect(choice(page, "AB")).toHaveClass(/done/);
+  await expect(page.locator("#msg")).toHaveText(/ This is the part that repeats!$/);
+  await expect.poll(async () => (await spoken(page)).slice(1)).toEqual(
+    ["This is the part that repeats!", "yellow", "blue", "yellow", "blue", "yellow", "blue", "It fits every time!"]);
+  expect(await page.evaluate(() => __at)).toEqual(["0", "1", "2"]);
+  // the frame ends exactly on the last repeat
+  await page.waitForTimeout(600);
+  const over = await page.evaluate(() => {
+    const f = document.querySelector(".frame").getBoundingClientRect();
+    return [...document.querySelectorAll("#strip .bead")].map((b) => b.getBoundingClientRect()).map((b) => b.left >= f.left && b.right <= f.right);
+  });
+  expect(over).toEqual([false, false, false, false, true, true]);
+});
+
+test("Find the part that repeats: one retry, then it locks, shows the part and stays locked", async ({ page }) => {
+  await setDeck(page, [{ type: "core", core: "ABB", skin: "shape", keys: ["star", "circle"] }, { type: "next" }]);
+  await choice(page, "AB").dblclick();
+  expect(await page.evaluate(() => [states[0].tries, states[0].lost])).toEqual([1, false]);
+  await expect(choice(page, "AB")).toHaveClass(/tried/);
+  await expect(page.locator("#msg")).toHaveText("Try again!");
+  await page.waitForTimeout(TAP_GAP);
+  await choice(page, "AAB").click();
+  await expect(choice(page, "ABB")).toHaveClass(/answer/);
+  await expect(choice(page, "ABB")).toHaveAttribute("aria-label", "star, circle, circle, the answer");
+  await expect(page.locator("#msg")).toHaveText("Here it is! This is the part that repeats!");
+  await expect(page.locator("#strip .frame")).toHaveCount(1);
+  await page.locator("#next").click();
+  await expect(page.locator("#choices")).not.toHaveClass(/parts/);
+  await page.locator("#back").click();
+  await choice(page, "ABB").click();
+  await expect(page.locator("#stars")).toHaveText("⭐ 0");
+});
+
+test("Find the part that repeats: Help me glows the part and reads the row with a pause after each repeat", async ({ page }) => {
+  await setDeck(page, [{ type: "core", core: "ABC", keys: ["red", "blue", "yellow"] }]);
+  await page.locator("#hintBtn").click();
+  await expect(choice(page, "ABC")).toHaveClass(/hint/);
+  await expect(page.locator("#strip .frame")).toHaveCount(0); // the clue never gives the frame away
+  await expect.poll(() => spoken(page)).toEqual(["red", "blue", "yellow", "red", "blue", "yellow", "Find the part that repeats!"]);
 });
 
 test("tapping a bead says its name; a sound bead plays its sound", async ({ page }) => {
@@ -347,8 +411,10 @@ for (const [w, h] of [[320, 568], [360, 740], [412, 915], [1280, 720], [740, 360
     test.skip(isMobile, "viewport set explicitly; run once");
     await page.setViewportSize({ width: w, height: h });
     const problems = [];
-    for (const q of [{ type: "next", core: "ABC", keys: ["red", "blue", "yellow"] }, { type: "sounds", core: "ABC", skin: "shape", keys: ["star", "heart", "circle"], sounds: ["clap", "stomp", "drum"] }]) {
+    for (const q of [{ type: "next", core: "ABC", keys: ["red", "blue", "yellow"] }, { type: "sounds", core: "ABC", skin: "shape", keys: ["star", "heart", "circle"], sounds: ["clap", "stomp", "drum"] },
+      { type: "core", core: "ABC", keys: ["red", "blue", "yellow"] }, { type: "core", core: "AAB", skin: "sound", keys: ["clap", "drum"], solved: true }]) {
       await setDeck(page, [q]);
+      if (q.solved) await page.evaluate(() => { states[0].solved = true; renderQuestion(); });
       problems.push(...(await page.evaluate(() => {
         const arrows = ["back", "next"].map((id) => document.getElementById(id).getBoundingClientRect());
         const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
