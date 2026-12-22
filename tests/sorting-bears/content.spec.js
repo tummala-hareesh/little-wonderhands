@@ -74,6 +74,42 @@ test("clips exist in both voices, or CLIPS_RECORDED says they aren't recorded ye
   else expect(missing.length, "every clip exists: set CLIPS_RECORDED = true").toBeGreaterThan(0);
 });
 
+test("Will it happen?: three answers, balanced events, each with a sentence, a reason and a picture", async ({ page }) => {
+  expect(C.CHANCES.map((c) => c.k)).toEqual(["will", "might", "wont"]);
+  const keys = C.EVENTS.map((e) => e.k);
+  expect(new Set(keys).size).toBe(keys.length);
+  for (const c of C.CHANCES) expect(C.EVENTS.filter((e) => e.ans === c.k).length, c.k).toBeGreaterThanOrEqual(4);
+  for (const e of C.EVENTS) {
+    expect(e.k).toMatch(/^[a-z]+$/);
+    expect(C.CHANCES.map((c) => c.k), e.k).toContain(e.ans);
+    expect(e.say, e.k).toMatch(/^[A-Z].* will .*\.$/);          // told as if it will happen; the child judges
+    expect(e.say.split(" ").length, e.say).toBeLessThanOrEqual(13);
+    expect(e.why, e.k).toMatch(/^[A-Z].*[.!]$/);
+    // a "might" says both ways it can go; a "will" is always so
+    if (e.ans === "might") expect(e.why, e.k).toMatch(/could .*,? or it could|Some days .* some days/);
+    if (e.ans === "will") expect(e.why, e.k).toMatch(/always/);
+    // nothing that depends on where in Canada, the season, or the child's own home
+    expect(e.say, e.k).not.toMatch(/\b(rain|snow|sun|cold|hot|school|mom|dad|birthday|pet|leaves)\b/i);
+  }
+  expect(await page.evaluate(() => Object.keys(SCENES).sort())).toEqual([...keys].sort());
+});
+
+test("Will it happen?: a round never repeats an event and stays balanced", async ({ page }) => {
+  const out = await page.evaluate(() => {
+    const bad = [];
+    mode = "chance";
+    for (const n of [3, 5, 10]) for (let i = 0; i < 40; i++) {
+      roundSize = n; newGame();
+      const evs = deck.map((q) => q.ev);
+      if (new Set(evs).size !== n) bad.push(`${n}: repeats`);
+      const count = CHANCES.map((c) => evs.filter((k) => eventOf(k).ans === c.k).length);
+      if (Math.max(...count) - Math.min(...count) > 1) bad.push(`${n}: ${count}`);
+    }
+    return bad;
+  });
+  expect(out).toEqual([]);
+});
+
 test("generated questions are always answerable, for every type", async ({ page }) => {
   const problems = await page.evaluate(() => {
     const out = [];
@@ -111,9 +147,9 @@ test("generated questions are always answerable, for every type", async ({ page 
   expect(problems).toEqual([]);
 });
 
-test("All mixes the three kinds of question in a round", async ({ page }) => {
+test("All mixes the four kinds of question in a round", async ({ page }) => {
   const types = await page.evaluate(() => { mode = "all"; roundSize = 5; newGame(); return deck.map((q) => q.type); });
-  expect(new Set(types)).toEqual(new Set(["sort", "graph", "more"]));
+  expect(new Set(types)).toEqual(new Set(["sort", "graph", "more", "chance"]));
 });
 
 test("shown text uses the singular for 1 and the plural otherwise, for every item", async ({ page }) => {

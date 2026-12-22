@@ -187,6 +187,15 @@ main.little .piece { width: 84px; height: 84px; }
 #board svg.alive.k-rocket .move { animation: blast 3s ease-in both; }
 #board svg.alive.k-turtle .move { animation: walk 3s ease-in-out both; }
 #board svg.alive.k-butterfly .r-wing { animation: flutter 0.5s ease-in-out 6; }
+/* Matching halves: half a picture on a folding card, and three halves to choose from. */
+main.halves #board { --size: min(100vw - 128px, 340px, 100vh - 440px); }
+#board .fold { stroke: var(--soft); stroke-width: 2.5; stroke-dasharray: 7 6; }
+#board .flap { transform-origin: 100px 100px; }
+#board .flap.folding { animation: foldDown 3.4s ease-in-out; }
+#board .flap.across.folding { animation-name: foldAcross; }
+.choice.half { min-width: 80px; min-height: 0; padding: 8px; }
+.choice.half svg { display: block; width: calc(var(--hh) / 2); height: var(--hh); --hh: clamp(84px, 15vh, 132px); border-radius: 8px; }
+.choice.half.across svg { width: var(--hw); height: calc(var(--hw) / 2); --hw: clamp(74px, 21vw, 120px); }
 /* Narrow phones: the board needs the full width, so the arrows move to the bottom corners. */
 @media (max-width: 399px) {
   main { padding: 0 10px 64px; justify-content: safe center; }
@@ -196,6 +205,7 @@ main.little .piece { width: 84px; height: 84px; }
   .buttons .lbl { display: none; }
   #board { --size: min(100vw - 40px, 340px, 100vh - 310px); }
   main.build #board { --size: min(100vw - 40px, 340px, 100vh - 388px); }
+  main.halves #board { --size: min(100vw - 40px, 340px, 100vh - 424px); }
   .piece { width: 52px; height: 52px; }
   main.little .piece { width: 76px; height: 76px; }
 }
@@ -208,7 +218,11 @@ main.little .piece { width: 84px; height: 84px; }
   }
   main > * { grid-column: 2; }
   #stage, #board { grid-column: 1; grid-row: 1 / span 6; align-self: center; }
-  #board, main.build #board { --size: min(100vh - 100px, 48vw); }
+  #board, main.build #board, main.halves #board { --size: min(100vh - 100px, 48vw); }
+  main.halves #board { --size: min(100vh - 100px, 40vw); }
+  .choice.half { min-width: 60px; min-height: 0; }
+  .choice.half svg { --hh: clamp(84px, 30vh, 120px); }
+  .choice.half.across svg { --hw: clamp(70px, 11vw, 100px); }
   main:not(.find) #board { grid-row: 1 / span 6; }
   #stage { width: 130px; height: 130px; }
   #prompt { font-size: 1rem; min-height: 0; padding: 4px 12px; line-height: 1.15; }
@@ -226,6 +240,9 @@ main.little .piece { width: 84px; height: 84px; }
 }
 canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
+/* A card seen from above as it folds shut like a book, stays shut a moment, and opens again. */
+@keyframes foldDown { 0% { transform: none; } 35%, 60% { transform: scaleX(-1); } 100% { transform: none; } }
+@keyframes foldAcross { 0% { transform: none; } 35%, 60% { transform: scaleY(-1); } 100% { transform: none; } }
 @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 @keyframes land { from { transform: scale(1.4); } to { transform: none; } }
 @keyframes sail { 0%, 100% { transform: none; } 25% { transform: translate(8px, -4px) rotate(3deg); } 75% { transform: translate(-8px, -4px) rotate(-3deg); } }
@@ -308,6 +325,7 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
     <button class="chip" data-group="mode" data-val="meet" aria-pressed="true">Meet</button>
     <button class="chip" data-group="mode" data-val="find" aria-pressed="false">Find</button>
     <button class="chip" data-group="mode" data-val="build" aria-pressed="false">Build</button>
+    <button class="chip" data-group="mode" data-val="halves" aria-pressed="false">Halves</button>
   </div>
   <div class="opt">
     <span>Level</span>
@@ -326,7 +344,7 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
     <button class="chip" data-group="count" data-val="3" aria-pressed="true">3</button>
     <button class="chip" data-group="count" data-val="4" aria-pressed="false">4</button>
   </div>
-  <div class="opt" data-for="meet find">
+  <div class="opt" data-for="meet find halves">
     <span>How many in a round</span>
     <button class="chip" data-group="round" data-val="3" aria-pressed="false">3</button>
     <button class="chip" data-group="round" data-val="5" aria-pressed="true">5</button>
@@ -424,6 +442,7 @@ Object.assign(PHRASES, {
   "tap-shape": "Tap the shape to change it!",
   "straight": "Straight!", "curved": "Curved!", "round-top": "Round top!", "point": "Point!",
   "build-how": "Put each shape where it fits!", "pick-shape": "Pick a shape first!",
+  "fold-shut": "Fold it shut. Both sides match!", "other-way": "Look for the one that faces the other way!",
 });
 const DEVICE_PHRASES = { "great": "Great job! You are a super star!" };
 const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff8fab"];
@@ -532,12 +551,32 @@ const SCENES = [
     { k: "shell", shape: "octagon", c: "#b5793a", at: [100, 109, 94], say: "An octagon makes the shell!" },
     { k: "pattern", shape: "pentagon", c: "#e0aa5e", at: [100, 107, 46], say: "A pentagon makes the pattern!" }] },
 ];
+// ---- Matching halves (Ontario Kindergarten 2026, A9.4): pictures that are the same on both sides of a fold.
+// art draws the left half in a 200×200 picture (across: true = the fold runs sideways and art draws the top half; Big
+// only). Whatever crosses the fold is cut there, and the game makes the other half by flipping it, so the two always match.
+const HALVES = [
+  { k: "butterfly", name: "butterfly", bg: "#fff0c9", art:
+    '<g stroke="#1d3557" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M100 92C82 40 40 18 21 38C6 58 28 102 100 106Z" fill="#ff8fab"/><path d="M100 104C58 102 32 122 38 150C46 180 86 168 100 122Z" fill="#b388ff"/><circle cx="50" cy="62" r="12" fill="#ffd23f"/><circle cx="64" cy="142" r="9" fill="#ffd23f"/><path d="M97 50Q90 26 74 22" fill="none"/><circle cx="73" cy="22" r="3" fill="#1d3557"/><ellipse cx="100" cy="112" rx="9" ry="50" fill="#6d597a"/><circle cx="100" cy="56" r="13" fill="#6d597a"/></g>' },
+  { k: "leaf", name: "leaf", bg: "#e3f2fb", art:
+    '<g stroke-linejoin="round" stroke-linecap="round"><path transform="scale(2)" d="M50 3L42 22L29 14L32 38L16 27L17 38L3 41L19 58L16 66L46 71V97H50Z" fill="#e4572e" stroke="#1d3557" stroke-width="2"/><path d="M100 56V182M100 140L48 116M100 120L36 84M100 92L72 52" fill="none" stroke="#ffd6a5" stroke-width="4"/></g>' },
+  { k: "house", name: "house", bg: "#cfeeff", art:
+    '<rect y="176" width="200" height="24" fill="#8fd694"/><g stroke="#1d3557" stroke-width="4" stroke-linejoin="round"><rect x="40" y="88" width="120" height="90" fill="#ffd6a5"/><path d="M100 26L18 94H182Z" fill="#d1495b"/><rect x="82" y="128" width="36" height="50" fill="#8a5a2b"/><rect x="50" y="108" width="24" height="26" fill="#fff3b0"/><path d="M62 108V134M50 121H74" stroke-width="3"/><circle cx="24" cy="168" r="16" fill="#43aa8b"/></g>' },
+  { k: "face", name: "face", bg: "#fff0c9", art:
+    '<g stroke="#1d3557" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><circle cx="40" cy="44" r="25" fill="#3b2412"/><circle cx="35" cy="112" r="12" fill="#b9753c"/><circle cx="100" cy="106" r="66" fill="#c98548"/><path d="M34 96C38 46 72 32 100 32H104V62C80 62 56 74 34 96Z" fill="#3b2412"/><path d="M66 86Q76 78 86 86" fill="none"/><circle cx="76" cy="102" r="7" fill="#1d3557"/><circle cx="60" cy="126" r="9" fill="#e8956b" stroke="none"/><path d="M100 108Q92 122 100 124H104" fill="none"/><path d="M70 136Q100 170 130 136Z" fill="#fffdf8"/></g>' },
+  { k: "snowflake", name: "snowflake", bg: "#2f6690", art:
+    '<g fill="none" stroke="#fffdf8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M100 18V182M100 100L29 59M100 100L29 141"/><path d="M80 28L100 48M80 172L100 152M28 84L55 74L50 46M28 116L55 126L50 154"/><path d="M100 72L76 86V114L100 128" stroke="#9fdcff" stroke-width="6"/></g>' },
+  { k: "ladybug", big: true, across: true, name: "ladybug", bg: "#fff0c9", art:
+    '<g stroke="#1d3557" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M56 56L42 28M90 46V16M122 54L138 28M168 84Q178 74 190 70" fill="none" stroke-width="6"/><circle cx="154" cy="100" r="27" fill="#1d3557"/><ellipse cx="86" cy="100" rx="70" ry="58" fill="#e63946"/><circle cx="50" cy="78" r="11" fill="#1d3557"/><circle cx="88" cy="64" r="12" fill="#1d3557"/><circle cx="122" cy="80" r="9" fill="#1d3557"/><circle cx="166" cy="88" r="5" fill="#fffdf8" stroke="none"/><path d="M16 100H156"/></g>' },
+  { k: "plane", big: true, across: true, name: "plane", bg: "#cfeeff", art:
+    '<g stroke="#1d3557" stroke-width="4" stroke-linejoin="round"><path d="M128 88L88 14H66L78 88Z" fill="#3fb8e6"/><rect x="88" y="42" width="24" height="13" rx="6" fill="#ffc93c"/><path d="M42 92L22 54H8L16 92Z" fill="#ff8a9e"/><path d="M8 100Q10 82 40 82H150Q188 84 194 100Q188 116 150 118H40Q10 118 8 100Z" fill="#fffdf8"/><path d="M158 84Q172 88 178 100H164Z" fill="#3fb8e6"/><circle cx="66" cy="93" r="3" fill="#1d3557"/><circle cx="86" cy="93" r="3" fill="#1d3557"/><circle cx="106" cy="93" r="3" fill="#1d3557"/><circle cx="126" cy="93" r="3" fill="#1d3557"/></g>' },
+];
 const OBJ_TEXT = Object.fromEntries(OBJECTS.map(o => ["obj-" + o.k, o.say]));
 
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
 let mode = "meet", level = "little", kind = "both", choiceCount = 3, roundSize = 5;
 let deck = [];       // items in this round: { type: "meet", shape } | { type: "find" | "name", … } | { type: "build", scene, tray }
+                     // | { type: "halves", pic, choices: ["match" | "same" | "other"], other }
 // per item: { solved } plus, for Meet, tapped (part numbers) and phase (0 tap the parts, 1 change it), and for Build,
 // placed (part keys), picked (place in the tray) and misses
 let states = [];
@@ -568,6 +607,8 @@ function shapeSet() {
   return flatShapes().concat(SHAPES_3D);
 }
 function activeScenes() { return SCENES.filter(s => level === "big" || !s.big); }
+function activeHalves() { return HALVES.filter(h => level === "big" || !h.big); }
+function halfOf(k) { return HALVES.find(h => h.k === k); }
 function sceneOf(k) { return SCENES.find(s => s.k === k); }
 function roleOf(p) { return p.role || p.k; }
 function reduced() { return matchMedia("(prefers-reduced-motion: reduce)").matches; }
@@ -628,9 +669,23 @@ function makeQuestion() {
 function makeDeck() {
   if (mode === "find") return Array.from({ length: roundSize }, makeQuestion);
   if (mode === "build") return activeScenes().map(s => ({ type: "build", scene: s.k, tray: shuffle(s.parts.map(p => p.shape)) }));
+  if (mode === "halves") {
+    // At the Big level a round always has at least one picture that folds sideways.
+    let pics = shuffle(activeHalves().slice());
+    const sideways = pics.find(h => h.across);
+    if (sideways) pics = [sideways, ...pics.filter(h => h !== sideways)];
+    return shuffle(pics.slice(0, roundSize)).map(h => makeHalves(h.k));
+  }
   const all = flatShapes(), n = Math.min(roundSize, all.length), from = meetAt;
   meetAt = (meetAt + n) % all.length;
   return Array.from({ length: n }, (_, i) => ({ type: "meet", shape: all[(from + i) % all.length] }));
+}
+// The other half: match = flipped so it fits, same = the half already on the card (not flipped), other = half of
+// another picture with the same kind of fold.
+function makeHalves(k) {
+  const h = halfOf(k);
+  const other = pick(HALVES.filter(x => x !== h && !!x.across === !!h.across)).k;
+  return { type: "halves", pic: k, other, choices: shuffle(["match", "same", "other"]) };
 }
 function freshState() { return { solved: false, lost: false, tries: 0, wrong: [], tapped: [], phase: 0, placed: [], picked: null, misses: 0 }; }
 
@@ -652,6 +707,8 @@ function clipText(n) {
   if ((m = n.match(/^line-(.+)$/))) return (SHAPE_INFO[m[1]] || {}).line || "";
   if ((m = n.match(/^still-(.+)$/))) return (SHAPE_INFO[m[1]] || {}).still || "";
   if ((m = n.match(/^scene-(.+)$/)) && sceneOf(m[1])) return sceneText(sceneOf(m[1]));
+  if ((m = n.match(/^half-(.+)$/)) && halfOf(m[1])) return `Find the other half of the ${halfOf(m[1]).name}!`;
+  if ((m = n.match(/^match-(.+)$/)) && halfOf(m[1])) return `Two matching halves make ${article(halfOf(m[1]).name)} ${halfOf(m[1]).name}!`;
   if ((m = n.match(/^done-(.+)$/)) && sceneOf(m[1])) return sceneOf(m[1]).done;
   if ((m = n.match(/^part-([a-z]+)-(.+)$/)) && sceneOf(m[1])) return (sceneOf(m[1]).parts.find(p => roleOf(p) === m[2]) || {}).say || "";
   return "";
@@ -718,11 +775,13 @@ function thisIs(shape) { return article(shape) === "an" ? "this-is-an" : "this-i
 function promptClips(q, st) {
   if (q.type === "meet") return st.phase ? ["tap-shape"] : [thisIs(q.shape), "shape-" + q.shape, SHAPE_INFO[q.shape].tap];
   if (q.type === "build") return ["scene-" + q.scene, "build-how"];
+  if (q.type === "halves") return ["half-" + q.pic];
   return q.type === "find" ? ["find-the", "shape-" + q.target] : ["what-shape"];
 }
 function promptText(q, st) {
   if (q.type === "meet") return st.solved || !st.phase ? `${PHRASES[thisIs(q.shape)]} ${q.shape}!` : PHRASES["tap-shape"];
   if (q.type === "build") return st.solved ? `You built ${article(sceneOf(q.scene).name)} ${sceneOf(q.scene).name}!` : sceneText(sceneOf(q.scene));
+  if (q.type === "halves") return isLocked(st) ? foundText(q) : clipText("half-" + q.pic);
   if (st.solved) return foundText(q);
   return q.type === "find" ? `Find the ${q.target}` : "What shape is this?";
 }
@@ -730,6 +789,7 @@ function promptText(q, st) {
 // "This is a heart", never "A heart is a heart".
 const sameName = q => q.obj.say === q.target;
 function solvedClips(q) {
+  if (q.type === "halves") return ["match-" + q.pic, "fold-shut"];
   return sameName(q) ? [thisIs(q.target), "shape-" + q.target] : ["obj-" + q.obj.k, isClip(q.target), "shape-" + q.target];
 }
 
@@ -787,6 +847,7 @@ function newGame() {
 function sayPrompt() {
   if (index >= deck.length) return;
   const q = deck[index], st = states[index];
+  if (q.type === "halves" && isLocked(st)) { playSequence(solvedClips(q), foldOnCue); return; }
   if (!st.solved) { playSequence(promptClips(q, st)); return; }
   if (q.type === "meet") replayMeet(q);
   else if (q.type === "build") { drawScene(q, st); playSequence(["done-" + q.scene]); }
@@ -814,20 +875,22 @@ function renderQuestion() {
   showParts(q.type);
   if (q.type === "meet") renderMeet(q, st);
   else if (q.type === "build") renderBuild(q, st);
+  else if (q.type === "halves") renderHalves(q, st);
   else renderFind(q, st);
   setNav();
   resetHint();
 }
 function showParts(type) {
-  const boardOn = type === "meet" || type === "build";
+  const boardOn = type === "meet" || type === "build" || type === "halves";
   $("board").classList.toggle("hidden", !boardOn);
   $("tray").classList.toggle("hidden", type !== "build");
   $("stage").classList.toggle("hidden", boardOn);
-  $("choices").classList.toggle("hidden", boardOn);
+  $("choices").classList.toggle("hidden", type === "meet" || type === "build");
   document.querySelector("main").className = `${boardOn ? type : "find"} ${level}`;
   anim++;
   if (!boardOn) $("board").innerHTML = "";
   if (type !== "build") $("tray").innerHTML = "";
+  if (type === "meet" || type === "build") $("choices").innerHTML = "";
 }
 function renderFind(q, st) {
   // Stage: name questions always show the real object; find questions reveal it once solved
@@ -1290,8 +1353,60 @@ function dragEnd(e) {
   if (part === null) missed(null); // over another shape's place
 }
 
+/* ---------- Matching halves: find the half that matches, then fold the card shut ---------- */
+// Half a picture on its own card, cut at the fold: the half that is drawn (near) or its flipped partner (far).
+// place: which side of the card it lies on (near, or far = right of the fold, or below it).
+function halfSVG(k, flipped, place = "near") {
+  const h = halfOf(k), a = !!h.across;
+  const art = `<svg width="${a ? 200 : 100}" height="${a ? 100 : 200}" viewBox="0 0 ${a ? 200 : 100} ${a ? 100 : 200}"><rect width="200" height="200" fill="${h.bg}"/>${h.art}</svg>`;
+  const move = place === "near"
+    ? (flipped ? (a ? "translate(0 100) scale(1 -1)" : "translate(100 0) scale(-1 1)") : "")
+    : (flipped ? (a ? "translate(0 200) scale(1 -1)" : "translate(200 0) scale(-1 1)") : (a ? "translate(0 100)" : "translate(100 0)"));
+  return `<g${move ? ` transform="${move}"` : ""}>${art}</g>`;
+}
+function farHalf(q, value) { return value === "other" ? halfSVG(q.other, true, "far") : halfSVG(q.pic, value === "match", "far"); }
+function halfLabel(q, value) {
+  return value === "other" ? `${halfOf(q.other).name} half` : `${halfOf(q.pic).name} half${value === "same" ? ", not flipped" : ""}`;
+}
+function renderHalves(q, st) {
+  const h = halfOf(q.pic), a = !!h.across, done = isLocked(st);
+  const blank = `<rect class="blank" x="${a ? 0 : 100}" y="${a ? 100 : 0}" width="${a ? 200 : 100}" height="${a ? 100 : 200}" fill="#fff4e6"/>` +
+    `<text x="${a ? 100 : 150}" y="${a ? 168 : 118}" text-anchor="middle" font-size="54" font-weight="700" fill="#b23b3b">?</text>`;
+  $("board").innerHTML = `<svg viewBox="0 0 200 200" role="img" focusable="false" aria-label="${done ? foundText(q) : `Half of ${article(h.name)} ${h.name}`}">` +
+    `${halfSVG(q.pic, false)}<g class="flap${a ? " across" : ""}">${done ? farHalf(q, "match") : blank}</g>` +
+    `<path class="fold" d="${a ? "M0 100H200" : "M100 0V200"}"/></svg>`;
+  const box = $("choices");
+  box.innerHTML = "";
+  q.choices.forEach(v => {
+    const b = document.createElement("button");
+    b.className = "choice half" + (a ? " across" : "") + (v === "match" ? (st.solved ? " done" : st.lost ? " answer" : "") : st.wrong.includes(v) ? " tried" : "");
+    b.dataset.value = v;
+    b.setAttribute("aria-label", halfLabel(q, v) + (st.lost && v === "match" ? ", the answer" : ""));
+    b.innerHTML = `<svg viewBox="0 0 ${a ? "200 100" : "100 200"}" aria-hidden="true" focusable="false">` +
+      `${v === "other" ? halfSVG(q.other, true) : halfSVG(q.pic, v === "match")}</svg>`;
+    box.appendChild(b);
+  });
+  $("msg").textContent = st.solved ? PHRASES["fold-shut"] : st.lost ? `Here it is! ${PHRASES["fold-shut"]}` : "Which half matches?";
+}
+// Show for a moment how a half that doesn't match looks on the card.
+function tryHalf(q, value) {
+  const flap = $("board").querySelector(".flap"), before = flap.innerHTML, mine = anim;
+  flap.innerHTML = farHalf(q, value);
+  setTimeout(() => { if (anim === mine) flap.innerHTML = before; }, 1400);
+}
+// The card folds shut as the voice says so.
+function foldOnCue(name) {
+  if (name !== "fold-shut") return;
+  const flap = $("board").querySelector(".flap");
+  if (!flap) return;
+  flap.classList.remove("folding");
+  void $("board").offsetWidth;
+  flap.classList.add("folding");
+}
+
 /* ---------- answering ---------- */
 function isCorrect(q, value) {
+  if (q.type === "halves") return value === "match";
   return q.type === "find" ? value === q.obj.k : value === q.target;
 }
 function chooseAnswer(btn) {
@@ -1299,7 +1414,7 @@ function chooseAnswer(btn) {
   const st = states[index];
   if (isLocked(st)) return;
   const q = deck[index];
-  if (q.type !== "find" && q.type !== "name") return;
+  if (q.type !== "find" && q.type !== "name" && q.type !== "halves") return;
   st.wrong = st.wrong || []; st.tries = st.tries || 0;
   if (st.wrong.includes(btn.dataset.value) || tapBusy()) return;
 
@@ -1310,6 +1425,14 @@ function chooseAnswer(btn) {
     wobble(btn);
     btn.classList.add("tried");
     beep(220, 0.15, "sine");
+    if (q.type === "halves") {
+      const same = btn.dataset.value === "same";
+      tryHalf(q, btn.dataset.value);
+      $("msg").textContent = same ? `Try again! ${PHRASES["other-way"]}` : "Try again!";
+      playSequence(same ? ["try-again", "other-way"] : ["try-again", ...promptClips(q, st)]);
+      resetHint();
+      return;
+    }
     $("msg").textContent = "Try again!";
     playSequence(["try-again"]);
     resetHint();
@@ -1322,9 +1445,10 @@ function lockMissed() {
   states[index].lost = true;
   clearTimeout(hintTimer);
   renderQuestion();
-  playSequence(["here-it-is", ...solvedClips(deck[index])]);
+  playSequence(["here-it-is", ...solvedClips(deck[index])], foldOnCue);
 }
 function foundText(q) {
+  if (q.type === "halves") return clipText("match-" + q.pic);
   return sameName(q) ? `${PHRASES[thisIs(q.target)]} ${q.target}!` : `${Article(q.obj.say)} ${q.obj.say} is ${article(q.target)} ${q.target}!`;
 }
 function celebrate() {
@@ -1334,8 +1458,8 @@ function celebrate() {
   popStars();
   const pi = Math.floor(Math.random() * PRAISE.length);
   const q = deck[index];
-  $("msg").textContent = `${PRAISE[pi]} ${foundText(q)}`;
-  playSequence([`p-${pi}`, ...solvedClips(q)]);
+  $("msg").textContent = `${PRAISE[pi]} ${q.type === "halves" ? PHRASES["fold-shut"] : foundText(q)}`;
+  playSequence([`p-${pi}`, ...solvedClips(q)], foldOnCue);
   fanfare();
   burst();
 }
@@ -1378,10 +1502,13 @@ function showHint() {
     return;
   }
   document.querySelectorAll("#choices .choice").forEach(t => t.classList.remove("hint"));
-  const want = q.type === "find" ? q.obj.k : q.target;
+  const want = q.type === "halves" ? "match" : q.type === "find" ? q.obj.k : q.target;
   const t = [...document.querySelectorAll("#choices .choice")].find(x => x.dataset.value === want);
   if (t) t.classList.add("hint");
-  if (q.type === "find") {
+  if (q.type === "halves") {
+    $("msg").textContent = PHRASES["other-way"];
+    playSequence(["other-way"]);
+  } else if (q.type === "find") {
     $("msg").textContent = `Look for the ${q.target}!`;
     playSequence(["find-the", "shape-" + q.target]);
   } else {

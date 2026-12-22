@@ -158,6 +158,20 @@ main {
 }
 #back { left: 4px; }
 #next { right: 4px; }
+/* Find the part that repeats: each answer is a short string of beads; the right one becomes a frame that slides along. */
+#choices.parts { --bit: clamp(34px, 6vh, 46px); gap: clamp(8px, 1.6vh, 14px); }
+.choice.part { flex-direction: row; gap: 4px; padding: 7px 12px; min-height: 0; min-width: 0; position: relative; }
+.choice.part::before { content: ""; position: absolute; left: 12px; right: 12px; top: 50%; height: 4px; margin-top: -2px; background: #c9b79c; border-radius: 2px; }
+.choice.part .bit { width: var(--bit); height: var(--bit); display: grid; place-items: center; font-size: calc(var(--bit) * 0.7); line-height: 1; position: relative; }
+.choice.part.done.grow { animation: none; }
+.choice.part .sw, .choice.part .shp { width: 88%; height: 88%; }
+.choice.part .emo { font-size: inherit; }
+@media (max-aspect-ratio: 1/1) { #choices.parts { flex-direction: column; align-items: center; } }
+.frame {
+  position: absolute; left: 3px; top: 3px; bottom: 3px; width: calc(var(--n) * (var(--cell) + 4px) + 2px); border-radius: 20px;
+  border: 5px solid #1b7f5f; pointer-events: none; z-index: 2;
+  transform: translateX(calc(var(--at, 0) * var(--n) * (var(--cell) + 4px))); transition: transform 0.45s ease-in-out;
+}
 .arrow.primary { background: var(--accent); color: var(--card); box-shadow: 0 5px 0 var(--accent-dark); }
 .arrow:disabled { opacity: 0.3; cursor: default; box-shadow: none; }
 /* Narrow phones: six beads need the full width, so the arrows move to the bottom corners. */
@@ -262,6 +276,7 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
     <button class="chip" data-group="mode" data-val="next" aria-pressed="false">What comes next?</button>
     <button class="chip" data-group="mode" data-val="missing" aria-pressed="false">What's missing?</button>
     <button class="chip" data-group="mode" data-val="sounds" aria-pressed="false">Make it with sounds</button>
+    <button class="chip" data-group="mode" data-val="core" aria-pressed="false">Which part repeats?</button>
     <button class="chip" data-group="mode" data-val="mix" aria-pressed="true">Mix</button>
   </div>
   <div class="opt">
@@ -306,7 +321,7 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 
 <script>
 /* ---------- content ---------- */
-// Repeating patterns (Ontario Kindergarten 2026, A7.1 / A7.3 / A7.4). The same core can be shown as colours,
+// Repeating patterns (Ontario Kindergarten 2026, A7.1 to A7.4). The same core can be shown as colours,
 // shapes or sounds. Keys are unique across the three tables; each name is a clip, item-<k>.
 const COLOURS = [
   { k: "red", say: "red", c: "#e63946" },
@@ -340,17 +355,21 @@ const CORES = [
 ];
 const LENGTH = 6;   // beads in a pattern (fits a 320 px phone)
 const CHOICES = 3;  // answers offered in What comes next? / What's missing?
+// Find the part that repeats: the answers offered for each core, with the same beads. Never another way to cut the same
+// pattern (BA or ABAB for AB), so only one of them fits all along the row.
+const PARTS = { AB: ["AB", "AAB", "ABB"], AAB: ["AAB", "AB", "ABB"], ABB: ["ABB", "AB", "AAB"], ABC: ["ABC", "AB", "ACB"] };
 const PRAISE = ["Amazing!", "You did it!", "Super pattern!", "Wow, you're a star!", "Hooray!"];
 // Spoken text for the device voices (the clip files use the same words)
 const PHRASES = {
   "what-next": "What comes next?", "whats-missing": "What's missing?", "make-sounds": "Make it with sounds!",
   "try-again": "Try again!", "here-it-is": "Here it is!", "same-pattern": "Same pattern!",
+  "find-part": "Find the part that repeats!", "this-part": "This is the part that repeats!", "fits": "It fits every time!",
   "all-right": "You got them all! Here is your shield!",
   "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!",
 };
-const PROMPTS = { next: "What comes next?", missing: "What's missing?", sounds: "Make it with sounds!" };
-const PROMPT_CLIPS = { next: "what-next", missing: "whats-missing", sounds: "make-sounds" };
-const HELP_TEXT = { next: "Tap the one that comes next!", missing: "Tap the one that fills the gap!", sounds: "Tap the sounds to finish it!" };
+const PROMPTS = { next: "What comes next?", missing: "What's missing?", sounds: "Make it with sounds!", core: "Find the part that repeats!" };
+const PROMPT_CLIPS = { next: "what-next", missing: "whats-missing", sounds: "make-sounds", core: "find-part" };
+const HELP_TEXT = { next: "Tap the one that comes next!", missing: "Tap the one that fills the gap!", sounds: "Tap the sounds to finish it!", core: "Which one makes the whole row?" };
 // The girl/boy clips (audio/, audio-m/) are made with Kokoro (tools/voices) from clipText(), so they say
 // the same words as the device voice. false = the built-in voices use the device voice instead
 // (tests/pattern-parade/content.spec.js fails if this is out of date either way).
@@ -409,11 +428,21 @@ function recordRound(app, stars) {
 /* ---------- questions ---------- */
 // buildQuestion fixes everything; makeQuestion picks at random. Letter i of the core says which item comes next.
 //   next / missing: { type, core, skin, items, seq, gap, answer, choices }
+//   core: the whole pattern; choices are the PARTS, as { k: "AAB", items, say }
 //   sounds: the pattern in colours or shapes, to make again with sounds: + { sounds, soundSeq, given }
 function buildQuestion({ type, core, skin, keys, gap, sounds }) {
   const items = keys.map(find);
   const at = i => "ABC".indexOf(core[i % core.length]);
   const q = { type, core, skin, items, seq: Array.from({ length: LENGTH }, (_, i) => items[at(i)]) };
+  if (type === "core") {
+    q.gap = -1;
+    q.choices = shuffle(PARTS[core].map(k => {
+      const its = [...k].map(ch => items["ABC".indexOf(ch)]);
+      return { k, items: its, say: its.map(it => it.say).join(", ") };
+    }));
+    q.answer = q.choices.find(c => c.k === core);
+    return q;
+  }
   if (type === "sounds") {
     q.sounds = (sounds || shuffle(SOUNDS.map(s => s.k)).slice(0, items.length)).map(find);
     q.soundSeq = q.seq.map(it => q.sounds[items.indexOf(it)]);
@@ -435,10 +464,10 @@ function makeQuestion(type) {
   do keys = shuffle(SKINS[skin].map(x => x.k)).slice(0, n); while (clashes(keys));
   return buildQuestion({ type, core, skin, keys });
 }
-// Mix takes turns: each run of three has one of each game, in a random order.
+// Mix takes turns: each run of four has one of each game, in a random order.
 function makeDeck(n) {
   const types = [];
-  while (types.length < n) types.push(...(mode === "mix" ? shuffle(["next", "missing", "sounds"]) : [mode]));
+  while (types.length < n) types.push(...(mode === "mix" ? shuffle(["next", "missing", "sounds", "core"]) : [mode]));
   return types.slice(0, n).map(makeQuestion);
 }
 function freshState() { return { solved: false, lost: false, tries: 0, wrong: [], made: [] }; }
@@ -547,6 +576,8 @@ function playSteps(steps) {
   playSequence(steps.map(s => s[0]), k => {
     document.querySelectorAll(".bead.lit").forEach(b => b.classList.remove("lit"));
     if (index !== at || !steps[k] || steps[k][1] < 0) return;
+    const frame = document.querySelector("#strip .frame");
+    if (frame) frame.style.setProperty("--at", Math.floor(steps[k][1] / deck[at].core.length));
     document.querySelectorAll(`.bead[data-i="${steps[k][1]}"]`).forEach(b => { b.classList.add("lit"); hop(b); });
   });
 }
@@ -602,6 +633,7 @@ function newGame() {
   sayPrompt();
 }
 function playbackSteps(q) {
+  if (q.type === "core") return [...readSteps(q, { grouped: true }), ["fits", -1]];
   return q.type === "sounds" ? readSteps(q, { grouped: true, sounds: true }) : readSteps(q, { grouped: true });
 }
 function sayPrompt() {
@@ -654,6 +686,13 @@ function renderStage() {
     strip.appendChild(b);
   });
   strip.setAttribute("aria-label", "Pattern: " + q.seq.map((it, i) => (i === q.gap && !done ? "missing" : it.say)).join(", "));
+  if (q.type === "core" && done) {      // the part that repeats, as a frame that slides from one repeat to the next
+    const f = document.createElement("span");
+    f.className = "frame";
+    f.style.setProperty("--n", q.core.length);
+    f.setAttribute("aria-hidden", "true");
+    strip.appendChild(f);
+  }
   stage.appendChild(strip);
   const make = document.createElement("div");
   make.className = "strip";
@@ -690,6 +729,7 @@ function renderQuestion() {
 
   const box = $("choices");
   box.innerHTML = "";
+  box.className = q.type === "core" ? "parts" : "";
   q.choices.forEach(c => {
     const b = document.createElement("button");
     let cls = "choice";
@@ -700,11 +740,15 @@ function renderQuestion() {
     b.className = cls;
     b.dataset.k = c.k;
     b.setAttribute("aria-label", c.say + (st.lost && c === q.answer ? ", the answer" : ""));
-    b.innerHTML = itemHTML(c) + (skinOf(c) === "shape" ? "" : `<span class="name" aria-hidden="true">${c.say}</span>`);
+    if (q.type === "core") {
+      b.classList.add("part");
+      b.innerHTML = c.items.map(it => `<span class="bit">${itemHTML(it)}</span>`).join("");
+    } else b.innerHTML = itemHTML(c) + (skinOf(c) === "shape" ? "" : `<span class="name" aria-hidden="true">${c.say}</span>`);
     box.appendChild(b);
   });
 
-  if (st.solved) $("msg").textContent = "Yes! That's the pattern!";
+  if (q.type === "core" && isLocked(st)) $("msg").textContent = (st.lost ? "Here it is! " : "") + PHRASES["this-part"];
+  else if (st.solved) $("msg").textContent = "Yes! That's the pattern!";
   else if (st.lost) $("msg").textContent = `Here it is! ${cap(q.answer.say)}!`;
   else $("msg").textContent = HELP_TEXT[q.type];
   setNav();
@@ -814,6 +858,7 @@ function lockMissed() {
   states[index].lost = true;
   clearTimeout(hintTimer);
   renderQuestion();
+  if (q.type === "core") { playSteps([["here-it-is", -1], ["this-part", -1], [null, -1], ...playbackSteps(q)]); return; }
   const name = [[`item-${q.answer.k}`, q.gap]];
   if (skinOf(q.answer) === "sound") name.push([`sfx-${q.answer.k}`, q.gap]);
   playSteps([["here-it-is", -1], ...name, [null, -1], ...playbackSteps(q)]);
@@ -830,10 +875,13 @@ function celebrate() {
   if (done) { done.classList.add("grow"); done.focus(); }
   const pi = Math.floor(Math.random() * PRAISE.length);
   const q = deck[index];
-  $("msg").textContent = PRAISE[pi];
+  $("msg").textContent = q.type === "core" ? `${PRAISE[pi]} ${PHRASES["this-part"]}` : PRAISE[pi];
+  if (q.type === "core") playSteps([[`p-${pi}`, -1], ["this-part", -1], ...playbackSteps(q)]);
+  else {
   // Read the whole pattern back, a little pause after each repeat, so the part that repeats is heard.
   const tail = q.type === "sounds" ? [["same-pattern", -1]] : [];
   playSteps([[`p-${pi}`, -1], ...playbackSteps(q), ...tail]);
+  }
   fanfare();
   burst();
 }
@@ -866,7 +914,8 @@ function showHint() {
   }
   const c = $("choices").querySelector(`.choice[data-k="${q.answer.k}"]`);
   if (c) c.classList.add("hint");
-  playSteps(promptSteps(q));
+  // For the part that repeats, a pause after each repeat is the clue.
+  playSteps(q.type === "core" ? [...readSteps(q, { grouped: true }), [PROMPT_CLIPS.core, -1]] : promptSteps(q));
 }
 
 /* ---------- sound effects and confetti ---------- */

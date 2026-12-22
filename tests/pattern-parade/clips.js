@@ -24,6 +24,8 @@ const SAMPLES = [
   ["make-sounds", "item-yellow", "item-green"],
   ["p-2", "item-square", "item-heart", "item-square", "item-heart"],
   ["p-0", "same-pattern"],
+  ["item-red", "item-red", "item-blue", "find-part"],
+  ["p-1", "this-part", "item-red", "item-blue", "item-red", "item-blue", "fits"],
 ];
 
 module.exports = { TABLES, allClips, SAMPLES };

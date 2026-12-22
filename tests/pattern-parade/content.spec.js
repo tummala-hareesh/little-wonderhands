@@ -71,7 +71,7 @@ test("generated questions are always answerable, for every game and level", asyn
   const problems = await page.evaluate(() => {
     const out = [];
     const clash = (ks) => CLASH.some(([a, b]) => ks.includes(a) && ks.includes(b));
-    for (const m of ["next", "missing", "sounds", "mix"]) {
+    for (const m of ["next", "missing", "sounds", "core", "mix"]) {
       for (const lv of ["little", "big"]) {
         mode = m; level = lv;
         const types = new Set(), cores = new Set(), skins = new Set(), gaps = new Set();
@@ -97,6 +97,16 @@ test("generated questions are always answerable, for every game and level", asyn
             if (q.given !== q.core.length) out.push(`${tag}: given ${q.given}`);
             q.soundSeq.forEach((s, i) => { if (s !== q.sounds[q.items.indexOf(q.seq[i])]) out.push(`${tag}: soundSeq ${i}`); });
             if (q.choices.length !== q.sounds.length || q.sounds.some((s) => !q.choices.includes(s))) out.push(`${tag}: choices`);
+          } else if (q.type === "core") {
+            if (q.gap !== -1) out.push(`${tag}: a gap`);
+            if (q.answer.k !== q.core || q.choices.length !== CHOICES || new Set(q.choices.map((c) => c.k)).size !== CHOICES) out.push(`${tag}: choices`);
+            // only the answer, laid end to end, makes the row, wherever it starts; no answer is another cut of the same pattern
+            const fits = (part) => {
+              const n = part.length, row = q.seq;
+              for (let off = 0; off < n; off++) if (row.every((it, i) => it === part[(i + off) % n])) return true;
+              return false;
+            };
+            for (const c of q.choices) if (fits(c.items) !== (c === q.answer)) out.push(`${tag}: ${c.k} ${fits(c.items) ? "fits too" : "doesn't fit"}`);
           } else {
             gaps.add(q.gap);
             if (q.type === "next" && q.gap !== LENGTH - 1) out.push(`${tag}: next gap ${q.gap}`);
@@ -109,7 +119,7 @@ test("generated questions are always answerable, for every game and level", asyn
             if (q.skin === "colour" && clash(q.choices.map((it) => it.k))) out.push(`${tag}: clashing colour choices`);
           }
         });
-        if (m === "mix" && types.size !== 3) out.push(`mix/${lv}: only ${[...types]}`);
+        if (m === "mix" && types.size !== 4) out.push(`mix/${lv}: only ${[...types]}`);
         if (m !== "sounds" && skins.size !== 3) out.push(`${m}/${lv}: skins ${[...skins]}`);
         if (lv === "big" && !(cores.has("ABB") && cores.has("ABC"))) out.push(`${m}/big: cores ${[...cores]}`);
         if (m === "missing" && !gaps.has(0)) out.push(`missing/${lv}: the gap is never at the start`);
@@ -120,16 +130,16 @@ test("generated questions are always answerable, for every game and level", asyn
   expect(problems).toEqual([]);
 });
 
-test("a mixed round takes turns between the three games", async ({ page }) => {
-  const types = await page.evaluate(() => { mode = "mix"; return makeDeck(6).map((q) => q.type); });
-  expect(types.slice(0, 3).sort()).toEqual(["missing", "next", "sounds"]);
-  expect(types.slice(3, 6).sort()).toEqual(["missing", "next", "sounds"]);
+test("a mixed round takes turns between the four games", async ({ page }) => {
+  const types = await page.evaluate(() => { mode = "mix"; return makeDeck(8).map((q) => q.type); });
+  expect(types.slice(0, 4).sort()).toEqual(["core", "missing", "next", "sounds"]);
+  expect(types.slice(4, 8).sort()).toEqual(["core", "missing", "next", "sounds"]);
 });
 
 test("shown prompts and names are short and grammatical", async ({ page }) => {
   const lines = await page.evaluate(() => {
     const out = [];
-    for (const type of ["next", "missing", "sounds"]) {
+    for (const type of ["next", "missing", "sounds", "core"]) {
       deck = [buildQuestion({ type, core: "AB", skin: "colour", keys: ["red", "blue"], gap: 2 })];
       states = [freshState()];
       index = 0;
@@ -138,5 +148,5 @@ test("shown prompts and names are short and grammatical", async ({ page }) => {
     }
     return out;
   });
-  expect(lines).toEqual(["What comes next?", "What's missing?", "Make it with sounds!"]);
+  expect(lines).toEqual(["What comes next?", "What's missing?", "Make it with sounds!", "Find the part that repeats!"]);
 });
