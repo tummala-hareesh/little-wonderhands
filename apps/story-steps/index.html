@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Story Steps</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- design tokens (the same in every page) ---------- */
+:root {
+  --ink: #1d3557; --soft: #53637a; --card: #fffdf8; --cream: #fbf7f0;
+  --accent: #e05252; --accent-dark: #b23b3b; --ok: #06d6a0; --hl: #ffd23f;
+  --pink: #ff8a9e; --blue: #3fb8e6; --yel: #ffc93c;
+}
+/* Evening mode: dimmer, warmer colours for the whole page, pictures and emoji included. */
+html[data-evening] { filter: brightness(0.8) sepia(0.08) saturate(0.9); }
+/* ---------- end design tokens ---------- */
+:root {
+  --bg: #fdeee0; --slot: #f7ead9; --edge: #e2c7a6;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  display: flex; flex-direction: column; align-items: center;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+header { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; flex: none; }
+h1 { margin: 0; font-size: clamp(1.2rem, 4vw, 1.7rem); font-weight: 700; }
+.head-right { display: flex; gap: 8px; align-items: center; }
+.head-left { display: flex; gap: 10px; align-items: center; flex: 1; min-width: 0; }
+.head-left h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#stars { white-space: nowrap; }
+@media (max-width: 360px) {
+  header { padding: 8px 10px; gap: 6px; }
+  .head-left { gap: 6px; }
+  .home { width: 44px; height: 44px; font-size: 1.3rem; }
+  .head-left h1 { font-size: 1.1rem; }
+}
+.home {
+  width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: var(--card); font-size: 1.5rem; text-decoration: none; box-shadow: 0 4px 0 rgba(29, 53, 87, 0.15);
+}
+.home:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+.home:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 53, 87, 0.15); }
+#stars {
+  background: var(--card); border-radius: 999px; padding: 6px 14px; font-size: 1.05rem; font-weight: 600;
+  box-shadow: 0 4px 0 rgba(29, 53, 87, 0.15);
+}
+#stars.pop { animation: pop 0.5s cubic-bezier(.2, 1.6, .4, 1); }
+.chip {
+  font-family: inherit; font-size: 1.05rem; font-weight: 600; min-width: 48px; min-height: 44px; padding: 6px 12px;
+  border: none; border-radius: 999px; background: var(--slot); color: var(--ink); cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+main {
+  flex: 1; min-height: 0; width: 100%; max-width: 1040px; padding: 0 60px 10px;
+  display: flex; flex-direction: column; align-items: center; gap: clamp(4px, 1.2vh, 12px);
+}
+#setup {
+  position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8;
+  width: min(94vw, 480px); display: none; flex-wrap: wrap; gap: 12px 20px; justify-content: center;
+  background: var(--card); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
+}
+#setup.open { display: flex; }
+.opt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.opt > span { font-weight: 600; }
+.voice-select {
+  font-family: inherit; font-size: 1rem; font-weight: 600; padding: 8px 12px; max-width: 240px;
+  border-radius: 999px; border: none; background: var(--slot); color: var(--ink); min-height: 44px;
+}
+/* The trail through the story: a small dot for a page, a big one for a question. */
+#progress { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; min-height: 18px; flex: none; }
+.dot, .pip { border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 2px #a86f3c; }
+.dot { width: 16px; height: 16px; }
+.pip { width: 9px; height: 9px; }
+.pip.seen { background: #a86f3c; }
+.dot.lost { background: #c9d6e6; box-shadow: none; }
+.dot.on { background: var(--ok); box-shadow: none; }
+.dot.cur, .pip.cur { outline: 3px solid var(--ink); outline-offset: 2px; }
+#prompt {
+  flex: none; min-height: 44px; display: flex; align-items: center; justify-content: center;
+  background: var(--card); border-radius: 22px; padding: 6px 16px; text-align: center; max-width: 100%;
+  font-size: clamp(1.05rem, min(4.6vw, 3.6vh), 1.7rem); font-weight: 700; line-height: 1.15;
+  box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
+}
+#prompt[hidden] { display: none; }
+
+/* The book: the picture (or the pictures to pick from) on the stage, the words and buttons below or beside it. */
+#play { flex: 1 1 0; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: clamp(4px, 1.2vh, 12px); }
+#play[hidden] { display: none; }
+#stage { flex: 1 1 0; min-height: 0; width: 100%; container-type: size; }
+#side { flex: none; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(4px, 1vh, 10px); }
+#side > [hidden] { display: none; }
+#stage svg, .face svg { display: block; width: 100%; height: 100%; border-radius: inherit; }
+.scene {
+  width: min(100cqw, 160cqh); aspect-ratio: 8 / 5; margin: 0 auto; position: relative; top: 50%; transform: translateY(-50%);
+  border-radius: 22px; border: 5px solid var(--card); overflow: hidden; box-shadow: 0 0 0 2px var(--edge);
+}
+/* 3, 4 or 6 pictures: in the arrangement that makes them biggest. */
+.cards { width: 100%; height: 100%; display: grid; gap: 14px; place-content: center; justify-items: center; align-items: center; padding: 5px; }
+.cards.n3 { --w: min(100cqw - 10px, (100cqh - 44px) / 3 * 1.6); grid-template-columns: var(--w); }
+.cards.n4 { --w: min((100cqw - 26px) / 2, (100cqh - 28px) / 2 * 1.6); grid-template-columns: repeat(2, var(--w)); }
+.cards.n6 { --w: min((100cqw - 26px) / 2, ((100cqh - 44px) / 3 - 30px) * 1.6); grid-template-columns: repeat(2, var(--w)); }
+@container (min-aspect-ratio: 7/5) {
+  .cards.n3 { --w: min((100cqw - 40px) / 3, (100cqh - 16px) * 1.6); grid-template-columns: repeat(3, var(--w)); }
+  .cards.n6 { --w: min((100cqw - 40px) / 3, ((100cqh - 28px) / 2 - 30px) * 1.6); grid-template-columns: repeat(3, var(--w)); }
+}
+.pic {
+  position: relative; width: 100%; padding: 0; border: none; border-radius: 16px; background: var(--card); color: var(--ink); cursor: pointer;
+  font: 600 1rem/1.1 Fredoka, "Trebuchet MS", system-ui, sans-serif; box-shadow: 0 0 0 3px var(--card), 0 5px 0 3px rgba(29, 53, 87, 0.18);
+}
+.pic svg { aspect-ratio: 8 / 5; height: auto !important; }
+.pic .name { display: flex; height: 30px; align-items: center; justify-content: center; white-space: nowrap; font-size: clamp(0.75rem, calc(var(--w) * 0.095), 1.15rem); }
+.cover svg { border-radius: 16px 16px 0 0 !important; }
+.pic .n, .pic .read { position: absolute; top: -6px; left: -6px; min-width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--hl); font-weight: 700; font-size: 1.25rem; box-shadow: 0 0 0 3px var(--ink); }
+.pic .read { left: auto; right: -4px; box-shadow: none; background: none; }
+.pic.placed, .pic.picked, .pic.now { outline: 5px solid var(--ink); outline-offset: 2px; }
+.pic:disabled { cursor: default; }
+.pic.next { outline: 5px solid var(--hl); outline-offset: 2px; }
+.pic.wobble, .face.wobble { animation: wobble 0.45s; }
+
+/* The words: each one lights up as it is read, and says itself when tapped. */
+#words { display: flex; flex-wrap: wrap; justify-content: center; max-width: 720px; }
+.word {
+  min-width: 44px; min-height: 44px; padding: 0 5px; border: none; border-radius: 12px; background: none; color: var(--ink); cursor: pointer;
+  font: 600 clamp(1.3rem, min(5.6vw, 4vh), 2rem)/1 Fredoka, "Trebuchet MS", system-ui, sans-serif;
+}
+.word.new { text-decoration: underline dotted 3px var(--accent); text-underline-offset: 6px; }
+.lit { background: var(--hl) !important; border-radius: 10px; }
+
+#faces { display: flex; gap: 12px; justify-content: center; }
+.face {
+  width: clamp(80px, min(26vw, 16vh), 128px); padding: 4px 4px 6px; border: none; border-radius: 20px; background: var(--card); color: var(--ink); cursor: pointer;
+  font: 600 1.05rem/1.2 Fredoka, "Trebuchet MS", system-ui, sans-serif; box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2);
+}
+.face svg { height: auto; aspect-ratio: 1; }
+.face:disabled { cursor: default; }
+
+/* The child's own story: three pictures, each with its line. */
+.mine { width: 100%; height: 100%; display: grid; grid-template-rows: repeat(3, 1fr); gap: 8px; padding: 4px; max-width: 640px; margin: 0 auto; }
+.row {
+  min-height: 0; display: grid; grid-template-columns: min(46cqw, (100cqh - 40px) / 3 * 1.5) 1fr; gap: 10px; align-items: center; padding: 5px; overflow: hidden;
+  border: none; border-radius: 16px; background: var(--card); color: var(--ink); text-align: left; cursor: pointer;
+  font: 600 clamp(1rem, min(4.4vw, 5cqh), 1.5rem)/1.25 Fredoka, "Trebuchet MS", system-ui, sans-serif; box-shadow: 0 4px 0 rgba(29, 53, 87, 0.18);
+}
+.row svg { aspect-ratio: 8 / 5; height: auto !important; border-radius: 12px; }
+.row.now { outline: 4px solid var(--ink); }
+@container (min-aspect-ratio: 7/5) {
+  .mine { grid-template-rows: none; grid-template-columns: repeat(3, 1fr); max-width: none; align-content: center; }
+  .row { grid-template-columns: 1fr; text-align: center; font-size: clamp(0.95rem, 2.6cqw, 1.4rem); align-content: start; }
+}
+
+#msg { min-height: 1.3em; font-size: clamp(0.95rem, 3.4vw, 1.25rem); font-weight: 600; text-align: center; line-height: 1.2; }
+#finish { display: grid; place-items: center; flex: 1 1 0; min-height: 0; }
+#finish[hidden] { display: none; }
+.buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.btn {
+  font-family: inherit; font-size: 1.05rem; font-weight: 600; border: none; border-radius: 999px;
+  padding: 8px 16px; min-height: 44px; background: var(--card); color: var(--ink);
+  box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); cursor: pointer;
+}
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn[hidden] { display: none; }
+.arrow {
+  position: fixed; top: 50%; transform: translateY(-50%); z-index: 5;
+  width: 52px; height: 52px; border-radius: 50%; border: none;
+  display: grid; place-items: center; background: var(--card); color: var(--ink); font-size: 1.5rem;
+  box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); cursor: pointer;
+}
+#back { left: 4px; }
+#next { right: 4px; }
+.arrow.primary { background: var(--accent); color: #fff; box-shadow: 0 5px 0 var(--accent-dark); }
+.arrow:disabled { opacity: 0.3; cursor: default; box-shadow: none; }
+/* Phones: the picture needs the full width, so ◀ ▶ (with the round buttons between them) sit in a bottom bar. */
+@media (max-width: 599px) {
+  main { padding: 0 8px 68px; }
+  .arrow { top: auto; bottom: 6px; transform: none; }
+  .buttons { position: fixed; bottom: 6px; left: 50%; transform: translateX(-50%); z-index: 5; flex-wrap: nowrap; }
+  .buttons .btn { min-width: 52px; min-height: 52px; padding: 6px 12px; font-size: 1.4rem; }
+  .buttons .lbl { display: none; }
+}
+/* Low, wide screens (a phone on its side): the picture on the left, the words and buttons on the right. */
+@media (max-height: 520px) and (min-aspect-ratio: 4/3) {
+  #play { flex-direction: row; align-items: stretch; }
+  main { padding-bottom: 6px; max-width: none; }
+  #side { width: 42%; }
+  #play[data-view="shelf"] #side, #play[data-view="pics"] #side, #play[data-view="mine"] #side { width: 104px; padding-right: 10px; }
+  #play[data-view="shelf"] #msg:empty, #play[data-view="mine"] #msg:empty { display: none; }
+  .buttons .lbl { display: none; }
+  .btn { min-width: 48px; padding: 6px 10px; font-size: 1.2rem; }
+  #prompt { min-height: 38px; padding: 4px 14px; font-size: 1.1rem; }
+  .word { font-size: 1.35rem; }
+  .face { width: min(10.4vw, 100px); font-size: 0.85rem; }
+  #msg { font-size: 1rem; }
+}
+.hint { animation: pulse 0.9s ease-in-out infinite; outline: 5px solid var(--hl) !important; }
+.arrow.hint { animation: glow 0.9s ease-in-out infinite; }
+canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+@keyframes pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes wobble { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px) rotate(-2deg); } 75% { transform: translateX(8px) rotate(2deg); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+@keyframes glow { 0%, 100% { outline-offset: 0; } 50% { outline-offset: 4px; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* round rules: the victory shield, Practise again, a locked answer */
+.win { display: grid; place-items: center; }
+.win .shield { width: clamp(120px, min(36vw, 24vh), 200px); height: auto; animation: shieldIn 0.7s ease-out both; }
+@keyframes shieldIn { from { transform: scale(0.4) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.practise { min-height: 60px; padding: 0 28px; border-radius: 999px; border: 3px solid #1d3557; background: #ffd23f;
+  color: #1d3557; font: 700 clamp(1.1rem, 4.5vw, 1.5rem) Fredoka, "Trebuchet MS", system-ui, sans-serif; cursor: pointer; box-shadow: 0 5px 0 #1d3557; }
+.practise:active { transform: translateY(3px); box-shadow: 0 2px 0 #1d3557; }
+.practise:focus-visible { outline: 4px solid #1d3557; outline-offset: 4px; }
+.answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
+.tried { opacity: 0.4; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- settings gate (the same in every game) ---------- */
+#settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+#settingsBtn.holding { background: #ffd23f; }
+#settingsBtn.holding::after { content: ""; position: absolute; inset: -5px; border-radius: inherit; border: 4px solid #1d3557;
+  pointer-events: none; animation: gate-fill 2s linear forwards; }
+@keyframes gate-fill { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+#settingsBtn.nudge { animation: gate-nudge 0.4s; }
+@keyframes gate-nudge { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #settingsBtn.holding::after { animation: none; }
+  #settingsBtn.nudge { animation: none; outline: 4px dashed #1d3557; }
+}
+/* ---------- end settings gate ---------- */
+</style>
+<script>
+/* ---------- evening mode (the same in every page) ---------- */
+// Grown-ups choose Off, On or Match device (follows the device's dark mode) in the grown-ups corner or a game's
+// settings. Saved on this browser only (ll.evening). Runs in <head> so a page never flashes bright first.
+(() => {
+  const KEY = "ll.evening", dark = matchMedia("(prefers-color-scheme: dark)");
+  const get = () => { try { return localStorage.getItem(KEY) || "off"; } catch (e) { return "off"; } };
+  const apply = () => {
+    const m = get();
+    document.documentElement.toggleAttribute("data-evening", m === "on" || (m === "auto" && dark.matches));
+    document.querySelectorAll("[data-evening-choice]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.eveningChoice === m)));
+  };
+  window.setEvening = m => { try { localStorage.setItem(KEY, m); } catch (e) {} apply(); };
+  apply();
+  if (dark.addEventListener) dark.addEventListener("change", apply);
+  addEventListener("storage", e => { if (e.key === KEY) apply(); });
+  document.addEventListener("DOMContentLoaded", apply);
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-evening-choice]");
+    if (b) setEvening(b.dataset.eveningChoice);
+  });
+})();
+/* ---------- end evening mode ---------- */
+</script>
+</head>
+<body>
+<header>
+  <div class="head-left">
+    <a class="home" href="../../index.html" aria-label="Home">🏠</a>
+    <h1>Story Steps</h1>
+  </div>
+  <div class="head-right">
+    <div id="stars" aria-label="Stars">⭐ 0</div>
+    <button class="chip" id="settingsBtn" aria-expanded="false" aria-label="Settings (grown-ups: press and hold)">⚙️</button>
+  </div>
+</header>
+
+<div id="setup" aria-label="Settings">
+  <div class="opt">
+    <span>Level</span>
+    <button class="chip" data-group="level" data-val="little" aria-pressed="true">Read to me</button>
+    <button class="chip" data-group="level" data-val="big" aria-pressed="false">I read it myself</button>
+  </div>
+  <div class="opt">
+    <span>Voice</span>
+    <select id="voice" class="voice-select" aria-label="Voice">
+      <option value="girl">Girl voice (built in)</option>
+      <option value="boy">Boy voice (built in)</option>
+    </select>
+  </div>
+  <div class="opt">
+    <span>Evening colours</span>
+    <button class="chip" data-evening-choice="off" aria-pressed="true">Off</button><button class="chip" data-evening-choice="on" aria-pressed="false">On</button><button class="chip" data-evening-choice="auto" aria-pressed="false">Match device</button>
+  </div>
+</div>
+
+<main>
+  <div id="progress" role="img" aria-label="Story progress"></div>
+  <div id="prompt" aria-live="polite"></div>
+  <div id="play" data-view="shelf">
+    <div id="stage"></div>
+    <div id="side">
+      <div id="words" role="group" aria-label="The words on this page"></div>
+      <div id="faces" role="group" aria-label="Feelings"></div>
+      <div id="msg" aria-live="polite"></div>
+      <div class="buttons">
+        <button class="btn" id="sayBtn" aria-label="Say it">🔊<span class="lbl"> Say it</span></button>
+        <button class="btn" id="hintBtn" aria-label="Help me">💡<span class="lbl"> Help me</span></button>
+        <button class="btn" id="shelfBtn" aria-label="Pick another story">📚<span class="lbl"> Stories</span></button>
+      </div>
+    </div>
+  </div>
+  <div id="finish" hidden></div>
+</main>
+
+<button class="arrow" id="back" aria-label="Go back">◀</button>
+<button class="arrow primary" id="next" aria-label="Turn the page">▶</button>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ---------- content ---------- */
+// Five tiny stories, written for this game. Each page is one short line made of small words a new reader can try,
+// with a phrase that comes back so a child can join in. Every story has a real problem, a surprise and a warm end.
+//   pages[].t     the line on the page (also what the clip s-<story>-<page> says); scene = its picture in SCENES
+//   word          one interesting new word (it is on page `page`), explained in child words
+//   feel          who the question is about, the face that fits, two faces that clearly don't, and why (from the story)
+//   next          three guesses for "What happens next?" (pictures in GUESSES). Any guess is a good guess.
+//   order         three pages (from 0) for "What happened first?"
+//   asks          when each question comes: after how many pages
+const STORIES = [
+  { id: "mitten", title: "One Red Mitten", cover: "mitten1",
+    pages: [
+      { t: "Sam lost one red mitten.", scene: "mitten1" },
+      { t: "Is it in the box? Not in the box!", scene: "mitten2" },
+      { t: "Is it under the bed? Not under the bed!", scene: "mitten3" },
+      { t: "Look! A mouse is snug in the mitten.", scene: "mitten4" },
+      { t: "Here is one more mitten! Now two mice are snug.", scene: "mitten5" },
+    ],
+    word: { w: "snug", page: 3, say: "Snug means warm and cozy and just right." },
+    feel: { who: "sam", ask: "How does Sam feel?", face: "sad", not: ["happy", "surprised"], why: "Sam is sad. The red mitten is gone." },
+    next: ["g-dog", "g-snowman", "g-mouse"], order: [0, 2, 4],
+    asks: [{ type: "feel", after: 1 }, { type: "next", after: 3 }, { type: "order", after: 5 }] },
+  { id: "puddle", title: "The Big Puddle", cover: "puddle1",
+    pages: [
+      { t: "Look! A big puddle. Can Maya jump over it?", scene: "puddle1" },
+      { t: "Hop, hop, jump! Splash! Maya is wet.", scene: "puddle2" },
+      { t: "Can Dad jump over it? Splash! Dad is soggy.", scene: "puddle3" },
+      { t: "Can Nana jump over it? Hop, hop, jump! Yes!", scene: "puddle4" },
+      { t: "Now Nana jumps in the puddle. Splash!", scene: "puddle5" },
+    ],
+    word: { w: "soggy", page: 2, say: "Soggy means very, very wet, all the way through." },
+    feel: { who: "maya", ask: "How does Maya feel?", face: "surprised", not: ["sad", "angry"], why: "Maya is surprised! She did not think she would land in the puddle." },
+    next: ["g-over", "g-splash", "g-boat"], order: [1, 2, 3],
+    asks: [{ type: "feel", after: 2 }, { type: "next", after: 3 }, { type: "order", after: 5 }] },
+  { id: "loon", title: "Who Said Woo?", cover: "loon1",
+    pages: [
+      { t: "It is night at the lake. Woo! What is that?", scene: "loon1", sfx: true },
+      { t: "Is it the wind? Woo! Not the wind.", scene: "loon2" },
+      { t: "Is it Grandpa? Woo! Not Grandpa.", scene: "loon3" },
+      { t: "Look! It is a loon. Woo!", scene: "loon4", sfx: true },
+      { t: "Leo calls, woo! The loon calls back, woo!", scene: "loon5", sfx: true },
+    ],
+    word: { w: "loon", page: 3, say: "A loon is a water bird. It dives for fish, and it calls at night." },
+    feel: { who: "leo", ask: "How does Leo feel?", face: "scared", not: ["happy", "angry"], why: "Leo is scared. He can hear it, but he can't see it." },
+    next: ["g-owl", "g-wolf", "g-loon"], order: [0, 2, 4],
+    asks: [{ type: "feel", after: 1 }, { type: "next", after: 3 }, { type: "order", after: 5 }] },
+  { id: "seesaw", title: "Seesaw for Two", cover: "seesaw5",
+    pages: [
+      { t: "Ben is new at the park. He sits on the seesaw.", scene: "seesaw1" },
+      { t: "Up? Not up! A seesaw needs two.", scene: "seesaw2" },
+      { t: "A bird sits on the seesaw. Up? Not up!", scene: "seesaw3" },
+      { t: "Look! Maya invites Ben to play.", scene: "seesaw4" },
+      { t: "Up goes Ben! Down goes Maya! Up, down, up!", scene: "seesaw5" },
+    ],
+    word: { w: "invites", page: 3, say: "Invite means to ask someone to join in." },
+    feel: { who: "ben", ask: "How does Ben feel?", face: "sad", not: ["happy", "surprised"], why: "Ben is sad. He has no one to play with yet." },
+    next: ["g-friend", "g-puppy", "g-bear"], order: [1, 2, 4],
+    asks: [{ type: "feel", after: 2 }, { type: "next", after: 3 }, { type: "order", after: 5 }] },
+  { id: "bread", title: "Too Much Bread", cover: "bread3",
+    pages: [
+      { t: "Leo and Dad mix the dough. Mix, mix, mix!", scene: "bread1" },
+      { t: "Look! The dough is big. Pat, pat, pat!", scene: "bread2" },
+      { t: "Up, up, up goes the dough! It is out of the bowl!", scene: "bread3" },
+      { t: "Now the dough is enormous. It is on Dad!", scene: "bread4" },
+      { t: "Yum! Now it is bread for all the friends.", scene: "bread5" },
+    ],
+    word: { w: "enormous", page: 3, say: "Enormous means very, very, very big." },
+    feel: { who: "leo", ask: "How does Leo feel?", face: "happy", not: ["sad", "scared"], why: "Leo is happy. There is bread to share with all the friends." },
+    next: ["g-doughdad", "g-doughdoor", "g-doughbread"], order: [0, 2, 4],
+    asks: [{ type: "next", after: 3 }, { type: "feel", after: 5 }, { type: "order", after: 5 }] },
+];
+// The five feelings, each drawn on the story's own character.
+const FACES = { happy: "happy", sad: "sad", scared: "scared", surprised: "surprised", angry: "angry" };
+// Make a story: pick one of each. The three lines are read back as the child's own story.
+const MAKE = {
+  who: [
+    { k: "fox", t: "Once there was a brave little fox." },
+    { k: "moose", t: "Once there was a very shy moose." },
+    { k: "robot", t: "Once there was a silly robot." },
+    { k: "hero", t: "Once there was a girl with a red cape." },
+  ],
+  where: [
+    { k: "lake", t: "One day, our friend went to the lake." },
+    { k: "hill", t: "One day, our friend went up a snowy hill." },
+    { k: "library", t: "One day, our friend went to the library." },
+    { k: "moon", t: "One day, our friend went to the moon." },
+  ],
+  what: [
+    { k: "pancake", t: "Then a giant pancake fell from the sky. Yum!" },
+    { k: "ducks", t: "Then ten ducks came to dance. What a party!" },
+    { k: "dragon", t: "Then a big dragon needed a hug. Now they are friends." },
+    { k: "balloon", t: "Then a balloon took our friend all the way home to bed." },
+  ],
+};
+const MAKE_STEPS = ["who", "where", "what"];
+const PRAISE = ["Hooray!", "You did it!", "Good thinking!", "Great story work!", "Wow, you're a star!"];
+// Spoken text for the device voices (the clip files use the same words). Shown text uses the same words.
+const PHRASES = {
+  "pick-story": "Pick a story!",
+  "make-title": "Make a story!",
+  "next-q": "What do you think happens next?",
+  "good-guess": "Good guess! Turn the page and see.",
+  "order-0": "What happened first?",
+  "order-1": "What happened next?",
+  "order-2": "What happened last?",
+  "order-done": "That's the whole story!",
+  "try-again": "Try again!",
+  "here-it-is": "Here it is!",
+  "turn-page": "Tap the arrow to turn the page.",
+  "you-read": "Can you read it? Tap a word to hear it.",
+  "make-who": "Who is in your story?",
+  "make-where": "Where did they go?",
+  "make-what": "Then what happened?",
+  "my-story": "Here is your story!",
+  "all-right": "You got them all! Here is your shield!",
+  "practise-again": "Good job! Let's practise again.",
+  "lets-practise": "Let's practise!",
+};
+// The girl/boy clips (audio/, audio-m/) are made with Kokoro (tools/voices) from clipText(), so they say
+// the same words as the device voice. false = the built-in voices use the device voice instead
+// (tests/story-steps/content.spec.js fails if this is out of date either way).
+let CLIPS_RECORDED = true;
+// When each word of a story line starts in its clip, in seconds, so the words light up in time with the voice.
+// Made by tests/story-steps/word_times.py; a line missing here is timed by the length of its words instead.
+const WORD_TIMES = {
+  girl: {},
+  boy: {},
+};
+const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff8fab"];
+
+/* ---------- pictures: every scene is drawn here, 320 x 200 ---------- */
+const INK = "#1d3557";
+const PEOPLE = {
+  sam: { kid: 1, skin: "#d9a074", hair: "#3b2a20", style: "short", shirt: "#3fa7d6", pants: "#4a5a7a", shoes: "#6b4a35" },
+  maya: { kid: 1, skin: "#8f5d3d", hair: "#2b1d16", style: "puffs", shirt: "#ffc93c", pants: "#5a6fb0", shoes: "#e05252" },
+  mayadad: { skin: "#7f5135", hair: "#2b1d16", style: "short", beard: 1, shirt: "#5bb59a", pants: "#44506b", shoes: "#3a3a44" },
+  nana: { skin: "#8f5d3d", hair: "#e3dfda", style: "bun", glasses: 1, shirt: "#a884e6", pants: "#6b5a8c", shoes: "#e05252" },
+  leo: { kid: 1, skin: "#f2c9a5", hair: "#a8622f", style: "curly", shirt: "#7ccab8", pants: "#7ccab8", shoes: "#d98c5f" },
+  leodad: { skin: "#eebf98", hair: "#8a4f27", style: "short", beard: 1, shirt: "#e07b52", pants: "#4a5a7a", shoes: "#3a3a44", apron: 1 },
+  grandpa: { skin: "#f0c4a0", hair: "#f4f1ec", style: "bald", tache: 1, shirt: "#d98c5f", pants: "#6f7f99", shoes: "#5d4636" },
+  ben: { kid: 1, skin: "#f0c79c", hair: "#22222a", style: "bowl", shirt: "#5bb043", pants: "#4a5a7a", shoes: "#e05252", aid: 1 },
+  amina: { kid: 1, skin: "#c98d62", hair: "#e0709a", style: "hijab", shirt: "#b8527c", pants: "#5a6fb0", shoes: "#6b4a35" },
+  hero: { kid: 1, skin: "#c98d62", hair: "#2b1d16", style: "long", shirt: "#3fa7d6", pants: "#1d3557", shoes: "#e05252", cape: 1 },
+};
+const line = (d, c, w, x = "") => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const blob = (d, c, x = "") => `<path d="${d}" fill="${c}" ${x}/>`;
+const oval = (x, y, rx, ry, c, e = "") => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" ${e}/>`;
+const dot = (x, y, r, c, e = "") => oval(x, y, r, r, c, e);
+const box = (x, y, w, h, c, r = 0, e = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" ${e}/>`;
+const at = (x, y, s, inner, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">${inner}</g>`;
+const flip = inner => `<g transform="scale(-1 1)">${inner}</g>`;
+const svg = (inner, label = "", vb = "0 0 320 200") => `<svg viewBox="${vb}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} preserveAspectRatio="xMidYMid slice">${inner}</svg>`;
+
+// A face, 40 wide, centred on 0,0. The same drawing is used in the scenes and on the feelings cards.
+function faceLines(e) {
+  const c = "#22160f";
+  const eyes = r => dot(-7, -1, r, c) + dot(7, -1, r, c);
+  const wide = p => dot(-7, -2, 5, "#fffdf8", `stroke="${c}" stroke-width="1"`) + dot(7, -2, 5, "#fffdf8", `stroke="${c}" stroke-width="1"`) + dot(-7, -2, p, c) + dot(7, -2, p, c);
+  const cheeks = oval(-12, 6, 3.4, 2.2, "#e8745c", 'opacity=".45"') + oval(12, 6, 3.4, 2.2, "#e8745c", 'opacity=".45"');
+  switch (e) {
+    case "happy": return cheeks + line("M-10 -1q3 -4 6 0M4 -1q3 -4 6 0", c, 2) + blob("M-7 5q7 3 14 0q-2 9 -7 9t-7 -9z", "#8c2f2f") + blob("M-3.5 12q3.5 -3 7 0q-3.5 3 -7 0z", "#f08a8a");
+    case "sad": return eyes(2.2) + line("M-11 -6l6 -3M11 -6l-6 -3M-5 11q5 -5 10 0", c, 2) + blob("M-9 3q-3 5 0 6q3 -1 0 -6z", "#6cc5ee");
+    case "scared": return wide(1.8) + line("M-12 -9l6 -3M12 -9l-6 -3", c, 2) + line("M-6 10l3 -2l3 2l3 -2l3 2", c, 2);
+    case "surprised": return cheeks + wide(2.4) + line("M-11 -11q4 -3 7 0M4 -11q4 -3 7 0", c, 2) + oval(0, 9, 3.6, 4.8, "#8c2f2f");
+    case "angry": return eyes(2.2) + line("M-11 -8l7 3.500M11 -8l-7 3.5", c, 2.6) + line("M-5 10q5 -4 10 0", c, 2.2);
+    case "sleep": return line("M-10 -1q3 3 6 0M4 -1q3 3 6 0", c, 1.8) + oval(0, 8, 2.4, 2, "#8c2f2f");
+    case "call": return line("M-10 -1q3 -4 6 0M4 -1q3 -4 6 0", c, 2) + oval(0, 9, 4, 4.4, "#8c2f2f");
+    default: return cheeks + eyes(2.2) + line("M-5 6q5 4.5 10 0", c, 2);
+  }
+}
+// A head with hair, centred on 0,0 (radius 19).
+function head(p, e) {
+  const h = p.hair;
+  const back = { puffs: dot(-17, -13, 10, h) + dot(17, -13, 10, h), bun: dot(0, -22, 8, h), long: blob("M-20 -4q0 -18 20 -18t20 18v24q-20 6 -40 0z", h),
+    hijab: blob("M-23 0q0 -24 23 -24t23 24q0 14 6 24q-29 10 -58 0q6 -10 6 -24z", h) }[p.style] || "";
+  const front = {
+    short: blob("M-19 -4q-1 -17 19 -17t19 17q-4 -8 -11 -9q-12 1 -18 0q-6 2 -9 9z", h),
+    puffs: blob("M-18.5 -5q2 -15 18.5 -15t18.5 15q-6 -8 -18.5 -8t-18.5 8z", h),
+    bun: blob("M-19 -3q0 -17 19 -17t19 17q-7 -10 -19 -10t-19 10z", h),
+    long: blob("M-19 -2q0 -18 19 -18t19 18q-5 -10 -17 -11q-14 2 -21 11z", h),
+    bowl: blob("M-20 2q-2 -23 20 -23t20 23q-1 -8 -4 -9q-16 3 -32 0q-3 1 -4 9z", h),
+    curly: [[-16, -9], [-10, -16], [0, -19], [10, -16], [16, -9]].map(([x, y]) => dot(x, y, 6.5, h)).join(""),
+    bald: dot(-18, -1, 4.5, h) + dot(18, -1, 4.5, h),
+    hijab: "",
+  }[p.style] || "";
+  const face = p.style === "hijab" ? oval(0, 1, 16, 17, p.skin) : dot(0, 0, 19, p.skin) + dot(-19, 1, 3.6, p.skin) + dot(19, 1, 3.6, p.skin);
+  const beard = p.beard ? blob("M-18.5 2q2 17.5 18.5 18t18.5 -18q-3 4 -8 2q-10 -3 -21 0q-5 2 -8 -2z", h) : "";
+  const tache = p.tache ? blob("M0 3q-7 -3 -10 3q5 2 10 -1q5 3 10 1q-3 -6 -10 -3z", h) : "";
+  const specs = p.glasses ? `<g fill="none" stroke="#5b4b8a" stroke-width="1.8"><circle cx="-7" cy="-1" r="6"/><circle cx="7" cy="-1" r="6"/><path d="M-1 -1h2"/></g>` : "";
+  const aid = p.aid ? line("M19 -4q5 2 3 7", "#3fa7d6", 2.6) : "";
+  return back + face + beard + front + aid + faceLines(e) + tache + specs;
+}
+// A person standing with their feet at 0,0. o: e (feeling), l / r = where the hands are, legs = where the feet are,
+// ml / mr = a mitten colour on that hand, seat = sitting (the body comes down to the seat).
+function person(name, o = {}) {
+  const p = PEOPLE[name], [lx, ly] = o.l || [-22, -38], [rx, ry] = o.r || [22, -38];
+  const [fa, fb] = o.legs || [[-8, 0], [8, 0]], hip = -34;
+  const leg = ([x, y], hx) => line(`M${hx} ${hip}Q${(hx + x) / 2 + (o.knee || 0)} ${(hip + y) / 2 - (o.knee ? 6 : 0)} ${x} ${y - 4}`, p.pants, 11) + oval(x + (o.toe || 2), y - 2, 8, 4.5, p.shoes);
+  const arm = (sx, x, y, m) => line(`M${sx} -62Q${(sx + x) / 2 + Math.sign(sx) * 4} ${(y - 62) / 2 + 3} ${x} ${y}`, p.shirt, 9.5) + (m ? dot(x, y, 7.5, m) + oval(x + 6, y - 3, 2.6, 4.5, m) : dot(x, y, 5.4, p.skin));
+  const cape = p.cape ? blob("M-12 -68q-20 34 -26 56q24 8 50 -2q2 -26 -2 -54z", "#e05252") : "";
+  const body = blob("M-15 -62q0 -8 9 -8h12q9 0 9 8l3 32q-18 6 -36 0z", p.shirt) + (p.apron ? blob("M-9 -64h18l5 38q-14 5 -28 0z", "#fff4d6") : "");
+  const hd = p.kid ? at(0, -88, 1.14, head(p, o.e || "calm")) : at(0, -90, 1, head(p, o.e || "calm"));
+  return cape + leg(fa, -7) + leg(fb, 7) + body + arm(-15, lx, ly, o.ml) + arm(15, rx, ry, o.mr) + hd + (o.over || "");
+}
+const kid = (name, x, y, o = {}, s = 0.86) => at(x, y, s, person(name, o), o.rot || 0);
+const grown = (name, x, y, o = {}, s = 1.16) => at(x, y, s, person(name, o), o.rot || 0);
+
+/* things and animals */
+const cloud = (x, y, s = 1, c = "#fffdf8") => at(x, y, s, oval(0, 0, 22, 9, c) + dot(-8, -6, 9, c) + dot(7, -8, 11, c));
+const pine = (x, y, s = 1, c = "#3f8f63") => at(x, y, s, box(-3, -10, 6, 12, "#7a5640") + blob("M0 -62l16 26h-7l13 20h-44l13 -20h-7z", c));
+const tree = (x, y, s = 1, c = "#7cc26a") => at(x, y, s, box(-4, -30, 8, 32, "#8a6146", 3) + dot(0, -46, 20, c) + dot(-14, -36, 13, c) + dot(14, -36, 13, c));
+const mitten = (x, y, s, rot = 0, c = "#e05252", inside = "") => at(x, y, s, inside + blob("M-15 0v-22q0 -5 5 -5h20q5 0 5 5v6q8 -8 12 -3t-10 18v14q0 14 -16 14t-16 -14z", c) + box(-17, -30, 34, 11, "#fff4d6", 5) + line("M-10 -28v7M-3 -28v7M4 -28v7M11 -28v7", "#e8cfa0", 2), rot);
+const mouse = (e = "happy") => dot(-13, -13, 9, "#a9a3a8") + dot(13, -13, 9, "#a9a3a8") + dot(-13, -13, 5, "#f2b8c0") + dot(13, -13, 5, "#f2b8c0") + oval(0, 0, 16, 14, "#b9b3b8")
+  + (e === "sleep" ? line("M-9 -2q3 3 6 0M3 -2q3 3 6 0", INK, 1.6) : dot(-6, -3, 2.3, INK) + dot(6, -3, 2.3, INK)) + dot(0, 3, 2.6, "#e8748a") + line("M-3 7q3 3 6 0M-8 4l-11 -2M-8 6l-11 3M8 4l11 -2M8 6l11 3", INK, 1);
+// A mouse tucked into a mitten like a sleeping bag.
+const tucked = (x, y, s, rot, e) => at(x, y, s, at(0, -36, 0.85, mouse(e)) + mitten(0, 0, 1), rot);
+const cat = (x, y, s = 1, c = "#e59a4c") => at(x, y, s, line("M20 -6q18 -4 12 -22", c, 7) + oval(4, -10, 22, 13, c) + dot(-16, -20, 12, c) + blob("M-27 -25l1 -13l9 6zM-14 -31l9 -6l1 12z", c)
+  + dot(-20, -21, 2.4, INK) + dot(-12, -21, 2.4, INK) + line("M-18 -15q2 2 4 0", INK, 1.5));
+const dog = (x, y, s = 1, hold = "", c = "#b98056") => at(x, y, s, line("M24 -26q12 -8 8 -18", c, 6) + oval(4, -22, 24, 13, c) + line("M-12 -14v12M-4 -12v10M14 -12v10M22 -14v12", c, 7) + dot(-22, -36, 13, c)
+  + oval(-32, -31, 8, 6, "#e6c4a0") + dot(-38, -33, 3, INK) + dot(-24, -39, 2.4, INK) + oval(-12, -34, 5, 11, "#8a5a38") + hold);
+const bird = (x, y, s = 1) => at(x, y, s, blob("M12 -6l14 -4l-10 10z", "#3b82c4") + oval(0, -8, 14, 10, "#4f9fe0") + dot(-9, -17, 8, "#4f9fe0") + blob("M-16 -18l-9 3l9 3z", "#ff9f1c") + dot(-11, -19, 1.9, INK) + oval(-2, -5, 8, 6, "#ffd9a0") + line("M-3 1v5M4 1v5", "#d97a1a", 2));
+const duck = (x, y, s = 1, c = "#ffd84d") => at(x, y, s, oval(0, -9, 13, 9, c) + dot(-9, -21, 8, c) + blob("M-16 -22l-9 3l9 3z", "#ff9f1c") + dot(-11, -23, 1.7, INK) + line("M-3 -1l-3 5M4 -1l4 4", "#e07f1a", 2.5));
+// A common loon in summer: black head, white necklace, checkered back, red eye; its chick rides on its back.
+function loon(x, y, s = 1, chick = true, open = false) {
+  const spots = [[-4, -13], [4, -16], [12, -14], [20, -13], [0, -8], [9, -9], [17, -8], [26, -9]].map(([a, b]) => box(a, b, 4, 3, "#fffdf8")).join("");
+  return at(x, y, s, (chick ? dot(14, -27, 8, "#6b5a55") + dot(7, -34, 6, "#6b5a55") + blob("M2 -35l-5 1l5 2z", INK) + dot(6, -35, 1.3, "#fffdf8") : "")
+    + blob("M-22 0q-4 -16 10 -18q24 -8 44 6l10 -2q-2 14 -14 14z", "#20262e") + blob("M-22 0q-4 -12 4 -16q8 8 6 16z", "#fffdf8") + spots
+    + line("M-14 -12q-4 -14 -6 -24", "#20262e", 11) + line("M-20 -21l11 -2M-20 -18l11 -2", "#fffdf8", 2) + oval(-21, -40, 11, 9, "#20262e")
+    + (open ? blob("M-30 -44l-19 -6l19 10zM-30 -38l-16 4l17 -1z", "#3c444f") : blob("M-30 -43l-20 4l20 3z", "#3c444f")) + dot(-24, -42, 2.5, "#e04a3a") + dot(-24, -42, 1, INK));
+}
+const splash = (x, y, s = 1) => at(x, y, s, [[-46, -8, -62, -40], [-30, -10, -40, -58], [30, -10, 40, -58], [46, -8, 62, -40], [-14, -8, -18, -34], [14, -8, 18, -34]].map(([a, b, c, d]) => line(`M${a} ${b}Q${(a + c) / 2} ${d} ${c} ${d}`, "#8fd4f2", 6)).join("")
+  + [[-70, -30], [-52, -64], [-26, -74], [26, -74], [52, -64], [70, -30]].map(([a, b]) => blob(`M${a} ${b - 7}q7 9 0 12q-7 -3 0 -12z`, "#6cc5ee")).join(""));
+const arcs = (x, y, dir = 1, c = "#ffe59a") => at(x, y, dir, line("M0 -8q7 8 0 16M9 -14q12 14 0 28M18 -20q17 20 0 40", c, 3.5));
+const loaf = (x, y, s = 1) => at(x, y, s, blob("M-20 0q-6 -18 8 -18h24q14 0 8 18z", "#d99a52") + line("M-8 -15l-3 9M2 -15l-3 9M12 -15l-3 9", "#f4d29a", 2.5));
+const bowl = (x, y, s = 1) => at(x, y, s, blob("M-34 -30h68q-3 30 -22 30h-24q-19 0 -22 -30z", "#4fa3d9") + line("M-32 -21h63", "#fffdf8", 4));
+
+/* places */
+const hall = (floor = "#e6c79c") => box(0, 0, 320, 200, "#fbe3c8") + box(0, 142, 320, 58, floor) + box(0, 136, 320, 7, "#fff4e2")
+  + box(20, 22, 62, 54, "#fffdf8", 5) + box(25, 27, 52, 44, "#a9d9ef", 3) + line("M51 27v44M25 49h52", "#fffdf8", 4) + [[34, 38], [44, 58], [60, 36], [68, 56], [58, 64], [36, 64]].map(([x, y]) => dot(x, y, 2.4, "#fffdf8")).join("");
+const hooks = box(214, 34, 88, 9, "#b98056", 4) + blob("M226 43h24l5 50h-34z", "#5bb59a") + blob("M268 43h22l3 42h-28z", "#a884e6") + blob("M224 142v-16h12v8h10v8zM252 142v-16h12v8h10v8z", "#44506b");
+const outside = box(0, 0, 320, 200, "#c8e9f7") + cloud(66, 34) + cloud(196, 26, 0.8) + box(0, 112, 320, 88, "#a5d97f") + blob("M0 118q80 -22 160 -4t160 -6v14h-320z", "#8fcb6b")
+  + box(232, 54, 66, 58, "#f0b27a") + blob("M224 56l41 -30l41 30z", "#c9584a") + box(256, 84, 18, 28, "#7a5640", 2) + box(238, 64, 14, 14, "#fff1b8", 2) + box(278, 64, 14, 14, "#fff1b8", 2) + box(0, 128, 320, 72, "#d8d2c8");
+const puddle = (y = 176, w = 78) => oval(164, y, w, 15, "#5fb7e5") + oval(150, y - 4, w * 0.6, 7, "#8fd4f2");
+const night = box(0, 0, 320, 200, "#2b3f73") + dot(262, 36, 18, "#ffefb0") + dot(254, 31, 15, "#2b3f73")
+  + [[24, 22], [62, 40], [96, 16], [140, 34], [182, 14], [214, 44], [300, 62], [40, 64], [120, 58]].map(([x, y]) => dot(x, y, 1.8, "#ffefb0")).join("")
+  + blob("M0 96q50 -14 110 -6t120 -4t90 4v24h-320z", "#1f3158");
+const lake = box(0, 108, 320, 92, "#3a5f9c") + line("M150 126h40M210 142h50M120 152h34M250 122h30", "#6f93c9", 3);
+const cottage = at(0, 0, 1, box(4, 62, 66, 60, "#8a5f48") + blob("M-4 66l41 -34l41 34z", "#6d3f3a") + box(16, 76, 18, 18, "#ffd97a", 2) + box(44, 84, 16, 38, "#5b3b2f", 2));
+const dock = box(0, 164, 132, 12, "#a87a55", 3) + line("M22 176v20M68 176v20M114 176v20", "#7a5640", 7) + line("M30 164v12M60 164v12M90 164v12", "#7a5640", 2);
+const beam = (x, y, d) => blob(`M${x} ${y}L${d}z`, "#ffefb0", 'opacity=".5"');
+const torch = (x, y, rot = 0) => at(x, y, 1, box(-2, -4, 16, 8, "#e05252", 2) + box(12, -6, 7, 12, "#fffdf8", 2), rot);
+const park = box(0, 0, 320, 200, "#cfeefa") + cloud(230, 30) + cloud(70, 24, 0.7) + box(0, 122, 320, 78, "#b5e08d") + tree(34, 128, 1.25) + tree(290, 126, 1.1)
+  + line("M206 124v-46h34v46M206 78l-20 46", "#e07b52", 5) + blob("M200 78l23 -18l23 18z", "#ffc93c");
+// The seesaw: tilt < 0 = the right end is up. Things on it are drawn in its own turned space (seat at -92 and 92).
+const seesaw = (tilt, on = "") => blob("M160 178l-14 0l14 -30l14 30z", "#c9584a", 'stroke="#c9584a" stroke-width="6" stroke-linejoin="round"') + at(160, 148, 1, box(-104, -5, 208, 10, "#ffc93c", 5) + line("M-78 -5v-15M78 -5v-15", "#7a5640", 5) + on, tilt);
+const kitchen = box(0, 0, 320, 200, "#fdeec9") + box(196, 24, 100, 7, "#b98056", 3) + box(206, 6, 14, 18, "#e07b52", 3) + box(226, 2, 16, 22, "#7ccab8", 3) + dot(258, 14, 10, "#f2b84b") + box(276, 6, 12, 18, "#a884e6", 3)
+  + box(26, 20, 60, 50, "#fffdf8", 5) + box(31, 25, 50, 40, "#bfe6f5", 3) + line("M56 25v40M31 45h50", "#fffdf8", 4);
+const counter = box(0, 140, 320, 60, "#c98f62") + box(0, 134, 320, 11, "#fffaf0", 3) + line("M80 152v48M160 152v48M240 152v48", "#ab744b", 3) + dot(70, 170, 3, "#fff4d6") + dot(170, 170, 3, "#fff4d6") + dot(250, 170, 3, "#fff4d6");
+const DOUGH = "#fff0cf", DOUGH_E = 'stroke="#e3c48a" stroke-width="3" stroke-linejoin="round"';
+const dimple = (x, y) => dot(x, y, 4, "#f7dfae") + dot(x + 9, y + 5, 2.4, "#f7dfae");
+
+/* the story pages */
+const wheelchair = (x, y, s, who) => at(x, y, s, at(0, 8, 1, person(who, { e: "happy", legs: [[14, -2], [22, -2]], knee: 8, l: [-20, -44], r: [24, -50] })) + line("M-20 -52v34h32l8 16", "#44506b", 5) + `<circle cx="-6" cy="-10" r="17" fill="none" stroke="#44506b" stroke-width="5"/>` + dot(-6, -10, 3, "#44506b") + dot(20, 3, 4.5, "#44506b"));
+const SCENES = {
+  mitten1: () => hall() + hooks + kid("sam", 150, 186, { e: "sad", l: [-34, -66], r: [34, -70], ml: "#e05252" }, 1.2) + line("M96 62q4 -12 13 -7t0 15q-5 3 -5 8M104 90v1", "#c9584a", 4.5),
+  mitten2: () => hall() + blob("M176 26q24 -10 34 8q-8 18 -26 8q-10 -4 -8 -16z", "#5bb59a") + dot(190, 18, 6, "#fffdf8") + line("M104 40q16 -14 28 2t28 0", "#a884e6", 9) + blob("M292 62v-26h14v16h14v10z", "#44506b") + mitten(84, 104, 0.6, -30, "#3fa7d6")
+    + kid("sam", 232, 214, { e: "calm", l: [-36, -86], r: [36, -86], ml: "#e05252" }, 1.3) + blob("M188 144h92l-5 56h-82z", "#c99a63") + blob("M188 144l-20 12h-12l18 -24zM280 144l18 12h12l-18 -24z", "#dcb078") + line("M234 146v54", "#b07f4b", 8),
+  mitten3: () => hall("#cfe0c3") + box(92, 92, 214, 30, "#a884e6", 12) + box(92, 104, 214, 22, "#8f6fd0", 6) + box(100, 80, 58, 24, "#fffdf8", 10) + box(296, 62, 12, 116, "#8a6146", 4) + box(86, 78, 10, 100, "#8a6146", 4) + box(96, 126, 200, 48, "#5f6f86")
+    + cat(222, 172, 1.05) + dot(150, 166, 8, "#ffc93c") + at(176, 168, 1, blob("M-10 0q2 -10 12 -8t14 8z", "#e0709a"))
+    + at(56, 178, 1.1, blob("M-34 0q-8 -34 18 -36q26 0 34 26l-6 10z", "#3fa7d6") + line("M8 -10L34 2", "#3fa7d6", 10) + dot(36, 2, 5.5, "#d9a074") + oval(-34, 0, 9, 5, "#6b4a35")) + at(80, 150, 1.12, head(PEOPLE.sam, "calm"), 14),
+  mitten4: () => box(0, 0, 320, 200, "#fbe3c8") + box(0, 128, 320, 72, "#e6c79c") + box(0, 112, 320, 18, "#fff4e2") + blob("M36 130v-32q0 -24 24 -24t24 24v32z", "#6b4a35")
+    + tucked(150, 162, 1.6, -6, "sleep") + at(262, 92, 2.5, head(PEOPLE.sam, "surprised")) + blob("M206 200q8 -56 56 -58t62 40v18z", "#3fa7d6") + `<g font-family="Fredoka, sans-serif" font-weight="700" fill="#8a6146"><text x="190" y="48" font-size="18">z</text><text x="202" y="32" font-size="24">z</text></g>`,
+  mitten5: () => box(0, 0, 320, 200, "#fbe3c8") + box(0, 128, 320, 72, "#e6c79c") + box(0, 112, 320, 18, "#fff4e2") + blob("M36 130v-32q0 -24 24 -24t24 24v32z", "#6b4a35")
+    + tucked(82, 164, 1.6, -6, "happy") + tucked(166, 164, 1.6, 6, "happy") + at(264, 92, 2.4, head(PEOPLE.sam, "happy")) + blob("M210 200q8 -56 54 -58t60 40v18z", "#3fa7d6") + heart(124, 54, 1.2),
+  puddle1: () => outside + puddle() + line("M72 116q90 -84 180 16", "#c9584a", 4, 'stroke-dasharray="1 11"') + blob("M244 122l14 14l3 -18z", "#c9584a") + kid("maya", 50, 184, { l: [-20, -40], r: [30, -66], mr: "" }, 1.05),
+  puddle2: () => outside + puddle() + grown("mayadad", 282, 170, { e: "surprised", l: [-26, -66] }, 0.95) + kid("maya", 162, 178, { e: "surprised", l: [-34, -80], r: [34, -80] }, 1.12) + splash(163, 176, 1.05) + oval(164, 180, 40, 7, "#8fd4f2"),
+  puddle3: () => outside + puddle() + kid("maya", 278, 184, { e: "happy", l: [-14, -58], r: [16, -58] }, 1) + at(160, 196, 1.2, person("mayadad", { e: "surprised", l: [-34, -40], r: [34, -40], legs: [[-30, -18], [34, -18]], knee: 1 })) + splash(161, 172, 1.1) + oval(162, 180, 56, 9, "#8fd4f2")
+    + at(160, 64, 1, oval(0, 0, 13, 9, "#5bb043") + dot(-7, -8, 5, "#5bb043") + dot(7, -8, 5, "#5bb043") + dot(-7, -9, 2.2, INK) + dot(7, -9, 2.2, INK) + line("M-6 1q6 5 12 0", INK, 1.8)),
+  puddle4: () => outside + puddle(184) + kid("maya", 292, 188, { e: "surprised", l: [-20, -72], r: [18, -74] }, 0.92) + grown("mayadad", 34, 186, { e: "surprised", l: [-18, -66], r: [22, -70] }, 0.95) + at(162, 142, 1.12, person("nana", { e: "happy", l: [-40, -76], r: [40, -76], legs: [[-32, -14], [34, -20]] }), 6) + line("M88 168q10 -26 26 -36M80 150q8 -18 18 -26", "#fffdf8", 4),
+  puddle5: () => outside + puddle() + kid("maya", 278, 186, { e: "happy", l: [-24, -84], r: [24, -84] }, 0.98) + grown("mayadad", 42, 186, { e: "happy", l: [-24, -78], r: [24, -78] }, 0.98) + grown("nana", 162, 180, { e: "happy", l: [-36, -84], r: [36, -84] }, 1.14) + splash(163, 176, 1.15) + oval(164, 180, 44, 8, "#8fd4f2"),
+  loon1: () => night + pine(108, 110, 0.8, "#1c4a4a") + pine(300, 112, 1, "#1c4a4a") + lake + cottage + dock + beam(118, 126, "250 84L250 160") + kid("leo", 90, 166, { e: "scared", l: [-10, -58], r: [26, -46] }, 1.02) + torch(116, 124) + arcs(268, 128, -1),
+  loon2: () => night + at(178, 112, 1.1, pine(0, 0, 1.1, "#1c4a4a"), 16) + at(236, 114, 1.1, pine(0, 0, 1.3, "#1c4a4a"), 18) + at(292, 114, 1, pine(0, 0, 1.1, "#1c4a4a"), 16) + lake + cottage + dock
+    + line("M126 58h70q16 0 14 -12t-14 -8M140 74h96q16 0 14 14t-16 8M118 90h44", "#cfe0f7", 4.5) + kid("leo", 90, 166, { e: "scared", l: [-14, -58], r: [28, -52] }, 1.02) + torch(118, 118, -16) + [[150, 40], [214, 100], [262, 74]].map(([x, y]) => oval(x, y, 5, 2.6, "#8fcb6b")).join(""),
+  loon3: () => box(0, 0, 320, 200, "#6d4a3e") + line("M0 40h320M0 80h320M0 120h320", "#5b3b32", 3) + box(196, 18, 70, 60, "#a87a55", 5) + box(202, 24, 58, 48, "#2b3f73", 3) + dot(242, 40, 8, "#ffefb0") + line("M231 24v48M202 48h58", "#a87a55", 4) + box(0, 150, 320, 50, "#8a5f48")
+    + at(196, 178, 1.15, blob("M-52 0q-14 -92 34 -96q58 -6 58 96z", "#7ccab8") + at(-4, 14, 1, person("grandpa", { e: "sleep", l: [-8, -46], r: [14, -44], legs: [[-26, 2], [26, 2]] })) + blob("M-40 -34q40 -16 74 0l6 32h-86z", "#e07b52") + line("M-34 -20h70M-36 -8h74", "#ffc93c", 4) + box(-60, -46, 18, 48, "#5bb59a", 8) + box(36, -46, 18, 48, "#5bb59a", 8))
+    + `<g font-family="Fredoka, sans-serif" font-weight="700" fill="#ffefb0"><text x="232" y="106" font-size="18">z</text><text x="248" y="94" font-size="24">z</text><text x="268" y="80" font-size="31">z</text></g>` + kid("leo", 58, 186, { e: "calm", l: [-20, -40], r: [30, -58] }, 1.12) + torch(92, 120, 4) + beam(110, 121, "160 92L160 140"),
+  loon4: () => night + pine(20, 112, 1, "#1c4a4a") + pine(298, 112, 1, "#1c4a4a") + lake + beam(0, 128, "250 62L262 186") + oval(168, 168, 74, 9, "#6f93c9") + loon(164, 166, 1.9, true, true) + arcs(58, 82, -1) + line("M108 178h36M190 182h44", "#a9c4e8", 3),
+  loon5: () => night + pine(300, 112, 1, "#1c4a4a") + lake + dock + grown("grandpa", 34, 166, { e: "call", l: [-16, -44], r: [16, -80] }, 1) + kid("leo", 92, 166, { e: "call", l: [-14, -80], r: [16, -80] }, 1.02) + arcs(122, 92) + oval(236, 166, 48, 7, "#6f93c9") + loon(238, 164, 1.25, true, true) + arcs(168, 118, -1),
+  seesaw1: () => park + seesaw(-13, at(-86, 14, 1.02, person("ben", { e: "calm", legs: [[14, -8], [22, -8]], knee: 8, r: [12, -40], l: [-6, -40] }))),
+  seesaw2: () => park + seesaw(-13, at(-86, 14, 1.02, person("ben", { e: "sad", legs: [[14, -8], [22, -8]], knee: 8, r: [12, -40], l: [-6, -40] }))) + line("M264 82v-28M254 64l10 -11l10 11", "#c9584a", 5, 'stroke-dasharray="7 9"'),
+  seesaw3: () => park + seesaw(-13, at(-86, 14, 1.02, person("ben", { e: "calm", legs: [[14, -8], [22, -8]], knee: 8, r: [12, -40], l: [-6, -40] })) + bird(94, -11, 1.15)),
+  seesaw4: () => park + seesaw(-13, at(-86, 14, 1.02, person("ben", { e: "surprised", legs: [[14, -8], [22, -8]], knee: 8, r: [12, -40], l: [-6, -40] }))) + kid("maya", 262, 192, { e: "happy", l: [-34, -88], r: [24, -44], legs: [[-16, -2], [16, -8]] }, 1.12) + bird(192, 100, 0.8),
+  seesaw5: () => park + seesaw(13, at(-86, 16, 1.02, person("ben", { e: "happy", legs: [[14, -6], [22, -6]], knee: 8, r: [18, -84], l: [-22, -84] })) + at(90, 16, 1.02, flip(person("maya", { e: "happy", legs: [[14, -6], [22, -6]], knee: 8, r: [12, -42], l: [-22, -84] }))) + bird(-84, -100, 0.75)),
+  bread1: () => kitchen + grown("leodad", 206, 206, { e: "happy", l: [-34, -62], r: [24, -58] }, 1.35) + kid("leo", 104, 200, { e: "happy", l: [-16, -66], r: [34, -76] }, 1.3) + counter + line("M150 106l14 -42", "#a87a55", 6) + oval(156, 108, 26, 8, DOUGH) + bowl(156, 136, 0.95) + blob("M250 136v-34q0 -5 5 -5h26q5 0 5 5v34z", "#fffdf8") + line("M260 112q8 -8 16 0", "#e3c48a", 4),
+  bread2: () => kitchen + grown("leodad", 226, 206, { e: "calm", l: [-36, -72], r: [24, -58] }, 1.35) + kid("leo", 88, 200, { e: "happy", l: [-16, -66], r: [46, -92] }, 1.3) + counter + blob("M122 110q-6 -36 34 -38t34 38z", DOUGH, DOUGH_E) + dimple(142, 88) + dimple(160, 84) + bowl(156, 136, 0.95),
+  bread3: () => kitchen + grown("leodad", 254, 206, { e: "surprised", l: [-26, -84], r: [24, -84] }, 1.35) + kid("leo", 54, 200, { e: "surprised", l: [-20, -84], r: [22, -84] }, 1.3) + counter + bowl(156, 136, 1.15) + blob("M112 106q-16 -72 44 -76t46 76q4 24 -8 24q-10 0 -10 -16q-28 9 -48 0q-2 28 -13 28q-13 0 -11 -36z", DOUGH, DOUGH_E) + dimple(132, 78) + dimple(168, 50) + dimple(150, 98) + dimple(178, 88) + line("M100 44l-8 -10M212 44l8 -10M156 20v-12", "#c9584a", 4),
+  bread4: () => kitchen + grown("leodad", 206, 210, { e: "surprised", l: [-34, -96], r: [36, -96] }, 1.42) + counter + blob("M96 146q-24 -30 6 -56q4 -46 50 -48q10 -24 54 -24q44 0 44 32q2 12 -8 16q-2 -22 -36 -20q-30 0 -34 20q-4 34 10 44q60 -8 84 6q26 18 6 38q-24 18 -60 8q-60 12 -116 -16z", DOUGH, DOUGH_E) + dimple(124, 84) + dimple(150, 62) + dimple(204, 34) + dimple(128, 118) + dimple(214, 130)
+    + kid("leo", 46, 200, { e: "happy", l: [-22, -88], r: [22, -88] }, 1.3),
+  bread5: () => outside + kid("sam", 36, 160, { e: "happy", r: [22, -58] }, 1) + grown("nana", 88, 162, { e: "happy", r: [20, -60] }, 1.02) + kid("leo", 146, 160, { e: "happy", l: [-26, -86], r: [26, -86] }, 1.06) + kid("maya", 200, 160, { e: "happy", l: [-22, -58] }, 1) + kid("ben", 248, 160, { e: "happy", l: [-20, -62] }, 1)
+    + box(8, 146, 268, 12, "#fffaf0", 4) + blob("M12 156h260l-6 16h-248z", "#ff8a9e") + line("M34 172v22M250 172v22", "#8a6146", 7) + loaf(44, 147, 0.9) + loaf(96, 147, 1) + loaf(150, 147, 1.1) + loaf(206, 147, 1) + loaf(248, 147, 0.8) + wheelchair(288, 190, 0.92, "amina"),
+};
+function heart(x, y, s) { return at(x, y, s, blob("M0 12q-18 -12 -14 -22q6 -10 14 0q8 -10 14 0q4 10 -14 22z", "#ff8a9e")); }
+
+/* the guesses for "What happens next?": all three could happen */
+const GUESSES = {
+  "g-dog": { say: "a dog has the mitten", draw: () => hall() + dog(178, 188, 2, mitten(-40, -14, 0.7, 20)) },
+  "g-snowman": { say: "a snowman has the mitten", draw: () => box(0, 0, 320, 200, "#c8e9f7") + box(0, 140, 320, 60, "#f4fbff") + pine(50, 148, 1.4) + line("M130 104l-40 -26M190 104l42 -28", "#8a6146", 6) + dot(160, 146, 42, "#fdfefe", 'stroke="#c6dcea" stroke-width="3"') + dot(160, 80, 29, "#fdfefe", 'stroke="#c6dcea" stroke-width="3"') + dot(150, 74, 3.5, INK) + dot(170, 74, 3.5, INK) + blob("M158 82l28 5l-28 5z", "#ff9f1c") + line("M148 96q12 7 24 0", INK, 3) + mitten(236, 66, 0.95, 24) },
+  "g-mouse": { say: "a mouse has the mitten", draw: () => box(0, 0, 320, 200, "#fbe3c8") + box(0, 128, 320, 72, "#e6c79c") + box(0, 112, 320, 18, "#fff4e2") + blob("M36 130v-32q0 -24 24 -24t24 24v32z", "#6b4a35") + mitten(214, 156, 1.6, 30) + at(136, 146, 1.9, mouse()) },
+  "g-over": { say: "Nana jumps right over", draw: () => outside + puddle(184) + at(162, 152, 1.12, person("nana", { e: "happy", l: [-40, -76], r: [40, -76], legs: [[-32, -14], [34, -20]] }), 6) },
+  "g-splash": { say: "Nana lands in the puddle", draw: () => outside + puddle() + grown("nana", 162, 182, { e: "surprised", l: [-36, -80], r: [36, -80] }, 1.22) + splash(163, 176, 1.15) + oval(164, 182, 44, 8, "#8fd4f2") },
+  "g-boat": { say: "Nana sails over in a boat", draw: () => outside + oval(164, 180, 140, 18, "#5fb7e5") + line("M214 164v-128", "#8a6146", 6) + blob("M218 38l54 72h-54z", "#ff8a9e") + grown("nana", 150, 190, { e: "happy", r: [34, -70], legs: [[-8, -16], [8, -16]] }, 1.15) + blob("M84 140h166l-24 38h-118z", "#c9584a") + line("M92 152h150", "#fffdf8", 5) },
+  "g-owl": { say: "it is an owl", draw: () => night + pine(40, 200, 2, "#1c4a4a") + line("M40 156q120 -18 280 4", "#7a5640", 14) + at(180, 144, 1.5, oval(0, -34, 30, 38, "#b98056") + oval(0, -22, 18, 24, "#eed3ad") + blob("M-26 -62l-2 -20l20 12zM26 -62l2 -20l-20 12z", "#b98056") + dot(-12, -50, 12, "#fff4d6") + dot(12, -50, 12, "#fff4d6") + dot(-12, -50, 5.5, INK) + dot(12, -50, 5.5, INK) + blob("M-4 -42h8l-4 9z", "#ff9f1c")) },
+  "g-wolf": { say: "it is a wolf", draw: () => night + blob("M0 200q90 -84 200 -50t120 50z", "#1f3158") + at(170, 164, 1.35, line("M28 -20q18 2 20 18", "#8d97a8", 9) + blob("M-16 0q-6 -34 0 -48q22 -4 34 14q14 16 12 34z", "#8d97a8") + blob("M-22 -40q-2 -18 8 -26l-16 -24l6 -4l22 18l14 -4l-2 14q6 14 -8 30z", "#8d97a8") + blob("M-14 0q-4 -22 2 -34q10 14 6 34z", "#dfe5ee") + dot(-6, -66, 2.4, INK) + dot(-24, -92, 3.5, INK)) + arcs(116, 24, -0.9) },
+  "g-loon": { say: "it is a loon", draw: () => night + pine(298, 112, 1, "#1c4a4a") + lake + oval(172, 168, 74, 9, "#6f93c9") + loon(168, 166, 1.9, false) },
+  "g-friend": { say: "another child comes to play", draw: () => park + kid("maya", 164, 196, { e: "happy", l: [-34, -88], r: [30, -50], legs: [[-16, -2], [16, -8]] }, 1.5) },
+  "g-puppy": { say: "a dog hops on", draw: () => park + seesaw(-13, dog(80, -4, 1.35)) },
+  "g-bear": { say: "a bear hops on", draw: () => park + seesaw(12, at(76, -4, 1.5, oval(0, -26, 28, 28, "#8a5f48") + oval(0, -20, 17, 18, "#c79b78") + dot(-15, -74, 8, "#8a5f48") + dot(15, -74, 8, "#8a5f48") + dot(0, -60, 21, "#8a5f48") + oval(0, -54, 10, 7, "#e2c0a0") + dot(0, -57, 3.4, INK) + dot(-8, -64, 2.6, INK) + dot(8, -64, 2.6, INK) + line("M-4 -51q4 3 8 0", INK, 1.8) + oval(-16, -2, 10, 7, "#8a5f48") + oval(16, -2, 10, 7, "#8a5f48"))) },
+  "g-doughdad": { say: "the dough lands on Dad", draw: () => kitchen + grown("leodad", 160, 226, { e: "surprised", l: [-38, -84], r: [38, -84] }, 1.7) + at(0, -14, 1, blob("M112 74q-12 -52 48 -52t50 50q4 26 -8 30q-8 -4 -8 -18q-34 -20 -68 0q-2 18 -8 18q-10 -6 -6 -28z", DOUGH, DOUGH_E) + dimple(140, 40) + dimple(172, 46)) },
+  "g-doughdoor": { say: "the dough goes out the door", draw: () => outside + box(150, 20, 150, 166, "#f0b27a") + box(186, 48, 78, 138, "#7a5640", 3) + blob("M190 186q-6 -96 34 -104q42 2 38 104z", DOUGH, DOUGH_E) + blob("M200 150q-90 -24 -146 18q-18 22 8 26h190z", DOUGH, DOUGH_E) + dimple(100, 170) + dimple(140, 164) + dimple(214, 118) },
+  "g-doughbread": { say: "the dough turns into bread", draw: () => kitchen + counter + loaf(160, 136, 4) + line("M112 48q-8 -10 0 -20t0 -18M160 44q-8 -10 0 -20t0 -18M208 48q-8 -10 0 -20t0 -18", "#e3c48a", 4) },
+};
+
+/* Make a story: friends (feet at 0,0, about 90 tall), places, and what happens */
+const FRIENDS = {
+  fox: (e = "calm") => line("M16 -16q34 4 30 -30", "#e8823a", 15) + line("M44 -44l2 -6", "#fffdf8", 13) + blob("M-17 0q-5 -46 17 -50q22 4 17 50z", "#e8823a") + blob("M-8 0q-3 -30 8 -34q11 4 8 34z", "#fff4e2") + blob("M-24 -92l3 26h18zM24 -92l-3 26h-18z", "#e8823a") + blob("M-26 -68q26 -18 52 0q-6 30 -26 34q-20 -4 -26 -34z", "#e8823a") + blob("M-25 -62q14 2 25 24q11 -22 25 -24q-6 24 -25 28q-19 -4 -25 -28z", "#fff4e2") + at(0, -61, 0.95, faceLines(e)) + dot(0, -54, 3.4, INK) + oval(-9, -1, 8, 4.5, "#8a4a22") + oval(9, -1, 8, 4.5, "#8a4a22"),
+  moose: (e = "calm") => line("M-10 -28v26M10 -28v26", "#7a5640", 10) + oval(0, -38, 22, 20, "#8a6146") + line("M-12 -92q-16 -2 -22 -16M-20 -96q-12 6 -18 -2M12 -92q16 -2 22 -16M20 -96q12 6 18 -2", "#d9b98c", 7) + blob("M-19 -82q-14 -4 -14 5q8 6 16 2zM19 -82q14 -4 14 5q-8 6 -16 2z", "#8a6146") + oval(0, -76, 18, 19, "#9a6f52") + oval(0, -58, 17, 12, "#c79b78") + dot(-6, -60, 2.4, INK) + dot(6, -60, 2.4, INK) + dot(-7, -78, 2.7, INK) + dot(7, -78, 2.7, INK) + oval(-14, -68, 4, 2.6, "#e8745c", 'opacity=".5"') + oval(14, -68, 4, 2.6, "#e8745c", 'opacity=".5"') + (e === "happy" ? line("M-7 -54q7 6 14 0", INK, 2) : line("M-4 -53q4 3 8 0", INK, 2)),
+  robot: (e = "calm") => line("M-9 -26v22M9 -26v22", "#6f7f99", 7) + box(-17, -6, 15, 7, "#44506b", 3) + box(2, -6, 15, 7, "#44506b", 3) + line("M-20 -46q-16 6 -14 20M20 -46q14 -8 14 -24", "#6f7f99", 6) + dot(-34, -24, 6, "#e05252") + dot(34, -72, 6, "#e05252") + box(-21, -54, 42, 32, "#7fc4e8", 7) + dot(-9, -38, 4.5, "#ffc93c") + dot(3, -38, 4.5, "#5bb043") + box(-13, -31, 24, 4, "#fffdf8", 2) + line("M0 -86v-10", "#6f7f99", 4) + dot(0, -99, 5, "#e05252") + box(-25, -88, 50, 34, "#a9d9ef", 9) + at(0, -72, 1, faceLines(e)),
+  hero: (e = "calm") => person("hero", { e, l: [-24, -40], r: [30, -90] }),
+};
+const PLACES = {
+  meadow: () => box(0, 0, 320, 200, "#cfeefa") + dot(276, 38, 20, "#ffd84d") + cloud(76, 36) + cloud(180, 26, 0.7) + blob("M0 132q90 -30 180 -8t140 -8v84h-320z", "#a5d97f") + tree(40, 142, 1.3) + [[96, 168], [250, 176], [286, 156], [122, 188]].map(([x, y]) => dot(x, y, 5, "#ff8a9e") + dot(x, y, 2, "#ffc93c")).join(""),
+  lake: () => box(0, 0, 320, 200, "#c8e9f7") + dot(270, 34, 18, "#ffd84d") + cloud(96, 30) + blob("M0 90q70 -22 150 -8t170 -8v30h-320z", "#5fa777") + pine(30, 98, 1.1) + pine(66, 98, 0.8) + pine(296, 96, 1) + box(0, 96, 320, 62, "#5fb7e5") + line("M40 114h40M130 124h50M230 112h44M80 140h36M250 142h36", "#a9ddf4", 4) + blob("M0 158q100 -16 320 -2v44h-320z", "#f3dca6"),
+  hill: () => box(0, 0, 320, 200, "#bcdff2") + [[30, 26], [80, 54], [130, 20], [200, 44], [262, 22], [300, 60], [236, 74], [54, 88]].map(([x, y]) => dot(x, y, 4, "#fdfefe")).join("") + pine(40, 160, 1.1) + pine(292, 164, 1.2) + blob("M0 176q90 -42 160 -44t160 44v24h-320z", "#f4fbff") + line("M90 160q50 -16 74 -16", "#cfe3ef", 4),
+  library: () => box(0, 0, 320, 200, "#f7e2bd") + [16, 66, 116].map((y, r) => box(14, y + 32, 292, 7, "#a87a55", 2) + Array.from({ length: 21 }, (_, i) => box(20 + i * 13.5, y + (i * 7 + r * 5) % 9, 10, 32 - (i * 7 + r * 5) % 9, ["#e07b52", "#5bb59a", "#4f9fe0", "#ffc93c", "#a884e6", "#e0709a"][(i + r * 2) % 6], 2)).join("")).join("") + box(0, 158, 320, 42, "#c98f62") + oval(160, 182, 120, 14, "#7ccab8"),
+  moon: () => box(0, 0, 320, 200, "#27336a") + [[24, 30], [70, 62], [112, 24], [172, 48], [206, 18], [300, 88], [30, 104], [134, 84]].map(([x, y]) => dot(x, y, 2.4, "#ffefb0")).join("") + dot(262, 44, 26, "#4f9fe0") + blob("M242 34q12 -12 24 -6q4 10 -8 14q-14 4 -16 -8zM262 56q12 -6 18 2q-8 12 -16 8z", "#8fcb6b") + blob("M0 150q160 -36 320 0v50h-320z", "#d9d6e4") + oval(64, 174, 24, 7, "#bdb8cf") + oval(256, 182, 30, 8, "#bdb8cf") + oval(196, 156, 14, 4, "#bdb8cf"),
+};
+// Each event draws the place's friend with it (who = that friend's drawing).
+const EVENTS = {
+  pancake: who => at(112, 190, 1.25, who("surprised")) + at(218, 78, 1, oval(0, 8, 78, 26, "#c98544") + oval(0, 0, 78, 26, "#f0b860") + blob("M-46 -6q30 -16 90 -2q14 12 -8 16q-10 4 -12 20q-8 4 -8 -14q-40 4 -62 -20z", "#a85f28") + box(-12, -14, 26, 16, "#ffe873", 4)) + line("M160 30v-20M216 34v-24M270 30v-20", "#fffdf8", 5),
+  ducks: who => [[36, 146], [84, 138], [236, 138], [284, 146], [20, 176], [66, 172], [254, 172], [300, 176], [96, 196], [226, 196]].map(([x, y], i) => x < 160 ? at(x, y, 1, flip(duck(0, 0, 0.95)), i % 2 * 12 - 6) : at(x, y, 1, duck(0, 0, 0.95), 6 - i % 2 * 12)).join("") + at(160, 190, 1.3, who("happy")) + line("M60 60v-26l20 -5v26M250 58v-26l20 -5v26", "#c9584a", 4) + oval(56, 61, 5.5, 4, "#c9584a") + oval(76, 56, 5.5, 4, "#c9584a") + oval(246, 59, 5.5, 4, "#c9584a") + oval(266, 54, 5.5, 4, "#c9584a"),
+  dragon: who => at(214, 192, 1.55, line("M20 -12q44 4 40 -34", "#5bb59a", 13) + blob("M54 -44l8 -14l8 16z", "#3f8f7a") + blob("M22 -60q34 -34 40 -6q-14 -4 -34 22z", "#a884e6") + oval(0, -32, 30, 32, "#5bb59a") + oval(-4, -28, 18, 24, "#d9f0c8") + blob("M-22 -96l6 -16l8 14zM4 -98l8 -14l6 16z", "#ffc93c") + oval(-4, -78, 25, 21, "#5bb59a") + at(-6, -78, 1.05, faceLines("happy")) + oval(-14, -1, 13, 6, "#3f8f7a") + oval(16, -1, 13, 6, "#3f8f7a")) + at(132, 192, 1.25, who("happy")) + at(204, 134, 1, line("M20 -12q-34 -12 -66 6", "#5bb59a", 15)) + heart(150, 34, 1.5),
+  balloon: who => line("M160 100L160 76", INK, 3) + blob("M160 78q-42 -16 -42 -46t42 -32q42 2 42 32t-42 46z", "#e05252") + blob("M136 14q-8 6 -8 18", "none", 'stroke="#ff9a9a" stroke-width="6" stroke-linecap="round"') + line("M126 152L148 84M194 152L172 84", INK, 3) + at(160, 184, 0.8, who("happy")) + blob("M120 152h80l-9 36h-62z", "#c99a63") + line("M123 163h74M126 175h68", "#a87a55", 4),
+};
+const madePic = (m, upto) => {
+  const who = FRIENDS[m.who || "fox"];
+  const place = PLACES[upto === "who" ? "meadow" : m.where]();
+  if (upto === "what") return place + EVENTS[m.what](who);
+  return place + at(160, 190, upto === "who" ? 1.65 : 1.4, who(upto === "who" ? "calm" : "happy"));
+};
+
+/* ---------- state ---------- */
+const $ = id => document.getElementById(id);
+let level = "little";
+let deck = [];       // this story's questions: { type, story, lead: [pages read before it], opts }, or one { type: "make" }
+let states = [];     // per question: { solved, lost, tries, step, tried, placed, pick, made }. step < lead.length = on a page
+let index = 0;       // deck.length means the finish screen
+let shelf = true;    // the story shelf is showing
+let opened = false;  // the title has been said for this story
+const finished = new Set(); // stories read to the end on this visit (kept nowhere else)
+let hintTimer = null;
+let seq = 0;         // changes whenever audio is stopped, so old callbacks do nothing
+// One audio element for every clip: iOS only keeps letting a page play through an element a touch started.
+const player = new Audio();
+let blocked = null;  // what the browser refused to play before the child touched the page
+
+/* ---------- helpers ---------- */
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+const storyOf = q => STORIES.find(s => s.id === q.story);
+const lineClip = (id, i) => `s-${id}-${i + 1}`;
+const wordKey = w => w.toLowerCase().replace(/[^a-z']/g, "");
+const wordsOf = t => t.split(" ");
+function solvedCount() { return states.filter(s => s.solved).length; }
+// The page showing now (an index into the story's pages), or -1 on a question.
+function pageNow() {
+  const q = deck[index], st = states[index];
+  return q && q.lead && st.step < q.lead.length ? q.lead[st.step] : -1;
+}
+
+/* ---------- play log: finished rounds, on this device only (shown in the hub's grown-ups corner) ---------- */
+const PLAYS_KEY = "ll.plays";
+let logged = false; // this round's finish is already in the log
+function dayKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function recordRound(app, stars) {
+  try {
+    let log = null;
+    try { log = JSON.parse(localStorage.getItem(PLAYS_KEY)); } catch (e) {}
+    if (!log || log.v !== 1 || typeof log.days !== "object" || !log.days) log = { v: 1, days: {} };
+    const cut = new Date(); cut.setDate(cut.getDate() - 30);
+    const oldest = dayKey(cut);
+    Object.keys(log.days).forEach(k => { if (k < oldest) delete log.days[k]; });
+    const today = dayKey(new Date());
+    const day = log.days[today] = log.days[today] || {};
+    const entry = day[app] = day[app] || { rounds: 0, stars: 0 };
+    entry.rounds += 1; entry.stars += stars;
+    localStorage.setItem(PLAYS_KEY, JSON.stringify(log));
+  } catch (e) {} // storage blocked or full: play goes on
+}
+
+/* ---------- a story as a round of questions ---------- */
+function makeRound(id) {
+  if (id === "make") return [{ type: "make", opts: Object.fromEntries(MAKE_STEPS.map(k => [k, MAKE[k].map(o => o.k)])) }];
+  const s = STORIES.find(x => x.id === id);
+  let read = 0;
+  return s.asks.map(a => {
+    const lead = s.pages.map((_, i) => i).slice(read, a.after);
+    read = a.after;
+    const opts = a.type === "feel" ? [s.feel.face, ...s.feel.not] : a.type === "next" ? s.next.slice() : s.order.slice();
+    do shuffle(opts); while (a.type === "order" && opts.join() === s.order.join());
+    return { type: a.type, story: id, lead, opts };
+  });
+}
+// The next story to offer: the first one not finished on this visit.
+function nextStory() { return (STORIES.find(s => !finished.has(s.id)) || STORIES[Math.floor(Math.random() * STORIES.length)]).id; }
+function freshState() { return { solved: false, lost: false, tries: 0, step: 0, tried: [], placed: [], pick: null, made: {} }; }
+
+/* ---------- audio ---------- */
+function stopAudio() {
+  seq++;
+  blocked = null;
+  reading = null;
+  litWord(-1);
+  try { player.pause(); } catch (e) {}
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
+}
+// Clips: s-<story>-<page> a story line, t-<story> its title, w-<word> one word, new-<story> what the new word means,
+// ask-/why-<story> the feeling question and its answer, f-<face>, p-<i> praise, <who|where|what>-<k> made-up lines.
+function clipText(name) {
+  if (PHRASES[name]) return PHRASES[name];
+  const [kind, id, n] = name.split("-");
+  const s = STORIES.find(x => x.id === id);
+  if (kind === "s") return s && s.pages[n - 1] ? s.pages[n - 1].t : "";
+  if (kind === "t") return s ? s.title + "." : "";
+  if (kind === "new") return s ? s.word.say : "";
+  if (kind === "ask") return s ? s.feel.ask : "";
+  if (kind === "why") return s ? s.feel.why : "";
+  if (kind === "f") return FACES[id] || "";
+  if (kind === "p") return PRAISE[Number(id)] || "";
+  if (kind === "w") return id || "";
+  if (MAKE[kind]) { const o = MAKE[kind].find(x => x.k === id); return o ? o.t : ""; }
+  return "";
+}
+function speakDevice(text, voiceName, done, pitch = 1.2) {
+  let fired = false;
+  const token = seq;
+  const fin = () => { if (!fired) { fired = true; setTimeout(done, 300); } };
+  try {
+    if (!("speechSynthesis" in window) || !text) return fin();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = voiceName && speechSynthesis.getVoices().find(x => x.name === voiceName);
+    if (v) u.voice = v;
+    u.rate = 0.85; u.pitch = pitch;
+    // The words light up as the device voice reaches them.
+    u.onboundary = e => { if (token === seq && reading && e.name !== "sentence") litWord(wordsOf(text.slice(0, e.charIndex)).length - 1); };
+    u.onend = fin; u.onerror = fin;
+    window.__utter = u;
+    speechSynthesis.resume();
+    speechSynthesis.speak(u);
+    setTimeout(fin, Math.max(4000, text.length * 130));
+  } catch (e) { fin(); }
+}
+// Play one clip with the chosen voice, then call done exactly once.
+// Built-in voices without recorded clips (or a clip that fails to play) use the device voice.
+// If the browser refuses to play before the first touch, call refused instead (no device voice: it would be refused too).
+function playOne(name, done, refused) {
+  let fired = false;
+  const d = () => { if (!fired) { fired = true; done(); } };
+  if (name === null) { setTimeout(d, 450); return; }
+  if (name === "sfx-loon") { loonCall(); setTimeout(d, 1500); return; }
+  const voice = $("voice").value;
+  if (voice.startsWith("dev:")) { speakDevice(clipText(name), voice.slice(4), d); return; }
+  const pitch = voice === "boy" ? 0.95 : 1.25;
+  if (!CLIPS_RECORDED) { speakDevice(clipText(name), null, d, pitch); return; }
+  const token = seq;
+  let fell = false;
+  const fallback = () => {
+    if (fell || fired) return;
+    fell = true;
+    if (token === seq) speakDevice(clipText(name), null, d, pitch); else d();
+  };
+  player.onended = d;
+  player.onerror = fallback;
+  player.src = (voice === "boy" ? "audio-m/" : "audio/") + name + ".wav";
+  const p = player.play();
+  if (p && typeof p.catch === "function") p.catch(e => {
+    if (e && e.name === "NotAllowedError" && refused && !fired && token === seq) { fired = true; refused(); }
+    else fallback();
+  });
+}
+// Play clips in order. onStep(i) runs as clip i starts; onDone runs once after the last clip (not if the
+// sequence is stopped first). A story line on the screen lights its words as it is read.
+function playSequence(names, onStep, onDone) {
+  stopAudio();
+  const token = seq;
+  let i = 0;
+  const next = () => {
+    if (token !== seq) return;
+    reading = null;
+    litWord(-1);
+    if (i >= names.length) { if (onDone) onDone(); return; }
+    const k = i++;
+    if (onStep) onStep(k);
+    if (names[k] && document.querySelector(`[data-line="${names[k]}"]`)) readAlong(names[k]);
+    playOne(names[k], next, () => { blocked = { names: names.slice(k), onStep, onDone, from: k }; });
+  };
+  next();
+}
+// The first touch or key press anywhere: play what the browser refused before it.
+function playBlocked() {
+  if (!blocked) return;
+  const { names, onStep, onDone, from } = blocked;
+  playSequence(names, onStep && (k => onStep(k + from)), onDone);
+}
+["click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, playBlocked, true));
+
+/* ---------- reading along: the word being said lights up ---------- */
+let reading = null; // the line being read: { name, seq }
+// Which word of a line is being said at time t (seconds) of a clip `dur` long. Uses WORD_TIMES when the line has
+// them, otherwise guesses from the length of each word.
+function wordAt(name, voice, t, dur) {
+  const words = wordsOf(clipText(name));
+  const known = WORD_TIMES[voice] && WORD_TIMES[voice][name];
+  let starts = known && known.length === words.length ? known : null;
+  if (!starts) {
+    if (!dur) return 0;
+    const size = words.map(w => wordKey(w).length + 2 + (/[.!?,]$/.test(w) ? 3 : 0));
+    const all = size.reduce((a, b) => a + b, 0);
+    let sum = 0;
+    starts = size.map(n => { const at = sum / all * dur; sum += n; return at; });
+  }
+  let i = 0;
+  while (i + 1 < starts.length && t >= starts[i + 1]) i++;
+  return i;
+}
+function litWord(i) {
+  document.querySelectorAll("[data-line] .lit").forEach(w => w.classList.remove("lit"));
+  if (i < 0 || !reading) return;
+  const w = document.querySelectorAll(`[data-line="${reading.name}"] [data-w]`)[i];
+  if (w) w.classList.add("lit");
+}
+function readAlong(name) {
+  const me = reading = { name, at: 0 };
+  litWord(0);
+  if ($("voice").value.startsWith("dev:") || !CLIPS_RECORDED) return; // the device voice reports its own words
+  const tick = () => {
+    if (reading !== me) return;
+    const i = wordAt(name, $("voice").value, player.currentTime, player.duration || 0);
+    if (i !== me.at) { me.at = i; litWord(i); }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/* ---------- game flow ---------- */
+/* ---------- round rules (the same block is in every Little Wonderhands game; golden rules R1-R15) ---------- */
+// Pick-one questions: a burst of taps counts once; 1st wrong tap = "Try again!", 2nd wrong tap locks the
+// question as missed and shows + says the right answer. Right on either tap counts. The victory shield
+// shows only when every question is right; otherwise "Good job! Let's practise again" replays the missed ones.
+const SHIELD = '<svg class="shield" viewBox="0 -6 120 128" role="img" aria-label="Victory shield"><path d="M60 14L102 28V62C102 90 84 108 60 118C36 108 18 90 18 62V28Z" fill="#3fb8e6" stroke="#1d3557" stroke-width="5" stroke-linejoin="round"/><path d="M60 24L92 35V62C92 84 78 98 60 106C42 98 28 84 28 62V35Z" fill="#fff8e6" stroke="#1d3557" stroke-width="3" stroke-linejoin="round" opacity="0.95"/><path d="M60 88Q48 79 34 81V52Q48 50 60 60Q72 50 86 52V81Q72 79 60 88Z" fill="#ff8a9e" stroke="#1d3557" stroke-width="3" stroke-linejoin="round"/><path d="M60 83Q50 75 38 76V49Q50 48 60 57Q70 48 82 49V76Q70 75 60 83Z" fill="#fffdf8" stroke="#1d3557" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 57V83M43 56Q50 56 55 60M43 63Q50 63 55 67M77 56Q70 56 65 60M77 63Q70 63 65 67" fill="none" stroke="#1d3557" stroke-width="2.5" stroke-linecap="round"/><path d="M60 30Q61.5 38 68 40Q61.5 42 60 50Q58.5 42 52 40Q58.5 38 60 30Z" fill="#ffc93c" stroke="#1d3557" stroke-width="1.5"/><polygon points="60.0,-7.0 64.1,2.3 74.3,3.4 66.7,10.2 68.8,20.1 60.0,15.0 51.2,20.1 53.3,10.2 45.7,3.4 55.9,2.3" fill="#ffd23f" stroke="#1d3557" stroke-width="4" stroke-linejoin="round"/></svg>';
+const RETRIES = 1;                         // wrong taps allowed before the question locks
+const TAP_GAP = 350;                       // ms: a double tap or a mash inside this counts once
+let tapLock = 0, tapOn = null;
+function tapBusy() {                       // true for a second tap on the same question within TAP_GAP
+  const t = Date.now(), st = states[index];
+  if (tapOn === st && t < tapLock) return true;
+  tapOn = st;
+  tapLock = t + TAP_GAP;
+  return false;
+}
+function isLocked(st) { return !!(st.solved || st.lost); }
+function rightCount() { return states.filter(s => s.solved).length; }
+function allRight() { return deck.length > 0 && rightCount() === deck.length; }
+function anyAnswered() { return states.some(s => s.solved || s.lost || s.tries); }
+function finishClips() { return [allRight() ? "all-right" : anyAnswered() ? "practise-again" : "lets-practise"]; }
+function finishText() {
+  const n = rightCount(), stars = n ? " " + "⭐".repeat(n) : "";
+  if (!anyAnswered()) return "Let's practise!";
+  return allRight() ? `You got ${n} of ${n}! Here is your shield!${stars}` : `Good job! You got ${n} of ${deck.length}. Let's practise again!${stars}`;
+}
+function finishHTML() {
+  return allRight()
+    ? `<div class="win">${SHIELD}</div>`
+    : '<button id="practise" class="practise" type="button">🔁 Practise again</button>';
+}
+function practiseAgain() {                 // a short round of just the missed and skipped ones
+  logged = false;
+  stopAudio();
+  deck = deck.filter((_, i) => !states[i].solved);
+  states = deck.map(freshState);
+  index = 0;
+  renderQuestion();
+  sayPrompt();
+}
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#practise")) practiseAgain(); });
+function newGame() { openShelf(); }
+// The shelf: pick a story by its cover. The next unread story waits behind it, so ▶ always works too.
+function openShelf() {
+  logged = false;
+  stopAudio();
+  start(nextStory());
+  shelf = true;
+  renderQuestion();
+  sayPrompt();
+}
+function start(id) {
+  logged = false;
+  opened = false;
+  deck = makeRound(id);
+  states = deck.map(freshState);
+  index = 0;
+}
+function openStory(id) {
+  if (Date.now() < shelfTap + TAP_GAP) return; // a double tap opens one story once
+  shelfTap = Date.now();
+  start(id);
+  shelf = false;
+  renderQuestion();
+  sayPrompt();
+}
+let shelfTap = 0;
+function promptClips(q, st) {
+  if (shelf) return ["pick-story"];
+  if (q.type === "make") return st.solved ? ["my-story", ...madeClips(st)] : ["make-" + MAKE_STEPS[st.step]];
+  const p = pageNow();
+  if (p >= 0) return pageClips(p);
+  if (q.type === "feel") return isLocked(st) ? ["why-" + q.story] : ["ask-" + q.story];
+  if (q.type === "next") return st.solved ? ["good-guess"] : ["next-q"];
+  return isLocked(st) ? storyOf(q).order.map(i => lineClip(q.story, i)) : ["order-" + st.placed.length];
+}
+// A page read aloud: its line, then the loon if it calls here, then the new word if it is on this page.
+function pageClips(p, read = level === "little") {
+  const q = deck[index], s = storyOf(q), clips = [];
+  if (!opened) clips.push("t-" + s.id, null);
+  if (!read) return opened ? [] : [...clips, "you-read"];
+  clips.push(lineClip(s.id, p));
+  if (s.pages[p].sfx) clips.push("sfx-loon");
+  if (s.word.page === p) clips.push(null, "w-" + s.word.w, "new-" + s.id);
+  return clips;
+}
+const madeClips = st => MAKE_STEPS.map(k => `${k}-${st.made[k]}`);
+function sayPrompt(read) {
+  if (index >= deck.length) return;
+  const q = deck[index], st = states[index], p = shelf ? -1 : pageNow();
+  const clips = p >= 0 ? pageClips(p, read) : promptClips(q, st);
+  opened = opened || p >= 0;
+  playSequence(clips, k => {
+    markLine(clips[k]);
+    if (p >= 0 && /^new-/.test(clips[k] || "")) $("msg").textContent = clipText(clips[k]);
+  }, () => {
+    markLine(null);
+    if (p >= 0 && level === "little") $("next").classList.add("hint"); // the page has been read: time to turn it
+  });
+}
+// While a line is read back, its picture is outlined (the child's own story, and the pictures in order).
+function markLine(name) {
+  document.querySelectorAll(".now").forEach(e => e.classList.remove("now"));
+  const el = name && document.querySelector(`.row[data-line="${name}"], .pic[data-clip="${name}"]`);
+  if (el) el.classList.add("now");
+}
+
+/* ---------- drawing the screen ---------- */
+function renderDots() {
+  const box = $("progress");
+  box.innerHTML = "";
+  if (shelf) { box.setAttribute("aria-label", "The story shelf"); return; }
+  const add = (cls) => { const d = document.createElement("span"); d.className = cls; box.appendChild(d); };
+  deck.forEach((q, i) => {
+    const st = states[i], here = i === index;
+    (q.lead || []).forEach((_, k) => add("pip" + (i < index || (here && k < st.step) ? " seen" : "") + (here && k === st.step ? " cur" : "")));
+    add("dot" + (st.solved ? " on" : "") + (st.lost ? " lost" : "") + (here && pageNow() < 0 ? " cur" : ""));
+  });
+  const p = pageNow(), q = deck[index];
+  box.setAttribute("aria-label", p >= 0 ? `Page ${p + 1} of ${storyOf(q).pages.length}` : q.type === "make" ? "Make a story" : `Question ${index + 1} of ${deck.length}`);
+}
+function promptText(q, st) {
+  if (shelf) return PHRASES["pick-story"];
+  if (q.type === "make") return st.solved ? PHRASES["my-story"] : PHRASES["make-" + MAKE_STEPS[st.step]];
+  if (pageNow() >= 0) return "";
+  if (q.type === "feel") return storyOf(q).feel.ask;
+  if (q.type === "next") return PHRASES["next-q"];
+  return isLocked(st) ? PHRASES["order-done"] : PHRASES["order-" + st.placed.length];
+}
+const wordSpans = t => wordsOf(t).map(w => `<span data-w>${w}</span>`).join(" ");
+// One picture to tap. o: value, picture, its name for screen readers, and how it looks now.
+const picBtn = (val, pic, label, cls = "", extra = "", attrs = "") =>
+  `<button class="pic ${cls}" data-val="${val}" aria-label="${label}" ${attrs}>${svg(pic)}${extra}</button>`;
+function renderShelf() {
+  const up = deck[0].story || "make";
+  $("stage").innerHTML = `<div class="cards n6">${STORIES.map(s =>
+    picBtn(s.id, SCENES[s.cover](), s.title + (finished.has(s.id) ? ", you read this one" : ""), "cover" + (s.id === up ? " next" : ""),
+      `<span class="name">${s.title}</span>${finished.has(s.id) ? '<span class="read">⭐</span>' : ""}`)).join("")
+    + picBtn("make", madePic({ who: "fox", where: "lake", what: "dragon" }, "what"), PHRASES["make-title"], "cover", `<span class="name">✏️ ${PHRASES["make-title"]}</span>`)}</div>`;
+}
+function renderPage(p) {
+  const s = storyOf(deck[index]), pg = s.pages[p];
+  $("stage").innerHTML = `<div class="scene">${svg(SCENES[pg.scene](), `Picture: ${pg.t}`)}</div>`;
+  $("words").dataset.line = lineClip(s.id, p);
+  $("words").innerHTML = wordsOf(pg.t).map(w =>
+    `<button class="word${s.word.page === p && wordKey(w) === s.word.w ? " new" : ""}" data-w="${wordKey(w)}">${w}</button>`).join("");
+}
+function renderPics(q, st) {
+  const s = storyOf(q), locked = isLocked(st);
+  let html;
+  if (q.type === "next") {
+    html = q.opts.map(k => picBtn(k, GUESSES[k].draw(), GUESSES[k].say + (st.pick === k ? ", your guess" : ""), st.pick === k ? "picked" : "", "", locked ? "disabled" : ""));
+  } else {
+    // Locked: the three pictures stand in the order they happened, numbered.
+    html = (locked ? s.order : q.opts).map(i => {
+      const at = locked ? s.order.indexOf(i) : st.placed.indexOf(i);
+      return picBtn(i, SCENES[s.pages[i].scene](), s.pages[i].t + (at >= 0 ? ` Number ${at + 1}` + (st.lost ? ", the answer" : "") : ""),
+        (st.lost ? "answer" : at >= 0 ? "placed" : st.tried.includes(i) ? "tried" : ""), at >= 0 ? `<span class="n">${at + 1}</span>` : "",
+        `data-clip="${lineClip(s.id, i)}"` + (locked || at >= 0 ? " disabled" : ""));
+    });
+  }
+  $("stage").innerHTML = `<div class="cards n3">${html.join("")}</div>`;
+}
+function renderFeel(q, st) {
+  const s = storyOf(q), locked = isLocked(st), page = s.pages[s.asks.find(a => a.type === "feel").after - 1];
+  $("stage").innerHTML = `<div class="scene">${svg(SCENES[page.scene](), `Picture: ${page.t}`)}</div>`;
+  $("faces").innerHTML = q.opts.map(f => {
+    const answer = locked && f === s.feel.face;
+    return `<button class="face${answer ? " answer" : ""}${st.tried.includes(f) ? " tried" : ""}" data-val="${f}" aria-label="${FACES[f]}${answer ? ", the answer" : ""}"${locked ? " disabled" : ""}>${svg(head(PEOPLE[s.feel.who], f), "", "-30 -31 60 54")}${FACES[f]}</button>`;
+  }).join("");
+}
+function renderMake(q, st) {
+  if (st.solved) {
+    $("stage").innerHTML = `<div class="mine">${MAKE_STEPS.map(k => {
+      const o = MAKE[k].find(x => x.k === st.made[k]);
+      return `<button class="row" data-line="${k}-${o.k}">${svg(madePic(st.made, k))}<span>${wordSpans(o.t)}</span></button>`;
+    }).join("")}</div>`;
+    return;
+  }
+  const k = MAKE_STEPS[st.step];
+  $("stage").innerHTML = `<div class="cards n4">${q.opts[k].map(v => picBtn(v, madePic({ ...st.made, [k]: v }, k), MAKE[k].find(o => o.k === v).t)).join("")}</div>`;
+}
+function renderQuestion() {
+  if (index >= deck.length) { shelf = false; renderFinish(); return; }
+  const q = deck[index], st = states[index], p = shelf ? -1 : pageNow();
+  $("play").hidden = false;
+  $("finish").hidden = true;
+  $("finish").innerHTML = "";
+  renderDots();
+  $("stars").textContent = "⭐ " + (shelf ? 0 : solvedCount());
+  $("prompt").textContent = promptText(q, st);
+  $("prompt").hidden = !$("prompt").textContent;
+  $("words").innerHTML = ""; $("faces").innerHTML = "";
+  delete $("words").dataset.line;
+  $("play").dataset.view = shelf ? "shelf" : p >= 0 ? "page" : q.type === "feel" ? "feel" : q.type === "make" && st.solved ? "mine" : "pics";
+  $("words").hidden = p < 0;
+  $("faces").hidden = shelf || p >= 0 || q.type !== "feel";
+  let msg = "";
+  if (shelf) renderShelf();
+  else if (p >= 0) { renderPage(p); if (level === "big") msg = PHRASES["you-read"]; }
+  else if (q.type === "feel") { renderFeel(q, st); if (isLocked(st)) msg = storyOf(q).feel.why; }
+  else if (q.type === "make") renderMake(q, st);
+  else { renderPics(q, st); if (q.type === "next" && st.solved) msg = PHRASES["good-guess"]; }
+  $("msg").textContent = msg;
+  setNav();
+  resetHint();
+}
+function renderFinish() {
+  const n = solvedCount(), id = deck[0] && (deck[0].story || "make");
+  if (!logged && anyAnswered()) { logged = true; finished.add(id); recordRound("story-steps", n); }
+  $("progress").innerHTML = "";
+  $("progress").setAttribute("aria-label", "All done");
+  $("stars").textContent = "⭐ " + n;
+  $("prompt").textContent = "The end!";
+  $("prompt").hidden = false;
+  $("play").hidden = true;
+  $("finish").hidden = false;
+  $("finish").innerHTML = finishHTML();
+  $("msg").textContent = finishText();
+  $("finish").appendChild($("msg"));
+  clearTimeout(hintTimer);
+  setNav();
+}
+function setNav() {
+  const done = index >= deck.length, side = $("side");
+  if (!done && $("msg").parentElement !== side) side.insertBefore($("msg"), side.querySelector(".buttons"));
+  const q = deck[index], last = !done && !shelf && index === deck.length - 1 && pageNow() < 0;
+  $("back").disabled = shelf;
+  $("next").classList.remove("hint");
+  $("next").textContent = done ? "🔁" : last ? "🏁" : "▶";
+  $("next").setAttribute("aria-label", done ? "Play again" : last ? "Finish" : shelf ? "Open this story" : pageNow() >= 0 ? "Turn the page" : "Next");
+  const hear = !done && !shelf && level === "big" && pageNow() >= 0;
+  $("sayBtn").innerHTML = hear ? '👂<span class="lbl"> Hear it</span>' : '🔊<span class="lbl"> Say it</span>';
+  $("sayBtn").setAttribute("aria-label", hear ? "Hear it" : "Say it");
+  $("hintBtn").hidden = shelf || (!done && q.type === "make" && states[index].solved);
+  $("shelfBtn").hidden = shelf;
+}
+// ▶: the next page, then its question, then on. ◀ goes the same way back; from the first page, back to the shelf.
+function goNext() {
+  if (index >= deck.length) { newGame(); return; }
+  if (shelf) { openStory(deck[0].story || "make"); return; }
+  if (pageNow() >= 0) states[index].step++;
+  else {
+    index++;
+    if (index < deck.length && deck[index].lead) states[index].step = 0;
+  }
+  renderQuestion();
+  if (index < deck.length) sayPrompt();
+  else playSequence(finishClips());
+}
+function goBack() {
+  if (shelf) return;
+  if (index >= deck.length) index = deck.length - 1;
+  else {
+    const st = states[index], make = deck[index].type === "make";
+    if (st.step > 0 && !(make && st.solved)) {
+      st.step--;
+      if (make) delete st.made[MAKE_STEPS[st.step]];
+    } else if (index > 0) index--;
+    else { openShelf(); return; }
+  }
+  renderQuestion();
+  sayPrompt();
+}
+function restart(el, cls) {
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+/* ---------- taps ---------- */
+function tapWord(btn) {
+  const s = storyOf(deck[index]), w = btn.dataset.w, isNew = btn.classList.contains("new");
+  clearTimeout(hintTimer);
+  if (isNew) $("msg").textContent = s.word.say;
+  playSequence(["w-" + w, ...(isNew ? ["new-" + s.id] : [])], k => {
+    document.querySelectorAll(".word.lit").forEach(x => x.classList.remove("lit"));
+    if (k === 0) btn.classList.add("lit");
+  }, () => btn.classList.remove("lit"));
+  resetHint();
+}
+const pickEl = v => [...document.querySelectorAll(".pic, .face")].find(b => b.dataset.val === String(v));
+function choose(v) {
+  if (index >= deck.length) return;
+  if (shelf) { openStory(v); return; }
+  const q = deck[index], st = states[index];
+  if (pageNow() >= 0 || isLocked(st) || st.tried.includes(v) || st.placed.includes(v)) return;
+  if (tapBusy()) return;
+  if (q.type === "make") makePick(v);
+  else if (q.type === "next") guess(v);
+  else if (q.type === "feel") { if (v === storyOf(q).feel.face) celebrate(["why-" + q.story]); else missed(v, ["f-" + v]); }
+  else placeNext(v);
+}
+// A guess is never right or wrong: any one is a good guess, and the next page shows what happened.
+function guess(v) {
+  const st = states[index];
+  st.pick = v;
+  st.solved = true;
+  renderQuestion();
+  restart($("stars"), "pop");
+  beep(660, 0.2); beep(880, 0.25, "triangle", 0.12);
+  playSequence(["good-guess"], null, () => $("next").classList.add("hint"));
+}
+function placeNext(v) {
+  const q = deck[index], st = states[index], s = storyOf(q);
+  if (v !== s.order[st.placed.length]) { missed(v, []); return; }
+  st.placed.push(v);
+  st.tried = [];
+  if (st.placed.length === s.order.length) { celebrate(["order-done"]); return; }
+  renderQuestion();
+  beep(660, 0.15);
+  sayPrompt();
+}
+function makePick(v) {
+  const st = states[index], k = MAKE_STEPS[st.step];
+  if (!MAKE[k].some(o => o.k === v)) return;
+  st.made[k] = v;
+  st.step++;
+  if (st.step < MAKE_STEPS.length) {
+    renderQuestion();
+    playSequence([`${k}-${v}`, "make-" + MAKE_STEPS[st.step]]);
+    return;
+  }
+  st.solved = true;
+  renderQuestion();
+  restart($("stars"), "pop");
+  fanfare();
+  burst();
+  const clips = ["my-story", ...madeClips(st), praiseClip()];
+  playSequence(clips, i => markLine(clips[i]), () => { markLine(null); $("next").classList.add("hint"); });
+}
+const praiseClip = () => `p-${Math.floor(Math.random() * PRAISE.length)}`;
+// A miss: the first one is the retry ("Try again!"), the second locks the question (golden rules R2, R3).
+function missed(v, say) {
+  const st = states[index];
+  st.tries++;
+  if (st.tries > RETRIES) { lockMissed(); return; }
+  st.tried.push(v);
+  renderQuestion();
+  restart(pickEl(v), "wobble");
+  beep(220, 0.15, "sine");
+  $("msg").textContent = PHRASES["try-again"];
+  playSequence([...say, "try-again"]);
+}
+// Second miss: lock the question, show the answer and say why, from the story.
+function lockMissed() {
+  const q = deck[index];
+  states[index].lost = true;
+  renderQuestion();
+  const clips = ["here-it-is", ...promptClips(q, states[index])];
+  if (q.type === "order") $("msg").textContent = PHRASES["here-it-is"];
+  playSequence(clips, k => markLine(clips[k]), () => { markLine(null); $("next").classList.add("hint"); });
+}
+function celebrate(after) {
+  states[index].solved = true;
+  renderQuestion();
+  restart($("stars"), "pop");
+  const p = praiseClip();
+  if (deck[index].type === "order") $("msg").textContent = clipText(p);
+  playSequence([p, ...after], null, () => $("next").classList.add("hint"));
+  fanfare();
+  burst();
+}
+
+/* ---------- help ---------- */
+function resetHint() {
+  clearTimeout(hintTimer);
+  document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
+  if (index < deck.length && !shelf && !isLocked(states[index])) hintTimer = setTimeout(autoHint, 10000);
+}
+function autoHint() {
+  if (index >= deck.length || shelf || isLocked(states[index])) return;
+  if ($("setup").classList.contains("open") || document.hidden || reading) { hintTimer = setTimeout(autoHint, 10000); return; }
+  showHint(pageNow() >= 0);
+}
+// A page: ▶ glows. A question: the answer glows (a guess has no answer, so the question is asked again).
+function showHint(quiet) {
+  if (index >= deck.length || shelf) return;
+  const q = deck[index], st = states[index];
+  document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
+  if (pageNow() >= 0 || isLocked(st)) {
+    $("next").classList.add("hint");
+    if (quiet) return;
+    $("msg").textContent = PHRASES["turn-page"];
+    playSequence(["turn-page"]);
+    return;
+  }
+  const el = q.type === "feel" ? pickEl(storyOf(q).feel.face) : q.type === "order" ? pickEl(storyOf(q).order[st.placed.length]) : null;
+  if (el) el.classList.add("hint");
+  playSequence(promptClips(q, st));
+}
+
+/* ---------- sound effects and confetti ---------- */
+let ac = null;
+function audio() {
+  try {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+  } catch (e) { ac = null; }
+  return ac;
+}
+function beep(freq, dur = 0.2, type = "triangle", when = 0) {
+  const a = audio();
+  if (!a) return;
+  try {
+    const o = a.createOscillator(), g = a.createGain();
+    const t = a.currentTime + when;
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.25, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  } catch (e) {}
+}
+function fanfare() { [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.3, "triangle", i * 0.13)); }
+// The loon's call, made with a gliding tone: low, up high, and down again.
+function loonCall() {
+  const a = audio();
+  if (!a) return;
+  try {
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + 0.05;
+    o.type = "sine";
+    o.frequency.setValueAtTime(560, t);
+    o.frequency.linearRampToValueAtTime(600, t + 0.35);
+    o.frequency.linearRampToValueAtTime(880, t + 0.55);
+    o.frequency.setValueAtTime(880, t + 0.85);
+    o.frequency.linearRampToValueAtTime(640, t + 1.3);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.16, t + 0.15);
+    g.gain.setValueAtTime(0.16, t + 0.9);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 1.4);
+    o.connect(g); g.connect(a.destination);
+    o.start(t); o.stop(t + 1.45);
+  } catch (e) {}
+}
+
+const cv = $("confetti");
+const cx = cv.getContext ? cv.getContext("2d") : null;
+let parts = [], confettiOn = false;
+function sizeCanvas() { cv.width = innerWidth; cv.height = innerHeight; }
+sizeCanvas();
+addEventListener("resize", sizeCanvas);
+function burst() {
+  if (!cx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < 140; i++) {
+    parts.push({
+      x: innerWidth / 2 + (Math.random() - 0.5) * 120, y: innerHeight * 0.35,
+      vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 16 - 4,
+      s: Math.random() * 8 + 6, c: TILE_COLORS[i % TILE_COLORS.length],
+      r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, life: 0
+    });
+  }
+  if (!confettiOn) { confettiOn = true; requestAnimationFrame(tick); }
+}
+function tick() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts.forEach(p => {
+    p.vy += 0.35; p.vx *= 0.99;
+    p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life++;
+    cx.save();
+    cx.translate(p.x, p.y); cx.rotate(p.r);
+    cx.fillStyle = p.c;
+    cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+    cx.restore();
+  });
+  parts = parts.filter(p => p.y < cv.height + 20 && p.life < 300);
+  if (parts.length) requestAnimationFrame(tick); else confettiOn = false;
+}
+
+/* ---------- voices ---------- */
+function fillVoices() {
+  const sel = $("voice");
+  if (!("speechSynthesis" in window)) return;
+  const prev = sel.value;
+  const keep = [...sel.querySelectorAll("option")].filter(o => !o.value.startsWith("dev:"));
+  sel.innerHTML = "";
+  keep.forEach(o => sel.appendChild(o));
+  speechSynthesis.getVoices()
+    .filter(v => /^en/i.test(v.lang))
+    .forEach(v => {
+      const o = document.createElement("option");
+      o.value = "dev:" + v.name;
+      o.textContent = "Device: " + v.name;
+      sel.appendChild(o);
+    });
+  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+
+/* ---------- settings panel ---------- */
+function setSettings(open) {
+  $("setup").classList.toggle("open", open);
+  $("settingsBtn").setAttribute("aria-expanded", String(open));
+}
+
+/* ---------- wiring ---------- */
+$("stage").addEventListener("click", e => {
+  const b = e.target.closest(".pic, .row");
+  if (!b || b.disabled) return;
+  audio();
+  if (b.classList.contains("row")) { const c = b.dataset.line; playSequence([c], () => markLine(c), () => markLine(null)); return; }
+  choose(/^\d+$/.test(b.dataset.val) ? Number(b.dataset.val) : b.dataset.val);
+});
+$("faces").addEventListener("click", e => {
+  const b = e.target.closest(".face");
+  if (b && !b.disabled) { audio(); choose(b.dataset.val); }
+});
+$("words").addEventListener("click", e => {
+  const b = e.target.closest(".word");
+  if (b) { audio(); tapWord(b); }
+});
+function moveFocus(step) {
+  const items = [...document.querySelectorAll("#stage button:not(:disabled), #words button, #faces button:not(:disabled)")];
+  if (!items.length) return;
+  const at = items.indexOf(document.activeElement);
+  items[at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length].focus();
+}
+// Keys: ← → turn the pages, ↑ ↓ move between the words or pictures (Enter or Space taps one), 1–6 pick a picture,
+// Esc closes settings.
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { setSettings(false); return; }
+  if (e.target.closest && e.target.closest("#setup")) return; // keys inside settings belong to the controls
+  if (e.altKey || e.ctrlKey || e.metaKey) return; // browser shortcuts (Alt+← is Back)
+  if (e.repeat && (e.key === "ArrowRight" || e.key === "ArrowLeft")) return; // a held key must not race past the finish
+  if (e.key === "ArrowRight") { audio(); goNext(); return; }
+  if (e.key === "ArrowLeft") { audio(); goBack(); return; }
+  if (e.key === "ArrowDown") { e.preventDefault(); moveFocus(1); return; }
+  if (e.key === "ArrowUp") { e.preventDefault(); moveFocus(-1); return; }
+  if (/^[1-9]$/.test(e.key)) {
+    const b = document.querySelectorAll("#stage button, #faces button")[Number(e.key) - 1];
+    if (b) b.click();
+  }
+});
+// Swipe left to turn the page, right to turn back
+let swipeX = null, swipeY = null;
+document.addEventListener("touchstart", e => {
+  const t = e.changedTouches[0];
+  swipeX = t.clientX; swipeY = t.clientY;
+}, { passive: true });
+document.addEventListener("touchend", e => {
+  if (swipeX === null) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - swipeX, dy = t.clientY - swipeY;
+  swipeX = null;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    audio();
+    if (dx < 0) goNext(); else goBack();
+  }
+}, { passive: true });
+$("sayBtn").addEventListener("click", () => { audio(); sayPrompt(true); });
+$("hintBtn").addEventListener("click", () => { audio(); showHint(); });
+$("shelfBtn").addEventListener("click", () => { audio(); openShelf(); });
+$("next").addEventListener("click", () => { audio(); goNext(); });
+$("back").addEventListener("click", () => { audio(); goBack(); });
+/* ---------- settings gate (the same in every game) ---------- */
+// Changing a setting starts a new game, so a child can't open settings by accident: hold ⚙ for SETTINGS_HOLD ms
+// (or hold Enter/Space on it). A quick tap only nudges it. Once open, one tap closes them.
+const SETTINGS_HOLD = 2000;
+const gate = { timer: null, opened: false, key: false };
+const setupOpen = () => $("setup").classList.contains("open");
+function gateStart() {
+  if (gate.timer || setupOpen()) return;
+  gate.opened = false;
+  $("settingsBtn").classList.add("holding");
+  gate.timer = setTimeout(() => { gateStop(); gate.opened = true; setSettings(true); }, SETTINGS_HOLD);
+}
+function gateStop() { clearTimeout(gate.timer); gate.timer = null; $("settingsBtn").classList.remove("holding"); }
+function gateNudge() { const b = $("settingsBtn"); b.classList.remove("nudge"); void b.offsetWidth; b.classList.add("nudge"); }
+$("settingsBtn").addEventListener("pointerdown", () => { if (setupOpen()) gate.opened = false; else gateStart(); });
+["pointerup", "pointerleave", "pointercancel"].forEach(ev => $("settingsBtn").addEventListener(ev, gateStop));
+$("settingsBtn").addEventListener("contextmenu", e => e.preventDefault());
+$("settingsBtn").addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  if (gate.key || !setupOpen()) e.preventDefault();
+  if (!setupOpen() && !e.repeat) { gate.key = true; gateStart(); }
+});
+$("settingsBtn").addEventListener("keyup", e => {
+  if ((e.key === "Enter" || e.key === " ") && gate.key) { e.preventDefault(); gate.key = false; gate.opened = false; gateStop(); }
+});
+$("settingsBtn").addEventListener("blur", () => { gate.key = false; gateStop(); });
+$("settingsBtn").addEventListener("click", () => {
+  if (gate.opened) { gate.opened = false; return; }
+  if (setupOpen()) setSettings(false); else gateNudge();
+});
+/* ---------- end settings gate ---------- */
+document.addEventListener("click", e => {
+  if (!$("setup").classList.contains("open")) return;
+  if ($("setup").contains(e.target) || $("settingsBtn").contains(e.target)) return;
+  setSettings(false);
+});
+document.querySelectorAll(".chip[data-group]").forEach(b => {
+  b.addEventListener("click", () => {
+    const g = b.dataset.group;
+    document.querySelectorAll(`.chip[data-group="${g}"]`).forEach(c => {
+      c.setAttribute("aria-pressed", c === b ? "true" : "false");
+    });
+    if (g === "level") level = b.dataset.val;
+    audio();
+    newGame();
+  });
+});
+$("voice").addEventListener("change", () => { audio(); sayPrompt(); });
+
+// Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
+addEventListener("pagehide", stopAudio);
+fillVoices();
+[300, 1000, 2500].forEach(t => setTimeout(fillVoices, t));
+if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = fillVoices;
+newGame();
+</script>
+</body>
+</html>
