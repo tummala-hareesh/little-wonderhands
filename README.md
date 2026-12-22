@@ -74,15 +74,19 @@ There are 52 words from 2 to 6 letters (ox, cat, fish, apple, rabbit…). Settin
 (pick several), and 3, 5 or 10 words per round. On a computer, children can also type the letters.
 
 ### 🐞 Number Pals (ages 3–6)
-Counting with a voice that counts along. Two kinds of question, mixed in each round:
+Counting with a voice that counts along. Four kinds of question, mixed in each round (or pick one):
 - **"How many bugs?"**: tap each thing to count it (each tap says the next number and shows it), then tap the
   right numeral. A wrong numeral just says "Let's count again!" and counts from one together.
 - **"Show me 4 bugs"**: tap things into the 🧺 basket (counted aloud), tap one in the basket to take it out,
   then press ✅.
+- **One more, one less**: "3 bugs and one more. How many now?" or "5 fish, take one away." Pick the answer.
+- **Share fairly**: split up to 10 things between 2 or 3 friends until each has the same.
 
-Settings: How many?, Show me or both, numbers 1–5 or 1–10, and 3, 5 or 10 questions per round. On a computer,
-the digit keys answer "How many?" (0 is ten). Its girl/boy clips are made with the Kokoro voice generator
-(see below). A "Number words" mode (spell ONE to TEN) is planned.
+Numbers 11–20 show as a bar of ten plus loose ones (Montessori-inspired), and counting goes on from ten.
+Settings: How many?, Show me, One more, one less, Share fairly or Mix; numbers 1–5, 1–10 or 1–20; 3, 5 or 10 questions per round.
+On a computer, the digit keys answer "How many?" up to ten (0 is ten); arrows and Enter answer the rest.
+Ontario Kindergarten (2026) A6.3, A6.8, A6.9, A6.10, A6.11, A6.12. Its girl/boy clips are made with the Kokoro
+voice generator (see below).
 
 ### 🚦 Sign Spotters (ages 3–6)
 Road signs are shapes that mean something. Two kinds of question, mixed in each round:
@@ -153,6 +157,81 @@ picked in ⚙ Settings, each with its own games. (It used to be called World Puz
 On a computer, ↑ ↓ move between the continents (west to east, Antarctica last), the flags and buttons, and Enter
 picks. With reduced motion the plane jumps instead of flying and the globe doesn't turn.
 
+### 🦓 Pattern Parade (ages 3–6)
+Repeating patterns, made of the same idea shown three ways: colours, shapes or sounds (👏 clap, 🦶 stomp, 🥁 drum).
+Three games, mixed in each round:
+- **What comes next?**: a row of six beads ends in a gap. The pattern is read aloud, then tap what comes next.
+- **What's missing?**: the gap can be anywhere, even at the start, so the pattern is followed both ways.
+- **Make it with sounds**: a colour or shape pattern with a row of empty slots below. The first repeat is made for
+  you ("red: clap, blue: stomp"); tap the sounds to make the same pattern. When it's done it plays back: "Same
+  pattern!"
+
+After each answer the whole pattern is read back with a little pause after each repeat, and every second repeat is
+shaded, so the part that repeats can be seen and heard. **Little** uses AB and AAB patterns; **Big** adds ABB and
+ABC. Settings: game (or Mix), level, and 3, 5 or 8 per round. On a computer, 1–3 pick an answer. Covers the Ontario
+Kindergarten (2026) expectations A7.1, A7.3 and A7.4 (patterns and relationships). Its grown-ups extras come later.
+
+### 📏 Measure Mates (ages 3–6)
+Three ways to measure, each asked both ways ("Which one is longer?" / "Which one is shorter?"):
+- **Longer?**: pencils, snakes, scarves or caterpillars lined up at one start line. Tap the longer (or shorter) one:
+  "This one is longer! It goes further."
+- **Heavier?**: two things on a see-saw (a feather and a rock, an elephant and a mouse). The heavy side goes down:
+  "The rock is heavier! Its side of the see-saw goes down."
+- **Holds more?**: glasses, mugs, buckets or bowls of different sizes. Once answered, one pour fills them all at the
+  same speed, so the small one fills up first.
+
+**Little measurer** compares two things with a big difference, and the see-saw already shows which is heavier.
+**Big measurer** lines up three things with closer sizes, and the see-saw waits level until the child has guessed.
+Settings: Longer?, Heavier?, Holds more? or all three, Little or Big measurer, and 3, 6 or 9 in a round. On a
+computer, 1–3 pick an answer. Ontario Kindergarten (2026) A10.2: compare length, mass and capacity.
+Montessori-inspired (line the ends up, use a balance, pour and see). Its grown-ups extras are coming later.
+
+### 🐻 Sorting Bears (ages 3–6)
+Sorting and picture graphs, the way a kindergarten does it with a tray of counting bears. Three games, mixed in each
+round:
+- **Sort**: the bear holds up one thing at a time ("Sort by colour! Apple. Where does it go?"). Tap its bin: red,
+  yellow or green, or animals, food and things that go. A wrong bin wobbles and says "Try again!"; sorting stays free
+  to try until every thing is in a bin.
+- **Make a graph**: a mixed pile (apples, fish, cars…). Tap the column where each one goes; it joins the column and
+  the column's new count is said. When the pile is empty the game reads the graph back ("2 apples, 1 fish").
+- **Which has more?**: a finished picture graph. "Which has more?", "Which has fewer?", or with three columns "the
+  most" / "the fewest". One retry, then the answer is shown and said.
+
+Ontario Kindergarten (2026) Data Literacy: sorting by one attribute (A8.1), recording data in a picture graph
+(A8.2) and reading one (A8.3). Settings: Sort, Make a graph, Which has more? or all three, and 3, 5 or 10 questions
+per round. On a computer, 1–3 pick a bin or column. Its grown-ups page, prints and book come later.
+
+### 🪙 Coin Buddies (ages 4–6)
+Canadian money, from the nickel to the toonie. Three games, mixed in each round (or one at a time in ⚙ Settings):
+- **Name it**: "Find the dime!" Tap the right coin out of three. A wrong coin says what it is worth ("A nickel is
+  worth five cents. Try again!").
+- **Which is more?**: two coins (Big: three); tap the one worth more. The coins keep their real sizes, so the small
+  dime beats the bigger nickel.
+- **Shop**: "The apple costs three dollars." Tap coins from the tray into the till (the total is said each time), tap
+  one in the till to take it back, then press ✅. Little pays $1–$5 with loonies; Big pays $2–$10 with loonies and
+  toonies, or 10¢–25¢ with nickels, dimes and quarters.
+
+The coins are simple drawings (colour, size and the number on them, a bird on the loonie), not pictures of real
+money. Settings: game, Little or Big, and 3, 5 or 10 questions per round. On a computer, 1–3 pick a coin.
+Ontario Kindergarten (2026) A6.13. Its grown-ups page, prints and book come later.
+
+### 🐰 Bunny Hops (ages 4–6)
+First coding with arrow cards. Bunny wants the carrot; the child plans the way there step by step. Two games, mixed in
+each round:
+- **Hop there**: tap the arrows (⬅ ⬆ ⬇ ➡) to lay down a path of cards (each one says its word: "up", "right"…), tap a
+  card to take it out, then press **Go!** and watch Bunny follow the cards one hop at a time, saying each step. An edge
+  or a tree is a "Bump!". A run that misses the carrot is the one retry: Bunny stays where it stopped so the child can
+  see why, the cards stay to change, and the next Go tries again. A second miss shows and runs a path that works.
+- **Fix it**: a path of cards with one mixed-up arrow. Press Go to watch where it goes, tap the mixed-up card, then
+  pick the arrow it should be and Bunny runs the fixed path. Tapping a card that is fine, or picking an arrow that
+  still misses, uses the one retry.
+
+**Little hopper**: a 4 × 4 meadow and paths of 2–3 hops. **Big hopper**: a 5 × 5 meadow with trees in the way and
+paths of 3–6 hops. Settings: Hop there, Fix it or both, the level, and 3, 5 or 8 puzzles in a round. On a computer
+the arrow keys lay down (or choose) arrows, Backspace takes the last card away, G or Enter presses Go, 1–9 pick a card
+in Fix it, and Page Up / Page Down move between puzzles. Its grown-ups extras (a tape floor grid, arrow cards to
+print) are coming later.
+
 ### In every game
 - 🔊 **Say it** repeats the question, and 💡 **Help me** highlights the right answer.
 - A hint also appears by itself after 10 seconds without progress.
@@ -162,7 +241,7 @@ picks. With reduced motion the plane jumps instead of flying and the globe doesn
 - **The victory shield** (each game has its own) appears only when every question is right. Otherwise the child
   hears "Good job! Let's practise again" and a **Practise again** button replays just the missed ones.
 - Stars count the right answers, and confetti and a fanfare celebrate each one.
-- Swipe left or right, or use ◀ ▶, to move between questions (on a computer the arrow keys do it too).
+- Swipe left or right, or use ◀ ▶, to move between questions (on a computer the arrow keys do it too; in Bunny Hops, Page Up and Page Down).
 - **⚙ Settings are for grown-ups:** press and hold ⚙ for 2 seconds (or hold Enter/Space on it). A quick tap only
   nudges it, so a child can't restart the round by accident. One tap closes the settings.
 
@@ -219,6 +298,11 @@ apps/
   cloud-makers/          index.html + audio/ + audio-m/
   animal-detectives/     index.html + audio/ + audio-m/
   world-explorer/        index.html + audio/ + audio-m/
+  pattern-parade/        index.html + audio/ + audio-m/ (extras/ to come)
+  measure-mates/         index.html + audio/ + audio-m/ (extras/ to come)
+  sorting-bears/         index.html + audio/ + audio-m/ (extras/ to come)
+  coin-buddies/          index.html + audio/ + audio-m/ (extras/ to come)
+  bunny-hops/            index.html + audio/ + audio-m/ (extras/ to come)
 hub/                     home-screen name clips (audio/, audio-m/)
 welcome/index.html       welcome page for grown-ups: how to use Little Wonderhands at home
 books/<id>/book.html     a game's print-on-demand book interior (not published on the site)

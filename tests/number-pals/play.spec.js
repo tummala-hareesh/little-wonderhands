@@ -7,7 +7,8 @@ const current = (page) =>
   page.evaluate(() => {
     if (index >= deck.length) return null;
     const q = deck[index];
-    return { index, type: q.type, n: q.n, thing: q.thing.k, one: q.thing.one, many: q.thing.many, choices: q.choices, pool: q.pool };
+    return { index, type: q.type, n: q.n, thing: q.thing.k, one: q.thing.one, many: q.thing.many, choices: q.choices, pool: q.pool,
+      bar: q.bar, friends: q.friends, each: q.each };
   });
 
 /** Replace the round with fixed questions, e.g. [{ type: "how", n: 3, thing: "bug" }]. */
@@ -48,11 +49,15 @@ test.beforeEach(async ({ page }) => {
 test("starts a 5-question round with the right prompt and things to count", async ({ page }) => {
   await expect(page.locator("#progress .dot")).toHaveCount(5);
   const q = await current(page);
-  if (q.type === "how") {
-    await expect(page.locator("#prompt")).toHaveText(`How many ${q.many}?`);
-    await expect(page.locator("#stage .obj")).toHaveCount(q.n);
+  if (q.type === "how" || q.type === "more") {
+    if (q.type === "how") await expect(page.locator("#prompt")).toHaveText(`How many ${q.many}?`);
+    else await expect(page.locator("#prompt")).toContainText("How many now?");
+    if (!q.bar) await expect(page.locator("#stage .obj")).toHaveCount(q.n);
     await expect(page.locator("#choices .choice")).toHaveCount(3);
     expect(q.choices).toContain(q.n);
+  } else if (q.type === "share") {
+    await expect(page.locator("#prompt")).toHaveText(`Share ${q.n} ${q.many}!`);
+    await expect(page.locator("#plates .friend")).toHaveCount(q.friends);
   } else {
     await expect(page.locator("#prompt")).toHaveText(`Show me ${q.n} ${q.n === 1 ? q.one : q.many}`);
     await expect(page.locator("#stage .obj")).toHaveCount(q.pool);
@@ -60,7 +65,7 @@ test("starts a 5-question round with the right prompt and things to count", asyn
   }
   await expect(page.locator("#back")).toBeDisabled();
   // the built-in voice says the prompt (a clip, or the device voice while clips aren't recorded)
-  await expect.poll(() => spoken(page)).toContain(q.type === "how" ? "How many" : "Show me");
+  await expect.poll(() => spoken(page)).toContain({ how: "How many", more: "How many now?", share: "Share", show: "Show me" }[q.type]);
 });
 
 test("each tap counts the next number out loud; a counted thing is not counted twice", async ({ page }) => {
@@ -219,9 +224,12 @@ test("finishing a full round shows the score and Play again restarts", async ({ 
   test.slow();
   for (let i = 0; i < 5; i++) {
     const q = await current(page);
-    if (q.type === "how") await choice(page, q.n).click();
-    else {
-      for (let j = 0; j < q.n; j++) await obj(page, j).click();
+    if (q.type === "how" || q.type === "more") await choice(page, q.n).click();
+    else if (q.type === "share") {
+      for (let j = 0; j < q.n; j++) await page.locator(`#plates .friend[data-f="${j % q.friends}"]`).click();
+    } else {
+      if (q.bar) await page.locator("#stage .obj.bar").click();
+      for (let j = q.bar ? 1 : 0; j < (q.bar ? q.n - 9 : q.n); j++) await obj(page, j).click();
       await page.locator("#checkBtn").click();
     }
     await expect(page.locator("#stars")).toHaveText(`⭐ ${i + 1}`);
