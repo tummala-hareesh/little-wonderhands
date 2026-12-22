@@ -36,7 +36,8 @@ const RAMP = { type: "ramp", race: "rough", opts: ["bumpy", "smooth"], a: 1 };
 const SOAK = { type: "soak", opts: ["foil", "sponge", "lid"], a: 1 };
 const BRIDGE = { type: "bridge", flip: false };
 
-test.beforeEach(async ({ page }) => { await openApp(page, "test-it-lab", { seed: 5 }); });
+// Calm motion: the 🧪 button pulses until it is tapped, and Playwright waits for a button to hold still. One test below plays with motion on.
+test.beforeEach(async ({ page }) => { await page.emulateMedia({ reducedMotion: "reduce" }); await openApp(page, "test-it-lab", { seed: 5 }); });
 
 test("starts a 6-question round at the guess step and says the first prompt", async ({ page }) => {
   await expect(page.locator("#progress .dot")).toHaveCount(6);
