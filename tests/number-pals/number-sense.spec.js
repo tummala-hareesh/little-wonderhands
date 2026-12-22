@@ -298,6 +298,7 @@ test("Count back: a wrong number counts back again and never locks; ▶ and ◀ 
   await page.locator("#hintBtn").click();
   await expect(choice(page, 3)).toHaveClass(/hint/);
   // a mash on the right number moves one step only (R1)
+  await page.waitForTimeout(TAP_GAP); // the wrong tap above still holds the one-tap window on a fast machine
   await page.evaluate(() => { for (let i = 0; i < 3; i++) { const b = document.querySelector("#choices .choice"); b.click(); } });
   await expect(page.locator("#stage .lit")).toHaveCount(3);
 });

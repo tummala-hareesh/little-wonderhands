@@ -276,3 +276,22 @@ for (const evening of ["off", "on"]) {
     }
   });
 }
+
+test("easy to get around: the jump bar stays in reach and lands on each part, and the Ontario list waits to be asked", async ({ page }) => {
+  await open(page);
+  await expect(page.locator("#strandGames li")).toHaveCount(0);
+  for (const id of ["ontario", "find", "device"]) {
+    await page.locator(`.jump a[href="#${id}"]`).click();
+    const { bar, top, title } = await page.evaluate((x) => ({
+      bar: document.querySelector(".jump").getBoundingClientRect(), top: innerHeight,
+      title: document.querySelector(`#${x} h2`).getBoundingClientRect(),
+    }), id);
+    expect(bar.top, "the bar is on screen").toBeGreaterThanOrEqual(-1);
+    expect(title.top, `${id} is below the bar`).toBeGreaterThanOrEqual(bar.bottom - 1);
+    expect(title.bottom, `${id} is on screen`).toBeLessThan(top);
+  }
+  await page.locator('#strands [data-strand="A"]').click();
+  expect(await page.locator("#strandGames li").count()).toBeGreaterThan(0);
+  await page.locator('#strands [data-strand="A"]').click();
+  await expect(page.locator("#strandGames li")).toHaveCount(0);
+});
