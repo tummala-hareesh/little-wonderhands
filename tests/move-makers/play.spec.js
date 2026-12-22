@@ -383,7 +383,7 @@ test.describe("dancing right through (fast clock)", () => {
     await clickThe(page, "#goBtn");
     await danceOn(page);
     expect(await tunes(page)).toEqual(["flap", "stomp", "stretch", "flap", "stomp", "stretch"]);
-    expect(await spoken(page)).toContain("What a dance! Take a bow!");
+    expect(await spoken(page)).toContain("What a dance! Let's bow!");
     expect(await page.evaluate(() => [states[0].solved, states[0].row.length])).toEqual([true, 3]);
     await clickThe(page, "#goBtn");
     expect(await moving(page)).toBe(true);

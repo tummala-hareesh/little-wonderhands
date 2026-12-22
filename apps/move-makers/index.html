@@ -419,7 +419,7 @@ const SOUND_ART = {
 };
 const TYPES = ["move", "listen", "freeze", "dance"];   // Mix goes round in this order: move, sit and listen, dance, make one
 const PRAISE = ["Amazing!", "You did it!", "Super moving!", "Wow, you're a star!", "Hooray!"];
-// Spoken text for the device voices (the clip files use the same words)
+// Spoken text for the device voices (the clip files use the same words). "Take a bow" comes out like "bow tie": say "Let's bow".
 const PHRASES = {
   "room": "Make some room!", "room-check": "Stretch out your arms. Is there space all around you?",
   "tap-go": "Tap the big green button. Then put me down, and move with me!",
@@ -429,7 +429,7 @@ const PHRASES = {
   "dance": "Dance!", "freeze": "Freeze!", "froze": "You danced, and you froze!",
   "listen": "Listen!",
   "make-3": "Make a dance! Pick three moves.", "make-4": "Make a dance! Pick four moves.",
-  "dance-ready": "Your dance is ready!", "bow": "What a dance! Take a bow!",
+  "dance-ready": "Your dance is ready!", "bow": "What a dance! Let's bow!",
   "try-again": "Try again!", "all-right": "You did them all! Here is your shield!",
   "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!",
 };
@@ -1271,7 +1271,7 @@ async function runDance(r) {
   }
   document.querySelectorAll("#row .slot").forEach(s => s.classList.remove("lit"));
   hold(EXTRA_MOVES.bow);
-  word("Take a bow!");
+  word("Let's bow!");
   await talk(r, ["bow"]);
   await wait(r, 1800);
   finished([]);
