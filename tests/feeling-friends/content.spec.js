@@ -1,6 +1,8 @@
 // Content-table integrity, wording, safety and question generation for Feeling Friends.
+const fs = require("fs");
+const path = require("path");
 const { test, expect } = require("@playwright/test");
-const { openApp, missingClips } = require("../helpers");
+const { openApp, missingClips, APPS } = require("../helpers");
 const { allClips: sharedAllClips } = require("./clips");
 
 let C;
@@ -110,6 +112,14 @@ test("clips exist in both voices, or CLIPS_RECORDED says they aren't recorded ye
   const missing = missingClips("feeling-friends", allClips());
   if (C.CLIPS_RECORDED) expect(missing).toEqual([]);
   else expect(missing.length, "every clip exists: set CLIPS_RECORDED = true").toBeGreaterThan(0);
+});
+
+test("calm corner clips are shorter than their step, so no word is cut off", () => {
+  test.skip(!C.CLIPS_RECORDED, "needs the recorded clips");
+  for (const dir of ["audio", "audio-m"]) for (const s of C.CALM.flatMap((c) => c.steps)) {
+    const bytes = fs.statSync(path.join(APPS, "feeling-friends", dir, `${s.c}.wav`)).size - 44;
+    expect(bytes / 2 / 22050, `${dir}/${s.c}`).toBeLessThan(s.beats); // 16-bit mono, 22050 Hz
+  }
 });
 
 test("rounds: right size, no story twice, only clear choices, every clip known", async ({ page }) => {

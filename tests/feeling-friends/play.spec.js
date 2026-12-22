@@ -198,6 +198,7 @@ test("calm corner: opens from any question, breathes 4 s in and 4 s out three ti
   await expect(page.locator("main")).toBeHidden();
   await expect(page.locator("#next")).toBeHidden();
   await expect(page.locator("[data-calm]")).toHaveCount(3);
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000)); // from here only runFor moves time
   await page.locator('[data-calm="breathe"]').click();
   const size = () => page.evaluate(() => Number(document.querySelector(".tummy").style.getPropertyValue("--size")));
   const words = page.locator("#cornerText");

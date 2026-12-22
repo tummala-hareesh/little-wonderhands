@@ -204,10 +204,12 @@ body.away #corner {
   #finish { flex-direction: row; max-width: none; font-size: 0.95rem; }
   body.away #corner { gap: 6px; padding-top: 0; }
   #cornerText { min-height: 44px; font-size: 1.05rem; padding: 4px 16px; }
-  .calm-pick { --face: clamp(90px, 34vh, 140px); }
+  .calm-pick { --face: clamp(68px, calc((100vh - 200px) * 0.62), 140px); }
+  .calm-pick .choice { font-size: 0.75rem; }
   .faces, .faces.ten { grid-template-columns: repeat(8, auto); }
   .faces.ten { grid-template-columns: repeat(5, auto); }
-  .faces .choice svg { width: min(10vw, 26vh); }
+  .faces .choice { font-size: 0.75rem; }
+  .faces .choice svg { width: min(8vw, 26vh); }
   .faces.ten .choice svg { width: min(10vw, 14vh); }
   .faces.ten .choice { padding: 2px 8px; }
 }
