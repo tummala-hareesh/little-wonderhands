@@ -1063,6 +1063,7 @@ function renderQuestion() {
   const q = deck[index], st = states[index], p = shelf ? -1 : pageNow();
   $("play").hidden = false;
   $("finish").hidden = true;
+  if ($("msg").parentElement !== $("side")) $("side").insertBefore($("msg"), $("side").querySelector(".buttons")); // back from the finish screen
   $("finish").innerHTML = "";
   renderDots();
   $("stars").textContent = "⭐ " + (shelf ? 0 : solvedCount());
@@ -1100,8 +1101,7 @@ function renderFinish() {
   setNav();
 }
 function setNav() {
-  const done = index >= deck.length, side = $("side");
-  if (!done && $("msg").parentElement !== side) side.insertBefore($("msg"), side.querySelector(".buttons"));
+  const done = index >= deck.length;
   const q = deck[index], last = !done && !shelf && index === deck.length - 1 && pageNow() < 0;
   $("back").disabled = shelf;
   $("next").classList.remove("hint");
