@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Wonderhands Measure Builders · book interior</title>
+<!--
+TEACHING DESIGN · Measure Builders (goes with Measure Mates)
+
+Big idea     Measuring is counting same-size things with no gaps and no overlaps, so two people can get the same answer.
+
+What children usually get wrong
+  1. They think a number is a size: "8 is more than 5, so my table is longer", without asking 8 of what.
+  2. They leave gaps, overlap, or don't start at the edge.
+  3. They judge by one look: bigger must be heavier, taller must hold more, wiggly must be shorter.
+  4. They think a guess that isn't exactly right is a mistake, so they change it, or won't guess at all.
+
+The arc
+  Body      pages 4–9    Hands, feet and arms are rulers, until two people measure one table and disagree.
+  Objects   pages 10–27  The book itself becomes the same-size thing, then the see-saw, cups, paper and tiles.
+  Pictures  pages 12–28  Bookworm's bits, see-saws, water lines and squares to count.
+  Symbols   pages 29–31  A question of your own, and "Me, today" measured again three months on.
+
+The one original mechanic
+  THE BOOK IS THE MEASURING TOOL, AND GUESSES GO TO SLEEP IN ITS EDGE. The child measures the bed in books, weighs a
+  shoe against the book and balances toys on the closed book. Everybody's book is the same size, so the hands puzzle on
+  page 9 solves itself on page 10. On pages 13, 17, 21 and 25 the child writes a guess on the outer strip and folds it in.
+  The guess sleeps, hidden, while they find out, and wakes up next to the answer: no rubbing out, no "wrong", just
+  "close!", "more than I thought" or "less than I thought". Pages 30 and 31 are for three months from now.
+
+Practice behind it (ideas, unless a source is named)
+  Same unit, no gaps, no overlaps, and the question "Why are these numbers different?" come from Stanford's
+  Measurement at a Glance: https://preschoolmath.stanford.edu/toolkit/measurement-at-a-glance
+  Measuring one thing with different units, and with arms and hands, is suggested in DREME's Math Talk, Measurement at Home:
+  https://dreme.stanford.edu/news/math-talk-measurement-home
+  Worked example, then faded (12). Remember page with no peeking (28). One strip of grown-up words on every spread.
+  Ontario Kindergarten 2026 (linked to, not "covers"): A10.1, A10.2.
+
+Paper      Four pages fold (13, 17, 21, 25); the page behind each has the flap's cover drawn in the same place.
+           Nothing in this book is cut.
+-->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Print-on-demand interior: 8.5 × 11 in, black ink, no bleed. Not part of the website (tools/build-site.sh
+   doesn't publish books/). Make the PDF and the low-res previews with: node tools/book.js measure-mates
+   Margins: KDP asks for ≥ 0.375 in inside (24–150 pages) and ≥ 0.25 in outside; these are wider on purpose. */
+@page { size: 8.5in 11in; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #ddd; }
+.page {
+  width: 8.5in; height: 11in; overflow: hidden; position: relative; background: #fff;
+  padding: 0.55in 0.5in 0.75in 0.75in; display: flex; flex-direction: column;
+  break-after: page; filter: grayscale(1);
+}
+.page.even { padding-left: 0.5in; padding-right: 0.75in; }  /* left-hand page: the spine is on the right */
+@media screen { .page { margin: 0.25in auto; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); } }
+@media print { body { background: #fff; } .page { margin: 0; } }
+.num { position: absolute; bottom: 0.4in; font-size: 10pt; color: #444; }
+.page:not(.even) .num { right: 0.5in; }
+.page.even .num { left: 0.5in; }
+
+h1 { font-size: 40pt; margin: 0 0 0.1in; line-height: 1.05; }
+h2 { font-size: 29pt; margin: 0 0 0.06in; line-height: 1.1; }
+h3 { font-size: 16pt; margin: 0 0 0.04in; line-height: 1.2; }
+p { font-size: 14pt; line-height: 1.35; margin: 0 0 0.1in; }
+.lead { font-size: 17pt; }
+.fill { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; min-height: 0; }
+.row { display: flex; align-items: center; gap: 0.2in; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+/* Line art: o = outline, w = outline filled white (covers what is behind), t = thin, d = dashed, k = black */
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+.line { border-bottom: 1.5pt solid #111; display: inline-block; height: 0.3in; min-width: 1.5in; }
+.ask { display: flex; gap: 0.12in; align-items: flex-end; font-size: 15pt; margin: 0.06in 0; }
+.box { border: 1.5pt solid #111; border-radius: 0.15in; padding: 0.1in 0.14in; }
+.drawbox { border: 1.5pt dashed #111; border-radius: 0.15in; padding: 0.08in 0.12in; font-size: 12pt; color: #333; }
+.grid { display: grid; gap: 0.14in; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1.2pt solid #111; padding: 0.05in 0.1in; font-size: 13pt; text-align: left; }
+/* The grown-up's words: one strip on every spread. */
+.gu { margin-top: auto; border-top: 1.5pt solid #111; padding-top: 0.07in; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.14in; }
+.gu p { margin: 0; font-size: 10pt; line-height: 1.28; }
+.gu b { display: block; font-size: 10.5pt; }
+/* Peek mode (?peek=N): one page, tiny, stamped PREVIEW: what tools/book.js photographs. */
+body.peek { background: #fff; }
+body.peek .page { display: none; margin: 0; box-shadow: none; }
+body.peek .page.shown { display: flex; transform: scale(var(--peek, 0.25)); transform-origin: 0 0; }
+body.peek .page.shown::after {
+  content: "PREVIEW"; position: absolute; top: 45%; left: -10%; right: -10%; text-align: center;
+  font-size: 110pt; font-weight: 700; color: rgba(0, 0, 0, 0.16); transform: rotate(-35deg); letter-spacing: 8pt;
+}
+</style>
+</head>
+<body>
+<div id="book"></div>
+<script>
+/* ---------- content (the words match the game: longer, shorter, heavier, lighter, holds more, holds less) ---------- */
+const BOOK = {
+  title: "Measure Builders",
+  series: "Little Wonderhands",
+  app: "Measure Mates",
+  subtitle: "This book is a ruler, a weight and a see-saw. Guess, fold, find out: 32 pages of measuring for <span style=\"white-space:nowrap\">ages 3–6</span>",
+  site: "tummala-hareesh.github.io/little-wonderhands",
+  // Interior pages shown as low-quality previews in the grown-ups extras page (apps/measure-mates/extras/).
+  peeks: [3, 9, 13, 19, 27],
+};
+// Bookworm's bits are all this long (hundredths of an inch), on every page: a same-size thing to count.
+const BIT = 55;
+
+/* ---------- drawing (sizes are hundredths of an inch: art(700, 300, …) prints 7 × 3 in) ---------- */
+// The Little Wonderhands logo (one colour: the book's interior is black ink).
+const LOGO = '<defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/>';
+const svg = (inner, size, box = "0 0 200 200") => `<svg viewBox="${box}" style="width:${size};height:${size}" aria-hidden="true">${inner}</svg>`;
+const art = (w, h, inner) => `<svg viewBox="0 0 ${w} ${h}" style="width:${w / 100}in;height:${h / 100}in" aria-hidden="true">${inner}</svg>`;
+const at = (x, y, s, inner, rot = 0) => `<g transform="translate(${x} ${y}) scale(${s})${rot ? ` rotate(${rot})` : ""}">${inner}</g>`;
+const T = (x, y, text, size = 16, anchor = "middle", weight = 600) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" font-weight="${weight}">${text}</text>`;
+const times = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+const blank = (w = "1.6in") => `<span class="line" style="min-width:${w}"></span>`;
+const drawbox = (text, h, more = "") => `<div class="drawbox" style="height:${h};${more}">${text}</div>`;
+// The strip of words for the grown-up.
+const grownUp = (say, notice, tricky, easy) => `<div class="gu"><p><b>Say</b>${say}</p><p><b>Notice</b>${notice}</p>` +
+  `<p><b>If it’s tricky</b>${tricky}</p><p><b>If it’s easy</b>${easy}</p></div>`;
+function titlePage(pic) {
+  return `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:0.16in">
+  ${svg(LOGO, "1.3in", "14 16 172 154")}
+  <p class="lead" style="letter-spacing:2pt;margin:0">${BOOK.series.toUpperCase()}</p>
+  <h1 style="font-size:54pt">${BOOK.title}</h1>
+  <p class="lead" style="max-width:6in">${BOOK.subtitle}</p>
+  ${pic}
+  <p style="margin-top:0.2in">This book belongs to: ${blank("3in")}</p></div>`;
+}
+const pages = [];
+const add = (html, opts = {}) => pages.push({ html, ...opts });
+
+/* ---------- the things we measure and measure with ---------- */
+const hand = `<path class="w" d="M28 118C24 100 20 84 18 66L14 34C13 24 25 22 27 32L32 58V16C32 6 45 6 45 16L46 56L50 12C51 3 63 4 62 14L60 57L68 22C70 13 81 15 79 25L73 66C78 60 84 52 92 50C100 50 100 58 95 63L78 90C74 100 72 108 72 118Z"/>`;
+const bookPic = `<path class="w" d="M10 6H84V112H10Z"/><path class="w" d="M10 6C2 6 2 118 10 118H84V112H10"/><path class="t" d="M22 6V112"/><circle class="w" cx="53" cy="48" r="16"/><path class="t" d="M34 82H72 M40 92H66"/>`;
+// Bookworm lying straight: n bits, each exactly BIT long, no gaps. The head is extra and doesn't count.
+const bits = (n, x = 0, y = 0, h = 34) => times(n, (i) => `<rect class="w" x="${x + i * BIT}" y="${y}" width="${BIT}" height="${h}" rx="9"/>`);
+const head = (x, y) => `<path class="o" d="M${x + 14} ${y - 18}L${x + 8} ${y - 32} M${x + 30} ${y - 18}L${x + 36} ${y - 32}"/><circle class="w" cx="${x + 22}" cy="${y}" r="23"/><circle class="w" cx="${x + 15}" cy="${y - 4}" r="7"/><circle class="w" cx="${x + 31}" cy="${y - 4}" r="7"/><circle class="k" cx="${x + 16}" cy="${y - 4}" r="2.5"/><circle class="k" cx="${x + 32}" cy="${y - 4}" r="2.5"/><path class="t" d="M${x + 14} ${y + 9}Q${x + 23} ${y + 16} ${x + 32} ${y + 9}"/>`;
+const worm = (n) => art(n * BIT + 56, 66, bits(n, 4, 26) + head(4 + n * BIT, 40));
+const PIC = {   // 100 × 100
+  bed: `<path class="w" d="M6 30V92 M6 60H94V82H6 M94 60V92"/><path class="w" d="M12 44H38V60H12Z"/><path class="w" d="M38 60C38 48 94 46 94 60V74H38Z"/>`,
+  couch: `<path class="w" d="M16 50V30C16 22 84 22 84 30V50"/><path class="w" d="M4 50C4 40 20 40 20 50V62H80V50C80 40 96 40 96 50V84H4Z"/><path class="t" d="M20 62V84 M80 62V84 M50 62V84"/><path class="o" d="M12 84V92 M88 84V92"/>`,
+  door: `<rect class="w" x="26" y="4" width="48" height="90"/><rect class="t" x="34" y="12" width="32" height="30"/><rect class="t" x="34" y="50" width="32" height="34"/><circle class="k" cx="68" cy="50" r="3"/>`,
+  me: `<circle class="w" cx="16" cy="58" r="12"/><path class="w" d="M28 48H66V70H28Z"/><path class="w" d="M66 48H94V57H66Z M66 61H94V70H66Z"/><circle class="k" cx="13" cy="54" r="1.8"/><path class="o" d="M34 48L48 36 M34 70L48 82"/>`,
+  pillow: `<path class="w" d="M10 34C4 24 16 18 24 24C40 28 60 28 76 24C84 18 96 24 90 34C86 46 86 58 90 70C96 80 84 86 76 80C60 76 40 76 24 80C16 86 4 80 10 70C14 58 14 46 10 34Z"/>`,
+  shoe: `<path class="w" d="M10 40C24 48 34 46 40 34L62 54C72 62 92 60 92 80H10Z"/><path class="o" d="M10 82H92"/><path class="t" d="M46 44L38 54 M54 50L46 60"/>`,
+  can: `<path class="w" d="M22 20V80C22 94 78 94 78 80V20Z"/><ellipse class="w" cx="50" cy="20" rx="28" ry="10"/><path class="t" d="M22 38C30 46 70 46 78 38 M22 68C30 76 70 76 78 68"/>` + T(50, 63, "soup", 16),
+  spoon: `<ellipse class="w" cx="24" cy="50" rx="20" ry="14"/><path class="o" d="M44 50H94" style="stroke-width:6"/>`,
+  bowl: `<path class="w" d="M6 40H94C94 66 76 84 60 86H40C24 84 6 66 6 40Z"/>`,
+  pot: `<path class="w" d="M16 34H84V80C84 88 16 88 16 80Z"/><path class="o" d="M16 46H4 M84 46H96 M12 34H88"/>`,
+  bottle: `<path class="w" d="M40 6H60V26C74 32 76 40 76 50V88C76 94 24 94 24 88V50C24 40 26 32 40 26Z"/><path class="o" d="M40 14H60"/>`,
+  boot: `<path class="w" d="M32 6H62V54C80 58 90 68 90 84H32Z"/><path class="t" d="M32 18H62 M32 76H88"/>`,
+  seat: `<path class="w" d="M26 6H34V50H26Z M66 6H74V50H66Z M34 12H66V34H34Z"/><path class="w" d="M20 50H80L90 66H10Z"/><path class="o" d="M16 66V94 M84 66V94"/>`,
+  table: `<path class="w" d="M20 26H80L96 48H4Z"/><path class="w" d="M4 48H96V54H4Z"/><path class="o" d="M12 54V92 M88 54V92"/>`,
+  mat: `<path class="w" d="M22 34H78L94 76H6Z"/><path class="t" d="M27 42H73L84 68H16Z"/>`,
+  tray: `<path class="w" d="M8 36H92V72H8Z"/><path class="t" d="M16 44H84V64H16Z"/><path class="o" d="M8 48H0 M92 48H100"/>`,
+  ball: `<circle class="w" cx="50" cy="50" r="44"/><path class="t" d="M50 6C30 26 30 74 50 94 M50 6C70 26 70 74 50 94 M6 50H94"/>`,
+  brick: `<path class="w" d="M10 34L28 22H94L78 34Z M78 34L94 22V62L78 76Z M10 34H78V76H10Z"/><circle class="t" cx="28" cy="55" r="6"/><circle class="t" cx="44" cy="55" r="6"/><circle class="t" cx="60" cy="55" r="6"/>`,
+  balloon: `<ellipse class="w" cx="50" cy="38" rx="28" ry="34"/><path class="w" d="M50 72L44 80H56Z"/><path class="t" d="M50 80C44 88 56 92 50 100"/>`,
+  apple: `<path class="w" d="M50 32C38 20 14 26 16 54C18 80 36 94 50 86C64 94 82 80 84 54C86 26 62 20 50 32Z"/><path class="o" d="M50 32C50 22 54 14 60 10"/>`,
+};
+// A see-saw: tilt > 0 = the right side goes down.
+const seesaw = (l, r, tilt, w = 300, s = 0.8) => { const h = w * 0.62, y = h - 46, a = 100 * s, X = w * 0.36;
+  return art(w, h, `<path class="w" d="M${w / 2} ${y}L${w / 2 + 28} ${h - 4}H${w / 2 - 28}Z"/><g transform="rotate(${tilt} ${w / 2} ${y})"><rect class="w" x="10" y="${y - 6}" width="${w - 20}" height="12" rx="6"/>${at(w / 2 - X - a / 2 + 8, y - 6 - a * 0.94, s, l)}${at(w / 2 + X - a / 2 - 8, y - 6 - a * 0.94, s, r)}</g>`); };
+const tick = art(34, 34, `<rect class="o" x="3" y="3" width="28" height="28" rx="6"/>`);
+const lineRow = (label, unit, w = "0.9in") => `<div class="ask">${label} ${blank(w)} ${unit}</div>`;
+
+/* ---------- the sleeping guess: 2 in of the outer edge folds in; its back (the next page) is the cover ---------- */
+const full = (inner) => `<svg data-abs viewBox="0 0 850 1100" style="position:absolute;left:0;top:0;width:8.5in;height:11in" aria-hidden="true">${inner}</svg>`;
+const FLAP = 200, ROW = { y: 350, h: 140 };
+// rows: [picture, name]. kind: "count" (write a number) or "weigh" (ring heavier or lighter).
+function guessPage(title, how, rows, unit, kind = "count") {
+  const y = (i) => ROW.y + i * ROW.h;
+  const cell = (x, w, yy) => kind === "count" ? `<path class="o" d="M${x + 14} ${yy + 88}H${x + w - 14}"/>` + T(x + w / 2, yy + 112, unit, 14, "middle", 400)
+    : T(x + w / 2, yy + 52, "heavier", 19, "middle", 400) + T(x + w / 2, yy + 98, "lighter", 19, "middle", 400);
+  return `${full(`<path class="d" d="M650 40V1060"/>` + T(172, 326, "Measure…", 19) + T(368, 326, "I found", 22) + T(552, 326, "Wake up!", 19) + T(740, 326, "I guess", 22) +
+    rows.map(([p, n], i) => `<path class="t" d="M75 ${y(i)}H825"/>` + at(84, y(i) + 26, 0.86, PIC[p]) + n.split("|").map((t, j, l) => T(182, y(i) + (l.length > 1 ? 64 : 76) + j * 22, t, 17, "start", 400)).join("") +
+      cell(300, 136, y(i)) + ["close!", "it was more", "it was less"].map((t, j) => `<rect class="o" x="478" y="${y(i) + 22 + j * 36}" width="22" height="22" rx="5" style="stroke-width:2"/>` + T(510, y(i) + 39 + j * 36, t, 15, "start", 400)).join("") + cell(672, 136, y(i))).join("") +
+    `<path class="t" d="M75 ${y(rows.length)}H825 M290 ${ROW.y}V${y(rows.length)} M448 ${ROW.y}V${y(rows.length)}"/>` +
+    T(738, 72, "1. Guess here.", 17) + T(738, 98, "2. Fold me in.", 17) + `<path class="k" d="M690 142L722 114V130H786V154H722V170Z"/>` + T(738, 206, "Goodnight, guess!", 16) +
+    `<path class="k" d="M700 980L726 958V971H780V989H726V1002Z"/>` + T(738, 948, "fold", 15, "middle", 400))}
+  <div style="width:5.6in"><h2>${title}</h2><p style="margin:0">${how}</p></div>
+  <p class="lead" style="margin:auto 0 0;width:5.6in">Now open the flap. Was your guess close? A guess can’t be wrong: it’s a guess!</p>`;
+}
+const SLEEPERS = [
+  `<path class="w" d="M124 14A62 62 0 1 0 124 134A50 50 0 0 1 124 14Z"/><path class="o" d="M46 70Q54 78 62 70"/><path class="t" d="M52 96Q60 102 68 96"/>`,
+  `<path class="w" d="M20 126C10 84 50 60 92 66C130 70 148 98 138 126Z"/><path class="w" d="M20 100L16 66L36 80H54L72 64L70 100C66 118 26 118 20 100Z"/><path class="o" d="M28 96Q34 102 40 96 M50 96Q56 102 62 96"/><path class="k" d="M42 104H50L46 108Z"/><path class="o" d="M138 122C158 118 152 96 142 100"/>`,
+  `<path class="w" d="M30 40C24 20 36 16 50 28C70 20 90 20 106 28C120 16 132 20 126 40C140 80 124 126 78 128C32 126 16 80 30 40Z"/><circle class="w" cx="56" cy="58" r="20"/><circle class="w" cx="100" cy="58" r="20"/><path class="o" d="M46 60Q56 70 66 60 M90 60Q100 70 110 60"/><path class="k" d="M72 70H84L78 82Z"/><path class="t" d="M56 100q8 8 16 0t16 0t16 0"/>`,
+  `<path class="w" d="M20 120C20 60 60 40 90 40C130 40 146 80 140 120Z"/><path class="t" d="M40 64L34 48 M60 50L56 34 M82 42V26 M104 44L110 28 M124 58L134 44 M136 78L150 70"/><path class="w" d="M20 120C8 120 4 106 14 98C24 88 44 88 52 100C56 110 50 120 40 120Z"/><path class="o" d="M26 104Q32 110 38 104"/><circle class="k" cx="8" cy="106" r="4"/>`,
+];
+// The back of a flap: the cover you see when the guess is asleep. The rest of the page sits beside it.
+const sleepPage = (i, html) => `${full(`<path class="d" d="M200 40V1060"/><rect class="t" x="30" y="330" width="158" height="430" rx="24"/>` + at(32, 470, 0.96, SLEEPERS[i]) + T(150, 440, "z", 24) + T(166, 416, "z", 18) + T(178, 398, "z", 13) +
+    T(108, 372, "Shh!", 28) + T(108, 650, "My guess is", 17, "middle", 400) + T(108, 674, "asleep in here.", 17, "middle", 400) + T(108, 720, "No peeking!", 18))}
+  <div style="margin-left:1.68in;flex:1;display:flex;flex-direction:column">${html}</div>`;
+
+/* ---------- pages ---------- */
+// 1 · title
+add(titlePage(`<div>${worm(6)}</div>` + art(440, 170, at(10, 24, 1.15, bookPic) + at(150, 40, 1.1, hand) + at(290, 38, 1.2, PIC.shoe))), { bare: true });
+// 2 · grown-ups
+add(`<h2>For grown-ups</h2>
+  <p>This book goes with <b>${BOOK.app}</b>, a free, voice-narrated game in the Little Wonderhands playroom (${BOOK.site}).</p>
+  <p><b>The big idea.</b> Measuring is counting <b>same-size</b> things, with no gaps and no overlaps. On pages 8 and 9 you and your child
+  measure one table in hands and get different numbers. Don’t explain! Let it be a mystery until page 10, when the book itself becomes the ruler.</p>
+  <p><b>The sleeping guess.</b> On four pages your child writes a guess on the outer strip and folds it in. The guess sleeps while you both find
+  out, then wakes up next to the answer. Please don’t let anyone rub out a guess. Guessing, checking and saying “more than I thought” is the learning.</p>
+  <p><b>Measure too.</b> Many pages have a line for you. Your numbers will be different, and that’s the point.</p>
+  <p><b>What you need.</b> A crayon, a round marker, a small cup, water, some paper and tape, breakfast cereal, and things from around the house. No cutting.</p>
+  <p><b>Ages 3–4:</b> longer, heavier, holds more; you write the numbers. <b>Ages 5–6:</b> counting, and “why?”</p>
+  <p><b>Safety.</b> Stay close with water, and mop up spills. Use things too big to fit through a toilet-paper roll. A grown-up lifts anything heavy.</p>
+  <p style="margin-top:auto;font-size:10.5pt;color:#444"><b>Where the big idea comes from.</b> Stanford’s <i>Measurement at a Glance</i> (preschoolmath.stanford.edu): use the same unit for one measurement, line up with the edge,
+  leave no gaps or overlaps, and ask “Why are these numbers different?” Also DREME’s <i>Math Talk: Measurement at Home</i> (dreme.stanford.edu). The book-as-ruler and the sleeping guess are our own ideas.<br>
+  ${BOOK.series} ${BOOK.title}. Text and drawings © 2026 Little Wonderhands. The game is free, with no accounts, no ads and no tracking.</p>`);
+// 3 · the book is a tool
+add(`<h2>This book is a tool</h2><p class="lead">You don’t just read it. You <b>measure</b> with it!</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr;flex:1;margin-bottom:0.12in">${[
+    ["It is long", "How many books long is your bed?", art(290, 130, at(10, 20, 1, PIC.bed).replace("scale(1)", "scale(2.6 1)") + times(3, (i) => `<rect class="w" x="${26 + i * 80}" y="112" width="80" height="14"/>`))],
+    ["It is heavy", "Is your shoe heavier than the book?", art(290, 130, at(20, 6, 1.02, bookPic) + at(160, 20, 1.1, PIC.shoe))],
+    ["It is a see-saw", "Put a marker under it, and balance!", art(290, 130, `<circle class="w" cx="145" cy="106" r="18"/><g transform="rotate(8 145 86)"><rect class="w" x="40" y="72" width="210" height="16" rx="3"/><path class="t" d="M46 80H244"/>${at(46, 12, 0.6, PIC.apple)}${at(178, 6, 0.68, PIC.brick)}</g>`)],
+    ["It folds", "Guesses go to sleep in the edge.", art(290, 130, `<path class="w" d="M60 8H220V122H60Z"/><path class="d" d="M170 8V122"/><path class="w" d="M170 8L128 22V126L170 122Z"/>` + T(148, 80, "z z", 18))],
+  ].map(([n, t, p]) => `<div class="box" style="display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center">${p}<div><h3>${n}</h3><p style="margin:0">${t}</p></div></div>`).join("")}</div>
+  <div class="row" style="justify-content:center;margin-bottom:0.1in">${worm(3)}<p style="margin:0"><b>I’m Bookworm.</b><br>My bits are all the same size. You’ll see why!</p></div>
+  ${grownUp("“What could we measure with this?” Wait for a surprising answer.", "The words: long, heavy, full, covered. Each needs its own way to measure.", "Start with just one: is it longer than the book?", "“What <i>can’t</i> we measure with a book?”")}`);
+// 4–5 · me, today
+add(`<h2>Me, today</h2><p>Measure yourself! In three months you’ll do it again on page 30. Ooh, what will change?</p>
+  <div class="row" style="flex:1;align-items:stretch;gap:0.2in;margin-bottom:0.1in">${drawbox("This is me", "100%", "flex:1")}<div style="flex:1.15;display:flex;flex-direction:column;justify-content:space-evenly">
+  ${lineRow("Today is", "", "2.4in")}<div>${lineRow("I am", "books tall")}<p style="font-size:12pt;margin:0">Lie on the floor. Lay the book by you, again and again.</p></div>
+  <div>${lineRow("My arms go", "books wide")}<p style="font-size:12pt;margin:0">Stretch like a star!</p></div>
+  <div>${lineRow("My foot is", "Bookworm bits")}<p style="font-size:12pt;margin:0">Stand your foot on page 12.</p></div>
+  <div>${lineRow("I can hop", "times on one leg")}</div>
+  <div class="ask">I am good at ${blank("1.7in")}</div></div></div>
+  ${grownUp("“Where shall we start? How will we know where the book ended?”", "Marking the end of the book with a finger is a real measuring skill.", "You move the book. Your child counts.", "“You’re 4 books and a bit. How could we say how big the bit is?”")}`);
+add(`<h2>My hand, today</h2><p>Put your hand flat on the page. Trace round it with <b>one</b> crayon.</p>
+  <div class="drawbox" style="flex:1;margin-bottom:0.12in"></div>
+  <p class="lead" style="margin:0">In three months, trace it again right on top, in a <b>new colour</b>.</p>`);
+// 6–7 · my body is a ruler
+add(`<h2>My body is a ruler</h2><p>You always have rulers with you. Which one would you use? Draw lines. You can pick more than one!</p>
+  <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;align-items:center">${[
+    [art(110, 118, at(4, 4, 0.92, hand)), "my hand", "how long the room is"], [art(110, 90, at(4, -6, 1, PIC.shoe)), "my foot", "how long a spoon is"],
+    [art(150, 110, `<circle class="w" cx="75" cy="24" r="16"/><path class="w" d="M62 42H88V100H62Z"/><path class="w" d="M62 44H6V56H62Z M88 44H144V56H88Z"/>`), "my arms, wide", "how long the table is"],
+    [art(130, 110, `<circle class="w" cx="62" cy="18" r="14"/><path class="w" d="M50 34H74V66H50Z"/><path class="o" d="M56 66L20 102H8 M68 66L106 102H120 M50 42L34 58 M74 42L92 56" style="stroke-width:7"/>`), "my big step", "how tall the door is"]].map(([p, n, q]) =>
+    `<div class="row" style="gap:0.12in"><div style="width:1.5in;display:flex;justify-content:center">${p}</div><b style="font-size:15pt;width:1.1in">${n}</b><b style="font-size:24pt">●</b></div><div class="row" style="gap:0.12in;justify-content:flex-end;font-size:15pt"><b style="font-size:24pt">●</b><span style="width:2.1in">${q}</span></div>`).join("")}</div>
+  ${grownUp("“Show me how you’d do it.” Then really do it.", "Big jobs suit big rulers. A room in fingers takes all day!", "Try two of them on the same thing. Which was easier?", "“Which body ruler is best for the bathtub? Why?”")}`);
+add(`<h2>Longer or shorter than my arm?</h2><p>Hold things next to your arm. Start at the same end! Draw what you find.</p>
+  <div class="row" style="flex:1;align-items:stretch;gap:0.2in">${["Shorter than my arm", "Longer than my arm"].map((t, i) => `<div class="drawbox" style="flex:1;display:flex;flex-direction:column"><b style="font-size:16pt;color:#111">${t}</b><div style="margin-top:auto;display:flex;justify-content:center">${art(300, 60, `<path class="w" d="M4 16H${i ? 150 : 190}V44H4Z"/><path class="w" d="M${i ? 150 : 190} 18C${i ? 176 : 216} 8 ${i ? 184 : 224} 20 ${i ? 180 : 220} 30C${i ? 184 : 224} 44 ${i ? 168 : 208} 50 ${i ? 150 : 190} 42Z"/><path class="o" d="M4 54H${i ? 280 : 110}" style="stroke-width:7"/>`)}</div></div>`).join("")}</div>
+  <p class="lead" style="margin:0.12in 0 0">Did you find anything the <b>same</b> as your arm? ${blank("1.8in")}</p>`);
+// 8–9 · the hands puzzle
+const hands = (n, x, y, s) => times(n, (i) => at(x + i * 80 * s, y, s, hand));
+add(`<h2>A table in hands</h2><p class="lead">Pick a table. Measure it with your hands, side by side, from edge to edge.</p>
+  <div class="fill">${art(710, 330, `<path class="w" d="M20 150H690V172H20Z"/><path class="o" d="M50 172V320 M660 172V320" style="stroke-width:9"/>` + times(4, (i) => at(20 + i * 78, 34, 0.96, hand)) + times(3, (i) => `<rect class="d" x="${340 + i * 82}" y="44" width="72" height="100" rx="16"/>`))}
+  <div class="box" style="width:100%"><div class="ask" style="font-size:19pt"><b>Me:</b> the table is ${blank("1.2in")} hands long</div></div>
+  <div class="box" style="width:100%"><div class="ask" style="font-size:19pt"><b>My grown-up:</b> it is ${blank("1.2in")} hands long</div></div>
+  <p class="lead" style="margin:0">Look at the two numbers. <b>Hey! It’s the same table!</b></p></div>
+  ${grownUp("“Huh! I got a different number. That’s odd…” Then say nothing.", "Any idea counts here: “You cheated!”, “You’re bigger!”, “Mine’s better!”", "Put your two hands palm to palm and look.", "“If a mouse measured it, would the number be big or small?”")}`);
+add(`<h2>Who is right?</h2><p class="lead">Mina counted 8 hands. Her dad counted 5. It’s the <b>same</b> table!</p>
+  <div class="fill">${art(720, 440, times(8, (i) => at(18 + i * 85, 62, 0.86, hand)) + `<path class="w" d="M20 164H700V190H20Z"/><path class="o" d="M60 262V424 M660 262V424" style="stroke-width:9"/>` + times(5, (i) => at(24 + i * 136, 194, 1.36, hand)) + T(20, 40, "Mina: 8 hands", 24, "start") + T(20, 404, "", 20) + `<rect x="90" y="368" width="420" height="50" fill="#fff"/>` + T(100, 402, "Dad: 5 hands", 24, "start"))}
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr;width:100%">${["Mina is right", "Dad is right", "They are both right"].map((t) => `<div class="box" style="text-align:center;font-size:15pt;display:flex;flex-direction:column;align-items:center;gap:0.06in">${tick}${t}</div>`).join("")}</div>
+  <p class="lead" style="margin:0">Tell your grown-up why you think so.</p></div>`);
+// 10–11 · the same-size thing
+add(`<h2>Same table, same book</h2><p class="lead">Now measure that table again. This time, both use <b>this book</b>.</p>
+  <div class="fill">${art(710, 280, `<path class="w" d="M20 120H690V142H20Z"/><path class="o" d="M50 142V272 M660 142V272" style="stroke-width:9"/>` + `<g transform="translate(20 28)">${at(0, 0, 1, `<rect class="w" x="0" y="4" width="126" height="88"/><path class="t" d="M0 78H126"/>`)}</g>` + times(2, (i) => `<rect class="d" x="${150 + i * 130}" y="32" width="122" height="88" rx="4"/>`) + `<path class="o" d="M152 14C190 -2 220 2 246 18 M232 6L247 19L229 24"/>`)}
+  <div class="box" style="width:100%"><div class="ask" style="font-size:19pt"><b>Me:</b> ${blank("1.1in")} books</div><div class="ask" style="font-size:19pt"><b>My grown-up:</b> ${blank("1.1in")} books</div></div>
+  <p class="lead" style="margin:0;text-align:center">What happened to the numbers? Why?<br><b>Same-size things tell the same story.</b></p></div>
+  ${grownUp("“Why did hands give two answers, and the book only one?”", "If your two counts differ, hunt for gaps. That’s the next page.", "Put a sticky note where the book ends each time.", "“Would Grandma’s number match ours, if she had this book?”")}`);
+const lay = (kind) => { const xs = kind === "gap" ? [70, 150, 262, 350] : kind === "over" ? [70, 118, 170, 226, 274] : kind === "late" ? [130, 194, 258, 322] : [70, 134, 198, 262, 326];
+  return art(480, 104, `<rect class="w" x="70" y="8" width="320" height="32" rx="16"/><path class="t" d="M86 14V34 M374 14V34"/><path class="t" d="M70 44V96 M390 44V96" style="stroke-dasharray:3 6"/>` + xs.map((x, i) => `<rect class="${kind === "over" ? "w" : "w"}" x="${x}" y="${kind === "over" ? 54 + (i % 2) * 8 : 56}" width="64" height="30" rx="7"/>`).join("")); };
+add(`<h2>Bookworm is fussy</h2><p>How long is the sausage? These helpers all laid out blocks. Who did it <b>just right</b>? Circle one.</p>
+  <div class="fill" style="align-items:stretch">${[["gap", "4 blocks"], ["fair", "5 blocks"], ["over", "5 blocks"], ["late", "4 blocks"]].map(([k, t]) => `<div class="box row" style="justify-content:space-between">${lay(k)}<b style="font-size:16pt;width:1.2in">${t}</b></div>`).join("")}</div>
+  <p class="lead" style="margin:0.05in 0 0">What would you say to the other three?</p>`);
+// 12 · bookworm ruler
+const ruler = (n) => art(n * BIT + 60, 78, bits(n, 2, 20) + times(n, (i) => T(2 + i * BIT + BIT / 2, 44, i + 1, 16)) + head(2 + n * BIT, 37));
+add(`<h2>Bookworm bits</h2><p>Every bit is the same size, so you can count them. Here’s how.</p>
+  <div class="fill" style="align-items:flex-start"><div>${art(720, 118, `<path class="w" d="M2 10H${4 * BIT - 34}L${4 * BIT + 2} 25L${4 * BIT - 34} 40H2Z"/><path class="t" d="M20 10V40 M${4 * BIT - 34} 10V40 M2 25H${4 * BIT - 34}"/>` + bits(4, 2, 56) + times(4, (i) => T(2 + i * BIT + BIT / 2, 80, i + 1, 16)) + T(260, 34, "Start at the edge. No gaps.", 18, "start", 400) + T(260, 80, "The pencil is 4 bits long.", 18, "start"))}</div>
+  <div>${art(720, 118, `<ellipse class="w" cx="34" cy="25" rx="32" ry="17"/><path class="w" d="M64 21H${6 * BIT + 2}V29H64Z"/>` + bits(6, 2, 56) + T(420, 80, "The spoon is", 18, "start", 400) + `<path class="o" d="M530 84H590"/>` + T(600, 80, "bits long.", 18, "start", 400))}</div>
+  <div>${art(720, 118, `<path class="w" d="M2 12H${3 * BIT + 2}V38H2Z"/><path class="t" d="M2 12L30 38 M30 12L58 38 M58 12L86 38 M86 12L114 38 M114 12L142 38"/>` + `<path class="d" d="M2 74H400"/>` + T(420, 34, "You draw the bits.", 18, "start", 400) + T(420, 80, "The ribbon is", 18, "start", 400) + `<path class="o" d="M536 84H590"/>` + T(600, 80, "bits.", 18, "start", 400))}</div>
+  <div style="width:100%"><p style="margin:0 0 0.04in"><b>Put real things here:</b> your foot, a crayon, a toy car…</p>${ruler(11)}<div class="ask">My ${blank("2in")} is ${blank("0.8in")} bits long</div></div></div>
+  ${grownUp("“Point to where it starts. Now count the bits, not the lines.”", "Counting too fast for the finger? Slow down together.", "Lay your own finger on each bit as they count.", "“It’s 4 and a bit. More than half a bit, or less?”")}`);
+// 13 · sleeping guess 1, 14 · its cover + the wiggly worm
+add(guessPage("How many books long?", "Guess first. Then lay the book end to end and count.", [["bed", "my bed"], ["couch", "a couch|or bench"], ["door", "a door,|going up"], ["me", "my grown-up,|lying down!"]], "books"));
+const curly = (() => { let x = 60, y = 150, a = 0; const p = [[x, y]]; for (let i = 0; i < 8; i++) { a = [-0.9, 0.7, 1, -0.6, -1.1, 0.5, 1, -0.4][i]; x += BIT * 0.94 * Math.cos(a); y += BIT * 0.94 * Math.sin(a); p.push([x, y]); } return p; })();
+add(sleepPage(0, `<h2>The wiggly worm trick</h2><p>One worm is stretched out. One is wiggly. Who is <b>longer</b>? Guess, then count the bits.</p>
+  <div class="fill">${art(550, 90, bits(8, 6, 40) + head(6 + 8 * BIT, 56))}${art(550, 210, curly.slice(0, -1).map(([x, y], i) => { const [u, v] = curly[i + 1], r = Math.atan2(v - y, u - x) * 180 / Math.PI; return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(1)})"><rect class="w" x="0" y="-17" width="${BIT}" height="34" rx="9"/></g>`; }).join("") + head(curly[8][0] - 6, curly[8][1]))}
+  <div class="row"><span class="ask">Straight: ${blank("0.7in")} bits</span><span class="ask">Wiggly: ${blank("0.7in")} bits</span></div>
+  <div class="box" style="width:100%"><h3>Try it for real</h3><p style="margin:0">Cut two strings the same length with your grown-up. Lay one straight and one curly. Did the string get shorter? Pull it and see!</p></div></div>
+  ${grownUp("“How could we check?” Let them think of straightening.", "It’s common to say the straight one is longer. Its ends <i>are</i> further apart!", "Do the string first, then the page.", "“Make a string that looks short but is very long.”")}`));
+// 15 · snakes
+add(`<h2>Snake shop</h2><p>Here is a snake. Draw its friends. Start at the line!</p>
+  <div class="fill" style="align-items:flex-start">${[["This snake", true], ["A <b>shorter</b> snake", false], ["A <b>longer</b> snake", false], ["A snake the <b>same</b> length, but wiggly", false]].map(([t, on], i) => `<div><p style="margin:0">${t}</p>${art(720, i === 3 ? 190 : 100, `<path class="o" d="M6 6V${i === 3 ? 184 : 94}"/>` + (on ? `<path class="w" d="M6 50C10 34 30 34 60 34H350C376 34 400 30 410 48C400 68 376 64 350 64H60C30 64 10 64 6 50Z"/>${times(7, (j) => `<path class="t" d="M${50 + j * 42} 36L${70 + j * 42} 49L${50 + j * 42} 62"/>`)}<circle class="k" cx="388" cy="43" r="3.500"/><path class="o" d="M410 48H430L440 42 M430 48L440 54"/>` : `<path class="t" d="M6 ${i === 3 ? 184 : 94}H716" style="stroke-dasharray:3 6"/>`))}</div>`).join("")}</div>
+  <p class="lead" style="margin:0">How can you check the wiggly one? (Psst: string!)</p>`);
+// 16 · heavy in the hands
+add(`<h2>You are a see-saw</h2><p class="lead">Hold this book in one hand and something else in the other. Shut your eyes. Which arm wants to go <b>down</b>?</p>
+  <div class="fill">${art(420, 330, `<path class="w" d="M172 190H248V262H172Z"/><path class="o" d="M192 262V322H176 M228 262V322H244" style="stroke-width:6"/><circle class="w" cx="210" cy="140" r="42"/><path class="o" d="M190 140Q196 147 202 140 M218 140Q224 147 230 140 M198 160Q210 170 222 160"/><path class="w" d="M172 194L82 236L88 250L174 216Z M248 194L336 150L342 164L250 216Z"/>` + at(36, 132, 0.96, bookPic) + at(296, 62, 0.92, PIC.balloon) + `<path class="o" d="M20 262V312 M8 298L20 314L32 298 M400 130V84 M388 98L400 82L412 98"/>`)}
+  <div class="row" style="width:100%;gap:0.2in">${drawbox("<b>Heavier</b> than the book: my arm went down", "2.2in", "flex:1")}${drawbox("<b>Lighter</b> than the book: my arm went up", "2.2in", "flex:1")}</div></div>
+  ${grownUp("“Which arm is working harder?”", "Size fools us. Pick a big light thing and a small heavy thing.", "Use two bags with handles, and let arms hang down.", "“Find something that feels the <i>same</i> as the book.”")}`);
+// 17 · guess 2, 18 · big and small
+add(guessPage("Heavier than this book?", "Ring your guess. Fold it in. Then hold the book in one hand and the thing in the other.", [["pillow", "a pillow"], ["shoe", "my shoe"], ["can", "a full can|(use two|hands)"], ["spoon", "a spoon"]], "", "weigh").replaceAll("it was more", "I was right").replaceAll("it was less", "surprise!").replaceAll("close!", "I’m not sure"));
+add(sleepPage(1, `<h2>Big isn’t always heavy</h2><p>The heavier side goes <b>down</b>.</p>
+  <div class="fill"><div style="text-align:center">${seesaw(PIC.ball, PIC.brick, 11, 420, 0.95)}<p style="margin:0">A beach ball and a brick. Which is bigger? Which is heavier?</p></div>
+  <div style="text-align:center"><p style="margin:0 0 0.05in">Circle the side that will go down.</p><div class="row" style="gap:0.3in">${seesaw(PIC.pillow, PIC.can, 0, 262, 0.7)}${seesaw(PIC.apple, PIC.balloon, 0, 262, 0.7)}</div></div>
+  ${drawbox("Draw a tiny thing that is heavier than a big thing.", "1.6in", "width:100%")}</div>
+  ${grownUp("“How can something so big be so light?”", "“What’s inside it?” is a wonderful question to land on.", "Hold a balloon and a full can.", "“Could two pillows be heavier than one can?”")}`));
+// 19 · the book is a see-saw
+add(`<h2>This book is a see-saw!</h2>
+  <div class="row" style="gap:0.25in;align-items:flex-start"><div style="flex:1;font-size:15pt;line-height:1.45"><b>1.</b> Close the book.<br><b>2.</b> Put a fat round marker under the middle.<br><b>3.</b> Put a toy on each end.<br><b>4.</b> Which end goes down?</div>
+  ${art(330, 170, `<circle class="w" cx="165" cy="140" r="24"/><g transform="rotate(-7 165 114)"><rect class="w" x="20" y="96" width="290" height="20" rx="3"/><path class="t" d="M28 106H302"/>${at(26, 12, 0.88, PIC.shoe)}${at(222, 14, 0.84, PIC.apple)}</g>`)}</div>
+  <table style="flex:1;margin-top:0.12in"><tr style="height:0.4in"><th>This went down</th><th>This went up</th></tr>${times(4, () => "<tr><td></td><td></td></tr>")}</table>
+  <div class="box" style="margin-top:0.12in"><h3>The balance challenge</h3><p style="margin:0">Can you make the book stay <b>flat</b>? Slide the toys. Add one more. What works?</p></div>`);
+// 20 · same water
+const glass = (w, h, water, x = 0, y0 = 220) => `<path class="o" d="M${x} ${y0 - h}V${y0}H${x + w}V${y0 - h}"/>` + (water ? `<path class="t" d="M${x} ${y0 - water}q${w / 8} -7 ${w / 4} 0t${w / 4} 0t${w / 4} 0t${w / 4} 0"/>` + times(Math.floor(water / 16), (i) => `<path class="t" d="M${x + 10} ${y0 - 10 - i * 16}H${x + w - 10}" style="stroke-dasharray:2 9"/>`) : "");
+add(`<h2>Same water, new cup</h2><p>Fill a <b>tall thin</b> cup. Pour it all into a <b>short wide</b> one. Where will the water come up to?</p>
+  <div class="fill">${art(700, 240, glass(80, 200, 160, 60) + `<path class="o" d="M190 130H270 M254 116L271 130L254 144"/>` + T(230, 108, "pour", 18, "middle", 400) + glass(230, 130, 0, 330) + T(445, 160, "Draw the water line.", 17, "middle", 400))}
+  <div class="box" style="width:100%"><p class="lead" style="margin:0">Is there <b>more</b> water now, <b>less</b> water, or the <b>same</b>?</p><div class="row" style="margin-top:0.08in;gap:0.5in;font-size:16pt">${["more", "less", "the same"].map((t) => `<span class="row" style="gap:0.08in">${tick}${t}</span>`).join("")}</div></div>
+  <p class="lead" style="margin:0;text-align:center">Now pour it back. What does the tall cup say?</p></div>
+  ${grownUp("“Did we add any? Did we spill any?”", "Many children say the tall one has more. Pouring back is better than telling.", "Mark the tall cup’s water line with tape before you pour.", "“Find a cup that would make the water look like even <i>more</i>.”")}`);
+// 21 · guess 3, 22 · holds most
+add(guessPage("How many cups fill it?", "Pick one small cup. Guess, fold, then fill and count. The sink or the bath is perfect!", [["bowl", "a bowl"], ["pot", "a cooking|pot"], ["bottle", "an empty|bottle"], ["boot", "a rain|boot!"]], "cups"));
+add(sleepPage(2, `<h2>Who holds the most?</h2><p>All three are <b>full</b>. Write 1 for the one that holds the most, then 2, then 3.</p>
+  <div class="fill">${art(550, 250, glass(60, 190, 180, 30) + glass(190, 190, 180, 140) + glass(150, 70, 62, 376) + [60, 235, 451].map((x) => `<rect class="o" x="${x - 18}" y="0" width="36" height="0"/>`).join(""))}
+  ${art(550, 60, [60, 235, 451].map((x) => `<rect class="o" x="${x - 26}" y="4" width="52" height="52" rx="9"/>`).join(""))}
+  <p style="margin:0;text-align:center">Two are just as tall. How did you choose?</p>
+  ${drawbox("Draw a cup for a mouse and a cup for a giant.", "2.1in", "width:100%")}</div>
+  ${grownUp("“Tall <i>and</i> wide… does wide matter too?”", "Looking at just one thing (tall!) is normal. Pouring shows the rest.", "Do it in the bath with two real cups.", "“How could we find out without filling them right up?”")}`));
+// 23 · paper cups
+add(`<h2>The paper cup mystery</h2><p>Two sheets of paper, <b>exactly</b> the same size. Roll one tall. Roll one short. Tape them.</p>
+  <div class="fill">${art(700, 290, `<path class="w" d="M20 60H122V192H20Z"/><path class="t" d="M34 84H108 M34 104H108 M34 124H90"/>` + T(71, 224, "same", 17, "middle", 400) + `<path class="w" d="M140 60H242V192H140Z"/><path class="t" d="M154 84H228 M154 104H228 M154 124H210"/>` + T(191, 224, "paper", 17, "middle", 400) + `<path class="o" d="M268 126H330 M314 112L331 126L314 140"/>` +
+    `<path class="w" d="M370 40V236A34 11 0 0 0 438 236V40"/><ellipse class="w" cx="404" cy="40" rx="34" ry="11"/><path class="t" d="M420 50V246"/>` + T(404, 280, "tall", 19) + `<path class="w" d="M520 112V232A64 18 0 0 0 648 232V112"/><ellipse class="w" cx="584" cy="112" rx="64" ry="18"/><path class="t" d="M616 128V248"/>` + T(584, 280, "short", 19))}
+  <div class="box" style="width:100%"><p class="lead" style="margin:0"><b>1.</b> Stand them both on a big tray. Which one will hold more cereal? Circle your guess above.</p></div>
+  <div class="box" style="width:100%"><p class="lead" style="margin:0"><b>2.</b> Fill the <b>tall</b> one to the top. Slide the short one over it, like a coat. Now lift the tall one out. What happens?</p></div>
+  <div class="ask">The one that holds more is ${blank("2.4in")}</div>
+  <p class="lead" style="margin:0">Then eat the experiment.</p></div>`);
+// 24 · covering
+add(`<h2>Cover it all up</h2><p>Bookworm wants <b>no gaps</b>! Fill one rug with circles and one with squares. Fit in as many as you can.</p>
+  <div class="fill"><div class="row" style="gap:0.3in">${["circles", "squares"].map((t, i) => `<div style="text-align:center">${art(330, 400, `<rect class="o" x="4" y="4" width="322" height="392" rx="6"/>` + (i ? `<rect class="w" x="6" y="6" width="64" height="64"/><rect class="w" x="70" y="6" width="64" height="64"/>` : `<circle class="w" cx="38" cy="38" r="32"/><circle class="w" cx="102" cy="38" r="32"/>`))}<b style="font-size:16pt">${t}</b></div>`).join("")}</div>
+  <p class="lead" style="margin:0">Which rug has gaps? What shape would <b>you</b> pick to cover a floor?</p></div>
+  ${grownUp("“Is there any floor still showing?”", "Tiles, bricks and phone screens: shapes with no gaps are everywhere.", "Cover a tray with paper squares, then with upside-down cups.", "“Would triangles work? Hexagons?” Try drawing them.")}`);
+// 25 · guess 4, 26 · blankets
+add(guessPage("How many sheets cover it?", "Use sheets of paper, all the same size. No gaps, no overlaps! Cover the top.", [["seat", "a chair|seat"], ["mat", "a door mat"], ["tray", "a big tray"], ["table", "a table"]], "sheets"));
+const blanket = (cols, rows, c = 44, skip = []) => art(cols * c + 6, rows * c + 6, times(rows, (y) => times(cols, (x) => skip.includes(y * cols + x) ? "" : `<rect class="w" x="${3 + x * c}" y="${3 + y * c}" width="${c}" height="${c}" style="stroke-width:2"/>`)));
+add(sleepPage(3, `<h2>Which blanket covers more?</h2><p>Guess with your eyes. Then count the squares.</p>
+  <div class="fill"><div class="row" style="gap:0.4in;align-items:flex-end">${[[6, 2], [3, 4]].map(([a, b]) => `<div style="text-align:center">${blanket(a, b)}<div class="ask" style="justify-content:center">${blank("0.6in")} squares</div></div>`).join("")}</div>
+  <div class="row" style="gap:0.4in;align-items:flex-end">${[[4, 4, [3, 7, 12]], [7, 2, []]].map(([a, b, s]) => `<div style="text-align:center">${blanket(a, b, 38, s)}<div class="ask" style="justify-content:center">${blank("0.6in")} squares</div></div>`).join("")}</div>
+  <p class="lead" style="margin:0;text-align:center">Two blankets look different but cover the <b>same</b>. Find them!</p></div>
+  ${grownUp("“This one’s longer… so does it cover more?”", "Long isn’t the same as big. Counting squares settles it.", "Lay a paper square on each square as you count.", "“Draw a new shape that covers 12 squares too.”")}`));
+// 27 · hand on squares
+add(`<h2>How big is my hand?</h2><p>Trace your hand on the squares. Count every square your hand touches.</p>
+  <div class="fill">${art(700, 750, times(11, (y) => times(10, (x) => `<rect class="t" x="${20 + x * 66}" y="${12 + y * 66}" width="66" height="66"/>`)))}</div>
+  <div class="row" style="justify-content:space-between"><span class="ask">My hand: ${blank("0.8in")} squares</span><span class="ask">My grown-up’s: ${blank("0.8in")} squares</span></div>`);
+// 28 · remember, 29 · my question
+add(`<h2>Remember? No peeking!</h2><p>Don’t turn back. See what your brain kept.</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr;flex:1;margin-bottom:0.12in">
+  <div class="box"><h3>1 · Two counts, one table</h3><p style="margin:0">Mina got 8 hands and her dad got 5. How can they both be right?</p></div>
+  <div class="box"><h3>2 · Oops!</h3><p style="margin:0">What went wrong here?</p>${art(300, 90, `<rect class="w" x="10" y="8" width="270" height="26" rx="13"/><rect class="w" x="10" y="48" width="54" height="28" rx="7"/><rect class="w" x="92" y="48" width="54" height="28" rx="7"/><rect class="w" x="200" y="48" width="54" height="28" rx="7"/>`)}</div>
+  <div class="box"><h3>3 · Pick a tool</h3><p style="margin:0">You want to know how <b>heavy</b> your shoe is. What do you do? Draw it.</p></div>
+  <div class="box"><h3>4 · Tall and thin</h3><p style="margin:0">Does the tallest cup always hold the most? Show how you know.</p></div></div>
+  ${grownUp("“Tell me anything you remember.” Then go back and look together.", "Trying to remember first is the useful part, right or not.", "Do it with real things: a table, two hands, this book.", "Your child sets you a puzzle: “Is it longer, heavier, or does it hold more?”")}`);
+add(`<h2>I wonder…</h2><p class="lead">Now it’s <b>your</b> question. Measure anything in the world!</p>
+  <div class="box"><p style="margin:0">Ideas: How long is the cat’s tail? Which snowball is heavier? How many steps to the park? Which mitten covers more?</p></div>
+  <div class="ask" style="margin-top:0.16in">I wonder ${blank("5.6in")}</div>
+  <div class="ask">I will measure with ${blank("4.3in")}</div><div class="ask">I guess ${blank("2in")} I found ${blank("2in")}</div>
+  ${drawbox("How I did it", "100%", "flex:1;margin-top:0.12in")}`);
+// 30–31 · three months later
+add(`<h2>Me again!</h2><p>Three months have gone by. Measure the <b>same way</b> as on page 4, with the same book.</p>
+  <div class="row" style="flex:1;align-items:stretch;gap:0.2in;margin-bottom:0.1in">${drawbox("This is me now", "100%", "flex:1")}<div style="flex:1.15;display:flex;flex-direction:column;justify-content:space-evenly">
+  ${lineRow("Today is", "", "2.4in")}${lineRow("I am", "books tall")}${lineRow("My arms go", "books wide")}${lineRow("My foot is", "Bookworm bits")}${lineRow("I can hop", "times on one leg")}<div class="ask">I am good at ${blank("1.7in")}</div>
+  <div class="box"><p style="margin:0">Now trace your hand on page 5 again, in a new colour.</p></div></div></div>
+  ${grownUp("“What do you think changed the most?” Guess before looking back.", "Can your child explain why it has to be the same book?", "Too long to wait? Try again after three weeks, or measure a plant.", "“What will the numbers be when you’re seven?”")}`);
+add(`<h2>What changed?</h2><p>Put page 4 and page 30 side by side in your mind. Flip back and forth!</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr;flex:1;margin-bottom:0.14in">${["This got bigger", "This stayed the same", "This is something new I can do", "Next time I want to measure…"].map((t) => drawbox(`<b style="font-size:15pt;color:#111">${t}</b>`, "auto")).join("")}</div>
+  <div class="row">${art(110, 130, at(4, 4, 1, bookPic))}<p class="lead" style="margin:0">You grew. But this book is still exactly <b>one book long</b>. That’s why it’s such a good ruler!</p></div>`);
+// 32 · goodbye
+add(`<div class="fill">${worm(5)}<h1 style="text-align:center;margin:0">Measure Builder!</h1>
+  <p class="lead" style="margin:0;text-align:center;font-size:20pt">${blank("4in")}</p>
+  <p class="lead" style="margin:0;text-align:center;max-width:5.8in">guessed bravely, measured with no gaps, and found out why two people need the same-size thing.</p>
+  <p class="lead" style="margin:0">Date: ${blank("2in")}</p>
+  <div class="box" style="max-width:6in"><p style="margin:0;text-align:center">My best surprise was ${blank("3.6in")}</p></div></div>
+  <p style="margin:0;font-size:10.5pt;color:#333"><b>For grown-ups.</b> Page 9: both are right; Dad’s hands are bigger, so fewer fit. Page 11: the second one (the others leave gaps, overlap, or don’t start at the edge). Page 12: the spoon is 6, the ribbon is 3.
+  Page 14: 8 bits each, the same. Page 18: the can; the apple. Page 20: the same. Page 22: 2, 1, 3. Page 23: the short, wide one holds more. Page 26: 12, 12, 13 and 14 squares.</p>`);
+
+/* ---------- lay out ---------- */
+document.getElementById("book").innerHTML = pages.map((p, i) => {
+  const n = i + 1;
+  return `<section class="page${n % 2 ? "" : " even"}" data-n="${n}">${p.html}${p.bare ? "" : `<span class="num">${n}</span>`}</section>`;
+}).join("");
+
+const peek = Number(new URLSearchParams(location.search).get("peek"));
+if (peek) {
+  document.body.classList.add("peek");
+  document.querySelector(`.page[data-n="${peek}"]`).classList.add("shown");
+}
+</script>
+</body>
+</html>
