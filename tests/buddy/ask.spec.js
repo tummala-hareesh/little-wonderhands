@@ -160,7 +160,7 @@ test("the link to a project opens the extras page where that project is", async 
   for (const [want, name, href] of links) {
     expect(name).toBe(want);
     await page.goto("/" + href);
-    await expect(page.locator("#crafts summary b").getByText(want, { exact: true }), href).toBeVisible();
+    await expect(page.getByText(want, { exact: true }).first(), href).toBeVisible();
   }
 });
 

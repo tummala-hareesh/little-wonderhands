@@ -264,7 +264,7 @@ var Buddy = (() => {
 .bd-answer { margin-top: 12px; } .bd-answer > div { background: var(--card); border-radius: 20px; padding: 14px 16px; overflow-wrap: anywhere; }
 .bd-ask h3 { margin: 0 0 4px; font-size: 1.15rem; } .bd-ask p { margin: 0 0 8px; } .bd-ask p.bd-small { color: var(--soft); font-size: .95rem; }
 .bd-steps { list-style: none; margin: 10px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
-.bd-steps li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; background: var(--cream); border-radius: 16px; padding: 8px 12px 4px; box-shadow: inset 0 0 0 2px #e9e2d6; } .bd-steps li.bd-on { box-shadow: inset 0 0 0 3px var(--ink); }
+.bd-steps li { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 0 10px; background: var(--cream); border-radius: 16px; padding: 8px 12px; box-shadow: inset 0 0 0 2px #e9e2d6; } .bd-steps li.bd-on { box-shadow: inset 0 0 0 3px var(--ink); }
 .bd-steps .bd-step { flex: 0 0 100%; font-weight: 700; font-size: .95rem; }
 .bd-ask a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; } .bd-steps a, .bd-items a, .bd-ask a.bd-go { display: inline-flex; align-items: center; min-height: 44px; }
 .bd-items { list-style: none; margin: 4px 0; padding: 0; } .bd-items li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; } .bd-items span { color: var(--soft); font-size: .95rem; }
