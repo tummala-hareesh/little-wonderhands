@@ -260,10 +260,11 @@ var Buddy = (() => {
 .bd-ask button { font: inherit; font-weight: 600; cursor: pointer; border: 0; color: var(--ink); min-height: 44px; border-radius: 22px; padding: 0 16px; }
 .bd-ask button.bd-send { min-height: 48px; background: var(--ink); color: #fff; }
 .bd-ask button:focus-visible, .bd-ask input:focus-visible, .bd-ask a:focus-visible { outline: 4px solid var(--blue); outline-offset: 2px; }
+@media (max-width: 559px) { .bd-ask form .bd-face { grid-row: auto; } .bd-ask form .bd-face .bd-svg { width: 56px; height: 56px; } .bd-ask label { align-self: center; } .bd-ask input { grid-column: 1 / 3; } }
 .bd-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; } .bd-chips button { background: var(--card); box-shadow: inset 0 0 0 2px #cfc6b6; font-size: .95rem; text-align: left; }
 .bd-answer { margin-top: 12px; } .bd-answer > div { background: var(--card); border-radius: 20px; padding: 14px 16px; overflow-wrap: anywhere; }
 .bd-ask h3 { margin: 0 0 4px; font-size: 1.15rem; } .bd-ask p { margin: 0 0 8px; } .bd-ask p.bd-small { color: var(--soft); font-size: .95rem; }
-.bd-steps { list-style: none; margin: 10px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
+.bd-steps { list-style: none; margin: 10px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 8px; }
 .bd-steps li { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 0 10px; background: var(--cream); border-radius: 16px; padding: 8px 12px; box-shadow: inset 0 0 0 2px #e9e2d6; } .bd-steps li.bd-on { box-shadow: inset 0 0 0 3px var(--ink); }
 .bd-steps .bd-step { flex: 0 0 100%; font-weight: 700; font-size: .95rem; }
 .bd-ask a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; } .bd-steps a, .bd-items a, .bd-ask a.bd-go { display: inline-flex; align-items: center; min-height: 44px; }
@@ -722,7 +723,7 @@ var Buddy = (() => {
     }
     return gap <= 3 ? best : null;
   }
-  function steps(cat, g, topic, all) {
+  function steps(cat, g, topic, all, focus) {
     const best = (key, extra) => {
       const list = index(cat).find(x => x.g === g)[key];
       let top = null, most = 0;
@@ -731,7 +732,9 @@ var Buddy = (() => {
     };
     const askedCraft = best("crafts"), askedPrint = best("prints", x => all.includes(stem("poster")) && x.kind === "Poster" ? 2 : 0);
     const craft = askedCraft || (askedPrint && g.crafts.find(c => c.from === askedPrint.name)) || g.crafts[0];
-    const print = askedPrint || (craft && g.prints.find(p => p.name === craft.from)) || g.prints[0];
+    // Asked what to build: the print that goes with the project, not another one on the same topic.
+    const goesWith = craft && g.prints.find(p => p.name === craft.from);
+    const print = (focus === "build" && goesWith) || askedPrint || goesWith || g.prints[0];
     const act = best("activities") || g.activities[0];
     const row = (id, step, x, href, note, key, none) => {
       if (x) return { id, step, name: x.name, e: x.e || "🖨️", href, note };
@@ -904,7 +907,7 @@ var Buddy = (() => {
         }
         if (!fits(games[0])) note = ` It's made for ages ${games[0].ages}, so it may be ${age < ages(games[0])[0] ? "a bit early" : "a bit easy"} at ${age}.`;
       }
-      const g = games[0], s = steps(cat, g, known.out, fixed), on = s.find(x => x.id === focus);
+      const g = games[0], s = steps(cat, g, known.out, fixed, focus), on = s.find(x => x.id === focus);
       const paper = focus === "print" && g.prints.length > 1 ? g.prints.filter(p => p.name !== on.name).slice(0, 5).map(p => ({ ...item(g, "prints", p), e: "🖨️", note: p.kind })) : [];
       const lead = { play: g.name, print: on.href ? `Print “${on.name}”` : `${g.name} has no prints yet`, together: on.href ? on.name : `${g.name} has no idea card yet`, build: on.href ? `Build: ${on.name}` : `${g.name} has no project yet` }[focus];
       return say(focus === "play" ? "game" : focus, title || lead, `${g.name} practises: ${g.skills[0].toLowerCase()}${g.skills.slice(1)}.${note}`,

@@ -87,12 +87,28 @@ test.describe("Buddy.ask", () => {
     expect(no).toMatchObject({ intent: "unknown", games: [], steps: [], items: [] });
     expect(no.title).toContain("dinosaurs");
     // Short words that are real words themselves are not bent into a topic.
-    for (const w of ["train", "plane", "store", "house"]) expect(ask(w).intent, w).toBe("unknown");
+    // (A print or idea may really be called that, like the "Pattern train" print: then the answer names it.)
+    for (const w of ["train", "plane", "store", "house"]) {
+      const a = ask(w);
+      expect(a.guess, w).toEqual([]);
+      if (a.intent !== "unknown") expect(names(a).toLowerCase(), w).toContain(w);
+    }
   });
 
   test("an age outside a game's range is said", () => {
     expect(ask("spelling for my 3-year-old").text).toContain("a bit early");
     expect(ask("counting for my 3 year old").text).not.toContain("early");
+  });
+
+  test("asked what to build, the print is the one that goes with the project", () => {
+    let seen = 0;
+    for (const g of CATALOGUE) for (const c of g.crafts) {
+      const [, print, , build] = ask(`what can we build for ${g.name}? ${c.name}`).steps;
+      if (!g.prints.some((p) => p.name === c.from)) continue;
+      expect([build.name, print.name], c.name).toEqual([c.name, c.from]);
+      seen++;
+    }
+    expect(seen).toBeGreaterThan(20);
   });
 
   test("what my child practised comes from this device's own play log", () => {
@@ -177,6 +193,7 @@ test("what is typed is shown as text, never as markup", async ({ page }) => {
 test("fits a 320 px phone, with 44 px targets", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await openAsk(page);
+  expect((await page.locator(".bd-ask input").boundingBox()).width, "room to see what you type").toBeGreaterThan(180);
   for (const q of ["What can I print for animals?", "coding", "rainy day"]) {
     await page.locator(".bd-ask input").fill(q);
     await page.keyboard.press("Enter");

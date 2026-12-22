@@ -93,7 +93,6 @@ module.exports = [
   ["learn French", "unknown", null],
   ["my child is sad", "unknown", null],
   ["18 month old", "age", null],
-  ["train", "unknown", null],
   ["how do I bake bread", "unknown", null],
   ["asdfgh", "unknown", null],
   ["telling time on a clock", "unknown", null],
