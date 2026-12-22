@@ -436,7 +436,13 @@ const PEOPLE = {
     over: `<path d="M-12 -9C-12 -23 12 -23 12 -9Z" fill="#a9d18e" ${O}/><ellipse cx="0" cy="-9" rx="22" ry="4.5" fill="#a9d18e" ${O}/><path d="M12 40H28V55H12Z" fill="#3fb8e6" ${O}/><path d="M28 46L40 36M36 33L44 40M14 40C14 32 26 32 26 40" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>` + `<g transform="translate(-20 30)"><path d="M0 12V0" stroke="#3f9e57" stroke-width="3"/>${[0, 72, 144, 216, 288].map(a => `<circle cx="${(5.5 * Math.sin(a * Math.PI / 180)).toFixed(1)}" cy="${(-5 - 5.5 * Math.cos(a * Math.PI / 180)).toFixed(1)}" r="3.6" fill="#ff8a9e" stroke="${INK}" stroke-width="1.2"/>`).join("")}<circle cx="0" cy="-5" r="3" fill="#ffc93c"/></g>` },
 };
 const helperAt = (k, x, y, s = 1) => person({ ...PEOPLE[k], x, y, s });
-const HELPER_ART = Object.fromEntries(HELPERS.map(h => [h.k, svg("-40 -34 80 80", helperAt(h.k, 0, 0))]));
+// The cards show head and shoulders, so a tool carried low is held up there: the mop's head and the first aid bag.
+const CARD_POSE = {
+  custodian: { under: `<path d="M24 -20V64" stroke="${INK}" stroke-width="7"/><path d="M24 -20V64" stroke="#c98f5a" stroke-width="3.5"/>` + [[INK, 8], ["#eaf2f8", 4]].map(l =>
+    `<path d="M24 -24C16 -24 12 -14 13 -4M24 -24C20 -20 19 -10 20 0M24 -24C28 -20 29 -10 28 0M24 -24C32 -24 36 -14 35 -4" fill="none" stroke="${l[0]}" stroke-width="${l[1]}" stroke-linecap="round"/>`).join("") + `<path d="M17 -27H31V-21H17Z" fill="#3f8fd0" ${O}/>`, arms: [[-19, 42], [24, 26]] },
+  paramedic: { arms: [[-19, 42], [20, 24]], over: `<g transform="translate(0 -20)">${PEOPLE.paramedic.over}</g>` },
+};
+const HELPER_ART = Object.fromEntries(HELPERS.map(h => [h.k, svg("-40 -34 80 80", person({ ...PEOPLE[h.k], ...CARD_POSE[h.k] }))]));
 
 // Scenery for the wide pictures: 220 by 140, the ground at about y = 122. A helper stands on the right when they come.
 const outdoors = (sky = "#cdeefb", ground = "#bfe3a6") => `<rect width="220" height="140" fill="${sky}"/><path d="M0 112C60 105 150 105 220 112V140H0Z" fill="${ground}"/>`;
