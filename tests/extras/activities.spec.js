@@ -67,7 +67,7 @@ for (const app of APPS) {
       }
       expect(got).toEqual({ a: want.a, c: want.c, p: want.p });
 
-      await page.goto(url);
+      await page.goto(`${url}?step=do`);
       const card = page.locator("#activities details").first();
       await card.locator("summary").click();
       await expect(card.locator("ol li")).toHaveCount(3);

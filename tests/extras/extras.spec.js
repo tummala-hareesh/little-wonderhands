@@ -2,7 +2,7 @@
 //   · free one-page prints (one page on Letter and on A4, no external links); which show is set in hub/extras-config.js,
 //   · a print-on-demand book of 30–60 pages (source in books/<id>/, never published) with 3–5 low-quality previews,
 //   · at least one craft project with what you need and how to make it,
-// all reached only from the hub's grown-ups corner.
+// all reached only from the grown-ups pages (grownups/, behind the hub's 2 s hold).
 const fs = require("fs");
 const path = require("path");
 const { test, expect } = require("@playwright/test");
@@ -76,7 +76,7 @@ test("pages a child can reach never link out: the hub and every game", () => {
 
 test("the book sources are not part of the published site", () => {
   const script = fs.readFileSync(path.join(ROOT, "tools", "build-site.sh"), "utf8");
-  expect(script).toMatch(/^SITE_PATHS=\(index\.html apps hub welcome\)$/m);
+  expect(script).toMatch(/^SITE_PATHS=\(index\.html apps hub grownups welcome\)$/m);
 });
 
 for (const app of WITH_EXTRAS) {
@@ -84,12 +84,14 @@ for (const app of WITH_EXTRAS) {
     const dir = path.join(ROOT, "apps", app.id, "extras");
     const url = `/${app.extras}`;
 
-    test("the hub links them only from the grown-ups corner, by a relative link", async ({ page }) => {
+    test("reached from the grown-ups page, never from the playroom itself", async ({ page }) => {
       expect(app.extras).toBe(`apps/${app.id}/extras/index.html`);
       expect(fs.existsSync(path.join(ROOT, app.extras))).toBe(true);
       await openHub(page);
-      await expect(page.locator(`#panel a[href="${app.extras}"]`)).toHaveCount(1);
-      await expect(page.locator(`a[href="${app.extras}"]`)).toHaveCount(1); // nowhere else, not on a tile
+      await expect(page.locator('#panel a[href="grownups/index.html"]')).toHaveCount(1);
+      await expect(page.locator('a[href*="/extras/"]')).toHaveCount(0);
+      await page.goto("/grownups/index.html");
+      await expect(page.locator(`.game[data-id="${app.id}"] a[href^="../${app.extras}"]`).first()).toBeVisible();
     });
 
     test("prints, 3–5 low-quality book previews and craft projects, all on this site", async ({ page }) => {
@@ -132,36 +134,62 @@ for (const app of WITH_EXTRAS) {
       }
 
       // A grown-up page: links out are the book's plain Amazon page and checked sources.
-      const links = await page.locator("a[href]").evaluateAll((as) => as.map((a) => ({ href: a.getAttribute("href"), rel: a.rel })));
-      for (const { href, rel } of links) {
-        if (!/^[a-z]+:|^\/\//i.test(href)) continue;
-        expect(isCleanAmazonLink(href) || REFERENCE_HOSTS.includes(new URL(href).hostname), href).toBe(true);
-        expect(rel, href).toContain("noreferrer");
+      // Every page, and the printable pack, which gives its sources as plain text.
+      const pages = await page.evaluate(() => PAGES.length);
+      for (const q of [...Array.from({ length: pages }, (_, i) => `?page=${i + 1}`), "?print=all"]) {
+        await page.goto(url + q);
+        const links = await page.locator("a[href]").evaluateAll((as) => as.map((a) => ({ href: a.getAttribute("href"), rel: a.rel })));
+        for (const { href, rel } of links) {
+          if (!/^[a-z]+:|^\/\//i.test(href)) continue;
+          expect(q, href).not.toBe("?print=all");
+          expect(isCleanAmazonLink(href) || REFERENCE_HOSTS.includes(new URL(href).hostname), href).toBe(true);
+          expect(rel, href).toContain("noreferrer");
+        }
+        // Never a price: only the cost bands for materials (under $5 / $10 / $20).
+        const visible = await page.evaluate(() => document.querySelector("main").textContent);
+        expect(visible.replace(/under \$(5|10|20)(?![\d.,]\d|\d)/gi, ""), q).not.toMatch(/[$€£₹]\s?\d|buy now/i);
       }
-      // Never a price: only the cost bands for materials (under $5 / $10 / $20).
-      const visible = await page.evaluate(() => document.querySelector("main").textContent);
-      expect(visible.replace(/under \$(5|10|20)(?![\d.,]\d|\d)/gi, "")).not.toMatch(/[$€£₹]\s?\d|buy now/i);
       expect(problems).toEqual([]);
     });
 
-    test("fits one phone screen with the projects closed", async ({ page, isMobile }) => {
+    test("every page fits one phone screen with the cards closed, with 16 px text and roomy targets", async ({ page, isMobile }) => {
       test.skip(!isMobile, "a phone layout check");
       await prepare(page);
-      await page.goto(url);
-      const { bottom, height } = await page.evaluate(() =>
-        ({ bottom: document.querySelector("main").getBoundingClientRect().bottom, height: innerHeight }));
-      expect(bottom).toBeLessThanOrEqual(height);
-      // Touch targets
-      for (const sel of [".back", "#prints a", "#peeks button", "summary"]) {
-        for (const box of await page.locator(sel).evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) {
-          expect(box, sel).toBeGreaterThanOrEqual(44);
+      for (let n = 1, pages = 1; n <= pages; n++) {
+        for (const [width, height] of [[412, 839], [390, 844]]) {
+          await page.setViewportSize({ width, height });
+          await page.goto(`${url}?page=${n}`);
+          pages = await page.evaluate(() => PAGES.length);
+          expect(await page.evaluate(() => document.querySelector("main").getBoundingClientRect().bottom), `page ${n} at ${width}`).toBeLessThanOrEqual(height);
         }
+        const small = await page.evaluate(() => {
+          const seen = [...document.querySelectorAll("body *")].filter((e) => e.getClientRects().length);
+          return {
+            targets: seen.filter((e) => e.matches("a, button, summary")).map((e) => [e.textContent.trim() || e.ariaLabel, e.getBoundingClientRect()])
+              .filter(([, r]) => r.height < 44 || r.width < 44).map(([t]) => t),
+            // Sentences are 16 px or more; short labels under a name may be 13.5 px.
+            text: seen.filter((e) => [...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()))
+              .filter((e) => parseFloat(getComputedStyle(e).fontSize) < (e.closest("small, .note, i, .path") ? 13.5 : 16)).map((e) => e.textContent.trim()),
+          };
+        });
+        expect(small, `page ${n}`).toEqual({ targets: [], text: [] });
+      }
+    });
+
+    test("no sideways scroll at 320 px, on any page or printable card", async ({ page, isMobile }) => {
+      test.skip(!isMobile, "a phone layout check");
+      await prepare(page);
+      await page.setViewportSize({ width: 320, height: 568 });
+      for (const q of ["?page=1", "?page=2", "?page=3", "?print=all"]) {
+        await page.goto(url + q);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), q).toBeLessThanOrEqual(320);
       }
     });
 
     test("a preview opens bigger, steps with the arrows and closes with Esc", async ({ page, isMobile }) => {
       await prepare(page);
       await page.goto(url);
+      await page.goto(`${url}?page=${await page.evaluate(() => PAGES.findIndex((p) => p.book) + 1)}`);
       const peeks = await page.evaluate(() => BOOK.peeks);
       await page.locator("#peeks button").first().click();
       await expect(page.locator("#viewer")).toBeVisible();
@@ -182,12 +210,15 @@ for (const app of WITH_EXTRAS) {
       await expect(page.locator("#viewer")).toBeHidden();
     });
 
-    test("◀ goes back to the playroom", async ({ page }) => {
+    test("◀ goes back to all the games for grown-ups, and Play opens the game", async ({ page }) => {
       await prepare(page);
       await page.goto(url);
+      await expect(page.locator("h1")).toContainText(app.name);
       await page.locator(".back").click();
-      await expect(page).toHaveURL(/\/index\.html$/);
-      await page.waitForFunction(() => typeof APPS !== "undefined");
+      await expect(page).toHaveURL(/\/grownups\/index\.html$/);
+      await page.goto(url);
+      await page.locator("#start a").click();
+      await expect(page).toHaveURL(new RegExp(`/apps/${app.id}/index\\.html$`));
     });
 
     test("prints and the book ask for nothing a small child could choke on", async () => {

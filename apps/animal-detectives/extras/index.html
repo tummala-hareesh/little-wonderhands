@@ -6,7 +6,7 @@
 <title>Animal Detectives · for grown-ups</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* ---------- design tokens (the same in every page) ---------- */
 :root {
@@ -17,75 +17,173 @@
 /* Evening mode: dimmer, warmer colours for the whole page, pictures and emoji included. */
 html[data-evening] { filter: brightness(0.8) sepia(0.08) saturate(0.9); }
 /* ---------- end design tokens ---------- */
-/* Grown-ups only: reached from the hub's grown-ups corner (behind the 2 s hold), never from a game screen.
-   Fits one phone screen with the craft projects closed. */
-:root { --bg: #fef3cf; --slot: #fff8dc; --edge: #f4c95d; }
-* { box-sizing: border-box; }
+/* ---------- grown-ups look (the same in every grown-ups page) ---------- */
+:root { --navy: #17324f; --line: #e9e2d6; --edge: #8a93a0; }
+* { box-sizing: border-box; min-width: 0; }
 html, body { margin: 0; }
-body { background: var(--bg); color: var(--ink); font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; }
-main { max-width: 520px; margin: 0 auto; padding: 8px 14px; display: flex; flex-direction: column; gap: 8px; }
-header { display: flex; align-items: center; gap: 10px; min-height: 52px; }
-h1 { margin: 0; font-size: 1.25rem; line-height: 1.15; }
-h1 small { display: block; font-size: 0.85rem; font-weight: 600; opacity: 0.75; }
-h2 { margin: 0 0 6px; font-size: 1rem; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-#bookTitle { line-height: 1.25; }
-h2 span { font-size: 0.8rem; font-weight: 600; opacity: 0.7; }
-a, button { color: var(--ink); font-family: inherit; }
-a:focus-visible, button:focus-visible, summary:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; }
-.back {
-  flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--card); display: grid; place-items: center;
-  text-decoration: none; font-size: 1.2rem; box-shadow: 0 3px 0 rgba(29, 53, 87, 0.15);
+body { background: var(--cream); color: var(--ink); font: 1rem/1.45 Nunito, ui-rounded, "Segoe UI", system-ui, sans-serif; overflow-wrap: break-word; }
+h1, h2, h3, summary, .btn, .chip, .path { font-family: Fredoka, ui-rounded, "Trebuchet MS", system-ui, sans-serif; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1, h2, h3 { font-weight: 600; line-height: 1.2; }
+a, button { color: inherit; }
+button, input, select { font: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.top :focus-visible { outline-color: var(--yel); }
+.top { background: var(--navy); color: #fff; }
+.logo { width: 38px; height: 34px; flex: none; }
+.back { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.12); text-decoration: none; }
+.back svg { width: 20px; height: 20px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 16px;
+  border: 0; border-radius: 22px; background: var(--card); box-shadow: inset 0 0 0 2px var(--ink);
+  font-size: 1rem; font-weight: 600; line-height: 1.15; text-align: center; text-decoration: none; cursor: pointer;
 }
-section { background: var(--card); border-radius: 18px; padding: 10px 12px; box-shadow: 0 4px 0 rgba(29, 53, 87, 0.12); }
+.btn.main { background: var(--ink); color: #fff; box-shadow: none; }
+.btn.play { background: var(--yel); color: var(--navy); box-shadow: none; }
+.soft { color: var(--soft); }
+.note { text-align: center; color: var(--soft); font-size: 0.9rem; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px;
+  background: var(--card); box-shadow: inset 0 0 0 1.5px var(--edge); font-weight: 500; cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: #fff; box-shadow: none; }
+/* A step's picture: blue = your child leads, pink = you do, both colours = side by side (the logo's two strokes). */
+.ico { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--navy); }
+.ico svg { width: 66%; height: 66%; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ico.play { background: var(--blue); }
+.ico.print { background: var(--pink); }
+.ico.do, .ico.build { background: linear-gradient(115deg, var(--pink) 50%, var(--blue) 50%); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* ---------- end grown-ups look ---------- */
+/* ---------- extras page (the same in every extras page) ---------- */
+/* Grown-ups only: reached from grownups/ (behind the hub's 2 s hold), never from a game screen.
+   Each page fits one phone screen with the cards closed; the rest is on page 2, 3… */
+.bar { max-width: 860px; margin: 0 auto; padding: 6px 14px 0; display: flex; align-items: center; gap: 10px; }
+.bar h1 { flex: 1; font-size: 1.3rem; line-height: 1.1; }
+.bar h1 small { display: block; font: 600 0.9rem/1.3 Nunito, ui-rounded, system-ui, sans-serif; color: #dbe6f2; }
+.path { max-width: 560px; margin: 0 auto; padding: 4px 8px 8px; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); }
+.path li { position: relative; }
+.path li + li::before { content: ""; position: absolute; top: 26px; right: calc(50% + 27px); width: calc(100% - 54px); border-top: 3px dotted rgba(255, 255, 255, 0.5); }
+.path a { display: flex; flex-direction: column; align-items: center; gap: 7px; min-height: 44px; padding: 5px 2px; border-radius: 14px; text-decoration: none; text-align: center; font-size: 0.95rem; font-weight: 500; line-height: 1.1; }
+.path a[aria-current] .ico { box-shadow: 0 0 0 3px var(--navy), 0 0 0 6px var(--yel); }
+.path a[aria-current] b { color: var(--yel); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.path b { font-weight: 600; }
+
+main { max-width: 860px; margin: 0 auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 10px; }
+.start { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.start .btn { flex: none; }
+section > h2 { font-size: 1.25rem; }
+section > h2 + p { margin-bottom: 6px; }
 
 /* Free prints */
-.prints { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; list-style: none; margin: 0; padding: 0; }
-.prints a {
-  min-height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 4px;
-  border-radius: 12px; background: var(--slot); border: 2px solid var(--edge); text-decoration: none; text-align: center; line-height: 1.1;
-}
-.prints svg { width: 30px; height: 30px; fill: none; stroke: var(--ink); stroke-width: 9; stroke-linejoin: round; }
-.prints b { font-size: 0.85rem; }
-.prints i { font-style: normal; font-size: 0.72rem; opacity: 0.75; }
+.prints { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.prints a { height: 100%; min-height: 66px; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); text-decoration: none; line-height: 1.15; }
+.prints svg { flex: none; width: 34px; height: 44px; padding: 5px 3px; border: 1.5px solid var(--ink); border-radius: 3px; fill: none; stroke: var(--ink); stroke-width: 9; stroke-linejoin: round; }
+.prints b { display: block; font: 600 1rem/1.15 Fredoka, ui-rounded, system-ui, sans-serif; }
+.prints i { font-style: normal; font-size: 0.9rem; color: var(--soft); }
+#pack { display: flex; margin-top: 8px; }
 
-/* Paperback: low-quality peeks */
-.peeks { display: flex; gap: 8px; margin: 4px 0 6px; align-items: center; }
-.peeks .hint { font-size: 0.78rem; opacity: 0.75; line-height: 1.2; }
-.peeks button { flex: none; width: 56px; min-height: 44px; padding: 0; border: 1px solid #ccc; border-radius: 6px; background: var(--card); cursor: zoom-in; overflow: hidden; }
-.peeks img { display: block; width: 100%; height: auto; aspect-ratio: 8.5 / 11; }
-.book p { margin: 0; font-size: 0.85rem; line-height: 1.35; }
-.book .status { margin-top: 4px; font-weight: 600; }
-.buy { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; padding: 0 16px; border-radius: 22px;
-  background: var(--ink); color: #fff !important; font-weight: 600; text-decoration: none; }
-.buy[hidden] { display: none; }
-
-/* Make it for real */
-details { border-top: 1px solid #eee; }
-details:first-of-type { border-top: none; }
-summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; font-size: 0.95rem; list-style: none; }
+/* Cards: a short line and the way to print it always show; tap the name to read the rest. */
+.cards { display: grid; gap: 8px; align-items: start; }
+.card { background: var(--card); border-radius: 16px; box-shadow: inset 0 0 0 1.5px var(--line); padding: 2px 12px 10px; }
+summary { min-height: 52px; padding: 4px 0; display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; line-height: 1.2; }
 summary::-webkit-details-marker { display: none; }
-summary::after { content: "▸"; margin-left: auto; }
-details[open] summary::after { content: "▾"; }
-summary span { font-weight: 400; font-size: 0.8rem; opacity: 0.75; }
-details ul, details ol { margin: 0 0 8px; padding-left: 22px; font-size: 0.88rem; line-height: 1.4; }
-details h3 { margin: 4px 0 2px; font-size: 0.85rem; }
-.kit { font-size: 0.8rem; line-height: 1.35; margin: 4px 0 0; opacity: 0.85; }
-summary b { font-weight: 600; }
-.src { display: flex; align-items: center; min-height: 44px; font-size: 0.85rem; overflow-wrap: anywhere; }
-[hidden] { display: none !important; }
-.pager { display: flex; align-items: center; gap: 8px; }
-.pager span { flex: 1; text-align: center; font-size: 0.85rem; }
-.pager a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--slot); font-weight: 700; text-decoration: none; }
-.pager a.next { order: 3; }
-.note { margin: 0; text-align: center; font-size: 0.8rem; opacity: 0.75; }
+summary .e { font-size: 1.6rem; line-height: 1; }
+summary b { display: block; font-size: 1.1rem; font-weight: 600; }
+summary small { display: block; font: 600 0.9rem/1.25 Nunito, ui-rounded, system-ui, sans-serif; color: var(--soft); }
+summary .more { flex: none; width: 24px; height: 24px; margin-left: auto; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+details[open] summary .more { transform: rotate(180deg); }
+.actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.actions .btn { padding: 4px 10px; }
+.actions small { display: block; font: 600 0.85rem/1.15 Nunito, ui-rounded, system-ui, sans-serif; color: var(--soft); }
+.inside { padding: 4px 0 10px; }
+.inside h3 { margin: 10px 0 2px; font-size: 1rem; }
+.inside ul { padding-left: 22px; }
+.inside ol { padding: 0; list-style: none; counter-reset: step; display: grid; gap: 8px; }
+.inside ol li { counter-increment: step; display: flex; gap: 10px; }
+.inside ol li::before { content: counter(step); flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font: 600 1rem/1 Fredoka, ui-rounded, system-ui, sans-serif; }
+.src { display: flex; align-items: center; min-height: 44px; }
+
+/* The paperback, with low-quality peeks */
+.book { padding-top: 10px; border-top: 2px dotted var(--edge); }
+.book h2 { font-size: 1.1rem; }
+.peeks { display: flex; gap: 10px; margin: 6px 0 0; align-items: center; }
+.peeks button { flex: none; width: 48px; min-height: 44px; padding: 0; border: 1px solid var(--edge); border-radius: 4px; background: var(--card); cursor: zoom-in; overflow: hidden; }
+.peeks img { display: block; width: 100%; height: auto; aspect-ratio: 8.5 / 11; }
+.peeks .status { font-weight: 600; line-height: 1.25; }
+.buy { margin-top: 6px; }
+
+.pager { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.pager .next { grid-column: 3; justify-self: end; }
+.pager .prev { justify-self: start; }
+.pager span { grid-column: 2; grid-row: 1; color: var(--soft); }
 
 /* Preview viewer */
-dialog { border: none; border-radius: 18px; padding: 12px; max-width: min(92vw, 380px); color: var(--ink); }
+dialog { border: none; border-radius: 18px; padding: 12px; max-width: min(92vw, 380px); color: var(--ink); background: var(--card); }
 dialog::backdrop { background: rgba(29, 53, 87, 0.45); }
-dialog img { display: block; width: min(80vw, 320px); height: auto; aspect-ratio: 8.5 / 11; image-rendering: auto; border: 1px solid #ccc; }
-dialog .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 0.85rem; }
-dialog button { min-width: 44px; min-height: 44px; border: none; border-radius: 22px; background: var(--slot); font-size: 1.1rem; cursor: pointer; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+dialog img { display: block; width: min(80vw, 320px); height: auto; aspect-ratio: 8.5 / 11; border: 1px solid var(--edge); }
+dialog .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+dialog button { min-width: 44px; min-height: 44px; border: none; border-radius: 22px; background: var(--cream); cursor: pointer; }
+@media (min-width: 700px) {
+  .prints { grid-template-columns: repeat(3, 1fr); }
+  .cards { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* One printable sheet per card (?print=<slug>, or ?print=all for the pack). Sized to fit both Letter and A4: 186 × 250 mm
+   inside 12 mm margins. Black on white, no colour needed. --k shrinks the words a little when a card is long. */
+@page { margin: 12mm; }
+.tools { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 10px; background: var(--cream); }
+.also { max-width: 186mm; margin: 0 auto; padding: 4px 14px; display: grid; gap: 8px; }
+.also div { display: flex; flex-wrap: wrap; gap: 8px; }
+.also .chip { text-decoration: none; }
+.sheet {
+  --k: 1; width: 186mm; height: 250mm; margin: 8px auto 24px; padding: 4mm 6mm; background: var(--card); color: #111;
+  display: flex; flex-direction: column; gap: 1em; font-size: calc(12.5pt * var(--k)); line-height: 1.35;
+}
+.sheet > * { flex: none; }
+.sheet .kicker { display: flex; align-items: center; gap: 0.6em; margin-bottom: 0.3em; font-weight: 600; }
+.sheet .kicker svg { width: 2em; height: 2em; fill: none; stroke: #111; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.sheet h1 { font-size: 2.3em; line-height: 1.05; }
+.sheet h2 { font-size: 1.15em; margin-bottom: 0.3em; }
+.facts { margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: solid #111; border-width: 0.5mm 0; }
+.facts div { padding: 0.4em 0.8em; }
+.facts div:first-child { padding-left: 0; }
+.facts div + div { border-left: 0.3mm solid #111; }
+.facts dt { font-size: 0.85em; }
+.facts dd::first-letter { text-transform: uppercase; }
+.facts dd { margin: 0; font: 600 1.05em/1.2 Fredoka, ui-rounded, system-ui, sans-serif; }
+.two { display: grid; grid-template-columns: 5fr 8fr; gap: 1.6em; }
+.ticks { list-style: none; padding: 0; display: grid; gap: 0.45em; }
+.ticks li { display: flex; gap: 0.6em; line-height: 1.25; }
+.ticks li::before { content: ""; flex: none; width: 1.1em; height: 1.1em; border: 0.4mm solid #111; border-radius: 0.2em; }
+.nums { list-style: none; padding: 0; counter-reset: n; display: grid; gap: 0.7em; }
+.nums li { counter-increment: n; display: flex; gap: 0.7em; align-items: center; }
+.nums li::before { content: counter(n); flex: none; width: 1.5em; text-align: center; font: 700 2.2em/1 Fredoka, ui-rounded, system-ui, sans-serif; }
+.say { list-style: none; padding: 0; display: grid; gap: 0.35em; }
+.sheet > div > .say { grid-template-columns: repeat(3, 1fr); gap: 1em; }
+.half { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6em; }
+.sheet .noticed { flex: 1 0 58mm; display: flex; flex-direction: column; border: 0.5mm solid #111; border-radius: 4mm; padding: 0.6em 0.9em; }
+.noticed .line { margin-top: auto; display: flex; align-items: end; gap: 0.5em; }
+.noticed .line::after { content: ""; flex: 1; border-bottom: 0.3mm solid #111; }
+.sources { font-size: 0.75em; overflow-wrap: anywhere; }
+.foot { padding-top: 1.5mm; border-top: 0.3mm solid #111; font-size: 8.5pt; display: flex; justify-content: space-between; align-items: center; gap: 4mm; }
+.foot span { display: inline-flex; align-items: center; gap: 1.5mm; }
+.foot svg { width: 7mm; height: 6mm; flex: none; }
+.order { list-style: none; padding: 0; display: grid; gap: 1.1em; }
+.order > li { display: grid; grid-template-columns: 3.4em 1fr; gap: 0.8em; align-items: start; }
+.order > li > svg { width: 3.2em; height: 3.2em; fill: none; stroke: #111; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.order .ticks { margin-top: 0.4em; }
+.order .ticks span { flex: 1; }
+@media screen { .sheet { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); } }
+@media print {
+  html[data-evening] { filter: none; }
+  body { background: #fff; }
+  .tools, .also { display: none; }
+  .sheet { margin: 0; background: #fff; zoom: 1 !important; break-after: page; }
+  .sheet:last-child { break-after: auto; }
+}
+/* ---------- end extras page ---------- */
 </style>
 <script>
 /* ---------- evening mode (the same in every page) ---------- */
@@ -113,34 +211,45 @@ dialog button { min-width: 44px; min-height: 44px; border: none; border-radius: 
 </script>
 </head>
 <body>
+<!-- ---------- extras page (the same in every extras page) ---------- -->
+<header class="top">
+  <div class="bar">
+    <a class="back" href="../../../grownups/index.html" aria-label="Back to all games, for grown-ups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></a>
+    <h1><span id="gameName"></span><small>For grown-ups · off the screen</small></h1>
+    <svg class="logo" viewBox="14 16 172 154" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#3fb8e6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#ff8a9e" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#ffc93c"/></svg>
+  </div>
+  <nav aria-label="The four steps"><ol class="path" id="steps"></ol></nav>
+</header>
 <main>
-  <header>
-    <a class="back" href="../../../index.html" aria-label="Back to the playroom">◀</a>
-    <h1>Animal Detectives<small>Off the screen · for grown-ups</small></h1>
-  </header>
+  <div class="start" id="start">
+    <p id="skills" hidden></p>
+    <a class="btn play" href="../index.html"><span aria-hidden="true">▶</span>Play first</a>
+  </div>
 
   <section aria-labelledby="printsTitle">
-    <h2 id="printsTitle">Free 1-page prints <span>black &amp; white · Letter or A4</span></h2>
+    <h2 id="printsTitle">Print a page</h2>
+    <p class="soft">Free. Black and white, Letter or A4.</p>
     <ul class="prints" id="prints"></ul>
-  </section>
-
-  <section class="book" aria-labelledby="bookTitle">
-    <h2 id="bookTitle"><span style="font-size:1rem;opacity:1;font-weight:700"><span id="bookName" style="opacity:1;font-size:1rem"></span> · paperback</span></h2>
-    <div class="peeks" id="peeks"></div>
-    <p id="bookAbout"></p>
-    <p class="status" id="bookStatus"></p>
-    <a class="buy" id="bookLink" hidden rel="noopener noreferrer" target="_blank">See the paperback on Amazon ↗</a>
+    <a class="btn" id="pack" href="index.html?print=all"><span aria-hidden="true">🖨</span><span id="packSays">Print the whole pack</span></a>
   </section>
 
   <section aria-labelledby="doTitle">
-    <h2 id="doTitle">Do it together <span>tap an idea</span></h2>
-    <div id="activities"></div>
+    <h2 id="doTitle">Do it together</h2>
+    <p class="soft">Print a card, then leave the screen behind.</p>
+    <div class="cards" id="activities"></div>
   </section>
 
   <section aria-labelledby="craftTitle">
-    <h2 id="craftTitle">Make it for real <span>tap a project</span></h2>
-    <div id="crafts"></div>
-    <p class="kit" id="kit"></p>
+    <h2 id="craftTitle">Build it real</h2>
+    <p class="soft" id="kit">A grown-up does all the cutting.</p>
+    <div class="cards" id="crafts"></div>
+  </section>
+
+  <section class="book" aria-labelledby="bookTitle">
+    <h2 id="bookTitle">The paperback: <span id="bookName"></span></h2>
+    <p id="bookAbout"></p>
+    <div class="peeks" id="peeks"></div>
+    <a class="btn main buy" id="bookLink" hidden rel="noopener noreferrer" target="_blank">See the paperback on Amazon ↗</a>
   </section>
 
   <p class="note">No accounts. No tracking. Nothing leaves this device.</p>
@@ -155,9 +264,12 @@ dialog button { min-width: 44px; min-height: 44px; border: none; border-radius: 
     <button type="button" id="closeViewer" aria-label="Close">✕</button>
   </div>
 </dialog>
+<!-- ---------- end extras page ---------- -->
 
 <!-- The owner's choice of prints (optional: without it every print shows). -->
 <script src="../../../hub/extras-config.js"></script>
+<!-- What the game practises (optional: without it that line stays hidden). -->
+<script src="../../../hub/catalogue.js"></script>
 <script>
 /* ---------- content: every micro app's extras page has these four tables ---------- */
 // Free one-page prints (files in this folder). art: a small outline for the tile, in a 100 × 100 box.
@@ -213,65 +325,100 @@ const CRAFTS = [
     steps: ["Split one plate into 4 parts and draw eggs, a tadpole, a tadpole with legs and a frog.", "A grown-up cuts a window in the other plate the size of one part.", "Pin the plates together in the middle.", "Turn the wheel and tell the story: first, then, next, at last."] },
 ];
 
-/* ---------- page ---------- */
+/* ---------- extras page (the same in every extras page) ---------- */
+// Change it in apps/shape-friends, then run `node tools/extras-sync.js`: it copies everything but the title and the tables.
 const $ = id => document.getElementById(id);
+/* ---------- the four steps (the same in every grown-ups page) ---------- */
+const STEPS = [
+  { id: "play", name: "Play", who: "your child", art: '<rect x="8" y="10" width="32" height="28" rx="5"/><path d="M20 18v12l10-6z"/>' },
+  { id: "print", name: "Print", who: "you", art: '<path d="M12 6h16l8 8v28H12z M28 6v8h8 M18 24h12 M18 32h12"/>' },
+  { id: "do", name: "Do it together", who: "side by side", art: '<circle cx="17" cy="13" r="6"/><path d="M6 40V32a11 11 0 0 1 21-4"/><circle cx="34" cy="26" r="4.5"/><path d="M26 41v-1a8 8 0 0 1 16 0v1"/>' },
+  { id: "build", name: "Build it real", who: "side by side", art: '<path d="M7 27h16v14H7z M25 27h16v14H25z M16 24l8-15 8 15z"/>' },
+];
+const stepArt = s => `<svg viewBox="0 0 48 48" aria-hidden="true">${s.art}</svg>`;
+const stepIcon = s => `<span class="ico ${s.id}">${stepArt(s)}</span>`;
+/* ---------- end the four steps ---------- */
+/** "Two Words!" → "two-words": the ?print=<slug> name of a card (the same function as tools/catalogue.js). */
+const slug = (name) => name.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const NAME = document.title.split(" · ")[0];
+const GAME = decodeURIComponent(location.pathname.split("/").slice(-3)[0]);
+const ASK = new URLSearchParams(location.search);
+const COST = { free: "free", $: "under $5", $$: "under $10", $$$: "under $20" };
+const list = (tag, items, cls = "") => `<${tag}${cls ? ` class="${cls}"` : ""}>${items.map(i => `<li>${i}</li>`).join("")}</${tag}>`;
+
 /* ---------- which prints, and which page ----------
    The owner picks the prints, and their order, in hub/extras-config.js (a game left out shows all of them).
-   Page 1: up to 6 prints, the book and up to 3 cards (2 when more pages follow). The rest continue 6 to a page (prints first): index.html?page=2. */
-const GAME = decodeURIComponent(location.pathname.split("/").slice(-3)[0]);
+   Page 1: up to 6 prints; more prints follow 6 to a page. Then the ideas, then the projects, 3 cards to a page.
+   The book goes after leftover prints, or under the ideas when there are 1 or 2, or on a last page of its own.
+   index.html?page=2 opens a page; ?step=print, do or build opens the page where that step starts. */
 const PICK = typeof EXTRAS_PRINTS === "object" && EXTRAS_PRINTS ? EXTRAS_PRINTS[GAME] : null;
 const SHOWN = Array.isArray(PICK) ? PICK.map(n => PRINTS.find(p => p.href === `print-${n}.html`)).filter(Boolean) : PRINTS;
-const CARDS = [...ACTIVITIES.map(a => ({ ...a, together: true })), ...CRAFTS];   // ideas first, then projects
-const ONE = SHOWN.length <= 6 && CARDS.length <= 3;   // everything fits page 1
-const FIRST = ONE ? 3 : 2;                              // with a pager, page 1 keeps room for it
-const PAGES = [{ prints: SHOWN.slice(0, 6), cards: CARDS.slice(0, FIRST), book: true }];
-const REST = [...SHOWN.slice(6).map(p => ({ p })), ...CARDS.slice(FIRST).map(c => ({ c }))];
-for (let i = 0; i < REST.length; i += 6) {
-  const chunk = REST.slice(i, i + 6);
-  PAGES.push({ prints: chunk.filter(x => x.p).map(x => x.p), cards: chunk.filter(x => x.c).map(x => x.c), book: false });
-}
-const ASKED = Number(new URLSearchParams(location.search).get("page"));
+const chunks = (items, n) => Array.from({ length: Math.ceil(items.length / n) }, (_, i) => items.slice(i * n, i * n + n));
+const PAGES = [
+  ...chunks(SHOWN, 6).map(prints => ({ step: "print", prints })),
+  ...chunks(ACTIVITIES, 3).map(ideas => ({ step: "do", ideas })),
+  ...chunks(CRAFTS, 3).map(projects => ({ step: "build", projects })),
+];
+const BOOK_PAGE = (SHOWN.length > 6 && PAGES[Math.ceil(SHOWN.length / 6) - 1]) || PAGES.find(p => p.ideas && p.ideas.length < 3);
+if (BOOK_PAGE) BOOK_PAGE.book = true; else PAGES.push({ step: "book", book: true });
+const pageOf = step => PAGES.findIndex(p => p.step === step) + 1;   // 0: this game has none yet
+const STEP = ASK.get("step") || { "#printsTitle": "print", "#doTitle": "do", "#craftTitle": "build" }[location.hash];   // a link to a heading finds its page
+const ASKED = STEP ? pageOf(STEP) : Number(ASK.get("page"));
 const PAGE = Number.isInteger(ASKED) && ASKED >= 1 && ASKED <= PAGES.length ? ASKED : 1;
 const HERE = PAGES[PAGE - 1];
+const pageHref = n => `index.html${n > 1 ? `?page=${n}` : ""}`;
 
-$("prints").innerHTML = HERE.prints.map(p => `<li><a href="${p.href}"><svg viewBox="0 0 100 100" aria-hidden="true">${p.art}</svg>` +
-  `<b>${p.name}</b><i>${p.kind}</i></a></li>`).join("");
-$("prints").closest("section").hidden = !HERE.prints.length;
-document.querySelector("section.book").hidden = !HERE.book;
-const IDEAS = HERE.cards.filter(c => c.together), PROJECTS = HERE.cards.filter(c => !c.together);
-$("activities").closest("section").hidden = !IDEAS.length;
-$("crafts").closest("section").hidden = !PROJECTS.length;
+$("gameName").textContent = NAME;
+$("steps").innerHTML = STEPS.map(s => {
+  const n = pageOf(s.id), inside = `${stepIcon(s)}<b>${s.name}</b>`;
+  if (s.id === "play") return `<li><a href="../index.html">${inside}</a></li>`;
+  return n ? `<li><a href="${pageHref(n)}"${HERE.step === s.id ? ' aria-current="step"' : ""}>${inside}</a></li>` : "";
+}).join("");
+const INFO = typeof CATALOGUE === "object" && CATALOGUE ? CATALOGUE.find(g => g.id === GAME) : null;
+if (INFO) { $("skills").textContent = INFO.skills + "."; $("skills").hidden = false; }
+$("start").hidden = PAGE > 1;
+
+const { prints = [], ideas = [], projects = [], book = false } = HERE;
+$("prints").innerHTML = prints.map(p => `<li><a href="${p.href}"><svg viewBox="0 0 100 100" aria-hidden="true">${p.art}</svg>` +
+  `<span><b>${p.name}</b><i>${p.kind}</i></span></a></li>`).join("");
+$("prints").closest("section").hidden = !prints.length;
+$("pack").hidden = PAGE > 1;
+$("packSays").textContent = `Print the whole pack: ${ACTIVITIES.length + CRAFTS.length} cards and a checklist`;
+$("activities").closest("section").hidden = !ideas.length;
+$("crafts").closest("section").hidden = !projects.length;
+document.querySelector("section.book").hidden = !book;
+
+const facts = c => [c.time, c.ages && `ages ${c.ages}`, COST[c.cost]].filter(Boolean).join(" · ") || `${c.need.length} things to gather · ${c.steps.length} steps`;
+const printOf = c => PRINTS.find(p => p.name === c.from);
+const card = (c, how) => `<article class="card" data-slug="${slug(c.name)}"><details><summary><span class="e" aria-hidden="true">${c.e}</span>` +
+  `<span><b>${c.name}</b><small>${facts(c)}</small></span><svg class="more" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9L12 16L19 9"/></svg></summary>` +
+  `<div class="inside"><h3>You need</h3>${list("ul", c.need)}<h3>${how}</h3>${list("ol", c.steps.map(s => `<span>${s}</span>`))}` +
+  (c.say ? `<h3>Say</h3>${list("ul", c.say)}` : "") + (c.older ? `<h3>Easier or harder</h3><p>${c.older}</p>` : "") +
+  (c.src || []).map(x => `<a class="src" href="${x.u}" target="_blank" rel="noopener noreferrer">Source: ${x.t} ↗</a>`).join("") + `</div></details>` +
+  `<div class="actions"><a class="btn main print-card" href="index.html?print=${slug(c.name)}" aria-label="Print this card: ${c.name}"><span aria-hidden="true">🖨</span>Print this card</a>` +
+  (printOf(c) ? `<a class="btn uses" href="${printOf(c).href}"><span><small>${c.say ? "Uses" : "Goes with"} the print</small>${c.from}</span></a>` : "") + `</div></article>`;
+$("activities").innerHTML = ideas.map(a => card(a, "Do it")).join("");
+$("crafts").innerHTML = projects.map(c => card(c, "Make it")).join("");
+
 if (PAGES.length > 1) {
-  const go = (n, cls, text, label) => `<a class="${cls}" href="index.html${n > 1 ? `?page=${n}` : ""}" aria-label="${label}">${text}</a>`;
+  const names = { print: "Print", do: "Do it together", build: "Build it real", book: "The paperback" };
+  const go = (n, cls, a, b) => `<a class="btn ${cls}" href="${pageHref(n)}" aria-label="${cls === "next" ? "Next" : "Back"}: ${names[PAGES[n - 1].step]}, page ${n}">${a}${b}</a>`;
   const nav = document.createElement("nav");
   nav.className = "pager";
-  nav.setAttribute("aria-label", "More for grown-ups");
-  nav.innerHTML = (PAGE > 1 ? go(PAGE - 1, "prev", "◀ Back", `Back to page ${PAGE - 1}`) : "") +
-    `<span>Page ${PAGE} of ${PAGES.length}</span>` +
-    (PAGE < PAGES.length ? go(PAGE + 1, "next", "More ▶", `More: page ${PAGE + 1}`) : "");
+  nav.setAttribute("aria-label", "Pages");
+  nav.innerHTML = (PAGE > 1 ? go(PAGE - 1, "prev", '<span aria-hidden="true">◀</span>', "Back") : "") + `<span>Page ${PAGE} of ${PAGES.length}</span>` +
+    (PAGE < PAGES.length ? go(PAGE + 1, "next", "Next", '<span aria-hidden="true">▶</span>') : "");
   document.querySelector("main .note").before(nav);
 }
 
 $("bookName").textContent = BOOK.title;
-$("bookAbout").textContent = `${BOOK.pages} pages, ${BOOK.ink}, ages ${BOOK.ages}. ${BOOK.about}`;
-$("bookStatus").textContent = BOOK.status === "available"
-  ? `On sale now. Search for “${BOOK.title}”${BOOK.isbn ? ` or ISBN ${BOOK.isbn}` : ""}. Every print above stays free.`
-  : `Paperback coming soon. Every print above stays free.`;
-if (BOOK.status === "available" && BOOK.url) { $("bookLink").href = BOOK.url; $("bookLink").hidden = false; }
+$("bookAbout").textContent = `${BOOK.pages} pages, ${BOOK.ink}, ages ${BOOK.ages}.`;
 $("peeks").innerHTML = BOOK.peeks.map((p, i) =>
   `<button type="button" data-i="${i}" aria-label="Preview of page ${p.page}, low quality"><img src="${p.src}" alt="" width="204" height="264"></button>`).join("") +
-  `<span class="hint">Tap a page for a quick look. Previews are low quality on purpose.</span>`;
-
-const COST = { free: "free", $: "under $5", $$: "under $10", $$$: "under $20" };
-const list = (tag, items) => `<${tag}>${items.map(i => `<li>${i}</li>`).join("")}</${tag}>`;
-$("activities").innerHTML = IDEAS.map(a => `<details><summary><span aria-hidden="true" style="opacity:1;font-size:1.2rem">${a.e}</span><b>${a.name}</b></summary>` +
-  `<p class="kit" style="margin:0 0 4px">${a.time} · ages ${a.ages} · ${COST[a.cost]}${a.from ? ` · uses the ${a.from} print` : ""}</p>` +
-  `<h3>You need</h3>${list("ul", a.need)}<h3>Do it</h3>${list("ol", a.steps)}<h3>Say</h3>${list("ul", a.say)}<p class="kit">${a.older}</p>` +
-  a.src.map(x => `<a class="src" href="${x.u}" target="_blank" rel="noopener noreferrer">Source: ${x.t} ↗</a>`).join("") + `</details>`).join("");
-$("crafts").innerHTML = PROJECTS.map(c => `<details><summary><span aria-hidden="true" style="opacity:1;font-size:1.2rem">${c.e}</span><b>${c.name}</b>` +
-  `</summary><p class="kit" style="margin:0 0 4px">Goes with the ${c.from} print.</p><h3>You need</h3><ul>${c.need.map(n => `<li>${n}</li>`).join("")}</ul>` +
-  `<h3>Make it</h3><ol>${c.steps.map(s => `<li>${s}</li>`).join("")}</ol></details>`).join("");
-$("kit").textContent = "A grown-up does all the cutting.";
+  `<span class="status" id="bookStatus"></span>`;
+$("bookStatus").textContent = BOOK.status === "available"
+  ? `On sale now${BOOK.isbn ? `, ISBN ${BOOK.isbn}` : ""}. The prints stay free.` : "Coming soon. The prints stay free.";
+if (BOOK.status === "available" && BOOK.url) { $("bookLink").href = BOOK.url; $("bookLink").hidden = false; }
 
 // Preview viewer: the same tiny pictures, just bigger, so they stay blurry.
 const viewer = $("viewer");
@@ -297,6 +444,80 @@ viewer.addEventListener("keydown", e => {
   if (e.key === "ArrowLeft") { e.preventDefault(); showPeek(at - 1); }
   if (e.key === "ArrowRight") { e.preventDefault(); showPeek(at + 1); }
 });
+
+/* ---------- printable cards: index.html?print=<slug>, or ?print=all for the pack ---------- */
+const LOGO = '<defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/>';
+const FOOT = `<div class="foot"><span><svg viewBox="14 16 172 154" aria-hidden="true">${LOGO}</svg>Little Wonderhands · ${NAME} · free to print</span>` +
+  `<span>Also a paperback: ${BOOK.title}</span></div>`;
+const DECK = [...ACTIVITIES.map(c => ({ c, step: STEPS[2], how: "Do it" })), ...CRAFTS.map(c => ({ c, step: STEPS[3], how: "Make it" }))];
+// Projects have no lines of their own to say, so their sheet carries questions that fit any build.
+const MAKER_SAY = ["“What will you try first?”", "“What would you change next time?”", "“What does it remind you of?”"];
+const plainUrl = u => u.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "");
+function cardSheet({ c, step, how }) {
+  const cells = [["Time", c.time], ["Ages", c.ages || BOOK.ages], ["Cost", COST[c.cost]], [`${c.say ? "Uses" : "Goes with"} the print`, c.from], ["Cutting", c.time ? "" : "a grown-up does it"]]
+    .filter(x => x[1]);
+  const say = `<div><h2>Say</h2>${list("ul", c.say || MAKER_SAY, "say")}</div>`;
+  return `<article class="sheet" data-slug="${slug(c.name)}"><header><p class="kicker">${stepArt(step)}${step.name} · ${NAME}</p><h1>${c.name}</h1></header>` +
+    `<dl class="facts">${cells.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join("")}</dl>` +
+    `<div class="two"><div><h2>You need</h2>${list("ul", c.need, "ticks")}</div><div><h2>${how}</h2>${list("ol", c.steps.map(s => `<span>${s}</span>`), "nums")}</div></div>` +
+    (c.older ? `<div class="half">${say}<div><h2>Easier or harder</h2><p>${c.older}</p></div></div>` : say) +
+    `<div class="noticed"><h2>What we noticed</h2><p>Draw it here.</p><p class="line">A grown-up writes what you said:</p></div>` +
+    (c.src && c.src.length ? `<p class="sources">${c.src.map(x => `Source: ${x.t}, ${plainUrl(x.u)}`).join("<br>")}</p>` : "") + FOOT + `</article>`;
+}
+function coverSheet() {
+  const row = (d, i) => `<span><b>${d.c.name}</b>${d.c.time ? `, ${d.c.time}` : ""} (page ${i + 2} of this pack)</span>`;
+  const rows = step => list("ul", DECK.map((d, i) => d.step === step ? row(d, i) : "").filter(Boolean), "ticks");
+  const parts = [
+    list("ul", [`Play a round of ${NAME} together.`], "ticks"),
+    `<p>Each one is a page of its own.</p>` + list("ul", SHOWN.map(p => `<span>${p.name} · ${p.kind}</span>`), "ticks"),
+    rows(STEPS[2]), rows(STEPS[3]),
+  ];
+  return `<article class="sheet cover"><header><p class="kicker">Little Wonderhands · for grown-ups</p><h1>${NAME}: the whole pack</h1></header>` +
+    `<p>Go in this order, a little at a time. Tick each one when you have done it.</p>` +
+    `<ol class="order">${STEPS.map((s, i) => `<li>${stepArt(s)}<div><h2>${i + 1}. ${s.name}</h2>${parts[i]}</div></li>`).join("")}</ol>` +
+    `<div class="noticed"><h2>Our favourite</h2><p>Draw it here.</p></div>${FOOT}</article>`;
+}
+const WANT = ASK.get("print"), ONE = DECK.find(d => slug(d.c.name) === WANT);
+if (WANT === "all" || ONE) {
+  const backTo = ONE ? PAGES.findIndex(p => (p.ideas || p.projects || []).includes(ONE.c)) + 1 : 1;
+  document.title = `${ONE ? ONE.c.name : "The whole pack"} · ${NAME}`;
+  document.querySelector("header.top").remove();
+  viewer.remove();
+  const bar = document.createElement("nav");
+  bar.className = "tools";
+  bar.setAttribute("aria-label", "Page");
+  bar.innerHTML = `<a class="btn" href="${pageHref(backTo)}"><span aria-hidden="true">◀</span>Back</a>` +
+    `<button type="button" class="btn main" id="printNow"><span aria-hidden="true">🖨</span>Print</button>`;
+  const sheets = document.createElement("main");
+  sheets.className = "sheets";
+  sheets.style.cssText = "display:block;max-width:none;padding:0";
+  sheets.innerHTML = ONE ? cardSheet(ONE) : coverSheet() + DECK.map(cardSheet).join("");
+  document.querySelector("main").replaceWith(sheets);
+  document.body.prepend(bar);
+  if (!ONE) {
+    const also = document.createElement("section");
+    also.className = "also";
+    also.innerHTML = `<p>${DECK.length + 1} pages: a checklist, then ${DECK.length} cards. The game's own prints open one at a time:</p>` +
+      `<div>${SHOWN.map(p => `<a class="chip" href="${p.href}">${p.name}</a>`).join("")}</div>`;
+    bar.after(also);
+  }
+  $("printNow").addEventListener("click", () => print());
+  // Long cards get slightly smaller words, so every card stays on one page whatever font the device has.
+  const each = document.querySelectorAll(".sheet");
+  const squeeze = () => each.forEach(s => {
+    for (let k = 1; s.style.setProperty("--k", k), s.scrollHeight > s.clientHeight && k > 0.6; k -= 0.03);
+  });
+  // On a phone the sheet is shown smaller; printing always uses the real size.
+  const fit = () => {
+    each.forEach(s => { s.style.zoom = ""; });
+    squeeze();
+    each.forEach(s => { s.style.zoom = String(Math.min(1, (document.documentElement.clientWidth - 16) / s.offsetWidth)); });
+  };
+  addEventListener("resize", fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  fit();
+}
+/* ---------- end extras page ---------- */
 </script>
 </body>
 </html>

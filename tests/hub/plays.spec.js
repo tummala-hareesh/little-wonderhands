@@ -1,9 +1,9 @@
 // On-device play log (#25): each app counts finished rounds in localStorage "ll.plays";
-// the hub's grown-ups corner shows "This week on this device". Nothing leaves the device.
+// the grown-ups page shows "Played this week" (tests/grownups). Nothing leaves the device.
 const fs = require("fs");
 const path = require("path");
 const { test, expect } = require("@playwright/test");
-const { openApp, openHub, APPS } = require("../helpers");
+const { openApp, APPS } = require("../helpers");
 
 const GAMES = ["shape-friends", "word-pictures", "number-pals", "sign-spotters", "animal-explorers", "cloud-makers", "animal-detectives", "world-explorer"];
 const RENDER = { "word-pictures": "renderWord" }; // the others use renderQuestion
@@ -86,100 +86,4 @@ test("every game folder records its own id", () => {
     if (/http-equiv="refresh"/.test(html)) continue; // an old address that only redirects
     expect(html, id).toContain(`recordRound("${id}"`);
   }
-});
-
-/* ---------- hub ---------- */
-
-async function holdOpen(page) {
-  await page.locator("#grownups").dispatchEvent("pointerdown", { button: 0, pointerId: 1 });
-  await page.clock.fastForward((await page.evaluate(() => HOLD_MS)) + 100);
-  await page.locator("#grownups").dispatchEvent("pointerup", { button: 0, pointerId: 1 });
-  await expect(page.locator("#panel")).toBeVisible();
-}
-
-/** Seed ll.plays with { daysAgo: { app: [rounds, stars] } } relative to the page's today. */
-async function seed(page, spec) {
-  await page.evaluate((spec) => {
-    const days = {};
-    for (const [ago, apps] of Object.entries(spec)) {
-      const d = new Date(); d.setDate(d.getDate() - Number(ago));
-      const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      days[k] = {};
-      for (const [app, [rounds, stars]] of Object.entries(apps)) days[k][app] = { rounds, stars };
-    }
-    localStorage.setItem("ll.plays", JSON.stringify({ v: 1, days }));
-  }, spec);
-}
-
-test("hub: this week shows rounds, days and stars per game; older days are ignored", async ({ page }) => {
-  await openHub(page);
-  await seed(page, {
-    0: { "shape-friends": [2, 9], "number-pals": [1, 5] },
-    3: { "shape-friends": [3, 12] },
-    6: { "shape-friends": [1, 4] },
-    7: { "shape-friends": [5, 20], "word-pictures": [2, 8] },
-  });
-  await holdOpen(page);
-  const rows = page.locator("#plays li");
-  // One row per game, in playroom order (counted from APPS, so a new game needs no edit here).
-  const apps = await page.evaluate(() => APPS.map((a) => `${a.e} ${a.name}`));
-  await expect(rows).toHaveCount(apps.length);
-  const played = {
-    "🔺 Shape Friends": "6 rounds · 3 days · ⭐ 25",
-    "🐞 Number Pals": "1 round · 1 day · ⭐ 5",
-  };
-  for (const [i, name] of apps.entries()) {
-    await expect(rows.nth(i)).toHaveText(`${name} · ${played[name] || "0 rounds"}`);
-  }
-  expect(apps.slice(0, 3)).toEqual(["🔺 Shape Friends", "🐱 Word Pictures", "🐞 Number Pals"]);
-});
-
-test("hub: empty log shows the empty line", async ({ page }) => {
-  await openHub(page);
-  await seed(page, { 8: { "shape-friends": [1, 1] } });
-  await holdOpen(page);
-  await expect(page.locator("#plays")).toHaveText(/No rounds finished yet on this device\./);
-  await expect(page.locator("#plays li")).toHaveCount(0);
-});
-
-test("hub: clearing needs two presses within 3 seconds", async ({ page }) => {
-  await openHub(page);
-  await seed(page, { 0: { "shape-friends": [1, 3] } });
-  await holdOpen(page);
-  const clear = page.locator("#clearPlays");
-  await expect(clear).toHaveText("Clear play log");
-  await clear.click();
-  await expect(clear).toHaveText("Tap again to clear");
-  await page.clock.fastForward(3_100);
-  await expect(clear).toHaveText("Clear play log");
-  expect(await plays(page)).not.toBeNull();
-
-  await clear.click();
-  await clear.click();
-  expect(await plays(page)).toBeNull();
-  await expect(page.locator("#plays")).toHaveText(/No rounds finished yet on this device\./);
-});
-
-test("hub: a corrupt log still opens the corner", async ({ page }) => {
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  await openHub(page);
-  await page.evaluate(() => localStorage.setItem("ll.plays", "{"));
-  await holdOpen(page);
-  await expect(page.locator("#plays")).toHaveText(/No rounds finished yet/);
-  expect(errors).toEqual([]);
-});
-
-test("hub: blocked storage opens the corner and clear does nothing harmful", async ({ page }) => {
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  await page.addInitScript(() => {
-    Object.defineProperty(window, "localStorage", { get() { throw new DOMException("blocked", "SecurityError"); } });
-  });
-  await openHub(page);
-  await holdOpen(page);
-  await expect(page.locator("#plays")).toHaveText(/No rounds finished yet/);
-  await page.locator("#clearPlays").click();
-  await page.locator("#clearPlays").click();
-  expect(errors).toEqual([]);
 });
