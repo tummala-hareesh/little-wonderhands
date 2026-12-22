@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Wonderhands Pattern Builders · book interior</title>
+<!--
+TEACHING DESIGN · Pattern Builders (goes with Pattern Parade)
+
+Big idea     A pattern has a small part that repeats, and that part stays the same whatever it is dressed up as.
+
+What children usually get wrong
+  1. They can say what comes next but not which part repeats: they copy the last bit instead of using the core.
+  2. They think a pattern is its colours, so red-red-blue and tap-tap-CLAP can't be "the same".
+  3. They think patterns only go forward and start at the edge of the page.
+  4. They call anything pretty or stripy a pattern, even when nothing repeats.
+
+The arc
+  Body      pages 3–5    Pat, clap, stomp and jump the secret part.
+  Objects   pages 6–17   Ring the part, walk it, build it as a fence, a quilt and a snack.
+  Pictures  pages 18–25  Catch mistakes, read a score, then find patterns on buildings and in nature.
+  Symbols   pages 26–32  Prove it is a pattern, dress one part four ways, conduct the whole book, wear it.
+
+The one original mechanic
+  THE PARADE NEVER STOPS. One pattern, "tam tam TUM", marches along the bottom of every page from 4 to 29 without a
+  break: 8 beats a page and 3 beats a part, so each page starts somewhere new and the child has to carry the part over
+  the turn. The parade changes costume (marchers, shapes, bunting, leaves, drums) but never its part. Some places are
+  empty for the child to fill, and three marchers in the whole book are out of step. On page 29 the child conducts:
+  the family plays the book from cover to cover by turning pages. Beside it runs the child's own "secret part", made
+  up on page 8 and dressed again on 9, 11, 15, 19, 21, 28 and 31.
+
+Practice behind it (ideas, unless a source is named)
+  Unit first: Stanford's preschool math pages call the unit "the part of the pattern that repeats over and over again",
+  and say it takes at least two whole repeats to show it: https://preschoolmath.stanford.edu/toolkit/patterns-at-a-glance
+  In a study of 65 preschoolers, naming the unit was the hardest of four pattern tasks (Loehr, Rittle-Johnson and Fyfe,
+  Vanderbilt University, poster; a small convenience sample, as the authors say):
+  https://cdn.vanderbilt.edu/vu-sub/wp-content/uploads/sites/280/2023/08/04181601/MathCog2015_ATPT4b_Poster_FINAL.pdf
+  Worked example, then half-done, then alone (6). Remember page with no peeking (27). One strip of grown-up words a spread.
+  Ontario Kindergarten 2026 (linked to, not "covers"): A7.1, A7.2, A7.3, A7.4, B13.3.
+
+Paper      Only page 31 is cut, by a grown-up, and its back (32) is left plain for that.
+-->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Print-on-demand interior: 8.5 × 11 in, black ink, no bleed. Not part of the website (tools/build-site.sh
+   doesn't publish books/). Make the PDF and the low-res previews with: node tools/book.js pattern-parade
+   Margins: KDP asks for ≥ 0.375 in inside (24–150 pages) and ≥ 0.25 in outside; these are wider on purpose. */
+@page { size: 8.5in 11in; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #ddd; }
+.page {
+  width: 8.5in; height: 11in; overflow: hidden; position: relative; background: #fff;
+  padding: 0.55in 0.5in 0.75in 0.75in; display: flex; flex-direction: column;
+  break-after: page; filter: grayscale(1);
+}
+.page.even { padding-left: 0.5in; padding-right: 0.75in; }  /* left-hand page: the spine is on the right */
+@media screen { .page { margin: 0.25in auto; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); } }
+@media print { body { background: #fff; } .page { margin: 0; } }
+.num { position: absolute; bottom: 0.4in; font-size: 10pt; color: #444; }
+.page:not(.even) .num { right: 0.5in; }
+.page.even .num { left: 0.5in; }
+
+h1 { font-size: 40pt; margin: 0 0 0.1in; line-height: 1.05; }
+h2 { font-size: 29pt; margin: 0 0 0.06in; line-height: 1.1; }
+h3 { font-size: 16pt; margin: 0 0 0.04in; line-height: 1.2; }
+p { font-size: 14pt; line-height: 1.35; margin: 0 0 0.1in; }
+.lead { font-size: 17pt; }
+.fill { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; min-height: 0; }
+.row { display: flex; align-items: center; gap: 0.2in; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+/* Line art: o = outline, w = outline filled white (covers what is behind), t = thin, d = dashed, k = black */
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+.line { border-bottom: 1.5pt solid #111; display: inline-block; height: 0.3in; min-width: 1.5in; }
+.ask { display: flex; gap: 0.12in; align-items: flex-end; font-size: 15pt; margin: 0.06in 0; }
+.box { border: 1.5pt solid #111; border-radius: 0.15in; padding: 0.1in 0.14in; }
+.drawbox { border: 1.5pt dashed #111; border-radius: 0.15in; padding: 0.08in 0.12in; font-size: 12pt; color: #333; }
+.grid { display: grid; gap: 0.14in; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1.2pt solid #111; padding: 0.05in 0.1in; font-size: 13pt; text-align: left; }
+/* The grown-up's words: one strip on every spread. */
+.gu { margin-top: auto; border-top: 1.5pt solid #111; padding-top: 0.07in; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.14in; }
+.gu p { margin: 0; font-size: 10pt; line-height: 1.28; }
+.gu b { display: block; font-size: 10.5pt; }
+/* The parade along the bottom of pages 4 to 29 (it has its own room under the page's content). */
+.page.band { padding-bottom: 1.85in; }
+.parade { position: absolute; bottom: 0.68in; }
+.page:not(.even) .parade { left: 0.75in; }
+.page.even .parade { left: 0.5in; }
+/* Peek mode (?peek=N): one page, tiny, stamped PREVIEW: what tools/book.js photographs. */
+body.peek { background: #fff; }
+body.peek .page { display: none; margin: 0; box-shadow: none; }
+body.peek .page.shown { display: flex; transform: scale(var(--peek, 0.25)); transform-origin: 0 0; }
+body.peek .page.shown::after {
+  content: "PREVIEW"; position: absolute; top: 45%; left: -10%; right: -10%; text-align: center;
+  font-size: 110pt; font-weight: 700; color: rgba(0, 0, 0, 0.16); transform: rotate(-35deg); letter-spacing: 8pt;
+}
+</style>
+</head>
+<body>
+<div id="book"></div>
+<script>
+/* ---------- content (shapes and sounds match the game) ---------- */
+const BOOK = {
+  title: "Pattern Builders",
+  series: "Little Wonderhands",
+  app: "Pattern Parade",
+  subtitle: "One pattern marches through the whole book. Clap it, walk it, build it, wear it: 32 pages for <span style=\"white-space:nowrap\">ages 3–6</span>",
+  site: "tummala-hareesh.github.io/little-wonderhands",
+  // Interior pages shown as low-quality previews in the grown-ups extras page (apps/pattern-parade/extras/).
+  peeks: [3, 10, 14, 22, 31],
+};
+// The parade: "tam tam TUM" from page 4 to page 29, 8 beats a page. a = tam, b = TUM. It changes costume, never its part.
+const PARADE = {
+  from: 4, to: 29, beats: 8, part: "aab",
+  costumes: [{ from: 4, a: "small", b: "tall" }, { from: 10, a: "circle", b: "triangle" }, { from: 16, a: "flag", b: "star" }, { from: 22, a: "leaf", b: "flower" }, { from: 26, a: "tap", b: "drum" }],
+  empty: { 6: [4], 8: [2, 5], 11: [3, 4], 13: [6], 15: [1, 5], 18: [3, 6], 21: [2, 3], 23: [4], 25: [1, 6], 28: [3, 4, 5] },
+  wrong: { 9: 3, 20: 4, 26: 5 },   // page: place (0 to 7) of the marcher who is out of step
+};
+
+/* ---------- drawing (sizes are hundredths of an inch: art(700, 300, …) prints 7 × 3 in) ---------- */
+// The Little Wonderhands logo (one colour: the book's interior is black ink).
+const LOGO = '<defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/>';
+const svg = (inner, size, box = "0 0 200 200") => `<svg viewBox="${box}" style="width:${size};height:${size}" aria-hidden="true">${inner}</svg>`;
+const art = (w, h, inner) => `<svg viewBox="0 0 ${w} ${h}" style="width:${w / 100}in;height:${h / 100}in" aria-hidden="true">${inner}</svg>`;
+const at = (x, y, s, inner, rot = 0) => `<g transform="translate(${x} ${y}) scale(${s})${rot ? ` rotate(${rot})` : ""}">${inner}</g>`;
+const T = (x, y, text, size = 16, anchor = "middle", weight = 600) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" font-weight="${weight}">${text}</text>`;
+const times = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+const blank = (w = "1.6in") => `<span class="line" style="min-width:${w}"></span>`;
+const drawbox = (text, h, more = "") => `<div class="drawbox" style="height:${h};${more}">${text}</div>`;
+// The strip of words for the grown-up.
+const grownUp = (say, notice, tricky, easy) => `<div class="gu"><p><b>Say</b>${say}</p><p><b>Notice</b>${notice}</p>` +
+  `<p><b>If it’s tricky</b>${tricky}</p><p><b>If it’s easy</b>${easy}</p></div>`;
+function titlePage(pic) {
+  return `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:0.16in">
+  ${svg(LOGO, "1.3in", "14 16 172 154")}
+  <p class="lead" style="letter-spacing:2pt;margin:0">${BOOK.series.toUpperCase()}</p>
+  <h1 style="font-size:54pt">${BOOK.title}</h1>
+  <p class="lead" style="max-width:6in">${BOOK.subtitle}</p>
+  ${pic}
+  <p style="margin-top:0.2in">This book belongs to: ${blank("3in")}</p></div>`;
+}
+const pages = [];
+const add = (html, opts = {}) => pages.push({ html, ...opts });
+
+/* ---------- things in the patterns (each in a 100 × 100 box) ---------- */
+const PICS = {
+  small: `<path class="w" d="M34 88L38 62H62L66 88Z"/><circle class="w" cx="50" cy="48" r="15"/><path class="w" d="M34 42C36 30 64 30 66 42Z"/><circle class="k" cx="45" cy="50" r="2.2"/><circle class="k" cx="55" cy="50" r="2.2"/><path class="t" d="M45 56C48 59 52 59 55 56"/><path class="o" d="M43 88V97H37 M57 88V97H63 M36 68L26 78 M64 68L74 78"/>`,
+  tall: `<path class="w" d="M30 82L36 46H64L70 82Z"/><path class="t" d="M50 46V82 M38 60H62"/><circle class="w" cx="50" cy="32" r="14"/><path class="k" d="M35 26V8H65V26Z"/><path class="o" d="M50 8V-6"/><circle class="k" cx="50" cy="-8" r="5"/><path class="o" d="M31 26H69"/><circle class="k" cx="45" cy="33" r="2.2"/><circle class="k" cx="55" cy="33" r="2.2"/><path class="t" d="M45 39C48 42 52 42 55 39"/><path class="o" d="M42 82V97H34 M58 82V97H66 M34 54L20 66 M66 54L82 42"/>`,
+  circle: `<circle class="w" cx="50" cy="58" r="30"/>`,
+  triangle: `<path class="k" d="M50 6L94 92H6Z"/>`,
+  square: `<rect class="w" x="20" y="28" width="60" height="60" rx="3"/>`,
+  star: `<path class="k" d="M50 4L62 37H97L69 58L79 92L50 71L21 92L31 58L3 37H38Z"/>`,
+  flag: `<path class="w" d="M24 18H76V60L50 82L24 60Z"/>`,
+  leaf: `<path class="w" d="M50 14C76 34 76 66 50 86C24 66 24 34 50 14Z"/><path class="t" d="M50 26V97 M50 48L62 40 M50 48L38 40 M50 64L64 55 M50 64L36 55"/>`,
+  flower: `${[0, 60, 120, 180, 240, 300].map((r) => `<ellipse class="w" cx="50" cy="22" rx="14" ry="20" transform="rotate(${r} 50 48)"/>`).join("")}<circle class="k" cx="50" cy="48" r="13"/>`,
+  tap: `<circle class="w" cx="50" cy="60" r="20"/>`,
+  drum: `<path class="w" d="M12 40V76C12 98 88 98 88 76V40Z"/><ellipse class="w" cx="50" cy="40" rx="38" ry="15"/><path class="t" d="M12 50L31 90L50 56L69 90L88 50"/><path class="o" d="M34 34L16 6 M66 34L84 6"/>`,
+  cracker: `<rect class="w" x="18" y="24" width="64" height="64" rx="8"/>${[[36, 42], [64, 42], [50, 56], [36, 70], [64, 70]].map(([x, y]) => `<circle class="k" cx="${x}" cy="${y}" r="3"/>`).join("")}`,
+  cheese: `<path class="w" d="M8 78L62 30L94 52V82H8Z"/><path class="t" d="M8 78L94 58"/><circle class="t" cx="40" cy="78" r="0"/><ellipse class="t" cx="62" cy="74" rx="8" ry="5"/><ellipse class="t" cx="34" cy="76" rx="6" ry="3.5"/>`,
+  apple: `<path class="w" d="M50 32C38 20 14 26 16 54C18 80 36 94 50 86C64 94 82 80 84 54C86 26 62 20 50 32Z"/><path class="o" d="M50 32C50 22 54 14 60 10"/>`,
+  shoe: `<path class="w" d="M10 40C24 48 34 46 40 34L62 54C72 62 92 60 92 80H10Z"/><path class="o" d="M10 82H92"/><path class="t" d="M46 44L38 54 M54 50L46 60"/>`,
+  sock: `<path class="w" d="M34 10H62V50L80 66C86 76 76 88 66 84L34 60Z"/><path class="t" d="M34 22H62 M34 32H62"/>`,
+  spoon: `<ellipse class="w" cx="50" cy="26" rx="17" ry="22"/><path class="o" d="M50 48V94" style="stroke-width:7"/>`,
+  cup: `<path class="w" d="M20 26H72L66 90H26Z"/><path class="o" d="M71 38C92 36 90 68 68 68"/>`,
+  foot: `<path class="k" d="M50 96C34 96 36 78 38 66C34 54 34 36 50 34C66 36 68 54 62 68C64 80 64 96 50 96Z"/><circle class="k" cx="36" cy="26" r="5"/><circle class="k" cx="45" cy="20" r="6"/><circle class="k" cx="56" cy="20" r="6"/><circle class="k" cx="66" cy="27" r="5"/>`,
+};
+const pic = (k, x, y, size) => at(x, y, size / 100, PICS[k]);
+const slot = (x, y, size) => `<rect class="d" x="${x + 4}" y="${y + 4}" width="${size - 8}" height="${size - 8}" rx="10"/>`;
+// A row of pictures: names, or "_" for an empty place. rings: [first, last] places to ring, solid or dashed.
+function line(list, size = 90, { gap = 10, rings = [], dashed = [] } = {}) {
+  const step = size + gap, w = list.length * step - gap + 24, h = size + 34;
+  const ring = ([a, b], cls) => `<rect class="${cls}" x="${12 + a * step - gap / 2 - 1}" y="3" width="${(b - a + 1) * step + 1}" height="${h - 6}" rx="24"/>`;
+  return art(w, h, rings.map((r) => ring(r, "o")).join("") + dashed.map((r) => ring(r, "d")).join("") +
+    list.map((k, i) => (k === "_" ? slot(12 + i * step, 17, size) : pic(k, 12 + i * step, 17, size))).join(""));
+}
+const rep = (part, n) => Array.from({ length: n }, (_, i) => part[i % part.length]);
+const slots = (n, size, gap = 8) => art(n * (size + gap) - gap + 4, size + 4, times(n, (i) => `<rect class="o" x="${2 + i * (size + gap)}" y="2" width="${size}" height="${size}" rx="10"/>`));
+const tick = art(34, 34, `<rect class="o" x="3" y="3" width="28" height="28" rx="6"/>`);
+function parade(n) {
+  const c = [...PARADE.costumes].reverse().find((x) => n >= x.from), step = 725 / PARADE.beats;
+  return `<div class="parade">${art(725, 108, `<path class="o" d="M0 106H725"/>` + times(PARADE.beats, (i) => {
+    let beat = PARADE.part[((n - PARADE.from) * PARADE.beats + i) % 3];
+    if (PARADE.wrong[n] === i) beat = beat === "a" ? "b" : "a";
+    return (PARADE.empty[n] || []).includes(i) ? slot(i * step + 8, 22, 76) : pic(c[beat], i * step + (step - 84) / 2, 18, 84);
+  }))}</div>`;
+}
+
+/* ---------- pages ---------- */
+// 1 · title
+add(titlePage(line(["small", "small", "tall", "small", "small", "tall"], 84, { gap: 8 })), { bare: true });
+// 2 · grown-ups
+add(`<h2>For grown-ups</h2>
+  <p>This book goes with <b>${BOOK.app}</b>, a free, voice-narrated game in the Little Wonderhands playroom (${BOOK.site}).</p>
+  <p><b>The one thing to listen for.</b> Every pattern has a small part that repeats. In this book it’s <b>tam tam TUM</b>.
+  Lots of children can say what comes next. Fewer can point to <b>the part that repeats</b>, so we ask for it again and again:
+  “Which part keeps coming back?”</p>
+  <p><b>The parade.</b> A parade marches along the bottom of pages 4 to 29 and never stops, even when you turn the page. It changes
+  its costume, never its part. Some places are empty: fill them in. And <b>three</b> marchers in the whole book are out of step. Shh! (Page 30 tells you where.)</p>
+  <p><b>The secret part.</b> On page 8 your child invents a part of their own. It comes back as a walk, a quilt, a song and a crown.</p>
+  <p><b>What you need.</b> Crayons, kitchen things to tap, a snack. Page 31 is for cutting (you do that) and its back is plain on purpose.</p>
+  <p><b>Ages 3–4:</b> say, clap and point; you draw. <b>Ages 5–6:</b> they draw and set you puzzles.</p>
+  <p><b>Safety.</b> A grown-up cuts, and cuts food too. Use big things for patterns, too big to fit through a toilet-paper roll.</p>
+  <p style="margin-top:auto;font-size:10.5pt;color:#444"><b>Where the big idea comes from.</b> Stanford’s <i>Patterns at a Glance</i> (preschoolmath.stanford.edu): the unit is “the part of the pattern that
+  repeats over and over again”. In a study of 65 preschoolers, naming that part was the hardest of four pattern tasks (Loehr, Rittle-Johnson and Fyfe, Vanderbilt University, poster; a small group, as they say themselves).
+  The parade and the games here are our own ideas.<br>
+  ${BOOK.series} ${BOOK.title}. Text and drawings © 2026 Little Wonderhands. The game is free, with no accounts, no ads and no tracking.</p>`);
+// 3 · meet the parade
+add(`<h2>Here comes the parade!</h2><p class="lead">Say it with me: <b>tam, tam, TUM!</b></p>
+  <div class="fill" style="flex:none;margin:0.15in 0">${art(640, 290, pic("small", 10, 70, 190) + pic("small", 210, 70, 190) + pic("tall", 410, 36, 226)) }<div style="display:grid;grid-template-columns:2in 2in 2.3in;text-align:center;font-size:24pt"><span>tam</span><span>tam</span><b style="font-size:32pt">TUM!</b></div></div>
+  <div class="grid" style="flex:1;align-content:space-evenly">
+  <div class="box"><h3>This parade never stops</h3><p style="margin:0">It marches along the bottom of the pages, all through the book. It puts on new costumes. But it always goes <b>tam tam TUM</b>.</p></div>
+  <div class="box"><h3>Your jobs</h3><p style="margin:0"><b>1.</b> Say the parade on every page. <b>2.</b> See an empty place? Draw who’s missing.<br><b>3.</b> Three marchers in the book are out of step. Catch them!</p></div></div>
+  ${grownUp("Whisper the tams. Shout the TUM. Then let your child lead.", "Do they feel it before they can explain it? That comes first.", "Pat your knees together, slowly.", "“Who is the 6th marcher? How do you know?”")}`);
+// 4–5 · body
+const HANDS = {
+  pat: `<path class="w" d="M4 96V74C4 60 24 56 40 62L96 72V96Z"/><path class="w" d="M30 60C28 48 38 44 44 52L62 58C72 60 72 70 62 70L40 68Z"/><path class="t" d="M34 36L30 24 M50 34L52 20 M66 38L74 28"/>`,
+  clap: `<path class="w" d="M46 92L20 74C10 66 14 40 26 30L40 12C46 6 52 12 48 20L40 38L50 44Z"/><path class="w" d="M54 92L80 74C90 66 86 40 74 30L60 12C54 6 48 12 52 20L60 38L50 44Z"/><path class="t" d="M12 24L2 16 M88 24L98 16 M50 4V-8"/>`,
+  stomp: PICS.shoe + `<path class="t" d="M20 94V99 M50 94V99 M80 94V99"/>`,
+  jump: `<circle class="w" cx="50" cy="20" r="12"/><path class="o" d="M50 32V58 M50 40L28 22 M50 40L72 22 M50 58L34 74L42 86 M50 58L66 74L58 86"/><path class="t" d="M34 97H66 M24 92L18 98 M76 92L82 98"/>`,
+};
+const moves = (list, size = 98) => art(list.length * (size + 12), size + 14, list.map((k, i) => at(4 + i * (size + 12), 12, size / 100, HANDS[k])).join(""));
+add(`<h2>Put it in your body</h2><p class="lead">Little, little, BIG! Do each row two times.</p>
+  <div class="fill" style="align-items:flex-start"><div>${moves(["pat", "pat", "clap", "pat", "pat", "clap"])}<div style="display:grid;grid-template-columns:repeat(6,1.1in);text-align:center;font-size:15pt"><span>pat</span><span>pat</span><b>CLAP</b><span>pat</span><span>pat</span><b>CLAP</b></div></div>
+  <div>${moves(["stomp", "stomp", "jump", "stomp", "stomp", "jump"])}<div style="display:grid;grid-template-columns:repeat(6,1.1in);text-align:center;font-size:15pt"><span>stomp</span><span>stomp</span><b>JUMP</b><span>stomp</span><span>stomp</span><b>JUMP</b></div></div>
+  <p class="lead" style="margin:0">Different moves… but what is the <b>same</b>?</p></div>`);
+add(`<h2>Now invent one!</h2><p>Think of a little move and a BIG move. Draw them.</p>
+  <div class="row" style="gap:0.25in">${drawbox("little", "3.2in", "flex:1")}${drawbox("BIG", "3.2in", "flex:1")}</div>
+  <p class="lead" style="margin:0.18in 0 0.08in">Now draw your dance: little, little, BIG.</p>
+  ${art(720, 126, times(6, (i) => `<rect class="${i < 3 ? "o" : "d"}" x="${3 + i * 120}" y="3" width="112" height="112" rx="12"/>`))}
+  <div class="ask">This dance is called ${blank("4.2in")}</div>
+  ${grownUp("“Teach me!” Then do it, badly at first, so they can fix you.", "Do they start the part again after BIG with no gap?", "Say it aloud while moving: “little, little, BIG”.", "“What if it went little, BIG, BIG?” Try it.")}`);
+// 6–7 · the core
+add(`<h2>Catch the part</h2><p>A pattern has a part that comes back again and again. Ring it!</p>
+  <div class="fill" style="align-items:flex-start"><div><h3>Look: I ringed the first part. Then it fits again, and again.</h3>${line(rep(["circle", "circle", "triangle"], 9), 62, { gap: 12, rings: [[0, 2]], dashed: [[3, 5], [6, 8]] })}</div>
+  <div><h3>I ringed one. You ring the rest.</h3>${line(rep(["apple", "cup"], 8), 68, { gap: 12, rings: [[0, 1]] })}</div>
+  <div><h3>Your turn. Which part comes back?</h3>${line(rep(["sock", "shoe", "shoe"], 9), 62, { gap: 12 })}</div></div>
+  ${grownUp("“Which part keeps coming back?” Slide a finger along it.", "Ringing just two socks and shoes that look alike? Say the row aloud and listen for where it starts over.", "Use real shoes and socks.", "“Can the part be ringed somewhere else and still work?”")}`);
+add(`<h2>Same song, new costume</h2><p>Sing each row: little or BIG. Join the rows that sing the <b>same song</b>.</p>
+  <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;align-items:center">${[[["circle", "circle", "triangle"], ["cup", "drum", "drum"]], [["tap", "star", "star"], ["leaf", "flower"]], [["square", "triangle"], ["spoon", "spoon", "drum"]]].map(([a, b]) =>
+    `<div class="row" style="gap:0.06in">${line(rep(a, 6), 44, { gap: 3 })}<b style="font-size:26pt">●</b></div><div class="row" style="gap:0.06in;justify-content:flex-end"><b style="font-size:26pt">●</b>${line(rep(b, 6), 44, { gap: 3 })}</div>`).join("")}</div>
+  <p class="lead" style="margin:0">They don’t look the same. How can they <b>be</b> the same?</p>`);
+// 8–9 · my own part
+add(`<h2>My secret part</h2><p class="lead">Now you make a pattern nobody has ever seen.</p>
+  <p><b>1.</b> Pick two things you love. Draw them.</p><div class="row" style="gap:0.25in">${drawbox("", "2in", "flex:1")}${drawbox("", "2in", "flex:1")}</div>
+  <p style="margin:0.14in 0 0.06in"><b>2.</b> Put them in three places. Use one of them <b>twice</b>. This is your secret part!</p>
+  <div style="display:flex;justify-content:center">${slots(3, 190, 14)}</div>
+  <div class="ask">It sounds like ${blank("4.6in")}</div>
+  ${grownUp("“Say it three times fast. Does it start again?”", "Any order works, as long as the same three come back.", "Offer two toys, and let your child line them up first.", "“Could your part have four things?”")}`);
+add(`<h2>My parade</h2><p>Draw your secret part again and again. Then ring each part.</p>
+  <div class="fill">${times(3, () => slots(6, 108, 10))}</div>
+  <p class="lead" style="margin:0">How many times did your part come back? ${blank("0.8in")}</p>`);
+// 10–11 · walk it
+const PATH = [[60, 560], [170, 590], [285, 545], [395, 590], [510, 560], [620, 480], [560, 375], [440, 345], [320, 375], [200, 345], [95, 265], [160, 150], [285, 120], [405, 155], [540, 110]];
+add(`<h2>Walk it</h2><p>Step, step, JUMP! Walk your fingers along the trail. Then do it on the floor with your feet.</p>
+  <div class="fill">${art(700, 660, `<polyline class="d" points="${PATH.map(([x, y]) => `${x},${y}`).join(" ")}" style="stroke-width:1.6"/>` + PATH.map(([x, y], i) => {
+    const [px, py] = PATH[Math.max(0, i - 1)], [nx, ny] = PATH[Math.min(PATH.length - 1, i + 1)], a = Math.atan2(ny - py, nx - px) * 180 / Math.PI + 90;
+    const f = (dx, s) => at(-50 * s + dx, -58 * s, s, PICS.foot);
+    return `<g transform="translate(${x} ${y}) rotate(${a.toFixed(0)})">` + (i % 3 === 2 ? `<circle class="w" cx="0" cy="0" r="52"/>` + f(-19, 0.72) + f(19, 0.72) : `<rect x="-26" y="-42" width="52" height="84" fill="#fff"/>` + f(i % 3 ? 7 : -7, 0.72)) + `</g>`;
+  }).join("") + T(60, 652, "Start", 18) + `<g transform="translate(610 60)"><path class="o" d="M0 90V0"/><path class="w" d="M0 0H64L48 20L64 40H0Z"/>${T(26, 28, "End", 17)}</g>`)}</div>`);
+add(`<h2>My walk</h2><p>Dress your secret part (page 8) in <b>steps</b>. Hop? Tiptoe? Spin?</p>
+  <div class="ask">My steps: ${blank("1.7in")} ${blank("1.7in")} ${blank("1.7in")}</div>
+  <div class="fill">${art(700, 450, [[4, 330], [124, 350], [244, 325], [364, 350], [484, 320], [590, 205], [478, 95], [358, 60], [238, 95], [118, 60], [4, 110]].map(([x, y], i) => `<rect class="w" x="${x}" y="${y}" width="104" height="96" rx="22"/>` + T(x + 14, y + 22, i + 1, 13)).join(""))}</div>
+  ${grownUp("“You lead. I’ll follow right behind you.”", "At a corner, do they carry on or start again? Carrying on is the clever bit.", "Put paper plates on the floor, one for each step.", "Walk it backwards. Is it still a pattern?")}`);
+// 12–13 · both directions
+const picket = (x, tall) => `<path class="w" d="M${x} 330V${tall ? 70 : 170}L${x + 27} ${tall ? 36 : 136}L${x + 54} ${tall ? 70 : 170}V330Z"/>`;
+add(`<h2>The fence goes both ways</h2><p class="lead">Short, short, TALL. The rain washed some away! Draw what comes <b>next</b>… and what came <b>before</b>.</p>
+  <div class="fill">${art(724, 372, `<path class="o" d="M0 334H724"/><path class="o" d="M180 215H540 M180 290H540"/>` + times(6, (i) => picket(184 + i * 60, i % 3 === 1)) +
+    times(3, (i) => `<rect class="d" x="${4 + i * 60}" y="60" width="54" height="270" rx="8" style="stroke-width:1.4"/><rect class="d" x="${544 + i * 60}" y="60" width="54" height="270" rx="8" style="stroke-width:1.4"/>`) + `<path class="o" d="M150 358H30 M46 348L30 358L46 368 M574 358H694 M678 348L694 358L678 368"/>` + T(90, 352, "before", 16) + T(634, 352, "next", 16))}
+  <p class="lead" style="margin:0;text-align:center">This fence could go on for ever, both ways!</p></div>
+  ${grownUp("“Read it backwards with me: short, TALL, short…”", "Going back is harder than going on. Take your time.", "Cover the fence and slide a paper along, one board at a time.", "“What is the 10th board after the last one you drew?”")}`);
+const wagon = (x, inner) => `<rect class="w" x="${x}" y="22" width="78" height="70" rx="8"/><circle class="w" cx="${x + 20}" cy="98" r="12"/><circle class="w" cx="${x + 58}" cy="98" r="12"/><path class="o" d="M${x + 78} 80h10"/>${inner ? pic(inner, x + 12, 28, 54) : `<rect class="d" x="${x + 12}" y="32" width="54" height="50" rx="6"/>`}`;
+const train = (list) => art(716, 114, list.map((k, i) => wagon(3 + i * 88, k === "_" ? "" : k)).join("") + `<path class="w" d="M619 40H661V12H705V92H619Z"/><path class="w" d="M631 40V20H645V40"/><rect class="t" x="669" y="22" width="26" height="24"/><circle class="w" cx="641" cy="98" r="12"/><circle class="w" cx="687" cy="98" r="12"/>`);
+add(`<h2>Who’s in the empty wagons?</h2><p>Say the part. Then draw who’s missing: on the right, in the middle, on the left.</p>
+  <div class="fill">${train(["circle", "circle", "triangle", "circle", "circle", "triangle", "_"])}${train(["leaf", "flower", "flower", "leaf", "_", "flower", "leaf"])}${train(["_", "star", "square", "star", "square", "_", "square"])}
+  <div><h3 style="text-align:center">Your secret part gets on the train</h3>${train(["_", "_", "_", "_", "_", "_", "_"])}</div></div>`);
+// 14–15 · quilts
+const quilt = (cols, rows, c, fill) => art(cols * c + 6, rows * c + 6, times(rows, (y) => times(cols, (x) => { const i = y * cols + x; return `<rect class="${i < fill && i % 3 === 2 ? "k" : "t"}" x="${3 + x * c}" y="${3 + y * c}" width="${c}" height="${c}"/>`; })));
+add(`<h2>The quilt surprise</h2><p>Go along each row, like reading: <b>plain, plain, COLOUR</b>. At the end of a row, carry on in the next one.</p>
+  <div class="fill"><div class="row" style="gap:0.32in;align-items:flex-start">
+  <div style="text-align:center">${quilt(3, 7, 52, 21)}<p style="margin:0.06in 0 0"><b>3 wide.</b> All done.</p></div>
+  <div style="text-align:center">${quilt(4, 7, 52, 8)}<p style="margin:0.06in 0 0"><b>4 wide.</b> You finish.</p></div>
+  <div style="text-align:center">${quilt(5, 7, 52, 0)}<p style="margin:0.06in 0 0"><b>5 wide.</b> All yours!</p></div></div>
+  <div class="box" style="width:100%"><p class="lead" style="margin:0">It’s the same part every time. So why do the quilts look so different? What do you see?</p></div></div>
+  ${grownUp("Say it together, a finger on every square: “plain, plain, COLOUR.”", "The moment they spot stripes going sideways. Let them find it.", "You say the words, they colour on “COLOUR”.", "“What will 6 wide look like? Guess, then try it on page 15.”")}`);
+add(`<h2>My quilt</h2><p>Colour your secret part, square by square. Three crayons at most!</p>
+  <div class="fill">${quilt(6, 7, 88, 0)}</div><p class="lead" style="margin:0">Hold it far away and squint. What do you see now?</p>`);
+// 16–17 · snack and missing
+add(`<h2>A pattern you can eat</h2><p class="lead">Cracker, cracker, CHEESE! Make one with your real snack.</p>
+  <div class="fill">${art(710, 150, `<rect class="o" x="3" y="6" width="704" height="138" rx="66"/>` + rep(["cracker", "cracker", "cheese"], 6).map((k, i) => pic(k, 48 + i * 104, 26, 92)).join(""))}
+  <div style="width:100%"><h3>The eat-one test</h3><p>Eat the <b>first</b> one. Say what’s left. Is it still a pattern? What if you eat one from the <b>middle</b>?</p></div>
+  <div style="width:100%">${drawbox("My snack pattern", "1.9in")}</div></div>
+  ${grownUp("“What’s the part? What will you put next?”", "Eat the first and the pattern lives on. Eat the middle and it has a hole.", "Two foods in turns: banana, toast, banana, toast.", "“Make mine the same song, with different food.”")}`);
+add(`<h2>The hungry mouse</h2><p>Mouse nibbled some away. Draw what’s missing.</p>
+  <div class="fill" style="align-items:flex-start">${line(["apple", "apple", "cheese", "apple", "_", "cheese", "apple", "apple"], 72, { gap: 10 })}${line(["cup", "_", "cup", "spoon", "cup", "spoon", "_", "spoon"], 72, { gap: 10 })}${line(["star", "circle", "circle", "_", "circle", "circle", "star", "_"], 72, { gap: 10 })}
+  <div class="row">${art(190, 104, `<path class="o" d="M152 74C186 76 188 38 166 30"/><path class="w" d="M20 80C20 44 60 26 104 32C142 36 156 60 152 88H30Z"/><circle class="w" cx="64" cy="32" r="16"/><circle class="k" cx="44" cy="58" r="4"/><circle class="k" cx="17" cy="78" r="5"/><path class="t" d="M26 74L4 66 M26 82L4 88"/>`)}<p class="lead" style="margin:0">How did you know?<br>Tell Mouse the part that repeats.</p></div></div>`);
+// 18–19 · oops
+add(`<h2>Oops!</h2><p>Each row has <b>one</b> mistake. Say it aloud and your ears will catch it! Cross it out.</p>
+  <div class="fill" style="align-items:flex-start">${line(["circle", "triangle", "circle", "triangle", "circle", "circle", "circle", "triangle"], 72, { gap: 10 })}${line(["shoe", "shoe", "sock", "shoe", "shoe", "sock", "shoe", "sock", "sock"], 62, { gap: 10 })}${line(["star", "leaf", "leaf", "star", "leaf", "leaf", "leaf", "leaf", "leaf"], 62, { gap: 10 })}
+  <p class="lead" style="margin:0">Now say what it <b>should</b> be.</p></div>
+  ${grownUp("Read a row and stop, puzzled: “Hmm! That sounded funny.”", "Do they fix one thing, or start the whole row over? Both are thinking.", "Ring the first part. Slide it along to test the rest.", "“What if the oops was a new pattern starting?”")}`);
+add(`<h2>Trick your grown-up</h2><p class="lead">Draw your secret part three times. Make <b>one</b> sneaky mistake!</p>
+  <div class="fill">${slots(5, 128, 12)}${slots(4, 128, 12)}<div class="box" style="width:100%"><p style="margin:0">Grown-up: say it aloud and find the oops. Then your child tells you if you’re right, and how to fix it.</p></div></div>
+  <p class="lead" style="margin:0">Did it take them a long time? ${tick.replace('style="', 'style="display:inline-block;vertical-align:middle;')} yes ${tick.replace('style="', 'style="display:inline-block;vertical-align:middle;')} no</p>`);
+// 20–21 · scores
+const score = (beats) => art(700, 92, `<path class="t" d="M4 74H696"/>` + beats.map((b, i) => { const x = 10 + i * 76; return b === "t" ? `<circle class="k" cx="${x + 34}" cy="58" r="13"/>` : b === "b" ? `<path class="k" d="M${x + 34} 4L${x + 66} 72H${x + 2}Z"/>` : b === "s" ? `<circle class="o" cx="${x + 34}" cy="58" r="13"/>` : `<rect class="d" x="${x + 4}" y="8" width="62" height="62" rx="8"/>`; }).join(""));
+add(`<h2>Read the music</h2><p>Get a spoon and a pot. This is a <b>score</b>. Point and play!</p>
+  <div class="row" style="justify-content:space-around;margin:0.02in 0 0.05in">${[["t", "tap the table"], ["b", "BOOM! the pot"], ["s", "shh, a rest"]].map(([k, n]) => `<div class="row" style="gap:0.08in">${art(76, 80, k === "t" ? `<circle class="k" cx="38" cy="46" r="13"/>` : k === "b" ? `<path class="k" d="M38 6L70 74H6Z"/>` : `<circle class="o" cx="38" cy="46" r="13"/>`)}<span style="font-size:14pt">${n}</span></div>`).join("")}</div>
+  <div class="fill">${score([..."ttbttbttb"])}${score([..."tbbtbbtbb"])}${score([..."tsbtsbtsb"])}${score([..."ttbttb___"])}</div>
+  ${grownUp("“You play the taps, I’ll play the BOOM.” Then swap.", "A rest is part of the pattern too. Silence counts!", "One line only. Point to each mark as it plays.", "“Play line 1 with your voice and line 2 with your feet.”")}`);
+add(`<h2>My song</h2><p>Write your secret part as music. Make up your own marks for soft and loud.</p>
+  <div class="fill"><div style="width:100%">${art(724, 96, times(3, (i) => `<rect class="o" x="${14 + i * 246}" y="8" width="80" height="80" rx="10"/><path class="o" d="M${106 + i * 246} 82H${232 + i * 246}" style="stroke-width:2"/>`))}<p style="margin:0.03in 0 0;font-size:12pt;text-align:center">my marks, and what they sound like</p></div>
+  ${times(3, () => art(700, 120, `<path class="t" d="M4 104H696"/><path class="t" d="M4 12V104 M696 12V104 M688 12V104"/>`))}
+  <div class="ask" style="margin:0">My song is called ${blank("4.2in")}</div></div>`);
+// 22–25 · out and about
+const win = (x, y, w = 34, h = 42) => `<rect class="w" x="${x}" y="${y}" width="${w}" height="${h}"/><path class="t" d="M${x + w / 2} ${y}V${y + h} M${x} ${y + h / 2}H${x + w}"/>`;
+const round = (x, y) => `<circle class="w" cx="${x}" cy="${y}" r="17"/><path class="t" d="M${x - 17} ${y}H${x + 17} M${x} ${y - 17}V${y + 17}"/>`;
+const STREET = `<path class="o" d="M0 452H724"/>
+  <rect class="w" x="10" y="150" width="216" height="302"/><path class="w" d="M0 150L118 40L236 150Z"/>${times(3, (i) => win(28 + i * 65, 172) + win(28 + i * 65, 248))}<rect class="w" x="92" y="352" width="50" height="100"/><circle class="k" cx="132" cy="404" r="4"/>${times(8, (i) => `<path class="t" d="M${10 + i * 27} 320q13.5 20 27 0"/>`)}<path class="t" d="M10 320H226"/>
+  <rect class="w" x="236" y="96" width="240" height="356"/><path class="w" d="M236 96V66${times(4, (i) => `H${266 + i * 60}V82H${296 + i * 60}V${i < 3 ? 66 : 96}`)}Z"/>${times(2, (r) => times(6, (i) => (i % 3 === 2 ? round(258 + i * 39, 140 + r * 74) : `<rect class="w" x="${244 + i * 39}" y="${119 + r * 74}" width="26" height="42"/>`)))}<rect class="w" x="326" y="340" width="60" height="112"/><path class="t" d="M356 340V452"/><path class="w" d="${times(8, (i) => `M${236 + i * 30} 300H${266 + i * 30}L${262 + i * 30} 330H${240 + i * 30}Z`)}"/>${times(4, (i) => `<path class="k" d="M${266 + i * 60} 300H${296 + i * 60}L${292 + i * 60} 330H${270 + i * 60}Z"/>`)}
+  <rect class="w" x="486" y="170" width="228" height="282"/>${times(13, (r) => `<path class="t" d="M486 ${170 + r * 22}H714 ${times(5, (i) => `M${(r % 2 ? 508 : 486) + i * 46} ${170 + r * 22}V${Math.min(452, 192 + r * 22)}`)}"/>`)}<path class="w" d="M480 170H720L696 120H504Z"/>${times(2, (i) => `<rect x="${518 + i * 104}" y="216" width="60" height="74" fill="#fff"/>` + win(522 + i * 104, 220, 52, 66))}<rect class="w" x="574" y="362" width="52" height="90"/>
+  ${times(11, (i) => `<path class="w" d="M${490 + i * 21} 452V${i % 3 === 2 ? 384 : 408}h9V452Z"/>`).replace(/<path class="w" d="M(574|595|616) [^>]*>/g, "")}
+  <path class="o" d="M0 580H724"/>${times(9, (i) => `<rect class="k" x="${184 + i * 40}" y="466" width="20" height="100"/>`)}`;
+add(`<h2>Patterns on our street</h2><p>Builders love patterns. How many can you find? Ring the part that repeats.</p>
+  <div class="fill">${art(724, 590, STREET)}</div>
+  ${grownUp("“I spy a part that repeats, up high…”", "Finding a pattern is good. Saying its part is even better.", "Cover everything but one house.", "Something on this street sings tam tam TUM. Find it!")}`);
+add(`<h2>Pattern walk</h2><p>Go outside with your grown-up. Tick what you find. Draw the part that repeats!</p>
+  <table style="flex:1">${["bricks in a wall", "a fence or railings", "a crosswalk", "stairs", "windows in a row", "a leaf", "my own find:"].map((n) => `<tr><td style="width:0.5in">${tick}</td><td style="width:2.1in;font-size:15pt">${n}</td><td></td></tr>`).join("")}</table>
+  <p style="margin:0.1in 0 0">Which patterns did <b>people</b> make? Which did <b>nature</b> make?</p>`);
+add(`<h2>Nature makes patterns too</h2><p>Some parts stay the same. Some <b>grow</b> as they repeat! Trace each one with your finger.</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr;flex:1;margin-bottom:0.1in">${[
+    ["bee", "stripe, gap, stripe", `<ellipse class="w" cx="82" cy="40" rx="30" ry="18" transform="rotate(-24 82 40)"/><ellipse class="w" cx="112" cy="40" rx="30" ry="18" transform="rotate(24 112 40)"/><ellipse class="w" cx="98" cy="88" rx="58" ry="32"/><path class="k" d="M76 59.500Q70 88 76 116.500L92 119.500Q86 88 92 56.500Z M108 56.500Q102 88 108 119.500L124 116.500Q118 88 124 59.500Z M140 66Q134 88 140 110Q152 104 156 88Q152 72 140 66Z"/><circle class="w" cx="40" cy="84" r="20"/><circle class="k" cx="34" cy="80" r="3.500"/><path class="o" d="M32 66L22 50 M44 64L42 46"/>`],
+    ["caterpillar", "bump, bump, bump", `${times(5, (i) => `<circle class="w" cx="${168 - i * 26}" cy="${88 - (i % 2) * 6}" r="20"/><path class="o" d="M${168 - i * 26} ${108 - (i % 2) * 6}V118"/>`)}<circle class="w" cx="36" cy="74" r="24"/><circle class="k" cx="28" cy="70" r="3.500"/><path class="t" d="M22 82Q30 90 38 84"/><path class="o" d="M28 52L20 36 M44 52L50 36"/>`],
+    ["honeycomb", "six sides, six sides", times(3, (r) => times(4 - (r % 2), (c) => { const x = 40 + c * 41.6 + (r % 2) * 20.8, y = 34 + r * 36; return `<polygon class="w" points="${[0, 1, 2, 3, 4, 5].map((k) => `${(x + 24 * Math.sin(k * Math.PI / 3)).toFixed(1)},${(y - 24 * Math.cos(k * Math.PI / 3)).toFixed(1)}`).join(" ")}"/>`; }))],
+    ["fern", "leaf, leaf, smaller…", `<path class="o" d="M100 128V8"/>${times(6, (i) => { const y = 112 - i * 18, l = 62 - i * 9; return `<path class="w" d="M100 ${y}q${l * 0.5} -16 ${l} -14q-${l * 0.3} 18 -${l} 14 M100 ${y}q-${l * 0.5} -16 -${l} -14q${l * 0.3} 18 ${l} 14"/>`; })}`],
+    ["snail shell", "round, round, bigger…", `<path class="w" d="M20 120H168C184 120 186 100 176 92L170 62 M176 92L186 64"/><path class="w" d="M20 120C30 112 40 112 50 118"/><circle class="w" cx="94" cy="70" r="50"/><polyline class="o" points="${Array.from({ length: 60 }, (_, i) => { const a = i * 0.262, q = 2 + i * 0.82; return `${(94 + q * Math.cos(a)).toFixed(1)},${(70 + q * Math.sin(a)).toFixed(1)}`; }).join(" ")}"/>`],
+    ["flower", "petal, petal, petal", `<path class="o" d="M100 80V130"/>${times(8, (i) => `<ellipse class="w" cx="100" cy="28" rx="13" ry="22" transform="rotate(${i * 45} 100 62)"/>`)}<circle class="k" cx="100" cy="62" r="15"/>`],
+  ].map(([n, w, p]) => `<div class="box" style="display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center;padding:0.06in">${art(200, 136, p)}<div><b style="font-size:15pt">${n}</b><br><span style="font-size:12pt">${w}</span></div></div>`).join("")}</div>
+  ${grownUp("“Same size each time, or getting bigger?”", "The fern and the snail shell repeat and change size. That’s a growing pattern.", "Trace one part with a finger and say it aloud.", "Real ones are never perfect. “Where does this leaf break the rule?”")}`);
+add(`<h2>People and nature</h2><p>Draw one pattern <b>people</b> made and one that <b>nature</b> made. Look out of the window for ideas.</p>
+  <div class="row" style="flex:1;align-items:stretch;gap:0.2in;margin-bottom:0.12in"><div class="drawbox" style="flex:1"><b style="font-size:16pt;color:#111">People made it</b></div><div class="drawbox" style="flex:1"><b style="font-size:16pt;color:#111">Nature made it</b></div></div>
+  <p class="lead" style="margin:0">What is the same about them? What is different?</p>`);
+// 26–27 · prove it, remember
+add(`<h2>Pattern, or just pretty?</h2><p>If you can ring a part that comes back, it’s a pattern. Prove it!</p>
+  <div class="fill">${[rep(["star", "circle"], 8), ["leaf", "star", "star", "cup", "leaf", "cup", "star", "leaf"], rep(["square", "square", "drum"], 8), ["circle", "triangle", "triangle", "circle", "circle", "circle", "triangle", "circle"]].map((l) => `<div class="row" style="gap:0.12in">${line(l, 56, { gap: 8 })}<div style="font-size:12pt;display:grid;gap:0.04in"><span class="row" style="gap:0.05in">${tick}pattern</span><span class="row" style="gap:0.05in">${tick}just pretty</span></div></div>`).join("")}</div>
+  ${grownUp("“Show me the part.” No part? Then it’s just pretty, and that’s fine too.", "Two things in a jumble can fool anyone. Ringing settles it.", "Clap each row. Can you keep going?", "“Change one thing to turn row 2 into a pattern.” Is one enough?")}`);
+add(`<h2>Remember? No peeking!</h2><p>Don’t turn back. See what your brain kept.</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr;flex:1">
+  <div class="box"><h3>1 · The parade</h3><p style="margin:0">Clap it. Now draw its part.</p></div>
+  <div class="box"><h3>2 · My secret part</h3><p style="margin:0">Draw it. Is it the same as page 8? Check after!</p></div>
+  <div class="box"><h3>3 · What came before?</h3><div style="margin-top:0.1in">${line(["_", "circle", "triangle", "circle", "circle", "triangle"], 44, { gap: 4 })}</div></div>
+  <div class="box"><h3>4 · Teach me</h3><p style="margin:0">Tell your grown-up: what makes a pattern a pattern?</p></div></div>`);
+// 28–29 · the grand parade
+add(`<h2>One part, four costumes</h2><p>Dress your secret part up in every way you know.</p>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;margin-bottom:0.1in">${[["Draw it", "with pictures"], ["Move it", "with your body"], ["Sing it", "with sounds or words"], ["Build it", "with things from the kitchen"]].map(([a, b]) => `<div class="box row" style="gap:0.2in;padding:0.07in 0.14in"><div style="width:2.1in"><h3>${a}</h3><span style="font-size:12pt">${b}</span></div>${slots(3, 124, 14)}</div>`).join("")}</div>
+  ${grownUp("“They look so different! What stayed the same?”", "That question is the whole book. Any answer about the part is a good one.", "Do two costumes today and two tomorrow.", "“Can you hide your part somewhere in the house for me to find?”")}`);
+add(`<h2>You are the conductor!</h2><p class="lead">Let’s play the whole book.</p>
+  <div class="fill" style="align-items:stretch;justify-content:space-evenly"><div class="row">${art(150, 170, `<path class="w" d="M40 168L52 96H98L110 168Z"/><circle class="w" cx="75" cy="66" r="28"/><path class="w" d="M46 58C46 30 104 30 104 58C92 48 62 48 46 58Z"/><circle class="k" cx="65" cy="66" r="3.500"/><circle class="k" cx="85" cy="66" r="3.500"/><path class="t" d="M64 77Q75 88 86 77"/><path class="o" d="M56 108L26 88L14 60 M94 108L124 84"/><path class="o" d="M124 84L146 30"/>`)}<div style="font-size:15pt;line-height:1.5"><b>1.</b> Give everyone something to tap, and one person the big pot.<br><b>2.</b> Open the book at page 4. Point along the parade.<br><b>3.</b> Turn the page and <b>keep the beat!</b> tam tam TUM…<br><b>4.</b> Bow. Everybody claps.</div></div>
+  <div class="box"><p class="lead" style="margin:0">Three marchers were out of step. I caught them!</p><div class="ask">On page ${blank("0.8in")} on page ${blank("0.8in")} and on page ${blank("0.8in")}</div></div>
+  <div class="box" style="text-align:center"><p class="lead" style="margin:0">Pattern Builder: ${blank("3in")} Date: ${blank("1.3in")}</p></div></div>`);
+// 30–32 · wear it (page 31 is cut, so page 32 is its plain back)
+add(`<h2>Wear your pattern</h2><p class="lead">Make a parade crown, or a sash to march in!</p>
+  <div class="row" style="gap:0.3in;align-items:flex-start"><div style="flex:1;font-size:15pt;line-height:1.45">
+  <p><b>1.</b> Finish the pattern on page 31. The last strip is for <b>your</b> secret part.</p><p><b>2.</b> Colour it. Same thing, same colour!</p>
+  <p><b>3.</b> A grown-up cuts out the three strips on the dashes.</p>
+  <p><b>4.</b> Tape the strips end to end. Does the pattern still work at the joins? If not, trim a bit off.</p>
+  <p><b>5.</b> Wrap it round your head and tape it where it fits. For a sash, tape on more paper and loop it loosely over one shoulder.</p></div>
+  ${art(230, 330, `<path class="w" d="M30 326C36 260 70 240 115 240C160 240 194 260 200 326Z"/><circle class="w" cx="115" cy="160" r="82"/><path class="w" d="M34 128L30 70H200L196 128C150 108 80 108 34 128Z"/>` + [48, 76, 134, 162].map((x, i) => `<circle class="w" cx="${x}" cy="${i % 3 ? 93 : 97}" r="10"/>`).join("") + `<path class="k" d="M105 80L119 106H91Z M186 80L198 106H174Z"/><circle class="k" cx="90" cy="160" r="6"/><circle class="k" cx="140" cy="160" r="6"/><path class="o" d="M90 192C102 208 128 208 140 192"/><path class="w" d="M56 262L160 326H120L40 282Z"/>`)}</div>
+  <div class="box" style="margin-top:0.15in"><p style="margin:0"><b>Safety.</b> Crowns and sashes are for marching, not for sleeping or climbing. Tape a sash with one light piece, so it pulls apart easily.</p></div>
+  ${drawbox("Me, in my parade crown!", "2.7in", "margin-top:0.15in")}
+  <p style="margin:auto 0 0;font-size:10.5pt;color:#333"><b>For grown-ups: out of step</b> on page 9 (4th place), page 20 (5th place) and page 26 (6th place). <b>Page 7:</b> circles and triangles go with spoons and drums; tap, star, star with cup, drum, drum; squares and triangles with leaves and flowers.
+  <b>Page 13:</b> circle; flower; square and star. <b>Page 17:</b> apple; spoon and cup; star and circle. <b>Page 18:</b> 6th should be a triangle; 8th should be a shoe; 7th should be a star.
+  <b>Page 26:</b> rows 1 and 3 are patterns. <b>Page 27:</b> a circle came before.</p>`);
+const strip = (y, list) => `<rect class="d" x="2" y="${y}" width="716" height="222"/>` + list.map((k, i) => (k === "_" ? `<rect class="t" x="${16 + i * 117}" y="${y + 58}" width="104" height="104" rx="10" style="stroke-dasharray:3 6"/>` : pic(k, 16 + i * 117, y + 54, 106).replace('class="k"', 'class="w"'))).join("") + `<path class="t" d="M2 ${y + 22}H718 M2 ${y + 200}H718"/>` + times(23, (i) => `<path class="t" d="M${15 + i * 30} ${y + 22}l15 -14l15 14"/>`);
+add(`<div class="row" style="justify-content:space-between"><h2>Parade crown</h2><p style="margin:0">A grown-up cuts on the dashes.</p></div>
+  <div class="fill">${art(722, 760, strip(4, rep(["circle", "circle", "triangle"], 6)) + strip(262, ["circle", "circle", "triangle", "_", "_", "_"]) + strip(520, ["_", "_", "_", "_", "_", "_"]))}</div>
+  <p style="margin:0">Strip 1 is ready to colour. Finish strip 2. Strip 3 is all yours: draw your secret part twice.</p>`);
+add(`<div class="fill" style="color:#555"><p style="text-align:center">This side is plain on purpose: it’s the inside of your crown.<br>Not making one? Draw the longest parade in the world here!</p></div>`);
+
+// Pages 4 to 29 carry the parade.
+pages.forEach((p, i) => { const n = i + 1; if (n >= PARADE.from && n <= PARADE.to) { p.html += parade(n); p.band = true; } });
+
+/* ---------- lay out ---------- */
+document.getElementById("book").innerHTML = pages.map((p, i) => {
+  const n = i + 1;
+  return `<section class="page${n % 2 ? "" : " even"}${p.band ? " band" : ""}" data-n="${n}">${p.html}${p.bare ? "" : `<span class="num">${n}</span>`}</section>`;
+}).join("");
+
+const peek = Number(new URLSearchParams(location.search).get("peek"));
+if (peek) {
+  document.body.classList.add("peek");
+  document.querySelector(`.page[data-n="${peek}"]`).classList.add("shown");
+}
+</script>
+</body>
+</html>
