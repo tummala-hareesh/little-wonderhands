@@ -41,14 +41,14 @@ var BUDDY_NAMES = [
   { say: "Noodle", e: "🍜" }, { say: "Maple", e: "🍁" }, { say: "Sunny", e: "☀️" }, { say: "Comet", e: "☄️" },
   { say: "Mango", e: "🥭" }, { say: "Pumpkin", e: "🎃" }, { say: "Cookie", e: "🍪" }, { say: "Pepper", e: "🌶️" },
 ];
-// The child's picture choices. A game joins a choice by its curriculum codes (k, overall expectation) or a find word.
+// The child's picture choices. A game joins a choice by its curriculum codes (k: "A2" takes every A2.x, "B12.1" just that one) or a find word.
 var BUDDY_FEELINGS = [
-  { id: "letters", e: "📖", name: "Letters & stories", say: "Letters and stories!", k: ["A1", "A2", "A3", "A4"], find: ["story", "stories", "rhyme"] },
+  { id: "letters", e: "📖", name: "Letters & stories", say: "Letters and stories!", k: ["A1.1", "A1.3", "A2", "A3", "A4"], find: ["story", "stories", "rhyme"] },
   { id: "numbers", e: "🧮", name: "Numbers & shapes", say: "Numbers and shapes!", k: ["A5", "A6", "A7", "A8", "A9", "A10"], find: [] },
   { id: "nature", e: "🦋", name: "Animals & nature", say: "Animals and nature!", k: ["B13", "D23"], find: ["animals", "nature", "weather", "plants"] },
-  { id: "how", e: "🛠️", name: "How things work", say: "How things work!", k: ["B11", "B12"], find: ["experiment", "jobs"] },
+  { id: "how", e: "🛠️", name: "How things work", say: "How things work!", k: ["B11", "B12.1", "B12.2", "B12.3", "B12.4", "B12.5"], find: ["experiment", "jobs", "traffic"] },
   { id: "friends", e: "🤝", name: "Feelings & friends", say: "Feelings and friends!", k: ["C14", "C15", "D19", "D20", "D21", "D22"], find: ["feelings", "emotions", "friendship"] },
-  { id: "move", e: "🤸", name: "Move & make", say: "Move and make!", k: ["C17", "C18", "D24", "D25"], find: ["dance", "music", "exercise", "clap", "build picture"] },
+  { id: "move", e: "🤸", name: "Move & make", say: "Move and make!", k: ["C17", "C18", "D24", "D25"], find: ["dance", "music", "exercise", "clap", "build picture", "healthy"] },
 ];
 var BUDDY_LINES = {
   "hi": "Hi! I'm your new buddy! Make me look just how you like!",
@@ -209,7 +209,7 @@ var Buddy = (() => {
 .bd-pic .bd-svg { width: 100%; height: 100%; }
 .bd-say { position: relative; flex: 0 1 260px; min-width: 0; background: var(--card); border: 3px solid var(--ink); border-radius: 22px; padding: 10px 14px; font-size: clamp(1rem, 4.5vw, 1.35rem); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
 .bd-say b { display: block; color: var(--accent-dark); }
-.bd-work { grid-area: work; width: 100%; max-width: 560px; display: grid; gap: 10px; }
+.bd-work { grid-area: work; width: 100%; max-width: 560px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .bd-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .bd-tabs button { height: 52px; border-radius: 16px 16px 6px 6px; background: var(--card); display: grid; place-items: center; font-size: 1.5rem; line-height: 1; }
 .bd-tabs button[aria-selected="true"] { background: var(--hl); box-shadow: inset 0 -5px 0 var(--ink); }
@@ -230,7 +230,7 @@ var Buddy = (() => {
 .bd-over .bd-yes { width: 100%; height: 60px; border-radius: 30px; background: var(--accent-dark); color: #fff; font-size: 1.7rem; box-shadow: 0 5px 0 var(--ink); }
 .bd-over .bd-hold { position: relative; overflow: hidden; width: 100%; min-height: 48px; border-radius: 24px; background: var(--card); box-shadow: inset 0 0 0 2px #cfc6b6; font-size: .95rem; touch-action: none; -webkit-touch-callout: none; }
 .bd-hold i { position: absolute; inset: 0; background: var(--hl); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); } .bd-hold span { position: relative; }
-.bd-type { display: grid; gap: 8px; } .bd-type label { font-weight: 600; } .bd-type p { margin: 0; color: var(--soft); font-size: .95rem; }
+.bd-type { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; } .bd-type label { font-weight: 600; } .bd-type p { margin: 0; color: var(--soft); font-size: .95rem; }
 .bd-type div { display: flex; gap: 8px; }
 .bd-type input { flex: 1; min-width: 0; min-height: 52px; font: inherit; font-size: 1.2rem; padding: 0 14px; border: 3px solid var(--ink); border-radius: 16px; background: var(--card); color: var(--ink); user-select: text; -webkit-user-select: text; }
 .bd-over .bd-ok { min-width: 64px; border-radius: 16px; background: var(--ink); color: #fff; }
@@ -311,7 +311,7 @@ var Buddy = (() => {
     } catch (e) {}
     return out;
   }
-  const joins = (feeling, g) => (g.k || []).some(k => feeling.k.includes(k.split(".")[0])) || (g.find || []).some(w => feeling.find.includes(w));
+  const joins = (feeling, g) => (g.k || []).some(k => feeling.k.includes(k) || feeling.k.includes(k.split(".")[0])) || (g.find || []).some(w => feeling.find.includes(w));
   /** The choices that have at least one game today. */
   const feelings = o => BUDDY_FEELINGS.filter(f => catalogue(o).some(g => joins(f, g)));
   /** All games for a choice, in a fresh order, the ones not played in the last 3 days first. */
@@ -609,7 +609,7 @@ var Buddy = (() => {
     "people pick play played playing plays please practice practise practices practises practising practicing preschool preschooler pretty quick quickly ready really recommend right show should simple sk so some someone something son start started still stuff such suggest suggestion sure " +
     "tablet take teach teaches teaching tell than thank thanks that thats the their them then there these they thing things think this those three till time to today together tomorrow tonight too topic toddler toddlers topics try trying two under until us use used using very want wants was way ways we week weekend well were " +
     "what whats when where which while who whos why will wish with without wont work working works would year years yes yet yo you young younger youngest your four five six ten phone screen screens computer morning afternoon evening bedtime minutes hour hours next daily " +
-    "activity activities print prints printed printing printable printables printer printout printouts paper worksheet worksheets make build building craft crafts crafty project projects diy real create offscreen handson hands wonderhands wonder free rainy indoor indoors outside outdoors stuck bored boring sheet sheets booklet booklets available book books workbook workbooks paperback paperbacks fine skill skills download install age ages aged curriculum ontario follow follows cover covers expectation expectations full whole safe set sets call called made put see look looking show showing hear happy fit fits suitable appropriate toy toys dad mom mum grandma grandpa grandparent class classroom teacher school").split(" "));
+    "activity activities print prints printed printing printable printables printer printout printouts paper worksheet worksheets make build building craft crafts crafty project projects diy real create offscreen handson hands wonderhands wonder free rainy indoor indoors outside outdoors stuck bored boring sheet sheets booklet booklets available book books workbook workbooks paperback paperbacks fine skill skills download install age ages aged curriculum ontario follow follows cover covers expectation expectations full whole safe set sets call called made put see look looking show showing hear fit fits suitable appropriate toy toys dad mom mum grandma grandpa grandparent class classroom teacher school").split(" "));
   const PLAIN = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’'`]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
   /** One form for a word and its plural or -ing/-ed cousins: "counting", "counts" → "count". */
   function stem(w) {
@@ -623,13 +623,13 @@ var Buddy = (() => {
   }
   const words = s => PLAIN(s).split(" ").filter(Boolean).map(stem);
   // Other words parents use → a word games are listed under. Only used when the word itself isn't known.
-  const ALSO = {}, ALSO_WORDS = [];
+  const ALSO = Object.create(null), ALSO_WORDS = [];
   Object.entries({
     letters: "abc abcs alphabet handwriting writing write", reading: "literacy reader", spell: "spelled", math: "maths mathematics arithmetic numeracy",
     add: "addition plus sum sums", subtract: "subtraction minus", code: "programming program programmer coder algorithm robotics", coins: "cash penny pennies nickel dime quarter loonie toonie loonies toonies",
     measure: "bigger biggest smaller taller tallest longer longest shorter heavier heaviest lighter size sizes ruler scale", reptile: "snake lizard turtle", fish: "shark sharks", weather: "storm thunder sunny snowstorm",
     shape: "shapes hexagon oval diamond", sort: "classify organize organise", graph: "chart charts", world: "earth planet places", road: "roads cars driving pedestrian", mammal: "mammals dog whale", bird: "owl duck penguin", frog: "toad tadpole tadpoles",
-    feelings: "emotion emotions angry anger mad sad upset tantrum tantrums worry worried scared", dance: "dancing", music: "song songs sing singing", exercise: "yoga stretch stretching active", story: "stories storytelling", nature: "outdoors recycle recycling",
+    feelings: "emotion emotions angry anger mad sad upset tantrum tantrums worry worried scared kindness jealous frustrated", dance: "dancing", music: "song songs sing singing", exercise: "yoga stretch stretching active", story: "stories storytelling", nature: "outdoors recycle recycling",
     cut: "scissors cutting motor", colour: "color colors coloring crayons", trace: "tracing pencil",
   }).forEach(([to, list]) => list.split(" ").forEach(w => { ALSO_WORDS.push([w, stem(to)]); (ALSO[stem(w)] = ALSO[stem(w)] || []).push(stem(to)); }));
 
@@ -671,7 +671,7 @@ var Buddy = (() => {
       if (named) score += 100;
       for (const f of ix.find) if (f.length > 1 && holds(all, f)) { score += 12; f.forEach(w => hit.add(w)); }
       const papers = [...ix.prints, ...ix.activities, ...ix.crafts], full = papers.filter(p => p.all.length > 1 && holds(all, p.all));
-      if (full.length) { score += 40; full.forEach(p => p.all.forEach(w => hit.add(w))); }
+      if (full.length) { score += 14; full.forEach(p => p.all.forEach(w => hit.add(w))); }
       for (const w of topic) {
         const s = ix.find.some(f => f.length === 1 && f[0] === w) ? 10 : ix.nameW.includes(w) ? 6 : ix.skills.includes(w) ? 4 : papers.some(p => p.w.includes(w)) ? 3 : 0;
         if (s) { score += s; hit.add(w); }
@@ -790,7 +790,7 @@ var Buddy = (() => {
     const noPrinter = has(/(no|dont have|havent got|without|broken|out of) (a |an |any |my |our )*(printer|ink|paper)|printer (is |isnt )?(broken|not|out)|cant print|not print|without print/);
     let focus = has(/\b(print\w*|worksheets?|posters?|colou?ring (page|sheet)s?|tracing)\b/) && !noPrinter ? "print"
       : has(/\b(together|activit\w+|off ?screen|hands ?on|with me|away from the (screen|tablet))\b/) ? "together"
-      : has(/\b(build|crafts?|crafty|make|making|diy|projects?|for real|real life)\b/) ? "build" : "play";
+      : has(/\b(build|crafts?|crafty|mak(?:e|ing)(?! (?:new )?friends?)|diy|projects?|for real|real life)\b/) ? "build" : "play";
 
     // "Bird feeder" or "scissors" names a print, an idea or a project rather than a game: open the answer on that step.
     if (topic && focus === "play" && !topic.named && (topic.paper || topic.score <= 3 * topic.hit.size)) {
@@ -808,7 +808,7 @@ var Buddy = (() => {
 
     /* questions about the site itself */
     if (has(/\b(sign (up|in|me)|log ?in|accounts?|register|privacy|private|tracking|tracked|do you track|track (my|me|us|our)|ads?|adverts?|advertising|saved?|stored|collect\w*|share my|use cookies|personal|delete)\b/) && !has(/\bads? (up|to|two|with)\b/))
-      return say("saved", "Nothing leaves this device", "No accounts, no ads, no tracking. This browser remembers a few things for you: the voice, evening colours, rounds finished, and your child's buddy. You can clear the play log in the grown-ups corner, and ↺ in the buddy maker deletes the buddy.");
+      return say("saved", "Nothing leaves this device", "No accounts, no ads, no tracking. This browser remembers a few things for you: the voice, evening colours, rounds finished, and your child's buddy. You can clear the rounds on the grown-ups page, and ↺ in the buddy maker deletes the buddy.");
     if (has(/screen ?time|too much (time|screen|tablet)|how (long|much) (should|can|may|do|does|is).*(play|day|screen|round|game)|limit/) && !has(/how much (is|does) .*cost/))
       return say("screen", "A few minutes, then off the screen", "One game takes a few minutes. The rest happens off the screen, with you. For ages 2 to 5, Canada's paediatricians suggest about an hour or less of screen time a day, and using screens together.", { links: [{ name: "Where this comes from", href: "welcome/index.html" }] });
     if (has(/\b(are you|is this|is it) (an? )?(ai|real|person|human|robot|bot|chatbot|chatgpt)\b|who are you|what are you|chatgpt|artificial intelligence/))
@@ -869,7 +869,7 @@ var Buddy = (() => {
       return say("age", `Good at age ${age}`, "Any of these is a good place to start. Let your child pick.", { games: fit.map(g => g.id), items: starters(fit).map(gameItem) });
     }
     if (focus === "print") return say("print", "Free prints", "Each one is a single page, black and white. Ask me for a topic to see more.", { items: spread(cat, "prints", undefined, 5) });
-    if (focus === "together") return say("together", "Do it together", "Short ideas for you and your child, off the screen.", { items: spread(cat, "activities", undefined, 5) });
+    if (focus === "together" || has(/what (can|could|should|do) (we|i|you) do|(something|things?|anything) to do/)) return say("together", "Do it together", "Short ideas for you and your child, off the screen.", { items: spread(cat, "activities", undefined, 5) });
     if (focus === "build") return say("build", "Build it real", "Projects with things from home. A grown-up does the cutting.", { items: spread(cat, "crafts", undefined, 5) });
     if (has(/\b(games?|apps?|play|start|recommend|suggest\w*|best|ideas?|bored)\b/)) return say("games", "Good games to start with", "Tell me a topic or an age and I can narrow it down.", { games: cat.map(g => g.id), items: starters(cat).map(gameItem) });
     if (has(/^(hi|hello|hey|help|thanks|thank you)\b|what can you do/)) return say("hello", "Hello!", "Ask me for a topic, an age, something to print, or something to make.");
@@ -896,6 +896,12 @@ var Buddy = (() => {
         const close = ranked.filter(r => r.score >= cut).map(r => r.g);
         const fits = g => age === null || (age >= ages(g)[0] && age <= ages(g)[1]);
         games = [...close.filter(fits), ...close.filter(g => !fits(g))];
+        // Asked for a print, idea or project the best match doesn't have yet: a game close behind that has one goes first.
+        const key = { print: "prints", together: "activities", build: "crafts" }[focus];
+        if (key && !ranked[0].named && !(games[0][key] || []).length) {
+          const has = ranked.find(r => r.score >= ranked[0].score * .3 && (r.g[key] || []).length);
+          if (has) games = [has.g, ...games.filter(g => g !== has.g)];
+        }
         if (!fits(games[0])) note = ` It's made for ages ${games[0].ages}, so it may be ${age < ages(games[0])[0] ? "a bit early" : "a bit easy"} at ${age}.`;
       }
       const g = games[0], s = steps(cat, g, known.out, fixed), on = s.find(x => x.id === focus);

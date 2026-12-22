@@ -64,6 +64,14 @@ test.describe("Buddy.ask", () => {
     expect(ask("tantrums", [...FIRST, FEELING]).games).toEqual(["feeling-x"]);
   });
 
+  test("asked for a print, a game that has one goes before a better match that has none", () => {
+    const letters = { ...FEELING, id: "letters-x", name: "Letters X", k: ["A2.1"], find: ["letters", "alphabet", "trace"] };
+    expect(ask("alphabet", [...FIRST, letters]).games[0]).toBe("letters-x");
+    const a = ask("what can I print for the alphabet", [...FIRST, letters]);
+    expect([...a.games]).toEqual(["word-pictures", "letters-x"]);
+    expect(a.steps[1].href).toContain("print-");
+  });
+
   test("every game is found by each of its own search words", () => {
     for (const g of CATALOGUE) for (const w of g.find) {
       const a = ask(`something about ${w}`, CATALOGUE);
@@ -115,7 +123,7 @@ async function openAsk(page, store = {}) {
   const hub = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   const tokens = hub.slice(hub.indexOf("/* ---------- design tokens"), hub.indexOf("/* ---------- end design tokens"));
   await page.route("**/try/index.html", (r) => r.fulfill({ contentType: "text/html", body:
-    `<!DOCTYPE html><meta name="viewport" content="width=device-width"><style>${tokens}body{background:var(--cream);font-family:sans-serif;margin:12px}</style><main id="ask"></main>` +
+    `<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${tokens}body{background:var(--cream);font-family:sans-serif;margin:12px}</style><main id="ask"></main>` +
     `<script src="../hub/catalogue.js"></script><script src="../hub/buddy.js"></script><script>Buddy.mountAsk(document.getElementById("ask"), { base: "../" })</script>` }));
   await page.goto("/try/index.html");
 }
@@ -158,7 +166,7 @@ test("the link to a project opens the extras page where that project is", async 
 
 test("what is typed is shown as text, never as markup", async ({ page }) => {
   await openAsk(page, { "ll.buddy": JSON.stringify({ name: "<b>Zed</b>xyzxyz", body: "\"><img src=x>", colour: "red" }) });
-  await expect(page.locator(".bd-ask label")).toHaveText("Ask <b>Zed</b>x");
+  await expect(page.locator(".bd-ask label")).toHaveText("Ask <b>Zed</b>xy");
   await page.locator(".bd-ask input").fill("<img/src=x/onerror=window.__bad=1>shaeps");
   await page.keyboard.press("Enter");
   await expect(page.locator(".bd-answer h3")).toBeVisible();

@@ -55,6 +55,7 @@ module.exports = [
   ["how do I make a bird feeder", "build", "animal-explorers", "Bird feeder"],
   ["my kid loves trucks", "build", "shape-friends", "Box truck"],
   ["scissors practice", "print", "shape-friends", "Build a truck"],
+  ["what can we do at home?", "together", null, "Mystery shape bag"],
   ["craft ideas", "build", null, "Box truck"],
   // the day we have
   ["It's a rainy day, what can we do?", "rainy", null, "Box truck"],
