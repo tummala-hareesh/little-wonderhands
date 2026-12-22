@@ -1213,8 +1213,8 @@ function peek(clip, glow = false) {
     open(false);
     $("msg").textContent = "Tap the curtain to look again!";
     playSequence(promptClips(q));
-    resetHint();
-    if (glow) $("choices").querySelector(`.choice[data-value="${q.n}"]`).classList.add("hint");
+    if (!glow) resetHint(); // pointing at the answer happens once, like the other games' hint
+    else $("choices").querySelector(`.choice[data-value="${q.n}"]`).classList.add("hint");
   };
   playSequence([clip], () => { clearTimeout(peekTimer); peekTimer = setTimeout(close, PEEK_MS); });
 }

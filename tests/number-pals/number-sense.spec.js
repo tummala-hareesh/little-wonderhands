@@ -171,6 +171,21 @@ test("Quick look: Help me looks again, then points at the answer", async ({ page
   await expect(scene(page)).not.toHaveClass(/open/);
 });
 
+test("Quick look: left alone for 10 seconds, it looks again once and points at the answer (C7)", async ({ page }) => {
+  await page.clock.install();
+  await page.reload();
+  await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
+  await setDeck(page, [{ type: "quick", n: 2, choices: [1, 2, 3] }]);
+  await expect(page.locator(".hint")).toHaveCount(0);
+  await page.clock.runFor(10_500);
+  await expect(scene(page)).toHaveClass(/open/);
+  await page.clock.runFor(2_500);
+  await expect(scene(page)).not.toHaveClass(/open/);
+  await expect(choice(page, 2)).toHaveClass(/hint/);
+  await page.clock.runFor(12_000);
+  await expect(scene(page)).not.toHaveClass(/open/); // no endless peeking while nobody is there
+});
+
 /* ---------- Make it (a quiz) ---------- */
 
 test("Make it: 6 and 4 make 10, said and shown in two colours", async ({ page }) => {

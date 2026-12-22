@@ -218,6 +218,7 @@ test("a hint appears by itself after 10 seconds", async ({ page }) => {
   await page.clock.install();
   await page.reload();
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
+  await setDeck(page, [{ type: "how", n: 4 }]); // Quick look's own hint is in number-sense.spec.js
   await expect(page.locator(".hint")).toHaveCount(0);
   await page.clock.fastForward(10_500);
   await expect(page.locator(".hint")).toHaveCount(1);
