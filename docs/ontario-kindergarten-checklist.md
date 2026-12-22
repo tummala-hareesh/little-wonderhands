@@ -75,7 +75,7 @@ carries it and a game at most starts the talk.
 | B12.3 | Choose materials and tools | ○ | Test It Lab (chooses among given materials) | ◐ |
 | B12.4 | Draw conclusions | ○ | Test It Lab | ☑ |
 | B12.5 | Design, build, test | ◐ | Off-screen builds; Test It Lab starts it (three ready bridge shapes) | ◐ |
-| B12.6 | Safety rules, concussions | ◐ | Sign Spotters (roads), Healthy Heroes (helmets) | ☐ |
+| B12.6 | Safety rules, concussions | ◐ | Sign Spotters (roads), Healthy Heroes (helmets) (not rules in general, nor concussions) | ◐ |
 | B13.1 | Natural occurrences | ● | Cloud Makers, Animal Explorers | ☑ |
 | B13.2 | Living and non-living | ○ | Nature Keepers | ☑ |
 | B13.3 | Patterns in nature and buildings | ○ | Off-screen: Pattern Parade pattern walk | ◐ |
@@ -90,12 +90,12 @@ carries it and a game at most starts the talk.
 | C14.4 | Solve social problems | ○ | Feeling Friends | ☑ |
 | C15.1 | Self-reliance, responsibility | ○ | Off-screen: helper jobs | ☐ |
 | C15.2 | Try new things, adapt | ○ | Feeling Friends (one Big-level moment) | ◐ |
-| C15.3 | Motivation, confidence | ◐ | Every game's kind retry; the buddy | ☐ |
+| C15.3 | Motivation, confidence | ◐ | Every game's kind retry; the buddy | ◐ |
 | C15.4 | Self-control | ○ | Feeling Friends (calm-down ideas) | ☑ |
 | C15.5 | Empathy | ○ | Feeling Friends | ☑ |
-| C16.1 | Active living | ○ | Healthy Heroes, Move Makers | ☐ |
-| C16.2 | Nutritious food | ○ | Healthy Heroes | ☐ |
-| C16.3 | Hygiene | ○ | Healthy Heroes | ☐ |
+| C16.1 | Active living | ○ | Healthy Heroes, Move Makers (can't see whether a child moves) | ◐ |
+| C16.2 | Nutritious food | ○ | Healthy Heroes | ☑ |
+| C16.3 | Hygiene | ○ | Healthy Heroes | ☑ |
 | C16.4 | Feeling unsafe: what to do, who to tell | ○ | Feeling Friends (tell a grown-up you trust) | ☑ |
 | C16.5 | What makes them happy or unhappy | ○ | Feeling Friends | ☑ |
 | C17.1 | Creative movement, daily activity | ○ | Move Makers | ☑ |
@@ -111,17 +111,17 @@ carries it and a game at most starts the talk.
 
 | Code | Expectation | Before | Where | Built |
 |---|---|---|---|---|
-| D19.1 | Own interests, strengths, accomplishments | ○ | The buddy (design your own); off-screen talk | ☐ |
-| D19.2 | Talk about interests and preferences | ○ | The buddy; off-screen talk | ☐ |
+| D19.1 | Own interests, strengths, accomplishments | ○ | The buddy (design your own); off-screen talk (choices only) | ◐ |
+| D19.2 | Talk about interests and preferences | ○ | The buddy; off-screen talk (choices only) | ◐ |
 | D19.3 | Express thoughts, share experiences | ○ | Off-screen talk prompts | ☐ |
-| D20.1 | Belong to groups; Canadian identity | ○ | Town Helpers starts it; off-screen talk | ☐ |
-| D20.2 | How they contribute | ○ | Town Helpers; off-screen talk | ☐ |
+| D20.1 | Belong to groups; Canadian identity | ○ | Town Helpers starts it; off-screen talk (barely) | ◐ |
+| D20.2 | How they contribute | ○ | Town Helpers; off-screen talk ("I help too") | ◐ |
 | D20.3 | Respect other perspectives | ○ | Feeling Friends (two stories) | ◐ |
 | D21.1 | Stand up for self and others | ○ | Feeling Friends | ☑ |
 | D21.2 | Fair and unfair | ○ | Feeling Friends | ☑ |
 | D21.3 | Recognize discrimination | ○ | Off-screen only; needs an educator's review | ☐ |
-| D22.1 | People in the community | ○ | Town Helpers | ☐ |
-| D22.2 | Places and buildings | ○ | Town Helpers | ☐ |
+| D22.1 | People in the community | ○ | Town Helpers | ☑ |
+| D22.2 | Places and buildings | ○ | Town Helpers | ☑ |
 | D23.1 | Compare local environments | ◐ | Nature Keepers | ☑ |
 | D23.2 | What if the environment changed | ○ | Nature Keepers | ☑ |
 | D23.3 | Care for the environment | ○ | Nature Keepers (caring actions on screen only) | ◐ |

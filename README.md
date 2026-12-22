@@ -299,6 +299,22 @@ Guess, test, find out: 💭 → 🧪 → 💡. A guess is never wrong ("You gues
 
 Ontario Kindergarten (2026) B12.1–B12.5. Settings: experiment, Little or Big, and 4, 6 or 8 questions per round. On a computer, 1–3 pick an answer. Its grown-ups page, prints and book come later.
 
+### 🥦 Healthy Heroes (ages 3–6)
+Looking after my body. Three games, mixed in each round:
+- **Get ready**: put a routine in order: wash hands (wet, soap, scrub, rinse, dry), brush teeth, or bedtime. The scrub lasts 20 seconds, with a little tune and a filling ring, and the child can stop early. A step that comes later just wobbles, and bedtime works in any order as long as sleep is last.
+- **Fill the plate**: pick foods from many kitchens (roti, congee, lentils, tofu, mango…). Each goes to its own part: half vegetables and fruits, a quarter protein foods, a quarter whole grain foods, and water to drink. No pick is wrong.
+- **Gear up**: "Let's go out in a boat! What do you need?" Pick the helmet, life jacket, booster seat, sun hat and sunscreen, mittens and boots, or rain gear. The picture then shows the gear being used.
+
+Ontario Kindergarten (2026) C16.2 and C16.3; it touches on B12.6 and C16.1.
+
+### 🚒 Town Helpers (ages 3–6)
+Who helps in our town, and where. Three games, mixed in each round:
+- **Who can help?**: someone needs help (a cat up a tree, a sore tooth, a leaking pipe, snow on the road). Pick the helper, who then comes into the picture.
+- **Where do they work?**: find the helper's place on a town map, such as the library, fire hall, clinic, school, farm, community centre, park or bus station, and hear what it is for.
+- **I help too**: choose a way to help, like setting the table or holding the door. Every choice is right.
+
+Ontario Kindergarten (2026) D22.1 and D22.2; it touches on D20.1 and D20.2.
+
 ### In every game
 - 🔊 **Say it** repeats the question, and 💡 **Help me** highlights the right answer.
 - A hint also appears by itself after 10 seconds without progress.
@@ -373,6 +389,7 @@ apps/
   coin-buddies/          index.html + audio/ + audio-m/ (extras/ to come)
   bunny-hops/            index.html + audio/ + audio-m/
   letter-friends/  story-steps/  feeling-friends/  move-makers/  nature-keepers/  test-it-lab/
+  healthy-heroes/  town-helpers/
                          index.html + audio/ + audio-m/ (extras/ to come)
 grownups/index.html      games, prints and ideas for grown-ups, with the ask box
 hub/                     home-screen name clips (audio/, audio-m/)
