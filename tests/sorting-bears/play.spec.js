@@ -468,3 +468,32 @@ for (const [w, h] of [[320, 568], [360, 740], [412, 915], [1280, 720], [740, 360
     expect(problems).toEqual([]);
   });
 }
+
+test("will it happen: on small phones held sideways, every event fits beside the bears, also after a miss", async ({ page, isMobile }) => {
+  test.skip(isMobile, "viewport set explicitly; run once");
+  const problems = [];
+  for (const [width, height] of [[568, 320], [667, 375], [740, 360]]) {
+    await page.setViewportSize({ width, height });
+    problems.push(...(await page.evaluate(() => {
+      const out = [];
+      const box = (s) => document.querySelector(s).getBoundingClientRect();
+      const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+      const parts = ["#stage .scene", "#prompt", "#msg", "#choices", ".buttons", "#back", "#next", "header"];
+      for (const e of EVENTS) for (const how of ["open", "tried", "solved"]) {
+        stopAudio();
+        deck = [{ type: "chance", ev: e.k }]; states = [freshState()]; index = 0;
+        states[0].solved = how === "solved";
+        renderQuestion();
+        if (how === "tried") document.getElementById("msg").textContent = `Try again! ${e.say}`;
+        const at = `${innerWidth} ${e.k} ${how}`;
+        parts.forEach((a, i) => {
+          if (box(a).bottom > innerHeight || box(a).right > innerWidth) out.push(`${at}: ${a} off the screen`);
+          parts.slice(i + 1).forEach((b) => { if (hit(box(a), box(b))) out.push(`${at}: ${a} over ${b}`); });
+        });
+        if (box("#stage .scene").width < 100) out.push(`${at}: tiny picture`);
+      }
+      return out;
+    })));
+  }
+  expect(problems).toEqual([]);
+});

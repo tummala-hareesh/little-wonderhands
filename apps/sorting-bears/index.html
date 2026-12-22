@@ -189,8 +189,15 @@ main {
   #progress { grid-area: progress; } #prompt { grid-area: prompt; } #stage { grid-area: stage; }
   #msg { grid-area: msg; } .buttons { grid-area: buttons; } #choices { grid-area: choices; }
   .bin { min-height: 120px; }
-  #stage .scene { width: clamp(104px, calc((100vh - 268px) * 1.5), min(260px, 32vw)); }
+  /* Will it happen?: the picture on the left, the question and the three bears on the right. */
+  main:has(.scene) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); row-gap: 5px;
+    grid-template-areas: "stage progress" "stage prompt" "stage msg" "stage choices" "stage buttons";
+  }
+  #stage .scene { width: min(100%, 300px, calc((100vh - 110px) * 1.5)); }
+  #stage:has(.scene) { width: 100%; }
   #stage:has(.scene) + #msg { font-size: 0.95rem; line-height: 1.2; min-height: 0; }
+  .bin.face { min-height: 84px; }
   .bin.face svg { width: min(100%, 76px); }
 }
 canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
