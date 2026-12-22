@@ -126,7 +126,7 @@ main {
 .pic.wobble, .face.wobble { animation: wobble 0.45s; }
 
 /* The words: each one lights up as it is read, and says itself when tapped. */
-#words { display: flex; flex-wrap: wrap; justify-content: center; max-width: 720px; }
+#words { display: flex; flex-wrap: wrap; justify-content: center; max-width: 900px; }
 .word {
   min-width: 44px; min-height: 44px; padding: 0 5px; border: none; border-radius: 12px; background: none; color: var(--ink); cursor: pointer;
   font: 600 clamp(1.3rem, min(5.6vw, 4vh), 2rem)/1 Fredoka, "Trebuchet MS", system-ui, sans-serif;
@@ -137,7 +137,7 @@ main {
 #faces { display: flex; gap: 12px; justify-content: center; }
 .face {
   width: clamp(80px, min(26vw, 16vh), 128px); padding: 4px 4px 6px; border: none; border-radius: 20px; background: var(--card); color: var(--ink); cursor: pointer;
-  font: 600 1.05rem/1.2 Fredoka, "Trebuchet MS", system-ui, sans-serif; box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2);
+  font: 600 clamp(0.9rem, 4.3vw, 1.05rem)/1.2 Fredoka, "Trebuchet MS", system-ui, sans-serif; box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2);
 }
 .face svg { height: auto; aspect-ratio: 1; }
 .face:disabled { cursor: default; }
@@ -755,7 +755,7 @@ function clipText(name) {
   const [kind, id, n] = name.split("-");
   const s = STORIES.find(x => x.id === id);
   if (kind === "s") return s && s.pages[n - 1] ? s.pages[n - 1].t : "";
-  if (kind === "t") return s ? s.title + "." : "";
+  if (kind === "t") return s ? s.title + (/[.!?]$/.test(s.title) ? "" : ".") : "";
   if (kind === "new") return s ? s.word.say : "";
   if (kind === "ask") return s ? s.feel.ask : "";
   if (kind === "why") return s ? s.feel.why : "";
