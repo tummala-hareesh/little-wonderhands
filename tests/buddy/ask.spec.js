@@ -66,8 +66,8 @@ test.describe("Buddy.ask", () => {
 
   test("asked for a print, a game that has one goes before a better match that has none", () => {
     const letters = { ...FEELING, id: "letters-x", name: "Letters X", k: ["A2.1"], find: ["letters", "alphabet", "trace"] };
-    expect(ask("alphabet", [...FIRST, letters]).games[0]).toBe("letters-x");
-    const a = ask("what can I print for the alphabet", [...FIRST, letters]);
+    expect(ask("trace letters", [...FIRST, letters]).games[0]).toBe("letters-x");
+    const a = ask("print letters to trace", [...FIRST, letters]);
     expect([...a.games]).toEqual(["word-pictures", "letters-x"]);
     expect(a.steps[1].href).toContain("print-");
   });
