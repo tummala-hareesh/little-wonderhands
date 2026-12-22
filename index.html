@@ -52,7 +52,7 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 }
 #grownups.wiggle { animation: wiggle 0.4s; }
 
-main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 48px; display: flex; flex-direction: column; gap: 14px; }
+main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 80px; display: flex; flex-direction: column; gap: 14px; }
 
 /* Go-bar: shows the picked friend and the big play button; never covers the grid. */
 #gobar {
@@ -106,6 +106,21 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 48
 }
 .tile[aria-pressed="true"] { outline: 6px solid var(--ink); outline-offset: 2px; transform: scale(1.04); }
 .tile:active { transform: translateY(4px); box-shadow: 0 3px 0 rgba(29, 53, 87, 0.22); }
+
+/* The buddy (hub/buddy.js): bottom corner under the tiles, or beside the ⚙ button on a sideways phone. */
+#buddyBtn {
+  position: fixed; bottom: max(8px, env(safe-area-inset-bottom)); right: max(16px, calc((100vw - 720px) / 2 + 16px)); z-index: 4;
+  display: flex; align-items: center; gap: 10px; height: 68px; padding: 0; border: none; background: none; cursor: pointer;
+}
+#buddyBtn[hidden] { display: none; }
+#buddyBtn .bd-face { width: 64px; height: 64px; }
+#buddyBtn .bubble { background: var(--card); border: 3px solid var(--ink); border-radius: 20px; padding: 6px 14px; font-size: 1.05rem; font-weight: 600; }
+@media (orientation: landscape) and (max-height: 500px) {
+  #buddyBtn { top: 6px; bottom: auto; right: calc(max(16px, calc((100vw - 720px) / 2 + 16px)) + 64px); height: 56px; }
+  #buddyBtn .bd-face, #buddyBtn .bd-svg { width: 52px; height: 52px; }
+  #buddyBtn .bubble { font-size: 1rem; padding: 4px 12px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 700px) { #buddyBtn .bubble { display: none; } }
 
 /* Grown-ups corner */
 #panel[hidden] { display: none; }
@@ -169,13 +184,14 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 48
   <h1><svg class="logo" viewBox="14 16 172 154" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#3fb8e6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#ff8a9e" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#ffc93c"/></svg>Little Wonderhands</h1>
 </header>
 
-<!-- Source order = Tab order: tiles, then ▶, then ⚙. CSS keeps the go-bar above the grid and ⚙ top-right. -->
+<!-- Source order = Tab order: tiles, then ▶, then the buddy, then ⚙. CSS keeps the go-bar above the grid and ⚙ top-right. -->
 <main>
   <div id="grid" role="group" aria-label="Games"></div>
   <div id="gobar" aria-live="polite">
     <span class="hintline">👆 Pick a friend!</span>
     <button id="go" hidden aria-label="Play">▶</button>
   </div>
+  <button id="buddyBtn" hidden><span class="bubble" aria-hidden="true">Need an idea?</span><span class="bd-face" aria-hidden="true"></span></button>
 </main>
 <button id="grownups" aria-label="Grown-ups corner (press and hold)"><span class="ring" aria-hidden="true"></span>⚙️</button>
 
@@ -200,6 +216,8 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 48
   </div>
 </div>
 
+<script src="hub/catalogue.js"></script>
+<script src="hub/buddy.js"></script>
 <script>
 /* ---------- registry ---------- */
 // Every micro app gets one entry. Adding an app = new folder + one entry here (+ its two name clips).
@@ -643,6 +661,14 @@ window.addEventListener("pageshow", e => {
 
 renderTiles();
 renderGobar();
+// The buddy helps a child pick a game. Without its script the playroom works just the same.
+if (typeof Buddy !== "undefined") {
+  $("buddyBtn").hidden = false;
+  Buddy.mountPlayroom($("buddyBtn"), {
+    games: APPS, voice: () => $("voice").value, onOpen: clearSelection,
+    open: id => { const app = APPS.find(a => a.id === id); if (app) window.location.href = app.href; },
+  });
+}
 fitGrid();
 // Re-fit on rotate/resize and when the go-bar changes height (the grid's own box changes either way).
 if ("ResizeObserver" in window) new ResizeObserver(() => fitGrid()).observe($("grid"));
