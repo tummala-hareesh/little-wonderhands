@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Healthy Heroes</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- design tokens (the same in every page) ---------- */
+:root {
+  --ink: #1d3557; --soft: #53637a; --card: #fffdf8; --cream: #fbf7f0;
+  --accent: #e05252; --accent-dark: #b23b3b; --ok: #06d6a0; --hl: #ffd23f;
+  --pink: #ff8a9e; --blue: #3fb8e6; --yel: #ffc93c;
+}
+/* Evening mode: dimmer, warmer colours for the whole page, pictures and emoji included. */
+html[data-evening] { filter: brightness(0.8) sepia(0.08) saturate(0.9); }
+/* ---------- end design tokens ---------- */
+:root {
+  --bg: #e6f4ea; --slot: #eef6ea; --slot-edge: #7fae8c;
+  --stageh: clamp(140px, 30vh, 320px); --cardw: clamp(64px, min(21vw, 13vh), 124px);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  display: flex; flex-direction: column; align-items: center;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+header { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; }
+h1 { margin: 0; font-size: clamp(1.2rem, 4vw, 1.7rem); font-weight: 700; }
+.head-right { display: flex; gap: 8px; align-items: center; }
+.head-left { display: flex; gap: 10px; align-items: center; flex: 1; min-width: 0; }
+.head-left h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#stars { white-space: nowrap; }
+@media (max-width: 360px) {
+  header { padding: 8px 10px; gap: 6px; }
+  .head-left { gap: 6px; }
+  .home { width: 44px; height: 44px; font-size: 1.3rem; }
+  .head-left h1 { font-size: 1.1rem; }
+}
+.home {
+  width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: var(--card); font-size: 1.5rem; text-decoration: none; box-shadow: 0 4px 0 rgba(29, 53, 87, 0.15);
+}
+.home:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+.home:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 53, 87, 0.15); }
+#stars {
+  background: var(--card); border-radius: 999px; padding: 6px 14px; font-size: 1.05rem; font-weight: 600;
+  box-shadow: 0 4px 0 rgba(29, 53, 87, 0.15);
+}
+#stars.pop { animation: pop 0.5s cubic-bezier(.2, 1.6, .4, 1); }
+.chip {
+  font-family: inherit; font-size: 1.05rem; font-weight: 600; min-width: 48px; min-height: 44px; padding: 6px 12px;
+  border: none; border-radius: 999px; background: var(--slot); color: var(--ink); cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+main {
+  flex: 1; min-height: 0; width: 100%; max-width: 720px;
+  padding: 0 60px 8px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(6px, 1.4vh, 14px);
+}
+#setup {
+  position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8;
+  width: min(94vw, 480px); display: none; flex-wrap: wrap; gap: 12px 20px; justify-content: center;
+  background: var(--card); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
+}
+#setup.open { display: flex; }
+.opt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.opt > span { font-weight: 600; }
+.voice-select {
+  font-family: inherit; font-size: 1rem; font-weight: 600; padding: 8px 12px; max-width: 240px;
+  border-radius: 999px; border: none; background: var(--slot); color: var(--ink); min-height: 44px;
+}
+#progress { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; min-height: 18px; }
+.dot { width: 14px; height: 14px; border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 2px var(--slot-edge); }
+.dot.lost { background: #c9d6e6; box-shadow: none; }
+.dot.on { background: var(--ok); box-shadow: none; }
+.dot.cur { outline: 3px solid var(--ink); outline-offset: 2px; }
+#prompt {
+  min-height: clamp(44px, 8vh, 64px); display: flex; align-items: center; justify-content: center;
+  background: var(--card); border-radius: 24px; padding: 6px 18px; text-align: center;
+  font-size: clamp(1.25rem, min(5.5vw, 4.5vh), 2rem); font-weight: 700;
+  box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
+}
+
+/* The picture of the question: a row of steps (and the happy child at the end), the plate, or a child ready to play. */
+#stage { display: flex; align-items: center; justify-content: center; min-height: 0; width: 100%; flex-direction: column; gap: clamp(8px, 1.6vh, 16px); }
+#stage > svg { height: var(--stageh); width: auto; max-width: 100%; border-radius: 22px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.15); }
+#steps { display: flex; gap: clamp(4px, 1.2vw, 12px); align-items: center; justify-content: center; margin: 0; padding: 0; list-style: none; }
+.step {
+  --sw: clamp(50px, min(calc((100vw - 48px) / 5), 15vh), 112px); position: relative; width: var(--sw); height: var(--sw); border-radius: 18px;
+  border: 3px dashed var(--slot-edge); display: grid; place-items: center; font-size: 1.4rem; font-weight: 700; color: var(--soft);
+}
+.step svg { width: 100%; height: 100%; }
+.step.on { border: 3px solid var(--ok); background: var(--card); }
+.step.now { border-color: var(--ink); background: var(--slot); color: var(--ink); }
+.step.new, .food.new { animation: hop 0.45s cubic-bezier(.2, 1.6, .4, 1); }
+.food.new { transform-box: fill-box; transform-origin: center; }
+#msg { min-height: 1.5em; font-size: clamp(1rem, 3.5vw, 1.3rem); font-weight: 600; text-align: center; }
+
+/* What the child can tap. */
+#choices { display: flex; flex-wrap: wrap; gap: clamp(8px, 2vw, 14px); justify-content: center; max-width: calc(4 * var(--cardw) + 48px); }
+.card {
+  width: var(--cardw); height: var(--cardw); padding: 4px; border: none; border-radius: 20px; cursor: pointer;
+  background: var(--card); box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); transition: transform 0.12s;
+}
+.card svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+#choices.few { --cardw: clamp(84px, min(28vw, 19vh), 160px); }
+.card[aria-pressed="true"] { background: #e3fcef; box-shadow: inset 0 0 0 4px var(--ok); }
+.card.done { background: #e3fcef; box-shadow: inset 0 0 0 4px var(--ok); }
+.card:active { transform: translateY(4px); }
+.card.wobble { animation: wobble 0.45s; }
+.card.hint { animation: pulse 0.8s ease-in-out infinite; outline: 5px solid var(--hl); }
+.skip {
+  min-height: 60px; min-width: 60px; padding: 6px 22px; border: none; border-radius: 999px; cursor: pointer;
+  background: var(--card); color: var(--ink); font: 700 1.2rem Fredoka, "Trebuchet MS", system-ui, sans-serif; box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2);
+}
+.bubble { animation: float 2.4s ease-in-out infinite; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.rub { animation: rub 1.2s ease-in-out infinite; }
+@keyframes rub { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
+.buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.btn {
+  font-family: inherit; font-size: 1.1rem; font-weight: 600; border: none; border-radius: 999px;
+  padding: 10px 16px; min-height: 44px; background: var(--card); color: var(--ink);
+  box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); cursor: pointer;
+}
+.btn:disabled { opacity: 0.4; cursor: default; }
+.arrow {
+  position: fixed; top: 50%; transform: translateY(-50%); z-index: 5;
+  width: 52px; height: 52px; border-radius: 50%; border: none;
+  display: grid; place-items: center; background: var(--card); color: var(--ink); font-size: 1.5rem;
+  box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); cursor: pointer;
+}
+#back { left: 4px; }
+#next { right: 4px; }
+.arrow.primary { background: var(--accent); color: var(--card); box-shadow: 0 5px 0 var(--accent-dark); }
+.arrow:disabled { opacity: 0.3; cursor: default; box-shadow: none; }
+/* Narrow phones: the pictures need the full width, so the arrows move to the bottom corners. */
+@media (max-width: 479px) {
+  main { padding: 0 8px 64px; justify-content: safe center; }
+  .arrow { top: auto; bottom: 6px; transform: none; }
+  /* 🔊 and 💡 join the arrows in a bottom bar, as icons */
+  .buttons { position: fixed; bottom: 6px; left: 50%; transform: translateX(-50%); z-index: 5; flex-wrap: nowrap; }
+  .buttons .btn { min-width: 52px; min-height: 52px; padding: 6px 12px; font-size: 1.4rem; }
+  .buttons .lbl { display: none; }
+}
+@media (max-width: 360px) {
+  .head-left h1 { font-size: 1rem; }
+  #stars { padding: 6px 8px; font-size: 1rem; }
+}
+/* Phones on their side: the question on the left, the choices on the right. */
+@media (max-height: 500px) and (min-width: 560px) {
+  :root { --stageh: 44vh; --cardw: clamp(60px, min(9.5vw, 24vh), 92px); }
+  main {
+    max-width: 960px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 18px; row-gap: 6px;
+    grid-template-areas: "progress choices" "prompt choices" "stage choices" "msg buttons";
+    align-content: center; align-items: center; justify-items: center; padding: 0 64px 6px;
+  }
+  #progress { grid-area: progress; } #prompt { grid-area: prompt; } #stage { grid-area: stage; }
+  #msg { grid-area: msg; } .buttons { grid-area: buttons; } #choices { grid-area: choices; }
+  .step { --sw: clamp(46px, min(8vw, 24vh), 84px); }
+  #steps + svg { height: 34vh; }
+  #choices { max-width: calc(4 * var(--cardw) + 42px); }
+  #choices.few { --cardw: clamp(72px, min(12vw, 30vh), 110px); max-width: calc(3 * var(--cardw) + 28px); }
+}
+canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+@keyframes pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes hop { 0% { transform: translateY(0); } 40% { transform: translateY(-14px) scale(1.12); } 100% { transform: none; } }
+@keyframes wobble { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px) rotate(-4deg); } 75% { transform: translateX(8px) rotate(4deg); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* round rules: the victory shield, Practise again, a locked answer */
+.win { display: grid; place-items: center; }
+.win .shield { width: clamp(120px, min(36vw, 24vh), 200px); height: auto; animation: shieldIn 0.7s ease-out both; }
+@keyframes shieldIn { from { transform: scale(0.4) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.practise { min-height: 60px; padding: 0 28px; border-radius: 999px; border: 3px solid #1d3557; background: #ffd23f;
+  color: #1d3557; font: 700 clamp(1.1rem, 4.5vw, 1.5rem) Fredoka, "Trebuchet MS", system-ui, sans-serif; cursor: pointer; box-shadow: 0 5px 0 #1d3557; }
+.practise:active { transform: translateY(3px); box-shadow: 0 2px 0 #1d3557; }
+.practise:focus-visible { outline: 4px solid #1d3557; outline-offset: 4px; }
+.answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
+.tried { opacity: 0.4; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- settings gate (the same in every game) ---------- */
+#settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+#settingsBtn.holding { background: #ffd23f; }
+#settingsBtn.holding::after { content: ""; position: absolute; inset: -5px; border-radius: inherit; border: 4px solid #1d3557;
+  pointer-events: none; animation: gate-fill 2s linear forwards; }
+@keyframes gate-fill { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+#settingsBtn.nudge { animation: gate-nudge 0.4s; }
+@keyframes gate-nudge { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #settingsBtn.holding::after { animation: none; }
+  #settingsBtn.nudge { animation: none; outline: 4px dashed #1d3557; }
+}
+/* ---------- end settings gate ---------- */
+</style>
+<script>
+/* ---------- evening mode (the same in every page) ---------- */
+// Grown-ups choose Off, On or Match device (follows the device's dark mode) in the grown-ups corner or a game's
+// settings. Saved on this browser only (ll.evening). Runs in <head> so a page never flashes bright first.
+(() => {
+  const KEY = "ll.evening", dark = matchMedia("(prefers-color-scheme: dark)");
+  const get = () => { try { return localStorage.getItem(KEY) || "off"; } catch (e) { return "off"; } };
+  const apply = () => {
+    const m = get();
+    document.documentElement.toggleAttribute("data-evening", m === "on" || (m === "auto" && dark.matches));
+    document.querySelectorAll("[data-evening-choice]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.eveningChoice === m)));
+  };
+  window.setEvening = m => { try { localStorage.setItem(KEY, m); } catch (e) {} apply(); };
+  apply();
+  if (dark.addEventListener) dark.addEventListener("change", apply);
+  addEventListener("storage", e => { if (e.key === KEY) apply(); });
+  document.addEventListener("DOMContentLoaded", apply);
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-evening-choice]");
+    if (b) setEvening(b.dataset.eveningChoice);
+  });
+})();
+/* ---------- end evening mode ---------- */
+</script>
+</head>
+<body>
+<header>
+  <div class="head-left">
+    <a class="home" href="../../index.html" aria-label="Home">🏠</a>
+    <h1>Healthy Heroes</h1>
+  </div>
+  <div class="head-right">
+    <div id="stars" aria-label="Stars">⭐ 0</div>
+    <button class="chip" id="settingsBtn" aria-expanded="false" aria-label="Settings (grown-ups: press and hold)">⚙️</button>
+  </div>
+</header>
+
+<div id="setup" aria-label="Settings">
+  <div class="opt">
+    <span>Game</span>
+    <button class="chip" data-group="mode" data-val="ready" aria-pressed="false">Get ready</button>
+    <button class="chip" data-group="mode" data-val="plate" aria-pressed="false">Fill the plate</button>
+    <button class="chip" data-group="mode" data-val="gear" aria-pressed="false">Gear up</button>
+    <button class="chip" data-group="mode" data-val="all" aria-pressed="true">All</button>
+  </div>
+  <div class="opt">
+    <span>Questions per round</span>
+    <button class="chip" data-group="round" data-val="3" aria-pressed="false">3</button>
+    <button class="chip" data-group="round" data-val="5" aria-pressed="true">5</button>
+    <button class="chip" data-group="round" data-val="10" aria-pressed="false">10</button>
+  </div>
+  <div class="opt">
+    <span>Voice</span>
+    <select id="voice" class="voice-select" aria-label="Voice">
+      <option value="girl">Girl voice (built in)</option>
+      <option value="boy">Boy voice (built in)</option>
+    </select>
+  </div>
+  <div class="opt">
+    <span>Evening colours</span>
+    <button class="chip" data-evening-choice="off" aria-pressed="true">Off</button><button class="chip" data-evening-choice="on" aria-pressed="false">On</button><button class="chip" data-evening-choice="auto" aria-pressed="false">Match device</button>
+  </div>
+</div>
+
+<main>
+  <div id="progress" aria-label="Round progress"></div>
+  <div id="prompt" aria-live="polite"></div>
+  <div id="stage"></div>
+  <div id="msg" aria-live="polite"></div>
+  <div id="choices" aria-label="Choices"></div>
+  <div class="buttons">
+    <button class="btn" id="sayBtn" aria-label="Say it">🔊<span class="lbl"> Say it</span></button>
+    <button class="btn" id="hintBtn" aria-label="Help me">💡<span class="lbl"> Help me</span></button>
+  </div>
+</main>
+
+<button class="arrow" id="back" aria-label="Previous question">◀</button>
+<button class="arrow primary" id="next" aria-label="Next question">▶</button>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ---------- content ---------- */
+// Get ready: routines to put in order. steps = the order, first to last (clips r-<k>, d-<k>, s-<step>).
+// free: true = families do it in different orders, so any order is right as long as the last step comes last.
+// Checked against Caring for Kids (handwashing) and Canada.ca (children's teeth: spit, don't rinse the mouth).
+const ROUTINES = [
+  { k: "hands", name: "Wash your hands!", done: "Clean hands! Ready to eat!", steps: ["wet", "soap", "scrub", "rinse", "dry"] },
+  { k: "teeth", name: "Brush your teeth!", done: "Your teeth are clean!", steps: ["paste", "brush", "spit", "tidy"] },
+  { k: "bed", name: "Get ready for bed!", done: "Good night! Sleep tight!", steps: ["pyjamas", "teeth", "story", "sleep"], free: true },
+];
+// Each step's picture is STEP_ART[<k>].
+const STEPS = {
+  wet: "Wet your hands.", soap: "Put on some soap.", scrub: "Scrub your hands.", rinse: "Rinse the soap off.", dry: "Dry your hands.",
+  paste: "Put a little toothpaste on the brush.", brush: "Brush all your teeth.", spit: "Spit it out.", tidy: "Rinse your brush.",
+  pyjamas: "Put on your pyjamas.", teeth: "Brush your teeth.", story: "Read a story.", sleep: "Turn off the light and go to sleep.",
+};
+// While the hands scrub: SCRUB_SECONDS long, one line every SCRUB_SECONDS / 4 (the clips scrub-0..3).
+const SCRUB_SECONDS = 20;
+const SCRUB = ["Scrub, scrub, scrub! Fronts and backs!", "Now in between your fingers!", "Rub your thumbs and your fingertips!", "Almost done! Scrub, scrub, scrub!"];
+// The plate, in the proportions of Canada's food guide: half vegetables and fruits, a quarter whole grain foods,
+// a quarter protein foods, and water to drink. n = how many foods fill the part, so 2 : 1 : 1 (clips g-<k>).
+const PARTS = [
+  { k: "veg", n: 2, name: "Vegetables and fruits", say: "Vegetables and fruits go in the big half." },
+  { k: "protein", n: 1, name: "Protein foods", say: "Protein foods go in one small part." },
+  { k: "grain", n: 1, name: "Whole grain foods", say: "Whole grain foods go in one small part." },
+  { k: "water", n: 1, name: "Water", say: "Water to drink!" },
+];
+// Foods from many kitchens: key (clip f-<k>, picture FOOD_ART[<k>]), name and part of the plate. Never call a food
+// good or bad, and never talk about weight or size.
+const FOODS = [
+  { k: "broccoli", name: "broccoli", part: "veg" }, { k: "carrots", name: "carrots", part: "veg" },
+  { k: "apple", name: "apple", part: "veg" }, { k: "blueberries", name: "blueberries", part: "veg" },
+  { k: "mango", name: "mango", part: "veg" }, { k: "tomato", name: "tomato", part: "veg" }, { k: "spinach", name: "spinach", part: "veg" },
+  { k: "rice", name: "brown rice", part: "grain" }, { k: "roti", name: "whole grain roti", part: "grain" },
+  { k: "congee", name: "brown rice congee", part: "grain" }, { k: "bread", name: "whole grain bread", part: "grain" },
+  { k: "pasta", name: "whole grain pasta", part: "grain" },
+  { k: "lentils", name: "lentils", part: "protein" }, { k: "tofu", name: "tofu", part: "protein" }, { k: "egg", name: "egg", part: "protein" },
+  { k: "fish", name: "fish", part: "protein" }, { k: "chicken", name: "chicken", part: "protein" }, { k: "chickpeas", name: "chickpeas", part: "protein" },
+  { k: "water", name: "water", part: "water" },
+];
+const TRAY = { veg: 3, grain: 2, protein: 2, water: 1 }; // how many of each are offered
+// Gear up: key (clips w-<k> and y-<k>, picture GEAR_ART[<k>]), name and why. A helmet "helps protect": no helmet stops every injury.
+const GEAR = [
+  { k: "bike", name: "a bike helmet", why: "A bike helmet helps protect your head." },
+  { k: "hockey", name: "a hockey helmet", why: "A hockey helmet helps protect your head on ice and snow." },
+  { k: "snow", name: "mittens and boots", why: "Mittens and boots keep you warm and dry." },
+  { k: "sun", name: "a sun hat and sunscreen", why: "A sun hat and sunscreen help protect your skin." },
+  { k: "life", name: "a life jacket", why: "A life jacket helps you float." },
+  { k: "seat", name: "a booster seat", why: "Your car seat or booster seat helps keep you safe. Buckle up!" },
+  { k: "rain", name: "a raincoat and rain boots", why: "A raincoat and rain boots keep you dry." },
+];
+// What to get ready for (clip a-<k>, picture playScene(<k>)). gear = the answer; not = gear that would also make sense
+// or could mix a child up, so it is never offered. Which helmet: Parachute, "Which helmet for which activity?"
+// (bike and scooter: a bicycle helmet; skating: hockey; sledding: ski or hockey, never a bicycle helmet).
+const PLAYS = [
+  { k: "bike", say: "Let's ride a bike!", gear: "bike", not: ["hockey", "sun", "rain"] },
+  { k: "scooter", say: "Let's ride a scooter!", gear: "bike", not: ["hockey", "sun", "rain"] },
+  { k: "skate", say: "Let's go skating!", gear: "hockey", not: ["bike", "snow"] },
+  { k: "sled", say: "Let's go sledding!", gear: "hockey", not: ["bike", "snow"] },
+  { k: "snowman", say: "Let's build a snowman!", gear: "snow", not: ["hockey", "bike", "rain"] },
+  { k: "beach", say: "It's a sunny day! Let's play outside!", gear: "sun", not: ["life", "bike", "hockey"] },
+  { k: "boat", say: "Let's go out in a boat!", gear: "life", not: ["sun", "rain"] },
+  { k: "car", say: "Let's go for a drive!", gear: "seat", not: ["sun", "rain", "snow"] },
+  { k: "puddles", say: "It's raining! Let's jump in the puddles!", gear: "rain", not: ["snow"] },
+];
+const PRAISE = ["Amazing!", "You did it!", "Healthy hero!", "Wow, you're a star!", "Hooray!"];
+// Spoken text for the device voices (the clip files use the same words)
+const PHRASES = {
+  "first": "What comes first?", "next": "What comes next?", "later": "That comes later. What do we do now?",
+  "plate": "Fill the plate! Pick what you like.", "plate-more": "What else will you pick?",
+  "plate-done": "Your plate is ready! Half is vegetables and fruits.",
+  "need": "What do you need?", "try-again": "Try again!", "here-it-is": "Here it is!",
+  "all-right": "You got them all! Here is your shield!",
+  "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!",
+};
+const DEVICE_PHRASES = {};
+// The girl/boy clips (audio/, audio-m/) are made with Kokoro (tools/voices) from clipText(), so they say
+// the same words as the device voice. false = the built-in voices use the device voice instead
+// (tests/healthy-heroes/content.spec.js fails if this is out of date either way).
+let CLIPS_RECORDED = true;
+const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff8fab"];
+const TYPES = ["ready", "plate", "gear"];
+
+/* ---------- drawing people ---------- */
+const INK = "#1d3557";
+// One person. The middle of the head is (0, 0) and the feet are at y = 76; x, y, s place and size the whole drawing.
+// arms: where each hand is. legs: the points of each leg from the hip. on: what they wear for the job or game.
+const LEGS = {
+  stand: [[[-6, 46], [-7, 74]], [[6, 46], [7, 74]]],
+  sit: [[[-3, 46], [18, 50], [19, 70]], [[4, 46], [24, 50], [25, 70]]],
+};
+function hairBack(style, c) {
+  if (style === "long") return `<path d="M-16 -2C-18 14 -17 24 -14 28H14C17 24 18 14 16 -2Z" fill="${c}"/>`;
+  if (style === "braids") return `<path d="M-14 4C-20 12 -17 20 -19 28M14 4C20 12 17 20 19 28" stroke="${c}" stroke-width="7" stroke-linecap="round" fill="none"/>`;
+  if (style === "puffs") return `<circle cx="-14" cy="-11" r="9" fill="${c}"/><circle cx="14" cy="-11" r="9" fill="${c}"/>`;
+  if (style === "bun") return `<circle cx="0" cy="-19" r="8" fill="${c}"/>`;
+  if (style === "hijab") return `<path d="M-18 0C-19 -26 19 -26 18 0C19 12 22 22 17 28H-17C-22 22 -19 12 -18 0Z" fill="${c}" stroke="${INK}" stroke-width="2"/>`;
+  return "";
+}
+function hairFront(style, c) {
+  if (style === "hijab") return "";
+  if (style === "turban") return `<path d="M-17 -3C-20 -28 20 -28 17 -3C10 -10 4 -12 0 -14C-4 -12 -10 -10 -17 -3Z" fill="${c}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M-13 -13C-4 -19 6 -18 14 -8M-6 -20C2 -20 9 -17 13 -13" stroke="${INK}" stroke-width="1.3" fill="none" opacity="0.6"/>`;
+  if (style === "curls") return [[-13, -6], [-10, -13], [-3, -17], [5, -16], [11, -12], [14, -5]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="${c}"/>`).join("");
+  if (style === "bald") return `<path d="M-15 2C-17 -2 -16 -6 -14 -8M15 2C17 -2 16 -6 14 -8" stroke="${c}" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+  return `<path d="M-16 0C-18 -21 18 -21 16 0C12 -8 6 -10 -2 -9C-8 -8 -13 -6 -16 0Z" fill="${c}"/>`;
+}
+function person(o) {
+  const { x = 0, y = 0, s = 1, skin = "#c98f62", hair = "#3a2a20", style = "short", top = "#3fb8e6", pants = "#4a6285",
+    arms = [[-19, 42], [19, 42]], legs = LEGS.stand, shoes = "#e05252", under = "", over = "", front = "", beard = "", glasses = false } = o;
+  const line = (pts, c, w) => `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const limb = (pts, c, w) => line(pts, INK, w + 3) + line(pts, c, w);
+  const leg = legs.map(l => limb(l, pants, 8) + `<ellipse cx="${l[l.length - 1][0] + 2}" cy="${l[l.length - 1][1] + 3}" rx="8" ry="4.5" fill="${shoes}" stroke="${INK}" stroke-width="2"/>`).join("");
+  const arm = arms.map((a, i) => limb([[i ? 11 : -11, 23], a], top, 7) + `<circle cx="${a[0]}" cy="${a[1]}" r="4.6" fill="${skin}" stroke="${INK}" stroke-width="2"/>`).join("");
+  return `<g transform="translate(${x} ${y}) scale(${s})">${under}${style === "hijab" ? "" : hairBack(style, hair)}${leg}` +
+    `<path d="M-11 17C-15 28 -14 40 -13 49H13C14 40 15 28 11 17Z" fill="${top}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>${front}` +
+    `${style === "hijab" ? hairBack(style, hair) : `<rect x="-4" y="11" width="8" height="8" fill="${skin}"/>`}` +
+    `<circle r="${style === "hijab" ? 13 : 15}" fill="${skin}" stroke="${INK}" stroke-width="2"/>` +
+    (beard ? `<path d="M-14 3C-13 20 13 20 14 3C8 8 -8 8 -14 3Z" fill="${beard}"/>` : "") +
+    `<circle cx="-5" cy="-1" r="1.9" fill="${INK}"/><circle cx="5" cy="-1" r="1.9" fill="${INK}"/>` +
+    (glasses ? `<g fill="none" stroke="${INK}" stroke-width="1.5"><circle cx="-5" cy="-1" r="4.4"/><circle cx="5" cy="-1" r="4.4"/></g>` : "") +
+    `<path d="M-5 6Q0 11 5 6" fill="none" stroke="${beard ? "#fffdf8" : INK}" stroke-width="2" stroke-linecap="round"/>` +
+    `${hairFront(style, hair)}${arm}${over}</g>`;
+}
+// A wheelchair to sit in: use it as under, with legs: LEGS.sit.
+const WHEELCHAIR = `<g stroke="${INK}" fill="none" stroke-width="3" stroke-linecap="round"><path d="M-15 22V54H20L26 72M-15 26H-24" stroke-width="4"/><circle cx="-6" cy="60" r="19" fill="#fffdf8" fill-opacity="0.6"/><circle cx="-6" cy="60" r="3" fill="${INK}"/><path d="M-6 41V79M-25 60H13"/><circle cx="24" cy="75" r="5" fill="#fffdf8"/></g>`;
+
+/* ---------- drawings ---------- */
+const svg = (box, body) => `<svg viewBox="${box}" aria-hidden="true" focusable="false">${body}</svg>`;
+const O = `stroke="${INK}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`; // the outline every picture uses
+const drop = (x, y, r = 3) => `<path d="M${x} ${y - r * 1.7}C${x + r * 1.5} ${y + r * 0.4} ${x + r} ${y + r * 1.3} ${x} ${y + r * 1.3}C${x - r} ${y + r * 1.3} ${x - r * 1.5} ${y + r * 0.4} ${x} ${y - r * 1.7}Z" fill="#3fb8e6" stroke="${INK}" stroke-width="1.2"/>`;
+const foam = pts => pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]}" fill="#f4fbff" stroke="#3a8fb5" stroke-width="1.5"/>`).join("");
+// A hand, fingers up, the middle of the palm at (0, 0).
+function hand(x, y, turn = 0, skin = "#c98f62", s = 1) {
+  const d = "M-8 0V-15M-2.7 0V-19M2.7 0V-18M8 0V-13M8 7L15 0";
+  const lay = (c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  return `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${s})">${lay(INK, 8)}<rect x="-12" y="-5" width="24" height="21" rx="8" fill="${skin}" stroke="${INK}" stroke-width="3"/>${lay(skin, 4.8)}<rect x="-10" y="-4" width="20" height="18" rx="7" fill="${skin}"/></g>`;
+}
+const tap = `<path d="M6 8H34C42 8 44 13 44 20H34C34 17 33 17 30 17H6Z" fill="#c9d6e6" ${O}/><path d="M17 8V3M11 3H23" ${O}/>`;
+const toothbrush = (x, y, turn) => `<g transform="translate(${x} ${y}) rotate(${turn})"><rect x="0" y="-3" width="42" height="6" rx="3" fill="#ff8a9e" ${O}/><path d="M3 -3V-10H16V-3Z" fill="#fffdf8" ${O}/></g>`;
+const STEP_ART = {
+  wet: svg("0 0 64 64", `${tap}<path d="M36 21H42V38H36Z" fill="#8fdcf5"/>${hand(39, 46, 90, "#c98f62", 0.85)}${drop(20, 34)}${drop(12, 44)}${drop(56, 34)}`),
+  soap: svg("0 0 64 64", `<path d="M10 28H32V56C32 59 30 60 28 60H14C12 60 10 59 10 56Z" fill="#b388ff" ${O}/><path d="M17 28V20H25V28M21 20V11M14 14C14 9 17 8 21 8H34V13H27" fill="#fffdf8" ${O}/><path d="M35 17C39 23 38 27 35 27C32 27 31 23 35 17Z" fill="#d9c7ff" stroke="${INK}" stroke-width="1.5"/>${hand(47, 46, 0, "#c98f62", 0.8)}${foam([[45, 45, 5], [51, 48, 4]])}`),
+  scrub: svg("0 0 64 64", `${hand(25, 38, 24, "#c98f62", 0.95)}${hand(40, 38, -24, "#c98f62", 0.95)}${foam([[14, 44, 7], [24, 52, 8], [36, 53, 8], [48, 46, 7], [32, 41, 7], [12, 17, 4], [52, 15, 5], [32, 8, 4]])}`),
+  rinse: svg("0 0 64 64", `${tap}<path d="M34 21H44V62H34Z" fill="#8fdcf5"/>${hand(27, 42, 38, "#c98f62", 0.75)}${hand(49, 42, -38, "#c98f62", 0.75)}${foam([[20, 57, 5], [30, 59, 4], [54, 58, 5]])}${drop(39, 54)}`),
+  dry: svg("0 0 64 64", `${hand(32, 25, 0, "#c98f62", 0.95)}<path d="M8 28C18 34 46 34 56 28V56C46 61 18 61 8 56Z" fill="#ffc93c" ${O}/><path d="M9 47C20 52 44 52 55 47M9 40C20 45 44 45 55 40" fill="none" stroke="#e05252" stroke-width="3"/>`),
+  paste: svg("0 0 64 64", `${toothbrush(14, 52, 0)}<path d="M18 38C17 33 22 34 23 31C24 34 30 33 29 38Z" fill="#3fb8e6" ${O}/><g transform="rotate(30 34 18)"><path d="M20 12H48L52 9V27L48 24H20Z" fill="#06d6a0" ${O}/><rect x="13" y="14" width="7" height="8" rx="2" fill="#fffdf8" ${O}/></g>`),
+  brush: svg("0 0 64 64", `<circle cx="29" cy="31" r="25" fill="#8d5a3b" ${O}/><circle cx="20" cy="23" r="2.8" fill="${INK}"/><circle cx="38" cy="23" r="2.8" fill="${INK}"/><path d="M14 33H44C44 48 14 48 14 33Z" fill="#fffdf8" ${O}/><path d="M14 38H43M21 33V43M29 33V45M37 33V43" stroke="${INK}" stroke-width="1.3"/>${foam([[35, 45, 4], [41, 41, 3]])}<g transform="translate(58 34) scale(-0.8 0.8)"><rect x="-6" y="-3" width="34" height="6" rx="3" fill="#ff8a9e" ${O}/><path d="M15 3V9H27V3Z" fill="#fffdf8" ${O}/></g>`),
+  spit: svg("0 0 64 64", `<circle cx="25" cy="21" r="18" fill="#8d5a3b" ${O}/><path d="M7 19C7 -3 40 -3 43 14C32 8 18 10 7 19Z" fill="#2b2320"/><circle cx="33" cy="18" r="2.6" fill="${INK}"/><ellipse cx="38" cy="28" rx="4" ry="4.5" fill="#7a2e3a" ${O}/>${foam([[45, 34, 4], [50, 41, 4]])}<path d="M22 47H62C61 57 54 60 42 60C30 60 23 57 22 47Z" fill="#dfe9f2" ${O}/>`),
+  tidy: svg("0 0 64 64", `${tap}<path d="M35 21H43V62H35Z" fill="#8fdcf5"/><g transform="translate(60 46) scale(-1 1)"><rect x="0" y="-3" width="46" height="6" rx="3" fill="#ff8a9e" ${O}/><path d="M16 -3V-10H29V-3Z" fill="#fffdf8" ${O}/></g>${drop(27, 58)}${drop(51, 58)}`),
+  pyjamas: svg("0 0 64 64", `<path d="M22 6L6 15L10 28L17 25V37H47V25L54 28L58 15L42 6C39 12 25 12 22 6Z" fill="#3f6fb5" ${O}/><path d="M18 41H46L49 61H36L32 48L28 61H15Z" fill="#3f6fb5" ${O}/><g fill="#ffd23f"><circle cx="24" cy="21" r="2.6"/><circle cx="40" cy="18" r="2.6"/><circle cx="39" cy="31" r="2.6"/><circle cx="25" cy="32" r="2.6"/><circle cx="22" cy="53" r="2.4"/><circle cx="43" cy="53" r="2.4"/></g><path d="M32 11V37" stroke="${INK}" stroke-width="1.8"/>`),
+  story: svg("0 0 64 64", `<path d="M32 18C24 10 12 10 4 14V52C12 48 24 48 32 56C40 48 52 48 60 52V14C52 10 40 10 32 18Z" fill="#fffdf8" ${O}/><path d="M32 18V56" stroke="${INK}" stroke-width="2.5"/><circle cx="18" cy="25" r="6" fill="#ffc93c"/><path d="M8 42C13 33 18 33 27 42Z" fill="#43aa8b"/><path d="M39 26H54M39 33H54M39 40H50" stroke="#9fb0c4" stroke-width="3" stroke-linecap="round"/>`),
+  sleep: svg("0 0 64 64", `<rect x="2" y="2" width="60" height="60" rx="12" fill="#33507e"/><path d="M48 7A9 9 0 1 0 57 20A9 9 0 0 1 48 7Z" fill="#ffd23f"/><circle cx="14" cy="11" r="1.6" fill="#ffd23f"/><circle cx="31" cy="8" r="1.6" fill="#ffd23f"/><path d="M5 22V58M59 42V58" stroke="#8a5a3c" stroke-width="5" stroke-linecap="round"/><rect x="7" y="31" width="25" height="15" rx="6" fill="#fffdf8" ${O}/><circle cx="20" cy="31" r="10" fill="#8d5a3b" ${O}/><path d="M10 29C9 17 31 17 30 29C24 24 16 24 10 29Z" fill="#2b2320"/><path d="M14 32Q16 34 18 32M22 32Q24 34 26 32M18 37Q20 38.5 22 37" fill="none" stroke="${INK}" stroke-width="1.7" stroke-linecap="round"/><path d="M6 43C24 38 44 38 58 43V54H6Z" fill="#ff8a9e" ${O}/>`),
+};
+STEP_ART.teeth = STEP_ART.brush;
+const bowl = (inside, c) => `<ellipse cx="32" cy="27" rx="26" ry="10" fill="${inside}" ${O}/><path d="M6 27C7 47 17 55 32 55C47 55 57 47 58 27C54 40 10 40 6 27Z" fill="${c}" ${O}/>`;
+const dots = (pts, c, r, extra = "") => pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${c}" stroke="${INK}" stroke-width="1.6" ${extra}/>`).join("");
+const FOOD_BODY = {
+  broccoli: `<path d="M26 34L28 58H37L40 34Z" fill="#a8d672" ${O}/><path d="M12 32C3 26 9 14 19 16C21 5 39 4 43 13C54 11 60 24 52 31C46 39 18 39 12 32Z" fill="#3f9e57" ${O}/><path d="M22 24Q26 20 30 24M37 22Q41 18 45 23M28 31Q32 28 36 31" fill="none" stroke="#256b39" stroke-width="2" stroke-linecap="round"/>`,
+  carrots: `<path d="M20 20C12 12 10 8 9 4M23 18C22 10 23 6 24 3M44 20C44 12 48 7 51 4M42 19C39 12 38 8 37 4" stroke="#3f9e57" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M14 22C18 15 27 16 29 22L33 60C27 54 16 38 14 22Z" fill="#ff9f1c" ${O}/><path d="M35 22C38 15 47 15 51 21C50 36 43 52 36 60Z" fill="#ff8c1a" ${O}/><path d="M19 29L25 28M23 40L28 39M45 30L50 31M40 42L45 43" stroke="#c8620a" stroke-width="2" stroke-linecap="round"/>`,
+  apple: `<path d="M32 20C22 11 7 17 9 34C11 50 22 60 32 55C42 60 53 50 55 34C57 17 42 11 32 20Z" fill="#e0483e" ${O}/><path d="M32 20C31 13 33 8 37 5" fill="none" ${O}/><path d="M37 12C42 5 49 6 52 8C49 15 42 17 37 12Z" fill="#4fae5f" ${O}/><path d="M17 27C18 23 21 21 24 21" stroke="#ffd9d0" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+  blueberries: [[20, 42], [44, 42], [32, 26], [32, 48]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="12.5" fill="#4a6fc0" ${O}/><path d="M${p[0] - 4} ${p[1] - 5}L${p[0]} ${p[1] - 1}L${p[0] + 4} ${p[1] - 5}" stroke="#23386b" stroke-width="2.4" fill="none" stroke-linecap="round"/>`).join(""),
+  mango: `<path d="M8 44C4 30 18 24 28 15C38 6 56 8 59 25C62 42 46 57 28 58C17 58 10 53 8 44Z" fill="#ffb52e" ${O}/><path d="M36 11C50 9 58 18 58 29C57 44 44 54 31 57C45 46 48 27 36 11Z" fill="#e8583c" opacity="0.8"/><path d="M12 45C10 35 19 31 26 25C26 34 21 44 12 45Z" fill="#8cc152" opacity="0.85"/><path d="M44 10C43 7 44 5 46 3" fill="none" ${O}/>`,
+  tomato: `<path d="M7 37C6 20 20 15 32 18C44 15 58 20 57 37C56 52 45 58 32 58C19 58 8 52 7 37Z" fill="#e8503f" ${O}/><path d="M32 19L22 13L27 21L18 25L29 24L32 32L35 24L46 25L37 21L42 13Z" fill="#4fae5f" ${O}/>`,
+  spinach: `<path d="M20 60C22 46 12 42 9 30C6 17 17 8 24 6C32 14 35 30 26 42L25 60Z" fill="#3f9e57" ${O}/><path d="M40 60C40 48 52 45 55 34C58 22 49 13 42 11C33 20 30 33 37 44L36 60Z" fill="#58b368" ${O}/><path d="M23 46V16M38 48L43 21M23 32L16 26M23 26L28 21M40 37L48 31" stroke="#256b39" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+  rice: `${bowl("#c89b6a", "#e05252")}<path d="M9 26C13 8 51 8 55 26C48 34 16 34 9 26Z" fill="#cda373" ${O}/><path d="M18 22L22 20M27 16L31 17M36 21L40 19M45 23L48 25M24 26L28 27M34 28L38 27M38 14L41 15" stroke="#7d5632" stroke-width="2.4" stroke-linecap="round"/>`,
+  roti: `<ellipse cx="32" cy="42" rx="27" ry="15" fill="#c9975c" ${O}/><ellipse cx="32" cy="36" rx="27" ry="15" fill="#d9ab70" ${O}/><ellipse cx="32" cy="30" rx="27" ry="15" fill="#e6bd84" ${O}/><g fill="#a26b36"><ellipse cx="22" cy="27" rx="4" ry="2.4"/><ellipse cx="38" cy="24" rx="5" ry="2.6"/><ellipse cx="44" cy="33" rx="3.5" ry="2"/><ellipse cx="29" cy="36" rx="4" ry="2.2"/></g>`,
+  congee: `${bowl("#efe0c5", "#3f8fb5")}<path d="M21 25L25 24M31 29L35 28M40 24L44 25" stroke="#b08a58" stroke-width="2.4" stroke-linecap="round"/><g fill="#4fae5f"><circle cx="28" cy="24" r="2.2"/><circle cx="37" cy="29" r="2.2"/><circle cx="19" cy="29" r="2"/></g><path d="M22 13C19 9 25 7 22 3M34 13C31 9 37 7 34 3M45 14C42 10 48 8 45 4" fill="none" stroke="#8fa3b8" stroke-width="2.4" stroke-linecap="round"/>`,
+  bread: `<path d="M10 27C3 20 9 9 20 10H44C55 9 61 20 54 27V52C54 55 52 56 50 56H14C12 56 10 55 10 52Z" fill="#8a5a34" ${O}/><path d="M16 26C10 21 14 15 21 15H43C50 15 54 21 48 26V51H16Z" fill="#c99561"/><g fill="#7d5030"><ellipse cx="25" cy="24" rx="2.6" ry="1.6"/><ellipse cx="38" cy="22" rx="2.6" ry="1.6"/><ellipse cx="32" cy="34" rx="2.6" ry="1.6"/><ellipse cx="23" cy="42" rx="2.6" ry="1.6"/><ellipse cx="41" cy="43" rx="2.6" ry="1.6"/></g>`,
+  pasta: `${bowl("#c99561", "#43aa8b")}<path d="M12 26C14 12 24 17 26 24C28 10 40 10 40 23C44 13 52 17 52 26C44 34 20 34 12 26Z" fill="#d2a068" ${O}/><path d="M17 25C22 17 27 30 33 21C38 15 42 30 48 23M22 29C28 24 36 32 43 27" fill="none" stroke="#85552c" stroke-width="2.2" stroke-linecap="round"/>`,
+  lentils: `${bowl("#d9772f", "#ffc93c")}${dots([[18, 25], [26, 22], [34, 25], [42, 22], [47, 27], [22, 31], [31, 31], [39, 31]], "#f0a04b", 3.2)}<path d="M30 20C33 14 39 14 41 17C38 21 34 22 30 20Z" fill="#4fae5f" stroke="${INK}" stroke-width="1.5"/>`,
+  tofu: `<path d="M8 27L30 17L56 25V46L33 57L8 48Z" fill="#fff3d6" ${O}/><path d="M8 27L33 36L56 25M33 36V57" fill="none" ${O}/><path d="M21 31V52M45 30V51M19 22L45 31" stroke="${INK}" stroke-width="1.5" opacity="0.5"/>`,
+  egg: `<path d="M32 6C44 6 54 25 54 38C54 51 44 58 32 58C20 58 10 51 10 38C10 25 20 6 32 6Z" fill="#fff6e6" ${O}/><circle cx="32" cy="38" r="12.5" fill="#ffb52e" ${O}/><path d="M26 34C27 31 29 30 31 30" stroke="#ffe3a3" stroke-width="3" stroke-linecap="round" fill="none"/>`,
+  fish: `<path d="M42 33L60 19V47Z" fill="#f08a6a" ${O}/><path d="M4 33C12 15 36 13 47 33C36 53 12 51 4 33Z" fill="#ff9f80" ${O}/><circle cx="16" cy="29" r="3" fill="${INK}"/><path d="M24 22C28 29 28 37 24 44M33 26C36 31 36 36 33 41" stroke="#c4553a" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+  chicken: `<path d="M42 40L54 52" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M42 40L54 52" stroke="#fff6e6" stroke-width="5.5" stroke-linecap="round"/><circle cx="57" cy="50" r="4" fill="#fff6e6" ${O}/><circle cx="51" cy="56" r="4" fill="#fff6e6" ${O}/><path d="M8 26C6 12 22 4 34 11C48 19 52 36 43 42C34 49 10 44 8 26Z" fill="#c9793b" ${O}/><path d="M17 21C20 16 26 15 30 17" stroke="#ecb27d" stroke-width="3.5" stroke-linecap="round" fill="none"/>`,
+  chickpeas: `${bowl("#e8c98f", "#b388ff")}${dots([[17, 24], [27, 21], [37, 21], [47, 25], [22, 31], [32, 29], [42, 31]], "#f0cf8a", 5.2)}`,
+  water: `<path d="M14 8H50L45 58H19Z" fill="#f4fbff" ${O}/><path d="M16.5 23H47.5L44 55H20Z" fill="#6cc9ea"/><path d="M16 23C22 19 27 27 33 23C39 19 43 26 48 23" fill="none" stroke="#2f86ad" stroke-width="2.5"/><path d="M24 30L26 48" stroke="#eafaff" stroke-width="3.5" stroke-linecap="round"/>`,
+};
+const FOOD_ART = Object.fromEntries(FOODS.map(f => [f.k, svg("0 0 64 64", FOOD_BODY[f.k])]));
+
+// What a child wears, drawn on person() (the head is at 0, 0) and used in the choice cards too.
+const WEAR = {
+  bike: `<path d="M-13 4L-2 17M13 4L2 17" stroke="${INK}" stroke-width="2" fill="none"/><path d="M-18 -4C-19 -27 19 -27 18 -4C8 -8 -8 -8 -18 -4Z" fill="#e05252" ${O}/><path d="M-9 -10C-8 -15 -6 -18 -4 -20M0 -10V-21M9 -10C8 -15 6 -18 4 -20" stroke="#fffdf8" stroke-width="3" stroke-linecap="round" fill="none"/>`,
+  hockey: `<path d="M-15 8L-2 17M15 8L2 17" stroke="${INK}" stroke-width="2" fill="none"/><path d="M-18 10V-4C-18 -26 18 -26 18 -4V10H12V-6H-12V10Z" fill="#2f6fb0" ${O}/><path d="M-12 -7H12" stroke="#fffdf8" stroke-width="3"/><g fill="${INK}"><circle cx="-6" cy="-15" r="1.7"/><circle cx="0" cy="-16" r="1.7"/><circle cx="6" cy="-15" r="1.7"/><circle cx="-15" cy="3" r="1.7"/><circle cx="15" cy="3" r="1.7"/></g>`,
+  sun: `<path d="M-13 -9C-13 -26 13 -26 13 -9Z" fill="#ffc93c" ${O}/><ellipse cx="0" cy="-9" rx="25" ry="5.5" fill="#ffc93c" ${O}/><path d="M-12 -13H12" stroke="#e05252" stroke-width="4"/>`,
+  life: `<path d="M-13 17L-5 16L0 26L5 16L13 17C16 28 15 40 14 48H-14C-15 40 -16 28 -13 17Z" fill="#ff9f1c" ${O}/><path d="M0 26V48" stroke="${INK}" stroke-width="2"/><path d="M-14 31H14M-14 41H14" stroke="#fffdf8" stroke-width="3.4"/><rect x="-3.5" y="28" width="7" height="6" rx="1.5" fill="${INK}"/><rect x="-3.5" y="38" width="7" height="6" rx="1.5" fill="${INK}"/>`,
+  hood: `<path d="M-17 11C-23 -27 23 -27 17 11C15 14 12 14 11 10C16 -15 -16 -15 -11 10C-12 14 -15 14 -17 11Z" fill="#ffc93c" ${O}/>`,
+};
+const mitten = (x, y, turn = 0, s = 1) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${s})"><path d="M-8 10V-3C-8 -14 8 -14 8 -3L13 -5C17 -3 15 4 8 7V10Z" fill="#e05252" ${O}/><rect x="-9" y="8" width="18" height="7" rx="3" fill="#fffdf8" ${O}/></g>`;
+const boot = (x, y, c = "#8a5a3c", cuff = "#fffdf8", s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-7 -14H6V-2C12 -2 16 1 16 7H-7Z" fill="${c}" ${O}/><path d="M-9 -17H8V-11H-9Z" fill="${cuff}" ${O}/></g>`;
+const lotion = `<path d="M44 34H60V58C60 61 44 61 44 58Z" fill="#ff9f1c" ${O}/><path d="M47 34V27H57V34Z" fill="#fffdf8" ${O}/><circle cx="52" cy="46" r="5" fill="#ffe08a" ${O}/>`;
+const booster = `<path d="M-15 -12C-15 -22 15 -22 15 -12L12 44H-12Z" fill="#7a5cc0" ${O}/><path d="M-20 -14C-22 -22 -14 -23 -13 -15L-13 4C-18 4 -20 0 -20 -14ZM20 -14C22 -22 14 -23 13 -15L13 4C18 4 20 0 20 -14Z" fill="#9b80dd" ${O}/><path d="M-20 44H22C27 44 27 56 22 56H-20C-25 56 -25 44 -20 44Z" fill="#9b80dd" ${O}/>`;
+const GEAR_ART = {
+  bike: svg("0 0 64 64", `<g transform="translate(32 41) scale(1.5)">${WEAR.bike.replace(/^<path[^>]*>/, '<path d="M-14 -4L-4 11H4L14 -4" stroke="#1d3557" stroke-width="2" fill="none"/>')}</g>`),
+  hockey: svg("0 0 64 64", `<g transform="translate(32 38) scale(1.5)">${WEAR.hockey.replace(/^<path[^>]*>/, '<path d="M-15 9L-4 15H4L15 9" stroke="#1d3557" stroke-width="2" fill="none"/>')}</g>`),
+  snow: svg("0 0 64 64", mitten(17, 19, -8, 1.05) + mitten(45, 19, 8, 1.05).replace("scale(1.05)", "scale(-1.05 1.05)") + boot(15, 53, undefined, undefined, 0.95) + boot(44, 53, undefined, undefined, 0.95)),
+  sun: svg("0 0 64 64", `<g transform="translate(29 34) scale(1.05)">${WEAR.sun}</g>${lotion}`),
+  life: svg("0 0 64 64", `<g transform="translate(32 -21) scale(1.65)">${WEAR.life}</g>`),
+  seat: svg("0 0 64 64", `<g transform="translate(31 20) scale(0.74)">${booster}</g>`),
+  rain: svg("0 0 64 64", `<path d="M24 4L8 16L14 27L18 24V42H46V24L50 27L56 16L40 4C38 14 26 14 24 4Z" fill="#ffc93c" ${O}/><path d="M32 12V42" ${O}/><circle cx="37" cy="22" r="1.8" fill="${INK}"/><circle cx="37" cy="31" r="1.8" fill="${INK}"/>${boot(19, 55, "#43aa8b", "#a8e0cc", 0.72)}${boot(41, 55, "#43aa8b", "#a8e0cc", 0.72)}`),
+};
+
+// The child in each picture, before (ready to go) and after (wearing the gear). 220 by 140, the ground at y = 122.
+const KIDS = {
+  bike: { skin: "#8d5a3b", hair: "#2b2320", style: "puffs", top: "#ffc93c" },
+  scooter: { skin: "#f1c7a3", hair: "#c2622d", style: "short", top: "#43aa8b" },
+  skate: { skin: "#e8b98d", hair: "#2b2320", style: "long", top: "#b388ff" },
+  sled: { skin: "#c98f62", hair: "#2b2320", style: "short", top: "#43aa8b" },
+  snowman: { skin: "#5f3b28", hair: "#1f1815", style: "curls", top: "#3fb8e6" },
+  beach: { skin: "#f1c7a3", hair: "#d9a441", style: "braids", top: "#ff8a9e", pants: "#3fb8e6" },
+  boat: { skin: "#8d5a3b", hair: "#2b2320", style: "short", top: "#e05252" },
+  car: { skin: "#e8b98d", hair: "#2b2320", style: "bun", top: "#43aa8b" },
+  puddles: { skin: "#c98f62", hair: "#3a2a20", style: "long", top: "#ff8a9e" },
+};
+const snowKit = (arms, legs) => arms.map((a, i) => mitten(a[0], a[1], i ? 150 : -150, 0.62)).join("") + legs.map(l => { const p = l[l.length - 1]; return boot(p[0], p[1] + 1, undefined, undefined, 0.75); }).join("");
+const flakes = `<g fill="#fffdf8">${[[20, 18], [52, 34], [88, 14], [128, 28], [160, 12], [198, 30], [36, 58], [190, 62], [12, 84]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3"/>`).join("")}</g>`;
+const scenery = (sky, ground) => `<rect width="220" height="140" fill="${sky}"/><path d="M0 116C60 108 150 108 220 116V140H0Z" fill="${ground}"/>`;
+const sunny = `<circle cx="190" cy="26" r="15" fill="#ffc93c"/><path d="M190 4V0M166 26H161M173 9L169 5M214 26H219M207 43L211 47M173 43L169 47" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/>`;
+const tree = (x, y, c = "#58b368") => `<path d="M${x} ${y}V${y - 26}" stroke="#8a5a3c" stroke-width="8"/><circle cx="${x}" cy="${y - 38}" r="20" fill="${c}"/>`;
+const fir = (x, y) => `<path d="M${x} ${y}V${y - 10}" stroke="#8a5a3c" stroke-width="6"/><path d="M${x} ${y - 58}L${x + 20} ${y - 10}H${x - 20}Z" fill="#3f8a63"/><path d="M${x} ${y - 58}L${x + 9} ${y - 37}H${x - 9}Z" fill="#fffdf8"/>`;
+const wheel = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fffdf8" fill-opacity="0.5" stroke="${INK}" stroke-width="4"/><path d="M${x - r} ${y}H${x + r}M${x} ${y - r}V${y + r}" stroke="${INK}" stroke-width="1.2"/>`;
+const PLAY_ART = {
+  bike: on => scenery("#cdeefb", "#bfe3a6") + sunny + tree(24, 116) +
+    wheel(76, 108, 19) + wheel(144, 108, 19) + `<path d="M76 108L94 84H132L144 108M94 84L108 108L132 84M76 108H108M130 74L136 92M122 72H138M88 80H102" fill="none" stroke="#e05252" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>` +
+    person({ ...KIDS.bike, x: 100, y: 34, arms: [[26, 37], [29, 39]], legs: [[[-4, 46], [12, 58], [4, 72]], [[3, 46], [22, 56], [12, 76]]], over: on ? WEAR.bike : "" }),
+  scooter: on => scenery("#cdeefb", "#bfe3a6") + sunny + tree(190, 116) + `<path d="M0 124H220" stroke="#d8d2c4" stroke-width="18"/>` +
+    wheel(76, 119, 8) + wheel(144, 119, 8) + `<path d="M78 116H138L130 64M120 64H140" fill="none" stroke="#3f6fb5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` +
+    person({ ...KIDS.scooter, x: 100, y: 34, arms: [[22, 32], [27, 32]], legs: [[[-6, 46], [-20, 76]], [[5, 46], [10, 73]]], over: on ? WEAR.bike : "" }),
+  skate: on => scenery("#d7ebf7", "#fffdf8") + flakes + fir(24, 112) + fir(200, 110) + `<ellipse cx="110" cy="125" rx="92" ry="13" fill="#a9dcef" stroke="#7fbfd8" stroke-width="2"/><path d="M52 126H82M130 131H164" stroke="#fffdf8" stroke-width="2.5" stroke-linecap="round"/>` +
+    person({ ...KIDS.skate, x: 110, y: 40, arms: [[-29, 28], [29, 28]], legs: [[[-6, 46], [-14, 70]], [[6, 46], [12, 72]]], shoes: "#fffdf8",
+      over: `<path d="M-22 79H-4M4 81H24" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M-10 18H10" stroke="#e05252" stroke-width="7" stroke-linecap="round"/>` + (on ? WEAR.hockey : "") }),
+  sled: on => `<rect width="220" height="140" fill="#d7ebf7"/>${flakes}${fir(198, 74)}<path d="M0 62C60 66 140 104 220 122V140H0Z" fill="#fffdf8"/>` +
+    `<g transform="rotate(19 104 100)"><path d="M66 106H138C148 106 150 96 144 91" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M66 94H140V101H66Z" fill="#e05252" ${O}/>` +
+    person({ ...KIDS.sled, x: 90, y: 44, arms: [[26, 40], [30, 42]], legs: [[[-3, 46], [26, 46]], [[3, 46], [32, 43]]], shoes: "#8a5a3c",
+      over: `<path d="M-10 18H10" stroke="#ffc93c" stroke-width="7" stroke-linecap="round"/>` + (on ? WEAR.hockey : "") }) + "</g>",
+  snowman: on => scenery("#d7ebf7", "#fffdf8") + flakes + fir(20, 114) + `<g ${O} fill="#fffdf8"><circle cx="152" cy="100" r="25"/><circle cx="152" cy="64" r="17"/></g><path d="M137 48H167M142 48V34H162V48Z" fill="#4a6285" ${O}/><g fill="${INK}"><circle cx="146" cy="60" r="2"/><circle cx="158" cy="60" r="2"/><circle cx="152" cy="92" r="2.5"/><circle cx="152" cy="103" r="2.5"/></g><path d="M152 65L166 68L152 70Z" fill="#ff9f1c" stroke="${INK}" stroke-width="1.5"/><path d="M128 92L114 80M176 92L192 78" stroke="#8a5a3c" stroke-width="4" stroke-linecap="round"/>` +
+    person({ ...KIDS.snowman, x: 78, y: 44, arms: [[-22, 40], [28, 28]], over: `<path d="M-14 -10C-12 -27 12 -27 14 -10Z" fill="#e05252" ${O}/><path d="M-15 -9H15" stroke="#fffdf8" stroke-width="6" stroke-linecap="round"/><circle cy="-25" r="5" fill="#fffdf8"/>` + (on ? snowKit([[-22, 40], [28, 28]], LEGS.stand) : "") }),
+  beach: on => `<rect width="220" height="140" fill="#bfe9fa"/>${sunny}<path d="M0 78H220V112H0Z" fill="#5fc0dd"/><path d="M0 84Q14 79 28 84T56 84T84 84T112 84T140 84T168 84T196 84T224 84" fill="none" stroke="#fffdf8" stroke-width="2.5"/><path d="M0 104C70 94 150 96 220 104V140H0Z" fill="#f5dca0"/>` +
+    `<path d="M138 122L142 104L150 110L156 98L164 108L172 104L178 122Z" fill="#e6c179" ${O}/><path d="M156 98V86L168 90L156 93" fill="#e05252" stroke="${INK}" stroke-width="1.8"/><path d="M36 106H60L56 126H40Z" fill="#e05252" ${O}/><path d="M37 106C38 94 58 94 59 106" fill="none" ${O}/>` +
+    person({ ...KIDS.beach, x: 100, y: 46, arms: [[-22, 38], [24, 32]], shoes: KIDS.beach.skin,
+      over: on ? WEAR.sun + `<g transform="translate(24 32) scale(0.55) translate(-52 -56)">${lotion}</g><path d="M-11 5H-6M6 5H11" stroke="#fffdf8" stroke-width="3" stroke-linecap="round"/>` : "" }),
+  boat: on => `<rect width="220" height="140" fill="#cdeefb"/>${sunny}<path d="M0 74C40 58 70 72 100 62C140 52 180 66 220 60V92H0Z" fill="#7dbb8a"/><path d="M0 88H220V140H0Z" fill="#5fc0dd"/>` +
+    person({ x: 134, y: 32, s: 1.15, skin: "#8d5a3b", hair: "#2b2320", style: "curls", top: "#43aa8b", arms: [[-19, 42], [24, 40]], over: on ? WEAR.life : "" }) +
+    person({ ...KIDS.boat, x: 82, y: 46, s: 0.95, arms: [[-20, 42], [19, 43]], over: on ? WEAR.life : "" }) +
+    `<path d="M162 78L174 126" stroke="#8a5a3c" stroke-width="5" stroke-linecap="round"/><path d="M180 122L169 126L175 138L185 134Z" fill="#c98f5a" ${O}/>` +
+    `<path d="M36 90H184C180 116 164 124 148 124H72C56 124 40 116 36 90Z" fill="#e05252" ${O}/><path d="M36 90H184V98H38Z" fill="#fffdf8" ${O}/><path d="M0 128Q14 123 28 128T56 128T84 128T112 128T140 128T168 128T196 128T224 128" fill="none" stroke="#fffdf8" stroke-width="2.5"/>`,
+  car: on => scenery("#cdeefb", "#bfe3a6") + tree(16, 112) + `<path d="M0 128H220" stroke="#8d97a5" stroke-width="22"/>` +
+    `<path d="M22 118V82C22 74 28 70 38 68L62 24C64 19 68 17 74 17H140C146 17 151 19 154 24L176 66C196 68 206 74 206 88V118Z" fill="#3f8fd0" ${O}/><path d="M52 104V68L73 30C74 28 76 27 78 27H112V104Z" fill="#fff4dc" ${O}/><path d="M122 66V27H138C141 27 143 28 144 30L163 66Z" fill="#e3f4fb" ${O}/><circle cx="199" cy="90" r="6" fill="#ffe08a" ${O}/>` +
+    `<svg x="122" y="27" width="41" height="39" viewBox="122 27 41 39">${person({ x: 137, y: 48, s: 0.72, skin: "#e8b98d", hair: "#2b2320", top: "#b388ff", arms: [[22, 28], [26, 26]] })}<path d="M157 56L151 72" stroke="${INK}" stroke-width="4"/></svg>` +
+    `<path d="M57 104V74C57 69 66 69 67 74V92H106V104Z" fill="#8a94a6" ${O}/>` +
+    `<g transform="translate(83 54) scale(0.72)">${on ? booster : ""}` + person({ ...KIDS.car, y: on ? 0 : 6, arms: [[-4, 42], [12, 42]], legs: [[[-4, 46], [14, 49]], [[4, 46], [20, 49]]],
+      over: on ? `<path d="M-11 18L10 46M-12 45H13" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>` : "" }) + "</g>" +
+    [[62, 118], [168, 118]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="16" fill="#3a4659" ${O}/><circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#dfe6ee"/>`).join(""),
+  puddles: on => scenery("#c3d3e0", "#a9cf95") + `<g fill="#eef3f7"><ellipse cx="58" cy="16" rx="34" ry="13"/><ellipse cx="88" cy="20" rx="28" ry="11"/><ellipse cx="172" cy="15" rx="32" ry="12"/></g><path d="M34 40L30 50M62 44L58 54M150 38L146 48M184 42L180 52M202 66L198 76M22 74L18 84M168 72L164 82M52 78L48 88" stroke="#3a8fb5" stroke-width="3" stroke-linecap="round"/><ellipse cx="112" cy="127" rx="66" ry="10" fill="#6cb9dc" stroke="#3a8fb5" stroke-width="2"/>${drop(56, 112)}${drop(166, 112)}${drop(176, 120, 2.4)}` +
+    person({ ...KIDS.puddles, ...(on ? { top: "#ffc93c" } : {}), x: 106, y: 42, under: WHEELCHAIR, legs: LEGS.sit, arms: [[-14, 47], [17, 44]],
+      over: on ? WEAR.hood + LEGS.sit.map(l => boot(l[2][0], l[2][1], "#43aa8b", "#a8e0cc", 0.75)).join("") : "" }),
+};
+function playScene(k, on) { return svg("0 0 220 140", PLAY_ART[k](on)); }
+
+// The end of each routine: clean hands, clean teeth, fast asleep.
+const sparkle = (x, y, r) => `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z" fill="#ffc93c" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
+const DONE_ART = {
+  hands: `<rect width="220" height="140" fill="#d5eefa"/><path d="M0 122H220" stroke="#b9ddec" stroke-width="36"/>` +
+    person({ x: 110, y: 46, s: 1.15, skin: "#c98f62", hair: "#2b2320", style: "short", top: "#ffc93c", arms: [[-32, 6], [32, 6]] }) +
+    hand(66, 42, -18, "#c98f62", 1.05) + hand(154, 42, 18, "#c98f62", 1.05) + sparkle(40, 26, 11) + sparkle(182, 28, 11) + sparkle(30, 68, 7) + sparkle(192, 70, 7),
+  teeth: `<rect width="220" height="140" fill="#e9dffb"/><circle cx="110" cy="74" r="52" fill="#8d5a3b" ${O}/><path d="M58 70C50 0 170 0 162 70C146 36 74 36 58 70Z" fill="#2b2320"/><circle cx="92" cy="68" r="5.5" fill="${INK}"/><circle cx="128" cy="68" r="5.5" fill="${INK}"/><path d="M78 84H142C142 114 78 114 78 84Z" fill="#fffdf8" ${O}/><path d="M80 94H140M94 84V104M110 84V106M126 84V104" stroke="${INK}" stroke-width="1.8"/>` + sparkle(146, 84, 12) + sparkle(34, 40, 10) + sparkle(188, 48, 10) + sparkle(178, 108, 7),
+  bed: `<rect width="220" height="140" fill="#33507e"/><path d="M182 14A19 19 0 1 0 200 42A19 19 0 0 1 182 14Z" fill="#ffd23f"/><g fill="#ffd23f"><circle cx="30" cy="22" r="2.5"/><circle cx="76" cy="14" r="2.5"/><circle cx="118" cy="28" r="2.5"/><circle cx="148" cy="12" r="2.5"/></g><path d="M20 52V134M202 84V134" stroke="#8a5a3c" stroke-width="9" stroke-linecap="round"/><rect x="26" y="76" width="66" height="34" rx="14" fill="#fffdf8" ${O}/><circle cx="64" cy="76" r="24" fill="#8d5a3b" ${O}/><path d="M40 72C36 42 92 42 88 72C74 58 54 58 40 72Z" fill="#2b2320"/><path d="M50 80Q55 84 60 80M69 80Q74 84 79 80M60 90Q65 94 70 90" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><path d="M24 102C70 88 150 90 200 104V126H24Z" fill="#ff8a9e" ${O}/><path d="M24 114C70 100 150 102 200 116" fill="none" stroke="#fffdf8" stroke-width="4"/>`,
+};
+
+// The plate from above: the left half for vegetables and fruits, a quarter each for protein and whole grain foods,
+// and the glass beside it. A part with nothing on it yet shows how many foods it still wants.
+const SPOTS = { veg: [[62, 48], [62, 92]], protein: [[107, 50]], grain: [[107, 90]], water: [[189, 70]] };
+function plateScene(plate, justAdded) {
+  const slot = (p, i) => {
+    const [x, y] = SPOTS[p.k][i], f = plate[p.k][i], r = p.k === "water" ? 23 : 19;
+    if (f) return `<g class="food${f === justAdded ? " new" : ""}" data-food="${f}"><svg x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" viewBox="0 0 64 64">${FOOD_BODY[f]}</svg></g>`;
+    return `<circle class="empty" cx="${x}" cy="${y}" r="${p.k === "water" ? 17 : 14}" fill="none" stroke="#53637a" stroke-width="2" stroke-dasharray="4 5" opacity="0.7"/>`;
+  };
+  return svg("0 0 220 140", `<rect width="220" height="140" fill="#ffe9c9"/><path d="M0 24H220M0 116H220" stroke="#fbd9a6" stroke-width="8"/>` +
+    `<circle cx="84" cy="70" r="66" fill="#fffdf8" ${O}/><path d="M84 15A55 55 0 0 0 84 125Z" fill="#cdeab8"/><path d="M84 15A55 55 0 0 1 139 70H84Z" fill="#f9cfd0"/><path d="M139 70A55 55 0 0 1 84 125V70Z" fill="#f7dfa8"/><path d="M84 15V125M84 70H139" stroke="#fffdf8" stroke-width="5"/>` +
+    `<circle cx="189" cy="70" r="27" fill="#d5eefa" ${O}/>` + PARTS.map(p => Array.from({ length: p.n }, (_, i) => slot(p, i)).join("")).join(""));
+}
+// Two soapy hands and a ring that fills for SCRUB_SECONDS.
+const RING = 2 * Math.PI * 58;
+function scrubScene() {
+  return svg("0 0 220 140", `<rect width="220" height="140" fill="#d5eefa"/><circle cx="110" cy="70" r="58" fill="#f4fbff" stroke="#b9ddec" stroke-width="10"/><circle id="ring" cx="110" cy="70" r="58" fill="none" stroke="#06a37b" stroke-width="10" stroke-linecap="round" stroke-dasharray="${RING}" stroke-dashoffset="${RING}" transform="rotate(-90 110 70)"/>` +
+    `<g class="rub">${hand(94, 78, 22, "#c98f62", 1.7)}</g>${hand(126, 78, -22, "#c98f62", 1.7)}${foam([[80, 98, 12], [98, 106, 13], [120, 106, 13], [140, 98, 12], [110, 88, 11]])}<g class="bubble">${foam([[30, 40, 9], [48, 84, 6], [186, 36, 10], [172, 92, 7], [22, 108, 7], [200, 114, 9]])}</g>`);
+}
+
+/* ---------- state ---------- */
+const $ = id => document.getElementById(id);
+let mode = "all", roundSize = 5;
+let deck = [];       // questions in this round
+let states = [];     // per question: { solved, lost, tries, wrong: [choice indexes], done: steps done in order, plate: { part: [foods] } }
+let index = 0;       // deck.length means the finish screen
+let hintTimer = null;
+let seq = 0;         // changes whenever audio is stopped, so old callbacks do nothing
+// One audio element for every clip: iOS only keeps letting a page play through an element a touch started.
+const player = new Audio();
+let blocked = null;  // what the browser refused to play before the child touched the page
+
+/* ---------- helpers ---------- */
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function randInt(lo, hi) { return lo + Math.floor(Math.random() * (hi - lo + 1)); }
+function solvedCount() { return states.filter(s => s.solved).length; }
+
+/* ---------- play log: finished rounds, on this device only (shown in the hub's grown-ups corner) ---------- */
+const PLAYS_KEY = "ll.plays";
+let logged = false; // this round's finish is already in the log
+function dayKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function recordRound(app, stars) {
+  try {
+    let log = null;
+    try { log = JSON.parse(localStorage.getItem(PLAYS_KEY)); } catch (e) {}
+    if (!log || log.v !== 1 || typeof log.days !== "object" || !log.days) log = { v: 1, days: {} };
+    const cut = new Date(); cut.setDate(cut.getDate() - 30);
+    const oldest = dayKey(cut);
+    Object.keys(log.days).forEach(k => { if (k < oldest) delete log.days[k]; });
+    const today = dayKey(new Date());
+    const day = log.days[today] = log.days[today] || {};
+    const entry = day[app] = day[app] || { rounds: 0, stars: 0 };
+    entry.rounds += 1; entry.stars += stars;
+    localStorage.setItem(PLAYS_KEY, JSON.stringify(log));
+  } catch (e) {} // storage blocked or full: play goes on
+}
+function routineOf(q) { return ROUTINES.find(r => r.k === q.routine); }
+function playOf(q) { return PLAYS.find(p => p.k === q.play); }
+function gearOf(k) { return GEAR.find(g => g.k === k); }
+function foodOf(k) { return FOODS.find(f => f.k === k); }
+
+// Ready: a routine's steps as mixed-up cards. Plate: foods to pick from, more than the plate holds.
+// Gear: something to do, and 3 kinds of gear (the right one and two that don't fit).
+function makeQuestion(type, k) {
+  if (type === "ready") {
+    const r = ROUTINES.find(x => x.k === k) || pick(ROUTINES);
+    return { type, routine: r.k, cards: shuffle(r.steps.slice()) };
+  }
+  if (type === "plate") {
+    const tray = Object.keys(TRAY).flatMap(p => shuffle(FOODS.filter(f => f.part === p)).slice(0, TRAY[p]).map(f => f.k));
+    return { type, tray: shuffle(tray) };
+  }
+  const p = PLAYS.find(x => x.k === k) || pick(PLAYS);
+  const others = shuffle(GEAR.map(g => g.k).filter(g => g !== p.gear && !p.not.includes(g))).slice(0, 2);
+  return { type: "gear", play: p.k, choices: shuffle([p.gear, ...others]) };
+}
+// A round: the chosen game, or all three in turn, going through every routine and activity before one comes back.
+function makeRound() {
+  const types = mode === "all" ? shuffle(Array.from({ length: roundSize }, (_, i) => TYPES[i % TYPES.length])) : Array(roundSize).fill(mode);
+  const bag = { ready: [], gear: [], plate: [] };
+  const from = { ready: ROUTINES, gear: PLAYS, plate: [] };
+  return types.map(t => {
+    if (!bag[t].length) bag[t] = shuffle(from[t].map(x => x.k));
+    return makeQuestion(t, bag[t].pop());
+  });
+}
+function answerOf(q) { return q.choices.indexOf(playOf(q).gear); }
+function freshState() { return { solved: false, lost: false, tries: 0, wrong: [], done: [], plate: { veg: [], protein: [], grain: [], water: [] } }; }
+// The steps still to do, and whether step s can come now.
+function stepsLeft(q, st) { return q.cards.filter(s => !st.done.includes(s)); }
+function canComeNow(q, st, s) {
+  const r = routineOf(q), left = r.steps.filter(x => !st.done.includes(x));
+  return r.free ? s !== r.steps[r.steps.length - 1] || left.length === 1 : s === left[0];
+}
+function emptyPart(st) { return PARTS.find(p => st.plate[p.k].length < p.n) || null; }
+
+/* ---------- audio ---------- */
+function stopAudio() {
+  seq++;
+  blocked = null;
+  try { player.pause(); } catch (e) {}
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
+}
+function clipText(name) {
+  const m = name.match(/^([a-z]+)-([a-z0-9]+)$/);
+  if (m) {
+    const by = (list, field) => { const x = list.find(o => o.k === m[2]); return x ? x[field] : ""; };
+    if (m[1] === "p") return PRAISE[Number(m[2])] || "";
+    if (m[1] === "scrub") return SCRUB[Number(m[2])] || "";
+    if (m[1] === "r") return by(ROUTINES, "name");
+    if (m[1] === "d") return by(ROUTINES, "done");
+    if (m[1] === "s") return STEPS[m[2]] || "";
+    if (m[1] === "g") return by(PARTS, "say");
+    if (m[1] === "f") return by(FOODS, "name");
+    if (m[1] === "a") return by(PLAYS, "say");
+    if (m[1] === "w") return by(GEAR, "name");
+    if (m[1] === "y") return by(GEAR, "why");
+  }
+  return PHRASES[name] || DEVICE_PHRASES[name] || "";
+}
+function speakDevice(text, voiceName, done, pitch = 1.2) {
+  let fired = false;
+  const fin = () => { if (!fired) { fired = true; setTimeout(done, 300); } };
+  try {
+    if (!("speechSynthesis" in window) || !text) return fin();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = voiceName && speechSynthesis.getVoices().find(x => x.name === voiceName);
+    if (v) u.voice = v;
+    u.rate = 0.85; u.pitch = pitch;
+    u.onend = fin; u.onerror = fin;
+    window.__utter = u;
+    speechSynthesis.resume();
+    speechSynthesis.speak(u);
+    setTimeout(fin, 4000);
+  } catch (e) { fin(); }
+}
+// Play one clip with the chosen voice, then call done exactly once.
+// Built-in voices without recorded clips (or a clip that fails to play) use the device voice.
+// If the browser refuses to play before the first touch, call refused instead (no device voice: it would be refused too).
+function playOne(name, done, refused) {
+  let fired = false;
+  const d = () => { if (!fired) { fired = true; done(); } };
+  if (name === null) { setTimeout(d, 450); return; }
+  const voice = $("voice").value;
+  if (voice.startsWith("dev:")) { speakDevice(clipText(name), voice.slice(4), d); return; }
+  const pitch = voice === "boy" ? 0.95 : 1.25;
+  if (!CLIPS_RECORDED) { speakDevice(clipText(name), null, d, pitch); return; }
+  const token = seq;
+  let fell = false;
+  const fallback = () => {
+    if (fell || fired) return;
+    fell = true;
+    if (token === seq) speakDevice(clipText(name), null, d, pitch); else d();
+  };
+  player.onended = d;
+  player.onerror = fallback;
+  player.src = (voice === "boy" ? "audio-m/" : "audio/") + name + ".wav";
+  const p = player.play();
+  if (p && typeof p.catch === "function") p.catch(e => {
+    if (e && e.name === "NotAllowedError" && refused && !fired && token === seq) { fired = true; refused(); }
+    else fallback();
+  });
+}
+// Play clips in order. onStep(i) runs as clip i starts (used to light up what is being said).
+function playSequence(names, onStep) {
+  stopAudio();
+  const token = seq;
+  let i = 0;
+  const next = () => {
+    if (token !== seq) return;
+    if (i >= names.length) return;
+    const k = i++;
+    if (onStep) onStep(k);
+    playOne(names[k], next, () => { blocked = { names: names.slice(k), onStep, from: k }; });
+  };
+  next();
+}
+// The first touch or key press anywhere: play what the browser refused before it.
+function playBlocked() {
+  if (!blocked) return;
+  const { names, onStep, from } = blocked;
+  playSequence(names, onStep && (k => onStep(k + from)));
+}
+["click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, playBlocked, true));
+
+// Spoken prompt: "Wash your hands! What comes first?" / "Fill the plate! Pick what you like." / "Let's ride a bike! What do you need?"
+function promptClips(q, st) {
+  if (q.type === "ready") return [`r-${q.routine}`, st.done.length ? "next" : "first"];
+  if (q.type === "plate") return [platesFoods(st).length ? "plate-more" : "plate"];
+  return [`a-${q.play}`, "need"];
+}
+function promptText(q) {
+  return q.type === "ready" ? routineOf(q).name : q.type === "plate" ? "Fill the plate!" : playOf(q).say;
+}
+function platesFoods(st) { return Object.values(st.plate).flat(); }
+// What is said about a finished question.
+function doneClips(q) {
+  return [q.type === "ready" ? `d-${q.routine}` : q.type === "plate" ? "plate-done" : `y-${playOf(q).gear}`];
+}
+function msgText(q, st) {
+  if (isLocked(st)) return (st.lost ? "Here it is! " : "") + doneClips(q).map(clipText).join(" ");
+  if (q.type === "ready") return PHRASES[st.done.length ? "next" : "first"];
+  return q.type === "plate" ? (platesFoods(st).length ? PHRASES["plate-more"] : "Pick what you like.") : PHRASES.need;
+}
+
+/* ---------- game flow ---------- */
+/* ---------- round rules (the same block is in every Little Wonderhands game; golden rules R1-R15) ---------- */
+// Pick-one questions: a burst of taps counts once; 1st wrong tap = "Try again!", 2nd wrong tap locks the
+// question as missed and shows + says the right answer. Right on either tap counts. The victory shield
+// shows only when every question is right; otherwise "Good job! Let's practise again" replays the missed ones.
+const SHIELD = '<svg class="shield" viewBox="0 -6 120 128" role="img" aria-label="Victory shield"><path d="M60 14L102 28V62C102 90 84 108 60 118C36 108 18 90 18 62V28Z" fill="#06a37b" stroke="#1d3557" stroke-width="5" stroke-linejoin="round"/><path d="M60 24L92 35V62C92 84 78 98 60 106C42 98 28 84 28 62V35Z" fill="#fff8e6" stroke="#1d3557" stroke-width="3" stroke-linejoin="round" opacity="0.95"/><path d="M60 94C38 80 32 68 34 56C37 44 53 43 60 55C67 43 83 44 86 56C88 68 82 80 60 94Z" fill="#ff8a9e" stroke="#1d3557" stroke-width="3.5" stroke-linejoin="round"/><path d="M38 68H50L55 60L62 78L68 68H82" fill="none" stroke="#1d3557" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="60.0,-7.0 64.1,2.3 74.3,3.4 66.7,10.2 68.8,20.1 60.0,15.0 51.2,20.1 53.3,10.2 45.7,3.4 55.9,2.3" fill="#ffd23f" stroke="#1d3557" stroke-width="4" stroke-linejoin="round"/></svg>';
+const RETRIES = 1;                         // wrong taps allowed before the question locks
+const TAP_GAP = 350;                       // ms: a double tap or a mash inside this counts once
+let tapLock = 0, tapOn = null;
+function tapBusy() {                       // true for a second tap on the same question within TAP_GAP
+  const t = Date.now(), st = states[index];
+  if (tapOn === st && t < tapLock) return true;
+  tapOn = st;
+  tapLock = t + TAP_GAP;
+  return false;
+}
+function isLocked(st) { return !!(st.solved || st.lost); }
+function rightCount() { return states.filter(s => s.solved).length; }
+function allRight() { return deck.length > 0 && rightCount() === deck.length; }
+function anyAnswered() { return states.some(s => s.solved || s.lost || s.tries); }
+function finishClips() { return [allRight() ? "all-right" : anyAnswered() ? "practise-again" : "lets-practise"]; }
+function finishText() {
+  const n = rightCount(), stars = n ? " " + "⭐".repeat(n) : "";
+  if (!anyAnswered()) return "Let's practise!";
+  return allRight() ? `You got ${n} of ${n}! Here is your shield!${stars}` : `Good job! You got ${n} of ${deck.length}. Let's practise again!${stars}`;
+}
+function finishHTML() {
+  return allRight()
+    ? `<div class="win">${SHIELD}</div>`
+    : '<button id="practise" class="practise" type="button">🔁 Practise again</button>';
+}
+function practiseAgain() {                 // a short round of just the missed and skipped ones
+  logged = false;
+  stopAudio();
+  deck = deck.filter((_, i) => !states[i].solved);
+  states = deck.map(freshState);
+  index = 0;
+  renderQuestion();
+  sayPrompt();
+}
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#practise")) practiseAgain(); });
+
+function newGame() {
+  logged = false;
+  stopAudio();
+  deck = makeRound();
+  states = deck.map(freshState);
+  index = 0;
+  renderQuestion();
+  sayPrompt();
+}
+function sayPrompt() {
+  if (index >= deck.length) return;
+  const q = deck[index], st = states[index];
+  if (scrub) playSequence([`scrub-${scrub.line}`]);
+  else playSequence(isLocked(st) ? doneClips(q) : promptClips(q, st));
+}
+function renderDots() {
+  const box = $("progress");
+  box.innerHTML = "";
+  deck.forEach((_, i) => {
+    const d = document.createElement("span");
+    d.className = "dot" + (states[i] && states[i].solved ? " on" : "") + (states[i] && states[i].lost ? " lost" : "") + (i === index ? " cur" : "");
+    box.appendChild(d);
+  });
+  box.setAttribute("aria-label", `Question ${Math.min(index + 1, deck.length)} of ${deck.length}`);
+}
+function pictureHTML(q, st, justNow) {
+  if (q.type === "plate") return plateScene(st.plate, justNow);
+  if (q.type === "gear") return playScene(q.play, isLocked(st));
+  const n = q.cards.length, done = st.solved && !st.done.length ? routineOf(q).steps : st.done;
+  return `<ol id="steps">${Array.from({ length: n }, (_, i) => done[i]
+    ? `<li class="step on${done[i] === justNow ? " new" : ""}" aria-label="${STEPS[done[i]]}">${STEP_ART[done[i]]}</li>`
+    : `<li class="step${i === done.length ? " now" : ""}" aria-label="Step ${i + 1}">${i + 1}</li>`).join("")}</ol>` +
+    (st.solved ? svg("0 0 220 140", DONE_ART[q.routine]) : "");
+}
+function stageLabel(q, st) {
+  if (q.type === "ready") return "";
+  if (q.type === "gear") return playOf(q).say;
+  return PARTS.map(p => `${p.name}: ${st.plate[p.k].map(k => foodOf(k).name).join(" and ") || "empty"}`).join(". ");
+}
+function cardButton(k, art, label, cls, pressed) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "card" + cls;
+  b.dataset.k = k;
+  b.innerHTML = art;
+  b.setAttribute("aria-label", label);
+  if (pressed !== undefined) b.setAttribute("aria-pressed", String(pressed));
+  return b;
+}
+function renderChoices(q, st) {
+  const box = $("choices");
+  box.innerHTML = "";
+  box.className = q.type === "plate" ? "" : "few";
+  if (q.type === "ready") {
+    if (!st.solved) stepsLeft(q, st).forEach(s => box.appendChild(cardButton(s, STEP_ART[s], STEPS[s], "")));
+  } else if (q.type === "plate") {
+    if (!st.solved) q.tray.forEach(f => box.appendChild(cardButton(f, FOOD_ART[f], foodOf(f).name, "", st.plate[foodOf(f).part].includes(f))));
+  } else {
+    q.choices.forEach((g, i) => {
+      const right = i === answerOf(q);
+      const cls = right ? (st.solved ? " done" : st.lost ? " answer" : "") : (st.wrong.includes(i) ? " tried" : "");
+      box.appendChild(cardButton(g, GEAR_ART[g], gearOf(g).name + (right && st.lost ? ", the answer" : ""), cls));
+    });
+  }
+}
+function renderQuestion(justNow) {
+  stopScrub();
+  if (index >= deck.length) { renderFinish(); return; }
+  const q = deck[index], st = states[index];
+  renderDots();
+  $("stars").textContent = "⭐ " + solvedCount();
+  $("prompt").textContent = promptText(q);
+  const stage = $("stage"), label = stageLabel(q, st);
+  stage.innerHTML = pictureHTML(q, st, justNow);
+  if (label) { stage.setAttribute("role", "img"); stage.setAttribute("aria-label", label); }
+  else { stage.removeAttribute("role"); stage.removeAttribute("aria-label"); }
+  renderChoices(q, st);
+  $("msg").textContent = msgText(q, st);
+  setNav();
+  resetHint();
+}
+function renderFinish() {
+  const n = solvedCount();
+  if (!logged && anyAnswered()) { logged = true; recordRound("healthy-heroes", n); }
+  $("progress").innerHTML = "";
+  $("progress").setAttribute("aria-label", "All done");
+  $("stars").textContent = "⭐ " + n;
+  $("prompt").textContent = "All done!";
+  const stage = $("stage");
+  stage.removeAttribute("aria-label");
+  stage.innerHTML = finishHTML();
+  $("choices").innerHTML = "";
+  $("choices").className = "";
+  stage.removeAttribute("role");
+  $("msg").textContent = finishText();
+  clearTimeout(hintTimer);
+  setNav();
+}
+function setNav() {
+  const finished = index >= deck.length;
+  $("back").disabled = index === 0;
+  $("next").textContent = finished ? "🔁" : (index === deck.length - 1 ? "🏁" : "▶");
+  $("next").setAttribute("aria-label", finished ? "Play again" : (index === deck.length - 1 ? "Finish" : "Next question"));
+  $("sayBtn").disabled = finished;
+  $("hintBtn").disabled = finished;
+}
+function goNext() {
+  if (index >= deck.length) { newGame(); return; }
+  index++;
+  renderQuestion();
+  if (index < deck.length) sayPrompt();
+  else playSequence(finishClips());
+}
+function goBack() {
+  if (index === 0) return;
+  index = Math.min(index, deck.length) - 1;
+  renderQuestion();
+  sayPrompt();
+}
+function restart(el, cls) {
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+/* ---------- Get ready and Fill the plate (free activities: try until done, golden rules R7, R8) ---------- */
+// A step that can't come yet wobbles and says so; nothing locks. A burst of taps counts once.
+function placeStep(s, btn) {
+  const q = deck[index], st = states[index];
+  if (st.solved || tapBusy()) return;
+  if (!canComeNow(q, st, s)) {
+    restart(btn, "wobble");
+    $("msg").textContent = PHRASES.later;
+    playSequence([`s-${s}`, "later"]);
+    resetHint();
+    return;
+  }
+  st.done.push(s);
+  if (st.done.length === q.cards.length) { celebrate(s); return; }
+  renderQuestion(s);
+  if (s === "scrub") { startScrub(); return; }
+  focusChoice();
+  playSequence([`s-${s}`, "next"]);
+}
+// Any food can be picked. It goes to its own part of the plate; tap it again to take it off. A food for a full part
+// takes the place of the one that has been there longest, so there is never a pick that doesn't work.
+function placeFood(k) {
+  const q = deck[index], st = states[index];
+  if (st.solved || tapBusy()) return;
+  const part = PARTS.find(p => p.k === foodOf(k).part), on = st.plate[part.k];
+  if (on.includes(k)) {
+    st.plate[part.k] = on.filter(f => f !== k);
+    renderQuestion();
+    playSequence([platesFoods(st).length ? "plate-more" : "plate"]);
+  } else {
+    if (on.length === part.n) on.shift();
+    on.push(k);
+    if (!emptyPart(st)) { celebrate(k); return; }
+    renderQuestion(k);
+    playSequence(part.k === "water" ? ["g-water"] : [`f-${k}`, `g-${part.k}`]);
+  }
+  const again = $("choices").querySelector(`[data-k="${k}"]`);
+  if (again) again.focus();
+}
+function focusChoice() { const b = $("choices").querySelector("button"); if (b) b.focus(); }
+
+/* ---------- the 20-second scrub ---------- */
+// A ring fills while a soft tune plays and the voice says where to scrub. The child can stop any time (the button or ▶).
+let scrub = null; // { line, tick, timer } while the hands scrub
+const TUNE = [523, 523, 587, 523, 659, 587, 523, 392]; // our own little tune, one note each half second
+function startScrub() {
+  $("stage").innerHTML = scrubScene();
+  $("stage").setAttribute("role", "img");
+  $("stage").setAttribute("aria-label", "Soapy hands");
+  $("choices").innerHTML = '<button type="button" class="skip" aria-label="Done scrubbing">✨ Done!</button>';
+  clearTimeout(hintTimer);
+  scrub = { line: 0, tick: 0, timer: setInterval(scrubTick, 500) };
+  sayScrub(0);
+  focusChoice();
+}
+function sayScrub(line) {
+  scrub.line = line;
+  $("msg").textContent = SCRUB[line];
+  playSequence([`scrub-${line}`]);
+}
+function scrubTick() {
+  if (!scrub || document.hidden) return;
+  scrub.tick++;
+  const ticks = SCRUB_SECONDS * 2, line = Math.floor(scrub.tick / (ticks / SCRUB.length));
+  $("ring").setAttribute("stroke-dashoffset", String(RING * (1 - scrub.tick / ticks)));
+  if (scrub.tick >= ticks) { endScrub(); return; }
+  if (line !== scrub.line) sayScrub(line);
+  if (ac && ac.state === "running") beep(TUNE[scrub.tick % TUNE.length], 0.35, "sine", 0, 0.05);
+}
+function stopScrub() { if (scrub) { clearInterval(scrub.timer); scrub = null; } }
+function endScrub() {
+  renderQuestion("scrub");
+  focusChoice();
+  playSequence(["next"]);
+}
+
+/* ---------- Gear up (a quiz question: one retry, then lock) ---------- */
+function chooseGear(i, btn) {
+  const q = deck[index], st = states[index];
+  if (isLocked(st) || st.wrong.includes(i) || tapBusy()) return;
+  if (i !== answerOf(q)) {
+    st.tries++;
+    st.wrong.push(i);
+    if (st.tries > RETRIES) { lockMissed(); return; }
+    restart(btn, "wobble");
+    btn.classList.add("tried");
+    beep(220, 0.15, "sine");
+    $("msg").textContent = "Try again!";
+    playSequence(["try-again"]);
+    resetHint();
+    return;
+  }
+  celebrate();
+}
+function choose(i) {
+  if (index >= deck.length) return;
+  const btn = $("choices").children[i], q = deck[index];
+  if (!btn) return;
+  audio();
+  if (btn.classList.contains("skip")) { if (!tapBusy()) endScrub(); }
+  else if (q.type === "ready") placeStep(btn.dataset.k, btn);
+  else if (q.type === "plate") placeFood(btn.dataset.k);
+  else chooseGear(i, btn);
+}
+
+/* ---------- success ---------- */
+// Second wrong tap: lock the question, show the child wearing the right gear and say it. Never "wrong".
+function lockMissed() {
+  const q = deck[index];
+  states[index].lost = true;
+  clearTimeout(hintTimer);
+  renderQuestion();
+  playSequence(["here-it-is", ...doneClips(q)]);
+}
+function celebrate(justNow) {
+  const q = deck[index], st = states[index];
+  st.solved = true;
+  clearTimeout(hintTimer);
+  renderQuestion(justNow);
+  restart($("stars"), "pop");
+  const pi = Math.floor(Math.random() * PRAISE.length);
+  $("msg").textContent = `${PRAISE[pi]} ${msgText(q, st)}`;
+  const done = $("choices").querySelector(".done");
+  (done || $("next")).focus();
+  playSequence([`p-${pi}`, ...doneClips(q)]);
+  fanfare();
+  burst();
+}
+
+/* ---------- help ---------- */
+function resetHint() {
+  clearTimeout(hintTimer);
+  document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
+  if (index < deck.length && !isLocked(states[index])) {
+    hintTimer = setTimeout(autoHint, 10000);
+  }
+}
+function autoHint() {
+  if (index >= deck.length || isLocked(states[index])) return;
+  if ($("setup").classList.contains("open") || document.hidden) { hintTimer = setTimeout(autoHint, 10000); return; }
+  showHint();
+}
+// Light up what to tap next and say it: the next step, the foods for a part that is still empty, or the right gear.
+function showHint() {
+  if (index >= deck.length) return;
+  const q = deck[index], st = states[index];
+  if (isLocked(st)) { $("msg").textContent = "You already did this one! 🎉"; return; }
+  if (scrub) { sayPrompt(); return; }
+  document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
+  let keys, clips;
+  if (q.type === "ready") {
+    keys = [routineOf(q).steps.find(s => !st.done.includes(s))];
+    clips = [`s-${keys[0]}`];
+  } else if (q.type === "plate") {
+    const p = emptyPart(st);
+    keys = q.tray.filter(f => foodOf(f).part === p.k && !st.plate[p.k].includes(f));
+    clips = [`g-${p.k}`];
+  } else {
+    keys = [playOf(q).gear];
+    clips = [`w-${keys[0]}`];
+  }
+  keys.forEach(k => { const b = $("choices").querySelector(`[data-k="${k}"]`); if (b) b.classList.add("hint"); });
+  playSequence(clips);
+}
+
+/* ---------- sound effects and confetti ---------- */
+let ac = null;
+function audio() {
+  try {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+  } catch (e) { ac = null; }
+  return ac;
+}
+function beep(freq, dur = 0.2, type = "triangle", when = 0, loud = 0.25) {
+  const a = audio();
+  if (!a) return;
+  try {
+    const o = a.createOscillator(), g = a.createGain();
+    const t = a.currentTime + when;
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(loud, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  } catch (e) {}
+}
+function fanfare() { [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.3, "triangle", i * 0.13)); }
+
+const cv = $("confetti");
+const cx = cv.getContext ? cv.getContext("2d") : null;
+let parts = [], running = false;
+function sizeCanvas() { cv.width = innerWidth; cv.height = innerHeight; }
+sizeCanvas();
+addEventListener("resize", sizeCanvas);
+function burst() {
+  if (!cx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < 140; i++) {
+    parts.push({
+      x: innerWidth / 2 + (Math.random() - 0.5) * 120, y: innerHeight * 0.35,
+      vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 16 - 4,
+      s: Math.random() * 8 + 6, c: TILE_COLORS[i % TILE_COLORS.length],
+      r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, life: 0
+    });
+  }
+  if (!running) { running = true; requestAnimationFrame(tick); }
+}
+function tick() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts.forEach(p => {
+    p.vy += 0.35; p.vx *= 0.99;
+    p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life++;
+    cx.save();
+    cx.translate(p.x, p.y); cx.rotate(p.r);
+    cx.fillStyle = p.c;
+    cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+    cx.restore();
+  });
+  parts = parts.filter(p => p.y < cv.height + 20 && p.life < 100);
+  if (parts.length) requestAnimationFrame(tick); else running = false;
+}
+
+/* ---------- voices ---------- */
+function fillVoices() {
+  const sel = $("voice");
+  if (!("speechSynthesis" in window)) return;
+  const prev = sel.value;
+  const keep = [...sel.querySelectorAll("option")].filter(o => !o.value.startsWith("dev:"));
+  sel.innerHTML = "";
+  keep.forEach(o => sel.appendChild(o));
+  speechSynthesis.getVoices()
+    .filter(v => /^en/i.test(v.lang))
+    .forEach(v => {
+      const o = document.createElement("option");
+      o.value = "dev:" + v.name;
+      o.textContent = "Device: " + v.name;
+      sel.appendChild(o);
+    });
+  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+
+/* ---------- settings panel ---------- */
+function setSettings(open) {
+  $("setup").classList.toggle("open", open);
+  $("settingsBtn").setAttribute("aria-expanded", String(open));
+}
+
+/* ---------- wiring ---------- */
+$("choices").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b) choose([...$("choices").children].indexOf(b));
+});
+// Up/Down move between the choices (Enter/Space taps, as on any button).
+function moveFocus(step) {
+  const items = [...document.querySelectorAll("#choices button, #practise")];
+  if (!items.length) return;
+  const at = items.indexOf(document.activeElement);
+  const to = at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length;
+  items[to].focus();
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { setSettings(false); return; }
+  if (e.target.closest && e.target.closest("#setup")) return; // keys inside settings belong to the controls
+  if (e.altKey || e.ctrlKey || e.metaKey) return; // browser shortcuts (Alt+← is Back)
+  if (e.repeat && (e.key === "ArrowRight" || e.key === "ArrowLeft")) return; // a held key must not race past the finish
+  if (e.key === "ArrowRight") { audio(); goNext(); return; }
+  if (e.key === "ArrowLeft") { audio(); goBack(); return; }
+  if (e.key === "ArrowDown") { e.preventDefault(); moveFocus(1); return; }
+  if (e.key === "ArrowUp") { e.preventDefault(); moveFocus(-1); return; }
+  // Digits pick a choice, in reading order.
+  if (/^[1-9]$/.test(e.key)) choose(Number(e.key) - 1);
+});
+// Swipe left for next question, right for previous
+let swipeX = null, swipeY = null;
+document.addEventListener("touchstart", e => {
+  const t = e.changedTouches[0];
+  swipeX = t.clientX; swipeY = t.clientY;
+}, { passive: true });
+document.addEventListener("touchend", e => {
+  if (swipeX === null) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - swipeX, dy = t.clientY - swipeY;
+  swipeX = null;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    audio();
+    if (dx < 0) goNext(); else goBack();
+  }
+}, { passive: true });
+$("sayBtn").addEventListener("click", () => { audio(); sayPrompt(); });
+$("hintBtn").addEventListener("click", () => { audio(); showHint(); });
+$("next").addEventListener("click", () => { audio(); goNext(); });
+$("back").addEventListener("click", () => { audio(); goBack(); });
+/* ---------- settings gate (the same in every game) ---------- */
+// Changing a setting starts a new game, so a child can't open settings by accident: hold ⚙ for SETTINGS_HOLD ms
+// (or hold Enter/Space on it). A quick tap only nudges it. Once open, one tap closes them.
+const SETTINGS_HOLD = 2000;
+const gate = { timer: null, opened: false, key: false };
+const setupOpen = () => $("setup").classList.contains("open");
+function gateStart() {
+  if (gate.timer || setupOpen()) return;
+  gate.opened = false;
+  $("settingsBtn").classList.add("holding");
+  gate.timer = setTimeout(() => { gateStop(); gate.opened = true; setSettings(true); }, SETTINGS_HOLD);
+}
+function gateStop() { clearTimeout(gate.timer); gate.timer = null; $("settingsBtn").classList.remove("holding"); }
+function gateNudge() { const b = $("settingsBtn"); b.classList.remove("nudge"); void b.offsetWidth; b.classList.add("nudge"); }
+$("settingsBtn").addEventListener("pointerdown", () => { if (setupOpen()) gate.opened = false; else gateStart(); });
+["pointerup", "pointerleave", "pointercancel"].forEach(ev => $("settingsBtn").addEventListener(ev, gateStop));
+$("settingsBtn").addEventListener("contextmenu", e => e.preventDefault());
+$("settingsBtn").addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  if (gate.key || !setupOpen()) e.preventDefault();
+  if (!setupOpen() && !e.repeat) { gate.key = true; gateStart(); }
+});
+$("settingsBtn").addEventListener("keyup", e => {
+  if ((e.key === "Enter" || e.key === " ") && gate.key) { e.preventDefault(); gate.key = false; gate.opened = false; gateStop(); }
+});
+$("settingsBtn").addEventListener("blur", () => { gate.key = false; gateStop(); });
+$("settingsBtn").addEventListener("click", () => {
+  if (gate.opened) { gate.opened = false; return; }
+  if (setupOpen()) setSettings(false); else gateNudge();
+});
+/* ---------- end settings gate ---------- */
+document.addEventListener("click", e => {
+  if (!$("setup").classList.contains("open")) return;
+  if ($("setup").contains(e.target) || $("settingsBtn").contains(e.target)) return;
+  setSettings(false);
+});
+document.querySelectorAll(".chip[data-group]").forEach(b => {
+  b.addEventListener("click", () => {
+    const g = b.dataset.group;
+    document.querySelectorAll(`.chip[data-group="${g}"]`).forEach(c => {
+      c.setAttribute("aria-pressed", c === b ? "true" : "false");
+    });
+    if (g === "mode") mode = b.dataset.val;
+    if (g === "round") roundSize = Number(b.dataset.val);
+    audio();
+    newGame();
+  });
+});
+$("voice").addEventListener("change", () => { audio(); sayPrompt(); });
+
+// Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
+addEventListener("pagehide", () => { stopScrub(); stopAudio(); });
+fillVoices();
+[300, 1000, 2500].forEach(t => setTimeout(fillVoices, t));
+if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = fillVoices;
+newGame();
+</script>
+</body>
+</html>
