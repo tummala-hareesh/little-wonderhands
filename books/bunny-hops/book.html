@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Wonderhands Code Builders · book interior</title>
+<!--
+TEACHING DESIGN · Code Builders (goes with Bunny Hops)
+
+Big idea     A program is a message so exact that someone who can't guess can still follow it.
+
+What children usually get wrong
+  1. They name the place ("go to the carrot!"), not the steps that get there.
+  2. They count the square Bunny is standing on as hop 1.
+  3. They think a bug means they failed, so they rub out the whole program instead of finding the first wrong card.
+  4. They think there is only one right path.
+
+The arc
+  Body      pages 3–5    The grown-up becomes a robot. The book, held flat, is the remote control.
+  Objects   pages 6–7    A real toy hops on a board while the child says one arrow at a time.
+  Pictures  pages 8–25   Arrow cards: a finished example, one to finish, one to write alone; bugs; a story you steer.
+  Symbols   pages 26–32  The child's own programs: getting dressed, a job for Robot, the bedroom.
+
+The one original mechanic
+  THE BOOK IS A MACHINE, AND THE GROWN-UP IS THE ROBOT THAT RUNS IT. The robot does exactly what the cards say,
+  mistakes and all, so a bug is a funny thing you can see, not a red cross. Every bug is a treasure: the child draws
+  it in the Bug Jar (page 13) and later plants one for the robot to find. The pages do things a worksheet can't: a path
+  hops over the page edge and carries on overleaf (17 to 18), a folded page lowers a bridge and changes what the program
+  does (19 to 20), and the arrows a child draws choose the story's ending (21 to 24).
+
+Practice behind it (ideas, not evidence claims)
+  Worked example (8), then a half-finished one (9), then alone (10). Remember page with no peeking (28).
+  Choice and more than one right answer on 5, 10, 11, 16, 21, 27 and 31. One strip of grown-up words on every spread.
+  Ontario Kindergarten 2026 (linked to, not "covers"): A9.7, B11.1, B11.2, B11.3.
+
+Paper      Page 19 has a fold and page 20 is its back. Nothing in this book is cut.
+-->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Print-on-demand interior: 8.5 × 11 in, black ink, no bleed. Not part of the website (tools/build-site.sh
+   doesn't publish books/). Make the PDF and the low-res previews with: node tools/book.js bunny-hops
+   Margins: KDP asks for ≥ 0.375 in inside (24–150 pages) and ≥ 0.25 in outside; these are wider on purpose. */
+@page { size: 8.5in 11in; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #ddd; }
+.page {
+  width: 8.5in; height: 11in; overflow: hidden; position: relative; background: #fff;
+  padding: 0.55in 0.5in 0.75in 0.75in; display: flex; flex-direction: column;
+  break-after: page; filter: grayscale(1);
+}
+.page.even { padding-left: 0.5in; padding-right: 0.75in; }  /* left-hand page: the spine is on the right */
+@media screen { .page { margin: 0.25in auto; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); } }
+@media print { body { background: #fff; } .page { margin: 0; } }
+.num { position: absolute; bottom: 0.4in; font-size: 10pt; color: #444; }
+.page:not(.even) .num { right: 0.5in; }
+.page.even .num { left: 0.5in; }
+
+h1 { font-size: 40pt; margin: 0 0 0.1in; line-height: 1.05; }
+h2 { font-size: 29pt; margin: 0 0 0.06in; line-height: 1.1; }
+h3 { font-size: 16pt; margin: 0 0 0.04in; line-height: 1.2; }
+p { font-size: 14pt; line-height: 1.35; margin: 0 0 0.1in; }
+.lead { font-size: 17pt; }
+.fill { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; min-height: 0; }
+.row { display: flex; align-items: center; gap: 0.2in; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+/* Line art: o = outline, w = outline filled white (covers what is behind), t = thin, d = dashed, k = black */
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+.line { border-bottom: 1.5pt solid #111; display: inline-block; height: 0.3in; min-width: 1.5in; }
+.ask { display: flex; gap: 0.12in; align-items: flex-end; font-size: 15pt; margin: 0.06in 0; }
+.box { border: 1.5pt solid #111; border-radius: 0.15in; padding: 0.1in 0.14in; }
+.drawbox { border: 1.5pt dashed #111; border-radius: 0.15in; padding: 0.08in 0.12in; font-size: 12pt; color: #333; }
+.grid { display: grid; gap: 0.14in; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1.2pt solid #111; padding: 0.05in 0.1in; font-size: 13pt; text-align: left; }
+/* The grown-up's words: one strip on every spread. */
+.gu { margin-top: auto; border-top: 1.5pt solid #111; padding-top: 0.07in; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.14in; }
+.gu p { margin: 0; font-size: 10pt; line-height: 1.28; }
+.gu b { display: block; font-size: 10.5pt; }
+/* Peek mode (?peek=N): one page, tiny, stamped PREVIEW: what tools/book.js photographs. */
+body.peek { background: #fff; }
+body.peek .page { display: none; margin: 0; box-shadow: none; }
+body.peek .page.shown { display: flex; transform: scale(var(--peek, 0.25)); transform-origin: 0 0; }
+body.peek .page.shown::after {
+  content: "PREVIEW"; position: absolute; top: 45%; left: -10%; right: -10%; text-align: center;
+  font-size: 110pt; font-weight: 700; color: rgba(0, 0, 0, 0.16); transform: rotate(-35deg); letter-spacing: 8pt;
+}
+</style>
+</head>
+<body>
+<div id="book"></div>
+<script>
+/* ---------- content (the arrows and words match the game) ---------- */
+const BOOK = {
+  title: "Code Builders",
+  series: "Little Wonderhands",
+  app: "Bunny Hops",
+  subtitle: "Turn your grown-up into a robot, catch funny bugs and write real programs: 32 pages of first coding for <span style=\"white-space:nowrap\">ages 4–6</span>",
+  site: "tummala-hareesh.github.io/little-wonderhands",
+  // Interior pages shown as low-quality previews in the grown-ups extras page (apps/bunny-hops/extras/).
+  peeks: [3, 8, 12, 19, 21],
+};
+// Maps: squares are [column, row] from the top left. prog: a program that works (or, with fix, one that has a bug).
+const MAPS = {
+  first: { size: [4, 4], bunny: [0, 3], carrot: [2, 2], trees: [[1, 1], [3, 3]], prog: "RRU" },
+  finish1: { size: [4, 4], bunny: [0, 0], carrot: [3, 1], trees: [[1, 2], [2, 2]], prog: "RRRD" },
+  finish2: { size: [4, 4], bunny: [3, 3], carrot: [1, 1], trees: [[1, 3], [2, 0]], prog: "LULU" },
+  own: { size: [5, 5], bunny: [0, 4], carrot: [3, 2], trees: [[1, 3], [3, 4], [4, 1]], prog: "UURRR" },
+  wrongWay: { size: [5, 4], bunny: [0, 3], carrot: [3, 1], trees: [[1, 1]], prog: "RRLUU", fix: "RRRUU" },
+  forgot: { size: [4, 3], bunny: [0, 0], carrot: [2, 2], trees: [[0, 2]], prog: "RRD", fix: "RRDD" },
+  mixUp: { size: [4, 3], bunny: [0, 2], carrot: [2, 1], trees: [[0, 1]], prog: "URR", fix: "RUR" },
+  plant: { size: [5, 4], bunny: [0, 3], carrot: [3, 2], trees: [[2, 1], [4, 3]], prog: "RRRU" },
+  stairs: { size: [5, 5], bunny: [0, 4], carrot: [4, 0], trees: [[0, 2], [2, 0], [4, 3]], prog: "RURURURU" },
+  down: { size: [4, 4], bunny: [0, 0], carrot: [3, 3], trees: [[0, 2], [3, 0]], prog: "RDRDRD" },
+};
+const NAMES = { U: "up", D: "down", L: "left", R: "right" };
+
+/* ---------- drawing (sizes are hundredths of an inch: art(700, 300, …) prints 7 × 3 in) ---------- */
+// The Little Wonderhands logo (one colour: the book's interior is black ink).
+const LOGO = '<defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/>';
+const svg = (inner, size, box = "0 0 200 200") => `<svg viewBox="${box}" style="width:${size};height:${size}" aria-hidden="true">${inner}</svg>`;
+const art = (w, h, inner) => `<svg viewBox="0 0 ${w} ${h}" style="width:${w / 100}in;height:${h / 100}in" aria-hidden="true">${inner}</svg>`;
+const at = (x, y, s, inner, rot = 0) => `<g transform="translate(${x} ${y}) scale(${s})${rot ? ` rotate(${rot})` : ""}">${inner}</g>`;
+const T = (x, y, text, size = 16, anchor = "middle", weight = 600) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" font-weight="${weight}">${text}</text>`;
+const times = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+const blank = (w = "1.6in") => `<span class="line" style="min-width:${w}"></span>`;
+const drawbox = (text, h, more = "") => `<div class="drawbox" style="height:${h};${more}">${text}</div>`;
+// The strip of words for the grown-up.
+const grownUp = (say, notice, tricky, easy) => `<div class="gu"><p><b>Say</b>${say}</p><p><b>Notice</b>${notice}</p>` +
+  `<p><b>If it’s tricky</b>${tricky}</p><p><b>If it’s easy</b>${easy}</p></div>`;
+function titlePage(pic) {
+  return `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:0.16in">
+  ${svg(LOGO, "1.3in", "14 16 172 154")}
+  <p class="lead" style="letter-spacing:2pt;margin:0">${BOOK.series.toUpperCase()}</p>
+  <h1 style="font-size:54pt">${BOOK.title}</h1>
+  <p class="lead" style="max-width:6in">${BOOK.subtitle}</p>
+  ${pic}
+  <p style="margin-top:0.2in">This book belongs to: ${blank("3in")}</p></div>`;
+}
+const pages = [];
+const add = (html, opts = {}) => pages.push({ html, ...opts });
+
+/* ---------- the cast ---------- */
+const bunny = () => `<path class="w" d="M34 46C20 26 20 2 32 2C44 2 48 26 46 42Z M66 46C80 26 80 2 68 2C56 2 52 26 54 42Z"/><path class="t" d="M35 34C31 22 31 12 34 11 M65 34C69 22 69 12 66 11"/>
+  <ellipse class="w" cx="50" cy="104" rx="30" ry="28"/><circle class="w" cx="50" cy="60" r="27"/><ellipse class="w" cx="32" cy="128" rx="15" ry="8"/><ellipse class="w" cx="68" cy="128" rx="15" ry="8"/>
+  <circle class="k" cx="40" cy="57" r="3.6"/><circle class="k" cx="60" cy="57" r="3.6"/><path class="k" d="M46 66H54L50 71Z"/><path class="t" d="M50 71V75C47 80 42 79 41 76 M50 75C53 80 58 79 59 76 M34 68L20 66 M34 72L21 75 M66 68L80 66 M66 72L79 75"/>
+  <path class="t" d="M38 96C34 104 40 110 46 104 M62 96C66 104 60 110 54 104"/>`;
+const carrot = () => `<path class="w" d="M50 98C36 78 28 56 32 42C40 30 60 30 68 42C72 56 64 78 50 98Z"/><path class="t" d="M34 52H46 M66 60H55 M40 70H50 M58 80H51"/><path class="w" d="M50 36C40 28 34 16 36 8C44 10 49 18 50 26C51 14 56 6 62 4C64 14 60 26 50 36Z"/>`;
+const tree = () => `<path class="w" d="M43 62H57V96H43Z"/><path class="w" d="M50 4C62 4 70 12 70 20C82 22 88 32 84 44C82 58 66 66 50 66C34 66 18 58 16 44C12 32 18 22 30 20C30 12 38 4 50 4Z"/><path class="t" d="M32 30q5 -7 10 0 M56 26q5 -7 10 0 M42 48q5 -7 10 0 M66 46q5 -7 10 0 M26 50q4 -6 8 0"/>`;
+// The grown-up robot: a person with a cardboard box on their head. 160 × 250.
+const robot = (face = "smile", on = true) => `<path class="o" d="M80 24V8"/><circle class="${on ? "k" : "w"}" cx="80" cy="6" r="7"/>
+  <path class="w" d="M56 172L50 234H72L80 190L88 234H110L104 172Z"/><path class="w" d="M40 246C40 236 50 232 72 232V246Z M120 246C120 236 110 232 88 232V246Z"/>
+  <path class="w" d="M48 118C30 122 20 142 16 164L32 170C38 154 44 146 52 144Z M112 118C130 122 140 142 144 164L128 170C122 154 116 146 108 144Z"/><circle class="w" cx="23" cy="172" r="10"/><circle class="w" cx="137" cy="172" r="10"/>
+  <path class="w" d="M50 114H110V178H50Z"/><rect class="w" x="62" y="126" width="36" height="30" rx="4"/>${on ? `<path class="k" d="M80 131L91 143H84V151H76V143H69Z"/>` : `<path class="o" d="M70 141H90"/>`}
+  <rect class="w" x="28" y="26" width="104" height="86" rx="5"/><path class="t" d="M28 40H132 M80 26V40"/>
+  ${on ? `<rect class="w" x="46" y="52" width="24" height="20" rx="3"/><rect class="w" x="90" y="52" width="24" height="20" rx="3"/><circle class="k" cx="58" cy="62" r="5"/><circle class="k" cx="102" cy="62" r="5"/>`
+    : `<path class="o" d="M46 62C52 70 64 70 70 62 M90 62C96 70 108 70 114 62"/>`}
+  ${face === "smile" ? `<path class="w" d="M56 84H104V98H56Z"/><path class="t" d="M66 84V98 M76 84V98 M86 84V98 M94 84V98"/>` : face === "oh" ? `<ellipse class="w" cx="80" cy="91" rx="10" ry="9"/>` : ""}`;
+
+// Four bugs, each shaped like its mistake. 120 × 110.
+const legs = (n = 3) => `<path class="o" d="${Array.from({ length: n }, (_, i) => { const y = 48 + i * (40 / Math.max(1, n - 1)); return `M34 ${y}L14 ${y - 6} M86 ${y}L106 ${y - 6}`; }).join(" ")}"/>`;
+const face = `<circle class="w" cx="60" cy="26" r="17"/><circle class="k" cx="54" cy="24" r="3"/><circle class="k" cx="66" cy="24" r="3"/><path class="t" d="M53 31C56 36 64 36 67 31"/>`;
+const BUGS = {
+  wrong: { name: "Wrong-Way Bug", what: "One arrow points the wrong way.", pic: legs() + `<path class="o" d="M52 12C48 0 36 0 30 6 M30 6L40 6 M30 6L32 -4 M68 12C72 0 84 0 90 6 M90 6L80 6 M90 6L88 -4"/><ellipse class="w" cx="60" cy="70" rx="30" ry="33"/><path class="k" d="M42 70L56 58V65H64V58L78 70L64 82V75H56V82Z"/>` + face },
+  extra: { name: "Too-Many Bug", what: "One hop too many. Bunny zooms past!", pic: legs(6) + `<path class="o" d="M54 12L48 0 M66 12L72 0"/><ellipse class="w" cx="60" cy="70" rx="30" ry="33"/>${[[50, 54], [70, 54], [44, 68], [60, 66], [76, 68], [50, 82], [70, 82], [60, 95]].map(([x, y]) => `<circle class="k" cx="${x}" cy="${y}" r="4.5"/>`).join("")}` + face },
+  forgot: { name: "Forgot-One Bug", what: "One hop is missing. Bunny stops too soon.", pic: legs() + `<path class="o" d="M54 12L48 0 M66 12L72 0"/><path class="w" d="M60 37C44 37 30 52 30 70C30 88 44 103 60 103V37Z"/><path class="d" d="M60 37C76 37 90 52 90 70C90 88 76 103 60 103"/><path class="o" d="M60 37V103"/>` + face },
+  mix: { name: "Mix-Up Bug", what: "Good cards, but in the wrong order.", pic: legs() + `<path class="o" d="M54 12L48 0 M66 12L72 0"/><ellipse class="w" cx="60" cy="70" rx="30" ry="33"/>` + T(48, 78, "2", 24) + T(72, 78, "1", 24) + `<path class="t" d="M60 37V103"/>` + face },
+};
+
+/* ---------- maps and cards ---------- */
+const TURN = { U: 0, R: 90, D: 180, L: 270 };
+const arrowPath = "M50 14L82 50H63V86H37V50H18Z";
+const arrow = (d, cls = "k") => `<g transform="rotate(${TURN[d]} 50 50)"><path class="${cls}" d="${arrowPath}"/></g>`;
+// Cards in a row. "RU_" = right, up, an empty card. n: write the numbers under them.
+function cards(prog, size = 74, { n = true, gap = 10, from = 1, wrap = 0 } = {}) {
+  const list = [...prog], per = wrap || list.length, rows = Math.ceil(list.length / per), h = size + (n ? 24 : 8);
+  return art(per * (size + gap) - gap + 6, rows * h + 4, list.map((d, i) => {
+    const x = 3 + (i % per) * (size + gap), y = 3 + Math.floor(i / per) * h;
+    return `<rect class="${d === "_" ? "d" : "w"}" x="${x}" y="${y}" width="${size}" height="${size}" rx="10"/>` +
+      (d === "_" ? "" : at(x + size * 0.12, y + size * 0.12, size * 0.0076, arrow(d))) + (n ? T(x + size / 2, y + size + 16, from + i, 14) : "");
+  }).join(""));
+}
+const pathOf = (from, prog) => [...prog].reduce((p, d) => { const [x, y] = p[p.length - 1]; return [...p, [x + (d === "R") - (d === "L"), y + (d === "D") - (d === "U")]]; }, [from]);
+function mapInner(m, c, { trail = false } = {}) {
+  const [w, h] = m.size, mid = ([x, y]) => [x * c + c / 2 + 3, y * c + c / 2 + 3];
+  const put = ([x, y], pic, box, s = 0.8) => { const k = c * s / box[1]; return at(3 + x * c + (c - box[0] * k) / 2, 3 + y * c + (c - box[1] * k) / 2, k, pic); };
+  return times(h, (y) => times(w, (x) => `<rect class="t" x="${3 + x * c}" y="${3 + y * c}" width="${c}" height="${c}"/>`)) + `<rect class="o" x="3" y="3" width="${w * c}" height="${h * c}" rx="4"/>` +
+    (trail ? `<polyline class="d" points="${pathOf(m.bunny, m.prog).map((p) => mid(p).join(",")).join(" ")}"/>` : "") +
+    (m.trees || []).map((t) => put(t, tree(), [100, 100])).join("") + (m.carrot ? put(m.carrot, carrot(), [100, 102]) : "") + (m.bunny ? put(m.bunny, bunny(), [100, 138], 0.86) : "");
+}
+const map = (m, c = 100, o = {}) => art(m.size[0] * c + 6, m.size[1] * c + 6, mapInner(m, c, o));
+const bug = (k, w = "1.3in") => `<svg viewBox="0 -6 120 114" style="width:${w};height:calc(${w} * 0.95);margin:0 auto" aria-hidden="true">${BUGS[k].pic}</svg>`;
+
+/* ---------- pages ---------- */
+// 1 · title
+add(titlePage(art(560, 270, at(20, 60, 1.45, bunny()) + at(180, 92, 1, arrow("R")) + at(282, 92, 1, arrow("R")) + at(400, 8, 1, robot()))), { bare: true });
+// 2 · grown-ups
+add(`<h2>For the robot (that’s you)</h2>
+  <p>This book goes with <b>${BOOK.app}</b>, a free, voice-narrated game in the Little Wonderhands playroom (${BOOK.site}).
+  In the game your child programs Bunny. In this book your child programs <b>you</b>.</p>
+  <p><b>How it works.</b> You are Robot. You do exactly what the cards say, one card at a time, even when it’s silly.
+  Please don’t fix, hint or guess: watching you walk into the sofa is the lesson. Then ask, “What would you change?”</p>
+  <p><b>Bugs are treasures.</b> A bug is a mistake in a program. Coders look for the first card that went wrong and change just that one.
+  Each bug you catch together gets drawn in the Bug Jar on page 13. A full jar means a lot of good thinking.</p>
+  <p><b>Many right answers.</b> Different programs can reach the same carrot. If it works, it’s right.</p>
+  <p><b>What you need.</b> A crayon, a small toy to hop on page 7, and some floor. No cutting: page 19 folds and unfolds.</p>
+  <p><b>How much?</b> One or two spreads at a time, in order the first time. Ages 4–5 may want you to write the arrows they say. That still counts as coding.</p>
+  <p><b>Safety.</b> Clear the floor before Robot walks, and keep Robot’s eyes open. Nothing here needs loose pieces that fit in a mouth.</p>
+  <p style="margin-top:auto;font-size:11pt;color:#444">The “human robot” is a well-loved classroom game. One version we read:
+  Purdue Extension 4-H, <i>Unplugged Human Robots</i> (extension.purdue.edu). The pages, story and bugs here are our own.<br>
+  ${BOOK.series} ${BOOK.title}. Text and drawings © 2026 Little Wonderhands. The game is free, with no accounts, no ads and no tracking.</p>`);
+// 3 · switch on
+add(`<h2>Switch on your robot</h2><p class="lead">Your grown-up is Robot now. You are the coder!</p>
+  <div class="row" style="align-items:flex-start;gap:0.35in;margin-top:0.1in">${art(250, 385, at(4, 0, 1.52, robot()))}
+  <div style="flex:1;display:grid;gap:0.13in">
+    <div class="box"><h3>1 · One card, one hop</h3><p style="margin:0">Robot does one card. Then the next.</p></div>
+    <div class="box"><h3>2 · Robot can’t guess</h3><p style="margin:0">No card? Robot does nothing.</p></div>
+    <div class="box"><h3>3 · Bump? Stop!</h3><p style="margin:0">Robot says “Bump!” and waits for you.</p></div>
+  </div></div>
+  <div class="fill"><div class="row">${art(230, 120, `<rect class="w" x="4" y="4" width="222" height="112" rx="56"/><circle class="w" cx="172" cy="60" r="46"/>` + T(172, 70, "ON", 28) + T(74, 70, "OFF", 24, "middle", 400))}
+  <p class="lead" style="margin:0;max-width:4in">Press the switch and say:<br><b>“Robot, wake up!”</b></p></div>
+  <div class="ask" style="margin:0">My robot’s name is ${blank("3.6in")}</div></div>`);
+// 4–5 · the book is the remote
+add(`<h2>The remote control</h2><p>Hold the book flat, like a tray. Turn it until the arrow points where Robot should go. Say <b>“Hop!”</b></p>
+  <div class="fill">${art(560, 700, `<rect class="o" x="6" y="6" width="548" height="688" rx="60"/><path class="k" d="M280 50L500 300H380V600H180V300H60Z"/>` + `<text x="280" y="480" font-size="66" font-weight="700" text-anchor="middle" style="fill:#fff">HOP!</text>`)}</div>`);
+add(`<h2>Drive Robot to…</h2><p>One “Hop!” is one hop. Tick each place Robot reaches.</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr;grid-auto-rows:3.15in;margin-top:0.05in">${[
+    ["a door", art(150, 170, `<rect class="w" x="30" y="6" width="90" height="158"/><rect class="t" x="42" y="18" width="66" height="56"/><rect class="t" x="42" y="86" width="66" height="66"/><circle class="k" cx="108" cy="90" r="5"/><path class="o" d="M10 164H140"/>`)],
+    ["a chair", art(150, 170, `<path class="w" d="M38 6H50V96H38Z M100 6H112V96H100Z"/><path class="w" d="M50 16H100V32H50Z M50 46H100V62H50Z"/><path class="w" d="M44 90H106L122 114H28Z"/><path class="w" d="M28 114H40V166H28Z M110 114H122V166H110Z"/><path class="t" d="M52 114V146H98V114"/>`)],
+    ["a soft toy", art(150, 176, `<circle class="w" cx="42" cy="30" r="18"/><circle class="w" cx="108" cy="30" r="18"/><ellipse class="w" cx="75" cy="122" rx="42" ry="40"/><circle class="w" cx="75" cy="56" r="40"/><circle class="k" cx="60" cy="50" r="4"/><circle class="k" cx="90" cy="50" r="4"/><ellipse class="w" cx="75" cy="68" rx="15" ry="11"/><path class="k" d="M70 63H80L75 69Z"/><circle class="w" cx="34" cy="112" r="14"/><circle class="w" cx="116" cy="112" r="14"/><circle class="w" cx="48" cy="156" r="14"/><circle class="w" cx="102" cy="156" r="14"/>`)],
+    ["My place:", ""]].map(([n, pic]) => `<div class="box" style="display:flex;flex-direction:column;align-items:center;justify-content:space-between">${pic || "<span></span>"}<div class="row" style="gap:0.1in">${art(36, 36, `<rect class="o" x="3" y="3" width="30" height="30" rx="6"/>`)}<b style="font-size:15pt">${n}</b></div></div>`).join("")}</div>
+  <p class="lead" style="margin:0.12in 0 0">Oops, too far? How will you get Robot back?</p>
+  ${grownUp("“Which way should I hop?” then wait. Hop only when you hear “Hop!”", "Does your child turn the book, or their whole body? Both work.", "Stand behind Robot, so you both face the same way.", "Say all the hops first. Then Robot does them with no help.")}`);
+// 6 · what is a hop
+const hopLine = (n, marks) => { const c = 105; return art(6 * c + 6, 165, times(6, (i) => `<rect class="w" x="${3 + i * c}" y="78" width="${c}" height="84"/>`) + times(n, (i) => `<path class="o" d="M${3 + c * (i + 0.5)} 70C${c * (i + 0.7)} 18 ${c * (i + 1.3)} 18 ${c * (i + 1.5) - 2} 64 M${c * (i + 1.5) - 14} 56L${c * (i + 1.5) - 1} 68L${c * (i + 1.5) + 8} 52"/>${marks ? T(3 + c * (i + 1), 24, i + 1, 22) : ""}`) + at(26, 80, 0.58, bunny()) + (marks ? "" : at(3 + n * c + 18, 86, 0.68, carrot()))); };
+add(`<h2>What is a hop?</h2><p class="lead">Count the <b>hops</b>, not the squares. Bunny starts on a square. That one isn’t a hop!</p>
+  <div class="fill"><div>${hopLine(3, true)}<p style="text-align:center;margin:0.05in 0 0">1, 2, 3. <b>Three hops.</b></p></div>
+  <div>${hopLine(4, false)}<div class="ask" style="justify-content:center">How many hops to the carrot? ${blank("0.9in")}</div></div>
+  <div>${art(6 * 105 + 6, 100, times(6, (i) => `<rect class="w" x="${3 + i * 105}" y="3" width="105" height="92"/>`) + at(24, 10, 0.58, bunny()))}<p style="text-align:center;margin:0.05in 0 0">Draw a carrot <b>2 hops</b> away. Draw the hops!</p></div></div>
+  ${grownUp("“Touch where Bunny starts. Now jump your finger. That’s one!”", "Counting the first square as “1” is very common. Let the hop arcs settle it.", "Hop along floor tiles together: count only when feet land.", "“If the carrot were 5 hops away, where would it be?”")}`);
+// 7 · toy board
+add(`<h2>Bring a toy</h2><p>Stand a toy on the paw. Say <b>one</b> arrow. Robot moves the toy one square. Then say the next one.</p>
+  <div class="fill">${art(660, 660, times(4, (y) => times(4, (x) => `<rect class="o" x="${10 + x * 160}" y="${10 + y * 160}" width="160" height="160"/>`)) +
+    at(50, 528, 0.8, `<ellipse class="k" cx="50" cy="66" rx="24" ry="19"/><circle class="k" cx="20" cy="42" r="10"/><circle class="k" cx="40" cy="26" r="10"/><circle class="k" cx="62" cy="26" r="10"/><circle class="k" cx="81" cy="42" r="10"/>`) +
+    at(332, 28, 1.15, carrot()) + at(202, 210, 1, tree()) + at(520, 368, 1, tree()) + at(502, 512, 1, `<path class="w" d="M20 78H112V116H20Z M30 40H102V78H30Z"/><path class="t" d="M20 97H112 M50 78V97 M82 97V116 M66 40V78"/>`) +
+    at(20, 38, 1, `<ellipse class="w" cx="70" cy="76" rx="60" ry="34"/><path class="t" d="M30 70q9 -9 18 0t18 0 M50 92q9 -9 18 0t18 0"/><path class="o" d="M106 66V16 M118 68V30"/><path class="k" d="M102 10H110V34H102Z M114 24H122V44H114Z"/>`))}</div>
+  <p class="lead" style="margin:0;text-align:center">Go to the carrot. Go to the pond. Go to the bricks.<br>Can you visit <b>all three</b> without bumping a tree?</p>`);
+// 8 · worked example
+add(`<h2>Write it down!</h2><p>Robot forgets. So coders draw every hop on a card. This is a <b>program</b>.</p>
+  <div class="fill">${map(MAPS.first, 122, { trail: true })}<div class="row">${cards(MAPS.first.prog, 105)}</div>
+  <p class="lead" style="margin:0;text-align:center">Put one finger on Bunny and one on card 1. Hop, and slide to the next card.</p></div>
+  ${grownUp("“This card says…? So Bunny goes…?”", "Eyes going back and forth between card and map: that is reading code.", "Cover cards 2 and 3 with your hand. Show one at a time.", "“What if card 3 came first? Where would Bunny end?”")}`);
+// 9 · faded
+add(`<h2>Finish the program</h2><p>Some cards are empty. Draw the arrows that get Bunny to the carrot.</p>
+  <div class="fill"><div class="row" style="gap:0.35in">${map(MAPS.finish1, 90)}<div><h3>Two to draw</h3>${cards("RR__", 70)}</div></div>
+  <div class="row" style="gap:0.35in">${map(MAPS.finish2, 90)}<div><h3>Three to draw</h3>${cards("L___", 70)}</div></div>
+  <p class="lead" style="margin:0">Now say <b>“Robot, run it!”</b> Robot’s finger does the hops.</p></div>`);
+// 10 · on your own
+add(`<h2>Your very own program</h2><p>Get Bunny to the carrot. <b>You</b> choose the path! Leave the cards you don’t need empty.</p>
+  <div class="fill">${map(MAPS.own, 112)}<div>${cards("________", 78, { gap: 9 })}</div>
+  <div class="row"><b style="font-size:15pt">Robot ran it. What happened?</b><span class="box" style="padding:0.06in 0.14in">Yum, carrot!</span><span class="box" style="padding:0.06in 0.14in">We caught a bug!</span></div></div>
+  ${grownUp("“Tell me your plan with your finger first.”", "Do they plan it all, or one card at a time? Both are real coding.", "Your child says the arrows. You draw them.", "“Can you do it in only 5 cards?” (Yes. 4 can’t reach.)")}`);
+// 11 · another way
+add(`<h2>Same carrot, new path</h2><p>Go a <b>different</b> way this time. Long and wiggly is fine!</p>
+  <div class="fill">${map(MAPS.own, 112)}<div>${cards("____________", 84, { gap: 14, wrap: 6 })}</div></div>
+  <div class="box"><p class="lead" style="margin:0">Which program is shorter? Which one is more fun? Tell Robot why.</p></div>`);
+// 12 · meet the bugs
+add(`<h2>Meet the bugs</h2><p>A <b>bug</b> is a mistake in a program. Every coder makes them. Finding one is the fun part!</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr;flex:1;margin-bottom:0.12in">${[["wrong", "RL", "should be right, right"], ["extra", "RRR", "should be right, right"], ["forgot", "R_", "should be right, right"], ["mix", "UR", "should be right, then up"]].map(([k, p, s]) =>
+    `<div class="box" style="display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center">${bug(k, "1.45in")}<h3>${BUGS[k].name}</h3><p style="margin:0">${BUGS[k].what}</p><div style="display:flex;flex-direction:column;align-items:center;gap:0.03in">${cards(p, 46, { n: false, gap: 6 })}<span style="font-size:10.5pt">${s}</span></div></div>`).join("")}</div>
+  ${grownUp("“Hooray, a bug! Which one is it?” Sound pleased. You are.", "The words: wrong way, too many, forgot one, mixed up. They work for shoes and recipes too.", "Act each bug out: walk past the chair, stop too soon.", "“Which bug did you make today, away from this book?”")}`);
+// 13 · bug jar
+add(`<h2>The Bug Jar</h2><p class="lead">Every time a program goes funny, catch the bug! Draw it in here. Come back all through the book.</p>
+  <div class="fill">${art(620, 610, `<rect class="w" x="150" y="4" width="320" height="56" rx="12"/><path class="t" d="M150 32H470"/><path class="w" d="M176 60H444C444 92 560 100 560 170V540C560 584 540 602 500 602H120C80 602 60 584 60 540V170C60 100 176 92 176 60Z"/><path class="t" d="M88 180C88 150 110 134 140 126 M88 210V260"/>` + at(420, 470, 0.95, BUGS.wrong.pic) + T(478, 588, "I got here first!", 13))}</div>
+  <div class="row" style="justify-content:space-between">${Object.keys(BUGS).map((k) => `<div style="text-align:center">${bug(k, "0.62in")}<span style="font-size:11pt">${BUGS[k].name.replace(" Bug", "")}</span><br>${blank("1.3in")}</div>`).join("")}</div>
+  <p style="margin:0.06in 0 0;text-align:center">Make a mark on the line for each one you catch.</p>`);
+// 14–15 · find the bug
+add(`<h2>Bug hunt!</h2><p>Bunny never gets the carrot. Hop your finger, one card at a time. <b>Stop</b> at the first card that goes wrong.</p>
+  <div class="fill">${map(MAPS.wrongWay, 118)}${cards(MAPS.wrongWay.prog, 92)}
+  <div class="row"><b style="font-size:15pt">Circle the wrong card. Draw a better one:</b>${cards("_", 80, { n: false })}</div>
+  <p class="lead" style="margin:0">Only one card needs to change. Did you catch a bug? Put it in the jar!</p></div>`);
+add(`<h2>Two more sneaky bugs</h2><p>Which bug is hiding in each program? Draw the program that works.</p>
+  <div class="fill" style="align-items:stretch">${[["forgot", "Bunny stops. No carrot!"], ["mixUp", "Bump! A tree, right away."]].map(([k, t]) => `<div class="row" style="gap:0.3in">${map(MAPS[k], 88)}<div><h3>${t}</h3>${cards(MAPS[k].prog, 56, { n: false, gap: 8 })}<p style="margin:0.08in 0 0.04in">Fixed:</p>${cards(k === "forgot" ? "____" : "___", 62, { n: false, gap: 8 })}</div></div>`).join("")}
+  <div class="row" style="justify-content:space-around">${Object.keys(BUGS).map((k) => `<div style="text-align:center">${bug(k, "0.85in")}<span style="font-size:12pt">${BUGS[k].name}</span></div>`).join("")}</div></div>
+  ${grownUp("“Show me the first place it goes wrong.”", "Rubbing out everything? “Keep the good cards!” is a big coding idea.", "You move the finger and say “hop” or “bump”. They watch the cards.", "Can they find a completely different program for page 14?")}`);
+// 16 · plant a bug
+add(`<h2>Hide a bug for Robot</h2><p>This program works. Try it!</p>
+  <div class="fill"><div class="row" style="gap:0.3in">${map(MAPS.plant, 92)}</div>${cards(MAPS.plant.prog, 80)}
+  <div style="border-top:1.5pt dashed #111;width:100%"></div>
+  <p class="lead" style="margin:0">Now copy it, but <b>plant one bug</b>. Shh! Don’t tell Robot.</p>${cards("______", 80)}
+  <div class="ask" style="margin:0">Robot found the ${blank("2.6in")} bug!</div></div>
+  ${grownUp("Hunt aloud: “Card 1, good. Card 2, good. Card 3… hmm!”", "Making a bug on purpose takes more thought than fixing one.", "“Pick a bug from page 12. How could we make that one?”", "Plant two bugs. Robot has to find both.")}`);
+
+// 17–18 · over the edge: both pages use the same rows, measured from the top of the paper
+const EDGE = { y: 330, c: 118 };
+const edgeGrid = (x0, cols, inner) => times(4, (r) => times(cols, (c) => `<rect class="t" x="${x0 + c * EDGE.c}" y="${EDGE.y + r * EDGE.c}" width="${EDGE.c}" height="${EDGE.c}"/>`)) + `<rect class="o" x="${x0}" y="${EDGE.y}" width="${cols * EDGE.c}" height="${4 * EDGE.c}"/>` + inner;
+const sq = (x0, c, r, pic, k = 0.86, w = 100, h = 100) => at(x0 + c * EDGE.c + (EDGE.c - w * k) / 2, EDGE.y + r * EDGE.c + (EDGE.c - h * k) / 2, k, pic);
+const full = (inner) => `<svg data-abs viewBox="0 0 850 1100" style="position:absolute;left:0;top:0;width:8.5in;height:11in" aria-hidden="true">${inner}</svg>`;
+const paw = `<ellipse class="k" cx="50" cy="66" rx="20" ry="16"/><circle class="k" cx="24" cy="44" r="8"/><circle class="k" cx="41" cy="32" r="8"/><circle class="k" cx="60" cy="32" r="8"/><circle class="k" cx="76" cy="44" r="8"/>`;
+add(`${full(edgeGrid(100, 6, sq(100, 0, 3, bunny(), 0.74, 100, 138) + sq(100, 1, 1, tree()) + sq(100, 3, 2, tree()) + sq(100, 4, 0, tree()) + sq(100, 5, 1, paw, 0.7) + sq(100, 5, 3, tree())))}
+  <h2>Hop over the edge!</h2><p class="lead">Bunny hops right off this page. Follow the cards with your finger.</p>
+  <div style="margin-top:0.12in">${cards("RRUURRRR", 76, { gap: 9 })}</div>
+  <div style="margin-top:auto"><p class="lead" style="margin:0 0 0.08in"><b>Card 8</b> is the big one. Go over the edge, turn the page, and land on the same row!</p>
+  <p>Say it as you turn: <b>“Hop!”</b></p></div>`);
+add(`${full(edgeGrid(40, 6, sq(40, 0, 1, paw, 0.7) + sq(40, 1, 0, tree()) + sq(40, 2, 1, tree()) + sq(40, 4, 3, carrot(), 0.9) + sq(40, 3, 3, tree()) + sq(40, 5, 1, tree())))}
+  <h2>…and land here!</h2><p class="lead">The paw is where Bunny landed. The program isn’t finished. <b>You</b> draw the rest.</p>
+  <div style="margin-top:0.1in">${cards("________", 74, { gap: 9, from: 9 })}</div>
+  ${grownUp("“Same row! How did you know where to land?”", "Hold the page up to a window: the two paws sit back to back.", "Draw the path on the map first. Then turn it into arrows.", "“How many hops for the whole trip, both pages?”")}`);
+
+// 19–20 · the fold: 1.9 in of page 19's outer edge folds in, and its back (page 20) becomes the bridge
+const F = { y: 350, c: 95, strip: 190 };
+const waves = (x, y, w, h, skip = -1) => { let s = ""; for (let r = 0; r < Math.round(h / F.c); r++) for (let i = 0; i < 2; i++) { if (r === skip) continue; const yy = y + r * F.c + 30 + i * 36; for (let xx = x + 10 + (i % 2) * 20; xx + 40 <= x + w - 4; xx += 58) s += `<path class="t" d="M${xx} ${yy}q10 -10 20 0t20 0"/>`; } return s; };
+add(`${full(times(5, (r) => times(4, (c) => `<rect class="t" x="${90 + c * F.c}" y="${F.y + r * F.c}" width="${F.c}" height="${F.c}"/>`)) + `<rect class="o" x="90" y="${F.y}" width="380" height="${5 * F.c}"/>` +
+    at(108, F.y + 4 * F.c + 7, 0.59, bunny()) + at(204, F.y + 2 * F.c + 15, 0.64, tree()) + at(394, F.y + 4 * F.c + 15, 0.64, tree()) + at(299, F.y + 15, 0.64, tree()) +
+    waves(470, F.y, 190, 5 * F.c, -1) + `<path class="o" d="M470 ${F.y}H660 M470 ${F.y + 5 * F.c}H660"/>` +
+    `<path class="d" d="M660 40V1060"/>` + T(740, 180, "FOLD", 30) + T(740, 210, "ME IN", 30) + `<path class="k" d="M690 262L730 226V250H790V274H730V298Z"/>` +
+    T(740, 420, "Bend the page", 17, "middle", 400) + T(740, 444, "on the dashes", 17, "middle", 400) + T(740, 468, "until this strip", 17, "middle", 400) + T(740, 492, "covers the river.", 17, "middle", 400) + T(740, 560, "What’s on", 17, "middle", 400) + T(740, 584, "the back?", 17, "middle", 400))}
+  <div style="width:5.7in"><h2>The secret bridge</h2><p class="lead">Bunny can’t cross the river. There is no bridge…</p><p class="lead">or is there? <b>Fold the page and see!</b></p></div>
+  <div style="margin-top:auto;width:5.75in"><p style="margin-bottom:0.05in">Now write a program over the bridge.</p>${cards("_______", 70, { gap: 9 })}</div>`);
+add(`${full(waves(24, F.y, 162, 5 * F.c, 2) + `<path class="o" d="M26 ${F.y}H190 M26 ${F.y + 5 * F.c}H190"/><path class="d" d="M190 40V1060"/>` +
+    `<rect class="w" x="28" y="${F.y + 2 * F.c + 6}" width="66" height="83"/><path class="t" d="M41 ${F.y + 2 * F.c + 6}V${F.y + 3 * F.c - 6} M54 ${F.y + 2 * F.c + 6}V${F.y + 3 * F.c - 6} M67 ${F.y + 2 * F.c + 6}V${F.y + 3 * F.c - 6} M80 ${F.y + 2 * F.c + 6}V${F.y + 3 * F.c - 6}"/><path class="o" d="M28 ${F.y + 2 * F.c + 6}H94 M28 ${F.y + 3 * F.c - 6}H94"/>` +
+    `<rect class="w" x="95" y="${F.y + 2 * F.c}" width="93" height="${F.c}" rx="16"/>` + at(108, F.y + 2 * F.c + 12, 0.7, carrot()) +
+    T(100, 250, "The bridge", 18) + T(100, 274, "is down!", 18))}
+  <div style="margin-left:1.65in;flex:1;display:flex;flex-direction:column">
+  <h2>If… then…</h2><p>Open the fold, then close it. The program is the same, but the world changed!</p>
+  <div class="box" style="margin-top:0.08in"><h3>IF the bridge is down (folded)</h3><p style="margin:0">THEN Bunny crosses. Yum!</p></div>
+  <div class="box" style="margin-top:0.14in"><h3>IF the bridge is gone (open)</h3><p>THEN what should Bunny do? Draw it.</p>${drawbox("", "2.1in")}</div>
+  <div class="box" style="margin-top:0.14in"><h3>Play it with Robot</h3><p style="margin:0">“<b>If</b> I clap, <b>then</b> hop. <b>If</b> I hum, <b>then</b> spin.” </p><div class="ask" style="margin-top:0.1in">If ${blank("1.7in")} then ${blank("1.9in")}</div></div>
+  ${grownUp("“If it’s raining, then we…?”", "“If” is how a program chooses.", "Use one rule at a time, with an action they love.", "Two rules at once: clap and hum.")}</div>`);
+// 21–24 · the story you steer. After five hops from the middle, Bunny is always on one of these 12 squares.
+const PLACES = { pond: [[0, 1], [1, 0]], hill: [[3, 0], [4, 1]], log: [[0, 3], [1, 4]], berries: [[4, 3], [3, 4]], grass: [[2, 1], [1, 2], [3, 2], [2, 3]] };
+const PLACE_ART = {
+  pond: `<ellipse class="w" cx="50" cy="62" rx="46" ry="28"/><path class="t" d="M18 58q8 -8 16 0t16 0 M34 76q8 -8 16 0t16 0"/><path class="o" d="M76 54V12 M87 54V24"/><path class="k" d="M72 6H80V28H72Z M83 18H91V36H83Z"/>`,
+  hill: `<path class="w" d="M4 88C24 30 76 30 96 88Z"/><path class="o" d="M50 44V8"/><path class="w" d="M50 8L80 18L50 28Z"/><path class="t" d="M30 74q5 -8 10 0 M58 78q5 -8 10 0"/>`,
+  log: `<path class="w" d="M20 36H80V80H20Z"/><ellipse class="w" cx="80" cy="58" rx="13" ry="22"/><ellipse class="w" cx="20" cy="58" rx="13" ry="22"/><ellipse class="k" cx="20" cy="58" rx="8" ry="15"/><path class="t" d="M40 46H66 M44 60H62 M38 72H68"/>`,
+  berries: `<path class="w" d="M50 12C78 12 94 32 92 56C90 80 70 90 50 90C30 90 10 80 8 56C6 32 22 12 50 12Z"/>${[[30, 40], [52, 30], [72, 44], [36, 64], [60, 60], [50, 78], [76, 68]].map(([x, y]) => `<circle class="k" cx="${x}" cy="${y}" r="6"/>`).join("")}`,
+  grass: `<path class="o" d="M20 84C20 70 16 60 10 54 M26 84C26 64 30 54 36 48 M50 84C50 66 46 54 40 44 M56 84C56 64 62 52 68 46 M80 84C80 70 84 60 90 54"/>`,
+};
+const story = (c) => { const m = { size: [5, 5], bunny: [2, 2] }; return art(5 * c + 6, 5 * c + 6, mapInner(m, c) + Object.entries(PLACES).map(([k, list]) => list.map(([x, y]) => at(3 + x * c + c * 0.14, 3 + y * c + c * 0.14, c * 0.0072, PLACE_ART[k])).join("")).join("")); };
+add(`<h2>You steer the story</h2><p class="lead">One evening, Bunny woke up in the middle of the meadow. Bunny could hear something… but where?</p>
+  <div class="fill">${story(116)}<p style="margin:0;text-align:center">Draw <b>five arrows</b>, any you like. Then turn the page!<br>If an arrow would leave the map, pick another one.</p>${cards("_____", 88)}</div>`);
+add(`<h2>Where did Bunny land?</h2><p class="lead">Hop the five hops. Find your picture. That’s your story!</p>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:space-evenly;margin-bottom:0.1in">${[["pond", "Splish! A duckling is stuck in the reeds, calling for its mom. Bunny thumps the ground: thump, thump, thump! Mom hears it and…"],
+    ["hill", "From the top, Bunny sees a tiny light, far away. It blinks once. It blinks twice. It’s…"],
+    ["log", "Two shiny eyes look out of the hollow log. “Shh,” says a small voice. “I’m hiding from…”"],
+    ["berries", "Someone has been here! A trail of squashed berries leads round the bush, all the way to…"],
+    ["grass", "The grass tickles. The grass giggles! Bunny looks down, and the grass isn’t grass at all. It’s…"]].map(([k, t]) => `<div class="box row" style="gap:0.2in;min-height:1.22in">${art(92, 92, at(0, 0, 0.92, PLACE_ART[k]))}<p style="margin:0;font-size:15pt">${t}</p></div>`).join("")}</div>
+  ${grownUp("Read it slowly. Stop at the dots, and wait. Longer than feels normal.", "Your child wrote this ending with arrows: change the code, change the story.", "“Is it a someone, or a something?”", "“Which five arrows put Bunny on the grass?”")}`);
+add(`<h2>What happened next?</h2><p class="lead">You finish the story. Draw it!</p>${drawbox("", "5.5in", "margin-bottom:0.15in")}
+  <p>Tell Robot the words. Robot writes exactly what you say.</p>${times(3, () => `<div style="border-bottom:1.5pt solid #111;height:0.48in"></div>`)}`);
+add(`<h2>Change one arrow</h2><p>Copy your five arrows from page 21. Then change <b>only one</b>.</p>
+  <div class="fill">${cards("_____", 88)}${story(92)}<div class="ask" style="margin:0">Now Bunny lands at the ${blank("2.6in")}</div>
+  <p class="lead" style="margin:0;text-align:center">One tiny change, a new story! Hear it on page 22.</p></div>
+  ${grownUp("“You only changed one card! Did much change?”", "Some children test their guess, others just love the surprise. Both are fine.", "Change the last card first. It’s the easiest to follow.", "“Can you change one arrow and still land at the same kind of place?”")}`);
+// 25 · again
+add(`<h2>Again! Again!</h2><p>Climb the stairs to the carrot. What part keeps coming back?</p>
+  <div class="fill">${map(MAPS.stairs, 78)}${cards(MAPS.stairs.prog, 72, { gap: 8 })}
+  <div class="box row" style="gap:0.14in"><b style="font-size:15pt">The short way to say it:</b>${cards("RU", 60, { n: false, gap: 6 })}<b style="font-size:20pt">4 times</b></div>
+  <div class="row" style="gap:0.3in">${map(MAPS.down, 56)}<div><h3>Now go down the stairs</h3><p style="margin:0 0 0.06in">Draw the part that repeats.</p><div class="row" style="gap:0.12in">${cards("__", 66, { n: false, gap: 8 })}<span class="ask" style="margin:0">${blank("0.6in")} times</span></div></div></div></div>`);
+
+// 26 · getting dressed
+const DRESS = [["boots", `<path class="w" d="M34 10H62V56C78 58 88 66 88 78H34Z"/><path class="t" d="M34 22H62 M34 70H86"/>`], ["socks", `<path class="w" d="M36 8H62V48L82 66C88 76 78 86 68 82L36 58Z"/><path class="t" d="M36 18H62 M36 26H62"/>`],
+  ["coat", `<path class="w" d="M34 14L12 32L20 62L30 56V90H70V56L80 62L88 32L66 14L50 26Z"/><path class="t" d="M50 26V90 M44 42H56 M44 58H56 M44 74H56"/>`], ["shirt", `<path class="w" d="M34 16L10 34L20 52L30 46V88H70V46L80 52L90 34L66 16C62 28 38 28 34 16Z"/>`]];
+add(`<h2>Robot gets dressed</h2><p>It’s snowing! But this program has a bug. What will Robot look like?</p>
+  <div class="fill"><div class="row" style="gap:0.14in">${DRESS.map(([n, pic], i) => `<div class="box" style="text-align:center;width:1.65in">${art(130, 130, at(8, 6, 1.18, pic))}<p style="margin:0"><b>${i + 1}.</b> ${n}</p></div>`).join("")}</div>
+  <p class="lead" style="margin:0">Write 1, 2, 3, 4 to fix the order.</p>
+  <div class="row" style="gap:0.14in">${DRESS.map(([n, pic]) => `<div style="text-align:center;width:1.65in">${art(74, 74, at(2, 2, 0.7, pic)).replace("style=\"", "style=\"margin:0 auto;")}<div class="box" style="width:0.75in;height:0.7in;margin:0.06in auto 0"></div></div>`).join("")}</div>
+  ${drawbox("Draw Robot dressed by the buggy program!", "2.3in", "width:100%")}</div>
+  ${grownUp("“What happens if boots go on first?” Act it out with a real sock.", "More than one order works. Socks before boots is what matters.", "Lay out the real clothes and point: first, next, last.", "“What else must happen in order? What doesn’t matter?”")}`);
+// 27 · a job for Robot
+add(`<h2>A job for Robot</h2><p class="lead">Draw four steps. Robot will do <b>exactly</b> what you drew.</p>
+  <p>Ideas: brush your teeth, make a paper hat, feed the cat, put on pyjamas.</p>
+  <div class="ask">The job: ${blank("4.5in")}</div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;flex:1;margin:0.1in 0">${times(4, (i) => `<div class="box"><b style="font-size:20pt">${i + 1}</b></div>`)}</div>
+  <p style="margin:0">Did Robot do something silly? Which step needs more words? Draw it better, and catch the bug!</p>`);
+// 28 · remember
+add(`<h2>Remember? No peeking!</h2><p>Don’t turn back. See what your brain kept.</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr;flex:1;margin-bottom:0.12in">
+  <div class="box"><h3>1 · The Forgot-One Bug</h3><p style="margin:0">Draw it. What does it do?</p></div>
+  <div class="box"><h3>2 · How many hops?</h3>${art(300, 90, times(4, (i) => `<rect class="t" x="${3 + i * 73}" y="8" width="73" height="76"/>`) + at(18, 14, 0.47, bunny()) + at(236, 20, 0.5, carrot()))}<div class="ask" style="margin-top:0.2in">${blank("1in")} hops</div></div>
+  <div class="box"><h3>3 · No card</h3><p style="margin:0">What does Robot do when there’s no card? Show me with your body!</p></div>
+  <div class="box"><h3>4 · The short way</h3>${cards("DLDLDL", 42, { n: false, gap: 5 })}<p style="margin:0.12in 0 0.06in">Draw the part that repeats.</p>${cards("__", 62, { n: false, gap: 8 })}</div></div>
+  ${grownUp("“Tell me anything you remember.” Then go back and look together.", "Trying to remember first is the useful part, right or not.", "Give a clue: “It had a piece missing…”", "Ask your child to set you a question from the book.")}`);
+// 29 · a room from above (worked), 30–31 · my room and my program, side by side
+const ROOM = `<rect class="w" x="10" y="8" width="118" height="190" rx="8"/><rect class="w" x="26" y="18" width="86" height="42" rx="10"/><path class="t" d="M10 84H128"/>`;
+add(`<h2>Like a bird sees it</h2><p>A map shows a room from <b>above</b>. This is Sam’s room. Point to the bed, the rug and the toy box.</p>
+  <div class="fill">${art(5 * 118 + 6, 4 * 118 + 6, times(4, (y) => times(5, (x) => `<rect class="t" x="${3 + x * 118}" y="${3 + y * 118}" width="118" height="118" style="stroke-dasharray:3 6"/>`)) + `<rect class="o" x="3" y="3" width="590" height="472" style="stroke-width:6"/>` + at(1, 8, 1, ROOM) +
+    `<ellipse class="w" cx="298" cy="298" rx="104" ry="100"/><ellipse class="t" cx="298" cy="298" rx="78" ry="74"/><rect class="w" x="482" y="12" width="102" height="96" rx="6"/>` + T(533, 66, "toy box", 17) + T(70, 160, "bed", 18) + T(298, 304, "rug", 18) + `<rect x="478" y="468" width="112" height="14" fill="#fff"/><path class="o" d="M478 475L478 385A90 90 0 0 1 566 475"/>` + T(536, 452, "door", 17))}
+  <p class="lead" style="margin:0">Robot comes in at the door. Which arrows get Robot to the toy box?</p>${cards("____", 84)}</div>
+  ${grownUp("“If you were a bird on the ceiling, what would you see?”", "Drawing a chair from the side on a from-above map is normal at this age. No need to correct.", "Look down at a toy room, or a mug from above.", "“Can Robot visit the bed and the toy box?”")}`);
+add(`<h2>My room, from above</h2><p>Draw your bed, your door and the things you love. Put a <b>star</b> on one secret spot.</p>
+  <div class="fill">${art(720, 725, times(6, (y) => times(6, (x) => `<rect class="t" x="${5 + x * 118}" y="${5 + y * 118}" width="118" height="118" style="stroke-dasharray:3 6"/>`)) + `<rect class="o" x="5" y="5" width="708" height="708" style="stroke-width:6"/>`)}</div>`);
+add(`<h2>My program</h2><p>Start at the door. Take Robot to your secret star. Then run it for real, in your real room!</p>
+  <div class="fill">${cards("________________", 128, { gap: 30, wrap: 4 })}</div>
+  <p class="lead" style="margin:0 0 0.1in">Robot walked it. Did it work? What did you change?</p>
+  ${grownUp("“Robot ready. Run program!” One square on the map is one Robot step.", "Fixing it two or three times is what coders do all day.", "Try only the first three cards. Then add more.", "Hide a note at the star. Swap: your child is the robot.")}`);
+// 32 · switch off
+add(`<h2>Switch off</h2><p class="lead">Robot worked hard. Press the switch and say: <b>“Goodnight, Robot.”</b></p>
+  <div class="row" style="gap:0.4in;margin:0.05in 0 0.15in">${art(230, 350, at(0, 0, 1.4, robot("", false)))}<div>${art(230, 120, `<rect class="w" x="4" y="4" width="222" height="112" rx="56"/><circle class="w" cx="58" cy="60" r="46"/>` + T(58, 70, "OFF", 24) + T(160, 70, "ON", 26, "middle", 400))}<p class="lead" style="margin:0.25in 0 0;max-width:3.8in">Your grown-up is back! Give them a hug. They bumped into a lot of things for you.</p></div></div>
+  <div class="box"><h3>Robot’s report <span style="font-weight:400;font-size:12pt">(the grown-up writes this one)</span></h3>
+  <div class="ask">The silliest thing you made me do was ${blank("3.1in")}</div><div class="ask">I saw you keep trying when ${blank("4in")}</div>
+  <div class="ask">Coder: ${blank("2.1in")} <span style="white-space:nowrap">Bugs caught:</span> ${blank("0.8in")} Date: ${blank("1.2in")}</div></div>
+  <p style="margin:auto 0 0;font-size:10.5pt;color:#333"><b>One way each can go</b> (others work too). Page 6: 4 hops. Page 9: right, right, <b>right, down</b>; left, <b>up, left, up</b>. Page 14: card 3 should be right.
+  Page 15: a down is missing at the end (Forgot-One); swap the first two cards (Mix-Up). Page 18: right, down, right, right, right, down.
+  Page 19: right, right, up, up, right, right, right. Page 25: right, down, × 3. Page 26: shirt and socks before coat and boots. Page 28: 3 hops; Robot waits; down, left. Page 29: up, up, up.</p>`);
+
+/* ---------- lay out ---------- */
+document.getElementById("book").innerHTML = pages.map((p, i) => {
+  const n = i + 1;
+  return `<section class="page${n % 2 ? "" : " even"}" data-n="${n}">${p.html}${p.bare ? "" : `<span class="num">${n}</span>`}</section>`;
+}).join("");
+
+const peek = Number(new URLSearchParams(location.search).get("peek"));
+if (peek) {
+  document.body.classList.add("peek");
+  document.querySelector(`.page[data-n="${peek}"]`).classList.add("shown");
+}
+</script>
+</body>
+</html>
