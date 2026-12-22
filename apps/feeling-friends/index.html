@@ -183,7 +183,7 @@ body.away #corner {
   header { padding: 4px 16px; }
   .home { width: 44px; height: 44px; font-size: 1.3rem; }
   main { gap: 4px; padding-bottom: 4px; }
-  #progress { min-height: 0; }
+  #progress { min-height: 0; padding: 5px 0 3px; } /* room for the ring around the current dot */
   #prompt { min-height: 44px; padding: 4px 16px; font-size: 1.05rem; }
   #msg { font-size: 1rem; }
   #top .place { position: fixed; z-index: 5; top: calc(50% - 88px); }
@@ -202,6 +202,7 @@ body.away #corner {
   main .buttons .lbl { display: none; }
   #finish .shield { width: 84px; }
   #finish { flex-direction: row; max-width: none; font-size: 0.95rem; }
+  #finish .practise { flex: none; padding: 0 16px; font-size: 1.1rem; white-space: nowrap; }
   body.away #corner { gap: 6px; padding-top: 0; }
   #cornerText { min-height: 44px; font-size: 1.05rem; padding: 4px 16px; }
   .calm-pick { --face: clamp(68px, calc((100vh - 200px) * 0.62), 140px); }

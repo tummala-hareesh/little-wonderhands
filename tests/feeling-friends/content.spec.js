@@ -69,6 +69,11 @@ test("the words to say are taught", () => {
   for (const w of ["Can I have a turn next?", "Stop, please.", "Want to play?", "I'm sorry.", "Thank you!"]) expect(said).toContain(w);
 });
 
+// The wording follows Kids Help Phone's tip sheet for kids ("Telling someone you trust is a way to stay safe",
+// "It sometimes takes a few tries before you find someone who knows how to help") and KidsHealth ("keep telling until
+// an adult listens and helps"), read 2026-12-22:
+// https://kidshelpphone.ca/wp-content/uploads/KHP-What-you-need-to-know-Bullying-KIDS_2019.pdf
+// https://www.nemours.org/kidshealth/parents/articles/child-abuse.html
 test("child safety: one general message, never blame, never secrets or strangers, no stored answers", async ({ page }) => {
   expect(C.PHRASES.safe).toBe("If something makes you feel worried or unsafe, tell a grown-up you trust. Keep telling until someone helps.");
   // where a friend needs a grown-up, the other choices are only silly: staying quiet is never shown as a mistake
