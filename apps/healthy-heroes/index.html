@@ -157,7 +157,7 @@ main {
 }
 /* Phones on their side: the question on the left, the choices on the right. */
 @media (max-height: 500px) and (min-width: 560px) {
-  :root { --stageh: 44vh; --cardw: clamp(60px, min(9.5vw, 24vh), 92px); }
+  :root { --stageh: 38vh; --cardw: clamp(60px, min(9.5vw, 24vh), 92px); }
   main {
     max-width: 960px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 18px; row-gap: 6px;
     grid-template-areas: "progress choices" "prompt choices" "stage choices" "msg buttons";
@@ -165,8 +165,11 @@ main {
   }
   #progress { grid-area: progress; } #prompt { grid-area: prompt; } #stage { grid-area: stage; }
   #msg { grid-area: msg; } .buttons { grid-area: buttons; } #choices { grid-area: choices; }
-  .step { --sw: clamp(46px, min(8vw, 24vh), 84px); }
-  #steps + svg { height: 34vh; }
+  #prompt { min-height: 40px; font-size: 1.1rem; padding: 4px 14px; }
+  #msg { font-size: 1.05rem; }
+  #steps { gap: 5px; }
+  .step { --sw: clamp(38px, min(6.2vw, 24vh), 72px); }
+  #steps + svg { height: 27vh; }
   #choices { max-width: calc(4 * var(--cardw) + 42px); }
   #choices.few { --cardw: clamp(72px, min(12vw, 30vh), 110px); max-width: calc(3 * var(--cardw) + 28px); }
 }
