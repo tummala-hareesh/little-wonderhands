@@ -154,7 +154,8 @@ test("Ontario Kindergarten: every code has plain words, each strand lists its ga
     for (const g of want) for (const k of g.k.filter((x) => x[0] === s)) await expect(page.locator("#strandGames")).toContainText(names[k]);
   }
   await expect(page.locator("#ontarioTitle")).toHaveText("Linked to Ontario Kindergarten (2026)");
-  expect(await page.locator("body").innerText()).not.toMatch(/\bcovers?\b/i);
+  // "covers more" is Measure Mates comparing areas, not a claim about the curriculum.
+  expect(await page.locator("body").innerText()).not.toMatch(/\bcovers?\b(?! more\b)/i);
 });
 
 test("Ask: shown with the buddy, gone without it, gone if it breaks", async ({ page }) => {
