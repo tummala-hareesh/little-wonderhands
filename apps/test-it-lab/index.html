@@ -397,7 +397,7 @@ const DRAWN = {
   spoon: `<path d="M44 42L18 88" stroke="#1d3557" stroke-width="13" stroke-linecap="round"/><ellipse cx="58" cy="28" rx="17" ry="24" transform="rotate(30 58 28)" fill="#c3ccd8" ${K}/><path d="M46 40L18 88" stroke="#c3ccd8" stroke-width="7" stroke-linecap="round"/><ellipse cx="59" cy="27" rx="10" ry="16" transform="rotate(30 59 27)" fill="#e6ebf2"/><path d="M54 24q4-8 10-10" stroke="#fffdf8" stroke-width="4" fill="none" stroke-linecap="round"/>`,
   block: `<path d="M14 34L52 18L88 32L50 50Z" fill="#edc48c" ${K}/><path d="M14 34L50 50V88L14 70Z" fill="#d9a066" ${K}/><path d="M88 32L50 50V88L88 68Z" fill="#c48848" ${K}/><path d="M22 48l20 10M22 60l20 9M60 58l20-9M60 72l20-10" stroke="#a5703a" stroke-width="2.5" stroke-linecap="round"/>`,
   duck: `<path d="M12 60q-6-16 4-18q10 10 28 8q-8-34 18-36q26 0 22 28q12 38-30 42q-36 2-42-24z" fill="#ffd23f" ${K}/><path d="M82 30l14 5q-4 10-16 6z" fill="#ff9f1c" ${K}/><circle cx="70" cy="28" r="4" fill="#1d3557"/><path d="M30 60q14 16 30 0" fill="none" ${K}/>`,
-  bottle: `<path d="M40 22V32Q28 38 28 50V88Q28 94 36 94H64Q72 94 72 88V50Q72 38 60 32V22Z" fill="#d8f1fa" ${K}/><rect x="37" y="6" width="26" height="16" rx="3" fill="#e05252" ${K}/><path d="M28 56H72V74H28Z" fill="#4cc9f0" opacity=".55"/><path d="M36 46v38" stroke="#fffdf8" stroke-width="5" stroke-linecap="round"/>`,
+  bottle: `<path d="M40 22V32Q28 38 28 50V88Q28 94 36 94H64Q72 94 72 88V50Q72 38 60 32V22Z" fill="#d8f1fa" ${K}/><rect x="37" y="6" width="26" height="16" rx="3" fill="#e05252" ${K}/><path d="M36 46v38" stroke="#fffdf8" stroke-width="5" stroke-linecap="round"/>`,
   beachball: `<circle cx="50" cy="50" r="40" fill="#fffdf8" ${K}/><path d="M50 10Q24 26 16 72A40 40 0 0 1 50 10Z" fill="#e05252" ${K}/><path d="M50 10Q44 48 58 89A40 40 0 0 1 32 86Q30 40 50 10Z" fill="#ffd23f" ${K}/><path d="M50 10Q78 30 80 76A40 40 0 0 0 50 10Z" fill="#3fb8e6" ${K}/><circle cx="50" cy="11" r="6" fill="#fffdf8" ${K}/>`,
   rock: `<path d="M12 80L22 46L44 28L70 34L90 62L86 80Z" fill="#a9b4c2" ${K}/><path d="M22 46L46 52L70 34M46 52L52 80" stroke="#7d8a9c" stroke-width="3" fill="none" stroke-linejoin="round"/>`,
   toycar: `<path d="M8 66V52Q10 46 20 45L32 28H64L78 45Q92 46 92 54V66Z" fill="#e05252" ${K}/><path d="M36 34H48V45H28ZM54 34H62L71 45H54Z" fill="#d8f1fa" ${K}/><circle cx="28" cy="68" r="11" fill="#3b4557" ${K}/><circle cx="72" cy="68" r="11" fill="#3b4557" ${K}/><circle cx="28" cy="68" r="4" fill="#c3ccd8"/><circle cx="72" cy="68" r="4" fill="#c3ccd8"/>`,
@@ -456,9 +456,15 @@ function soakScene(q, tested) {
   }).join("");
 }
 // A paper bridge between two stacks of books, and the toy bears it holds. One bear too many slides onto a cushion.
+// Folded like a fan, with the folds running from one stack of books to the other: that is the way folding makes it strong.
+// (x, y) = the front left corner, len = how long; drawn back to front, with the zigzag end showing.
+function pleats(x, y, len, z) {
+  const end = Array.from({ length: 9 }, (_, i) => [x + i * 5 * z, y - (i * 2.5 + (i % 2 ? 11 : 0)) * z]);
+  return end.slice(1).map((p, i) => `<path d="M${end[i]}L${p}h${len}L${end[i][0] + len} ${end[i][1]}Z" fill="${i % 2 ? "#cfd8e3" : "#fffdf8"}" stroke="#1d3557" stroke-width="2.5" stroke-linejoin="round"/>`).reverse().join("");
+}
 function paperPath(k, tested) {
   if (k === "flat") return `<path class="sheet" d="M64 92Q160 ${tested ? 142 : 104} 256 92" fill="none" stroke="#1d3557" stroke-width="8" stroke-linecap="round"/><path d="M64 92Q160 ${tested ? 142 : 104} 256 92" fill="none" stroke="#fffdf8" stroke-width="4" stroke-linecap="round"/>`;
-  if (k === "fold") return `<path d="M60 92L${Array.from({ length: 20 }, (_, i) => `${70 + i * 10} ${i % 2 ? 92 : 76}`).join("L")}" fill="none" stroke="#1d3557" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="M60 92L${Array.from({ length: 20 }, (_, i) => `${70 + i * 10} ${i % 2 ? 92 : 76}`).join("L")}" fill="none" stroke="#fffdf8" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if (k === "fold") return pleats(46, 93, 210, 1);
   return `<rect x="58" y="72" width="204" height="20" rx="10" fill="#fffdf8" ${K}/><ellipse cx="66" cy="82" rx="5" ry="10" fill="#cfd8e3" ${K}/><path d="M80 84H252" stroke="#cfd8e3" stroke-width="3"/>`;
 }
 function bridgeScene(k, tested) {
@@ -489,9 +495,8 @@ function laneMini(k) {
   return `<svg class="mini" viewBox="0 0 120 90" aria-hidden="true"><path d="M14 ${76 - up}L98 76H14Z" fill="#edc48c" ${K}/>${bumps}<path d="M6 78H114" stroke="#8d99ae" stroke-width="5" stroke-linecap="round"/><g transform="translate(18 ${76 - up - (L.bumps ? 24 : 19)}) rotate(${L.deg}) scale(.34)">${DRAWN.toycar}</g></svg>`;
 }
 function bridgeMini(k) {
-  const z = "M10 60L20 34L32 60L44 34L56 60L68 34L80 60L92 34L104 60L112 40";
   return `<svg class="mini" viewBox="0 0 120 90" aria-hidden="true">${k === "flat" ? `<path d="M8 58L34 34H114L88 58Z" fill="#fffdf8" ${K}/>`
-    : k === "fold" ? `<path d="${z}" fill="none" stroke="#1d3557" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/><path d="${z}" fill="none" stroke="#fffdf8" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`
+    : k === "fold" ? pleats(8, 74, 42, 1.55)
     : `<rect x="10" y="32" width="100" height="28" rx="14" fill="#fffdf8" ${K}/><ellipse cx="22" cy="46" rx="8" ry="14" fill="#cfd8e3" ${K}/><path d="M38 50H98" stroke="#cfd8e3" stroke-width="4" stroke-linecap="round"/>`}</svg>`;
 }
 
