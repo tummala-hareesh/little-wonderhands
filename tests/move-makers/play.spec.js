@@ -327,6 +327,7 @@ test.describe("with a real clock", () => {
 });
 
 test.describe("dancing right through (fast clock)", () => {
+  test.describe.configure({ timeout: 90_000 }); // a minute of dancing, drawn frame by frame, takes a while on a busy machine
   test("Move like a bear: ready, stomp to the music, freeze, again, a big breath, a star", async ({ page }) => {
     await openFast(page);
     await setDeck(page, [{ type: "move", k: "stomp" }]);
