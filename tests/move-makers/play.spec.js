@@ -314,7 +314,7 @@ test.describe("with a real clock", () => {
     });
   }
 
-  test("no page area or card is pure white, and all text passes AA on the green button", async ({ page }) => {
+  test("no page area or card is pure white", async ({ page }) => {
     await setDeck(page, [{ type: "dance" }]);
     const white = await page.evaluate(() => [...document.querySelectorAll("body, body *")].filter((e) => {
       const r = e.getBoundingClientRect();
