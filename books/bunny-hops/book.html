@@ -104,7 +104,7 @@ const BOOK = {
   subtitle: "Turn your grown-up into a robot, catch funny bugs and write real programs: 32 pages of first coding for <span style=\"white-space:nowrap\">ages 4–6</span>",
   site: "tummala-hareesh.github.io/little-wonderhands",
   // Interior pages shown as low-quality previews in the grown-ups extras page (apps/bunny-hops/extras/).
-  peeks: [3, 8, 12, 19, 21],
+  peeks: [3, 12, 19, 21],
 };
 // Maps: squares are [column, row] from the top left. prog: a program that works (or, with fix, one that has a bug).
 const MAPS = {
@@ -402,10 +402,10 @@ add(`<h2>My program</h2><p>Start at the door. Take Robot to your secret star. Th
   ${grownUp("“Robot ready. Run program!” One square on the map is one Robot step.", "Fixing it two or three times is what coders do all day.", "Try only the first three cards. Then add more.", "Hide a note at the star. Swap: your child is the robot.")}`);
 // 32 · switch off
 add(`<h2>Switch off</h2><p class="lead">Robot worked hard. Press the switch and say: <b>“Goodnight, Robot.”</b></p>
-  <div class="row" style="gap:0.4in;margin:0.05in 0 0.15in">${art(230, 350, at(0, 0, 1.4, robot("", false)))}<div>${art(230, 120, `<rect class="w" x="4" y="4" width="222" height="112" rx="56"/><circle class="w" cx="58" cy="60" r="46"/>` + T(58, 70, "OFF", 24) + T(160, 70, "ON", 26, "middle", 400))}<p class="lead" style="margin:0.25in 0 0;max-width:3.8in">Your grown-up is back! Give them a hug. They bumped into a lot of things for you.</p></div></div>
+  <div class="row" style="gap:0.4in;margin:0.05in 0 0.15in">${art(230, 356, at(0, 6, 1.4, robot("", false)))}<div>${art(230, 120, `<rect class="w" x="4" y="4" width="222" height="112" rx="56"/><circle class="w" cx="58" cy="60" r="46"/>` + T(58, 70, "OFF", 24) + T(160, 70, "ON", 26, "middle", 400))}<p class="lead" style="margin:0.25in 0 0;max-width:3.8in">Your grown-up is back! Give them a hug. They bumped into a lot of things for you.</p></div></div>
   <div class="box"><h3>Robot’s report <span style="font-weight:400;font-size:12pt">(the grown-up writes this one)</span></h3>
   <div class="ask">The silliest thing you made me do was ${blank("3.1in")}</div><div class="ask">I saw you keep trying when ${blank("4in")}</div>
-  <div class="ask">Coder: ${blank("2.1in")} <span style="white-space:nowrap">Bugs caught:</span> ${blank("0.8in")} Date: ${blank("1.2in")}</div></div>
+  <div class="ask">Coder: ${blank("2.1in")} <span style="white-space:nowrap">Bugs caught:</span> ${blank("0.8in")} Date: ${blank("0.95in")}</div></div>
   <p style="margin:auto 0 0;font-size:10.5pt;color:#333"><b>One way each can go</b> (others work too). Page 6: 4 hops. Page 9: right, right, <b>right, down</b>; left, <b>up, left, up</b>. Page 14: card 3 should be right.
   Page 15: a down is missing at the end (Forgot-One); swap the first two cards (Mix-Up). Page 18: right, down, right, right, right, down.
   Page 19: right, right, up, up, right, right, right. Page 25: right, down, × 3. Page 26: shirt and socks before coat and boots. Page 28: 3 hops; Robot waits; down, left. Page 29: up, up, up.</p>`);
