@@ -151,6 +151,8 @@ test.describe("with a real clock", () => {
 
   test("two wrong taps lock: the answer is shown and said, ◀ keeps it, Practise again replays just that one", async ({ page }) => {
     await setDeck(page, [{ type: "listen", about: "pitch", answer: "higher" }, { type: "listen", about: "speed", answer: "slow" }], { level: "big" });
+    // Clips play but don't end, so the answer stays up to be looked at (test clips are over in 5 ms).
+    await page.evaluate(() => { HTMLMediaElement.prototype.play = function () { window.__clips.push(new URL(this.src).pathname); return Promise.resolve(); }; });
     await choice(page, "low").click();
     await page.waitForTimeout(TAP_GAP);
     await choice(page, "high").click();
