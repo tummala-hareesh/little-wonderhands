@@ -72,6 +72,7 @@ main {
   position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8;
   width: min(94vw, 480px); display: none; flex-wrap: wrap; gap: 12px 20px; justify-content: center;
   background: var(--card); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
+  max-height: calc(100vh - 72px); overflow-y: auto; /* a phone held sideways scrolls the settings */
 }
 #setup.open { display: flex; }
 .opt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
@@ -391,8 +392,8 @@ const SOUNDS = {
   a: "ah", b: "buh", d: "duh", e: "eh", f: "fff", g: "guh", h: "huh", j: "juh", l: "lll", m: "mmm", n: "nnn",
   o: "ah", p: "puh", r: "rrr", s: "sss", t: "tuh", u: "uh", v: "vvv", w: "wuh", y: "yuh", z: "zzz",
 };
-// Pictures whose name starts with that plain sound (not ship, giraffe or truck). not = letters this picture is never offered for, because the
-// word starts like that letter's NAME ("elephant" and "el", "yo-yo" and "you").
+// Pictures whose name starts with that plain sound (not ship, giraffe or truck). not = letters this picture is never
+// offered for, because the word starts like that letter's NAME ("elephant" and "el", "yo-yo" and "you").
 const WORDS = [
   { k: "apple", say: "apple", e: "🍎", l: "a", not: "" },
   { k: "bear", say: "bear", e: "🐻", l: "b", not: "" },
@@ -433,7 +434,7 @@ const DEVICE_PHRASES = {};
 // The girl/boy clips (audio/, audio-m/) are made with Kokoro (tools/voices) from clipText(), so they say
 // the same words as the device voice; the letter sounds s-* are hand recordings (see SOUNDS). false = the built-in
 // voices use the device voice instead (tests/letter-friends/content.spec.js fails if this is out of date either way).
-let CLIPS_RECORDED = false;
+let CLIPS_RECORDED = true;
 const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff8fab"];
 const FRIEND_COLORS = ["#ffb3c1", "#9bdcf5", "#ffd97a", "#a5e3c5"]; // by place, never a clue
 

@@ -375,6 +375,15 @@ test("settings: game, level, letters and round size each start a new game; Esc c
   await expect(page.locator("#settingsBtn")).toHaveAttribute("aria-expanded", "false");
 });
 
+test("the last setting can be reached on a phone held sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await toggleSettings(page);
+  const last = page.locator('#setup [data-evening-choice="auto"]');
+  await last.scrollIntoViewIfNeeded();
+  const box = await last.boundingBox();
+  expect(box.y + box.height).toBeLessThanOrEqual(320);
+});
+
 test("a quick tap on ⚙ only nudges it; settings need the 2 s hold (C9)", async ({ page }) => {
   await page.locator("#settingsBtn").click();
   await expect(page.locator("#setup")).not.toHaveClass(/open/);
