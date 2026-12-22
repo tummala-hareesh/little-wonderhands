@@ -136,6 +136,31 @@ main {
 .cup .water { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); }
 .cup.full .water { transform: scaleY(1); transition: transform var(--t, 1s) linear; }
 
+/* Covers more / covers less: two things lying on the floor. Little: both the same shape, and after the answer the
+   small one slides onto the big one. Big: two rugs, and after the answer same-size square tiles cover both. */
+.floor { display: flex; justify-content: center; align-items: center; gap: var(--matgap); max-width: 100%; }
+.mat {
+  position: relative; padding: 0; width: var(--mat); height: var(--mat); display: grid; place-items: center;
+  background: repeating-linear-gradient(0deg, #f1e3cc 0 20px, #dcc7a6 20px 22px);
+}
+.mat.big { width: auto; height: auto; padding: 8px; }
+.mat .thing, .mat .ghost { grid-area: 1 / 1; width: calc((var(--mat) - 14px) * var(--s)); height: calc((var(--mat) - 14px) * var(--s)); display: block; overflow: visible; }
+.mat .ghost { visibility: hidden; }
+.mat .thing { transition: transform 0.9s ease-in-out; }
+.floor.over .small { z-index: 2; }
+.floor.over .small .thing { transform: translateX(calc(var(--to) * (var(--mat) + var(--matgap)))); }
+.floor.over .small .ghost { visibility: visible; }
+.mat.done { background: #e3fcef; box-shadow: inset 0 0 0 4px var(--ok), 0 6px 0 rgba(29, 53, 87, 0.2); }
+.mat.done.grow { animation: none; }
+.mat .rug { grid-area: 1 / 1; display: block; width: calc(var(--u) * var(--w)); height: calc(var(--u) * var(--h)); }
+.mat .tiles { grid-area: 1 / 1; display: grid; grid-template-columns: repeat(var(--w), var(--u)); grid-auto-rows: var(--u); }
+.tile {
+  display: grid; place-items: center; background: rgba(255, 253, 248, 0.86); border: 2px solid var(--ink); border-radius: 4px;
+  font-size: calc(var(--u) * 0.58); font-weight: 700; line-height: 1; color: var(--ink);
+}
+.floor.counting .tile { opacity: 0; transform: scale(0.4); }
+.floor.counting .tile.laid { opacity: 1; transform: none; transition: transform 0.2s, opacity 0.2s; }
+
 #finish { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-weight: 600; font-size: clamp(1rem, 3.6vw, 1.3rem); }
 .buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .btn {
@@ -154,9 +179,12 @@ main {
 #next { right: 4px; }
 .arrow.primary { background: var(--accent); color: #fff; box-shadow: 0 5px 0 var(--accent-dark); }
 .arrow:disabled { opacity: 0.3; cursor: default; box-shadow: none; }
+:root { --matgap: 14px; --mat: clamp(120px, min(28vh, calc((100vw - 150px) / 2)), 210px); --u: clamp(26px, min(7.4vh, calc((100vw - 150px) / 6)), 54px); }
+@media (min-aspect-ratio: 1/1) { :root { --u: clamp(24px, min(13vh, calc((100vw - 220px) / 9)), 44px); } }
+@media (max-aspect-ratio: 1/1) { .floor.tiled { flex-direction: column; } }
 /* Narrow phones: the things need the full width, so the arrows move to the bottom corners. */
 @media (max-width: 399px) {
-  :root { --cup: clamp(64px, calc((100vw - 64px) / 3.2), 110px); }
+  :root { --cup: clamp(64px, calc((100vw - 64px) / 3.2), 110px); --matgap: 10px; --mat: min(calc((100vw - 34px) / 2), 30vh); --u: clamp(26px, min(7.4vh, calc((100vw - 50px) / 6)), 54px); }
   main { padding: 0 10px 64px; justify-content: safe center; }
   .arrow { top: auto; bottom: 6px; transform: none; }
   .buttons { position: fixed; bottom: 6px; left: 50%; transform: translateX(-50%); z-index: 5; flex-wrap: nowrap; }
@@ -171,7 +199,7 @@ main {
   #stage { gap: 4px; }
   #prompt { min-height: 44px; padding: 4px 16px; }
   #progress { min-height: 0; }
-  :root { --cup: clamp(56px, 22vh, 90px); }
+  :root { --cup: clamp(56px, 22vh, 90px); --mat: clamp(110px, 38vh, 160px); --u: clamp(24px, min(12vh, calc((100vw - 220px) / 9)), 44px); }
   .row { width: min(100%, 340px); padding: 3px 8px; }
   .seesaw { height: 118px; }
   .plank { bottom: 40px; }
@@ -266,7 +294,8 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
     <button class="chip" data-group="mode" data-val="length" aria-pressed="false">Longer?</button>
     <button class="chip" data-group="mode" data-val="mass" aria-pressed="false">Heavier?</button>
     <button class="chip" data-group="mode" data-val="capacity" aria-pressed="false">Holds more?</button>
-    <button class="chip" data-group="mode" data-val="all" aria-pressed="true">All three</button>
+    <button class="chip" data-group="mode" data-val="area" aria-pressed="false">Covers more?</button>
+    <button class="chip" data-group="mode" data-val="all" aria-pressed="true">Mix</button>
   </div>
   <div class="opt">
     <span>Level</span>
@@ -309,7 +338,7 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 
 <script>
 /* ---------- content ---------- */
-// Measure Mates: compare length, mass and capacity (Ontario Kindergarten 2026, A10.2; Montessori-inspired:
+// Measure Mates: compare length, mass, capacity and area (Ontario Kindergarten 2026, A10.2; Montessori-inspired:
 // line the ends up, use a balance, pour and see). Each question shows 2 things (3 at the Big level for length and
 // capacity) and asks for the more or the less one.
 // COMPARE: k = clip key (q-<k> asks, a-<k> + why-<k> answer), type = which game, more = asks for the bigger one.
@@ -321,6 +350,8 @@ const COMPARE = [
   { k: "lighter", type: "mass", more: false, q: "Which one is lighter?", a: "is lighter!", why: "Its side of the see-saw goes up." },
   { k: "more", type: "capacity", more: true, q: "Which one holds more?", a: "This one holds more!", why: "It takes more water to fill." },
   { k: "less", type: "capacity", more: false, q: "Which one holds less?", a: "This one holds less!", why: "It fills up first." },
+  { k: "covermore", type: "area", more: true, q: "Which one covers more?", a: "This one covers more!", why: "The other one fits inside it.", tiles: "It takes more tiles." },
+  { k: "coverless", type: "area", more: false, q: "Which one covers less?", a: "This one covers less!", why: "It fits inside the other one.", tiles: "It takes fewer tiles." },
 ];
 // Things to line up (drawn by DRAW_LONG[k], 1 to 10 steps long). All in one question are the same kind.
 const LENGTHS = [
@@ -330,6 +361,17 @@ const LONG_STEPS = [2, 3, 4, 5, 6, 7, 8, 9, 10];
 // Containers to fill (drawn by DRAW_CUP[k]). All in one question are the same kind, in different sizes.
 const CONTAINERS = [{ k: "glass", say: "glass" }, { k: "mug", say: "mug" }, { k: "bucket", say: "bucket" }, { k: "bowl", say: "bowl" }];
 const CUP_SIZES = [0.5, 0.6, 0.72, 0.85, 1];   // drawn size; how much it holds goes with size × size
+// Things that cover the floor (drawn by DRAW_AREA[k]). Little: two of the same kind and shape, one clearly smaller, so
+// longer, wider and "covers more" all agree. AREA_SIZES = drawn width; what it covers goes with size × size.
+const AREAS = [{ k: "blanket", say: "blanket" }, { k: "leaf", say: "leaf" }, { k: "rug", say: "rug" }];
+const AREA_SIZES = [0.45, 0.55, 0.65, 0.85, 1];
+// Big: a long thin rug and a wide one, as [tiles across, tiles down]. The longer one does not always cover more, so the
+// child looks at the whole rug; same-size tiles, counted (at most MAX_TILES), show it.
+const RUG_PAIRS = [
+  [[6, 1], [3, 3]], [[5, 1], [4, 2]], [[5, 1], [3, 3]], [[4, 1], [3, 2]], [[4, 2], [3, 3]],
+  [[5, 1], [2, 2]], [[6, 1], [2, 2]],
+];
+const MAX_TILES = 9;
 // Colours tell same-kind things apart (for the labels: "red pencil").
 const COLOURS = [
   { k: "red", c: "#ef6f6c" }, { k: "blue", c: "#4cc9f0" }, { k: "green", c: "#06d6a0" }, { k: "purple", c: "#b388ff" },
@@ -361,6 +403,7 @@ const PRAISE = ["Amazing!", "You did it!", "Super measuring!", "Wow, you're a st
 const PHRASES = {
   "here-it-is": "Here it is!", "all-right": "You got them all! Here is your shield!",
   "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!", "try-again": "Try again!",
+  "count-tiles": "Let's count the tiles!",
   "great": "Great measuring! Can you find something longer than your hand, with a grown-up?",
 };
 const DEVICE_PHRASES = {};
@@ -374,7 +417,7 @@ const TILT = 12; // degrees the see-saw tips
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
 let mode = "all", level = "little", roundSize = 6;
-let deck = [];       // questions in this round: { type, cmp, items: [{ k, v, col? }], answer }
+let deck = [];       // questions in this round: { type, cmp, items: [{ k, v, col?, s? (area), w?, h? (area, tiles) }], answer }
 let states = [];     // per question: { solved, lost, tries, missed: [indexes tapped wrong] }
 let index = 0;       // deck.length means the finish screen
 let hintTimer = null;
@@ -419,7 +462,7 @@ function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function cmpOf(k) { return COMPARE.find(c => c.k === k); }
 function weightOf(k) { return WEIGHTS.find(w => w.k === k); }
 function colourOf(k) { return COLOURS.find(c => c.k === k); }
-function kindOf(q) { return (q.type === "length" ? LENGTHS : CONTAINERS).find(x => x.k === q.items[0].k); }
+function kindOf(q) { return ({ length: LENGTHS, capacity: CONTAINERS, area: AREAS })[q.type].find(x => x.k === q.items[0].k); }
 
 // n different values from `values` where every pair passes ok(small, big). Tries until it finds some.
 function spread(values, n, ok) {
@@ -452,6 +495,13 @@ function makeQuestion(type) {
     }
     pair.forEach(w => usedWeights.add(w.k));
     items = pair.map(w => ({ k: w.k, v: w.g }));
+  } else if (type === "area") {
+    const cols = shuffle(COLOURS.slice());
+    if (big) items = shuffle(pick(RUG_PAIRS).slice()).map(([w, h], i) => ({ k: "rug", v: w * h, w, h, col: cols[i].k }));
+    else {
+      const kind = pick(AREAS).k;
+      items = spread(AREA_SIZES, 2, (a, b) => b / a >= 1.5).map((s, i) => ({ k: kind, v: s * s, s, col: cols[i].k }));
+    }
   } else {
     const n = big ? 3 : 2;
     const cols = shuffle(COLOURS.slice()).slice(0, n).map(c => c.k);
@@ -465,16 +515,17 @@ function makeQuestion(type) {
   q.answer = answerIndex(q);
   return q;
 }
-// A round: the chosen game, or the three games in equal turns (shuffled).
+// A round: the chosen game, or the four games taking turns (shuffled).
 function makeDeck(size) {
   usedWeights = new Set();
-  const kinds = mode === "all" ? ["length", "mass", "capacity"] : [mode];
+  const kinds = mode === "all" ? shuffle(["length", "mass", "capacity", "area"]) : [mode];
   return shuffle(Array.from({ length: size }, (_, i) => kinds[i % kinds.length])).map(makeQuestion);
 }
 function freshState() { return { solved: false, lost: false, tries: 0, missed: [] }; }
 
 /* ---------- audio ---------- */
 function stopAudio() {
+  document.querySelectorAll(".floor.counting").forEach(f => f.classList.remove("counting")); // counting cut short: show every tile
   seq++;
   blocked = null;
   try { player.pause(); } catch (e) {}
@@ -482,7 +533,8 @@ function stopAudio() {
 }
 function clipText(name) {
   let m;
-  if ((m = name.match(/^(q|a|why)-(.+)$/))) { const c = cmpOf(m[2]); return c ? c[m[1]] : ""; }
+  if ((m = name.match(/^(q|a|why|tiles)-(.+)$/))) { const c = cmpOf(m[2]); return c ? c[m[1]] || "" : ""; }
+  if ((m = name.match(/^n-(\d+)$/))) return Number(m[1]) <= MAX_TILES ? m[1] : "";
   if ((m = name.match(/^t-(.+)$/))) { const w = weightOf(m[1]); return w ? "the " + w.say : ""; }
   if (name.startsWith("p-")) return PRAISE[Number(name.slice(2))] || "";
   return PHRASES[name] || DEVICE_PHRASES[name] || "";
@@ -530,8 +582,8 @@ function playOne(name, done, refused) {
     else fallback();
   });
 }
-// Play clips in order.
-function playSequence(names) {
+// Play clips in order. onStep(i) runs as clip i starts (used to lay the tiles one by one).
+function playSequence(names, onStep) {
   stopAudio();
   const token = seq;
   let i = 0;
@@ -539,18 +591,27 @@ function playSequence(names) {
     if (token !== seq) return;
     if (i >= names.length) return;
     const k = i++;
-    playOne(names[k], next, () => { blocked = names.slice(k); });
+    if (onStep) onStep(k);
+    playOne(names[k], next, () => { blocked = { names: names.slice(k), onStep, from: k }; });
   };
   next();
 }
 // The first touch or key press anywhere: play what the browser refused before it.
 function playBlocked() {
   if (!blocked) return;
-  playSequence(blocked);
+  const { names, onStep, from } = blocked;
+  playSequence(names, onStep && (k => onStep(k + from)));
 }
 ["click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, playBlocked, true));
 function promptClips(q) { return [`q-${q.cmp}`]; }
+function isTiled(q) { return q.type === "area" && !!q.items[0].w; }
+// Tiles are counted on the smaller rug first, so the count ends on the one that covers more.
+function countOrder(q) { return [0, 1].sort((a, b) => q.items[a].v - q.items[b].v); }
 function answerClips(q) {
+  if (isTiled(q)) {
+    const counts = countOrder(q).flatMap(i => [...Array.from({ length: q.items[i].v }, (_, n) => `n-${n + 1}`), null]);
+    return [`a-${q.cmp}`, "count-tiles", ...counts, `tiles-${q.cmp}`];
+  }
   const lead = q.type === "mass" ? [`t-${q.items[q.answer].k}`] : [];
   return [...lead, `a-${q.cmp}`, `why-${q.cmp}`];
 }
@@ -559,11 +620,23 @@ function answerLine(q) {
   const c = cmpOf(q.cmp);
   return q.type === "mass" ? `The ${weightOf(q.items[q.answer].k).say} ${c.a}` : c.a;
 }
-function answerText(q) { return `${answerLine(q)} ${cmpOf(q.cmp).why}`; }
+function answerText(q) { return `${answerLine(q)} ${isTiled(q) ? cmpOf(q.cmp).tiles : cmpOf(q.cmp).why}`; }
+// Say the answer. With tiles, each one is laid as its number is said.
+function playAnswer(first, q) {
+  const names = [...first, ...answerClips(q)];
+  const tiles = isTiled(q) ? countOrder(q).flatMap(i => [...$("stage").querySelectorAll(`.mat[data-value="${i}"] .tile`)]) : [];
+  let laid = 0;
+  playSequence(names, tiles.length ? k => {
+    if (/^n-/.test(names[k] || "") && tiles[laid]) tiles[laid++].classList.add("laid");
+  } : null);
+  const floor = tiles.length && $("stage").querySelector(".floor");
+  if (floor) { tiles.forEach(t => t.classList.remove("laid")); floor.classList.add("counting"); }
+}
 function promptText(q, st) { return isLocked(st) ? answerLine(q) : cmpOf(q.cmp).q; }
 function tipText(q) {
   if (q.type === "length") return "Look where they stop!";
   if (q.type === "capacity") return "Think about the water!";
+  if (q.type === "area") return "Which one hides more floor?".replace("more", cmpOf(q.cmp).more ? "more" : "less");
   return level === "big" ? "Think! Then tap one." : "Look at the see-saw!";
 }
 
@@ -621,7 +694,7 @@ function newGame() {
 function sayPrompt() {
   if (index >= deck.length) return;
   const q = deck[index];
-  playSequence(isLocked(states[index]) ? answerClips(q) : promptClips(q));
+  if (isLocked(states[index])) playAnswer([], q); else playSequence(promptClips(q));
 }
 function renderDots() {
   const box = $("progress");
@@ -673,6 +746,31 @@ const DRAW_CUP = {
   bucket: { inside: "M10 28H90L80 96H20Z", extra: '<path d="M12 28Q50 -10 88 28" fill="none" stroke="#1d3557" stroke-width="4"/>' },
   bowl: { inside: "M4 40H96Q96 96 50 96Q4 96 4 40Z", extra: "" },
 };
+// Things on the floor, in a 100 × 100 picture (a smaller copy, middle on middle, always fits inside a bigger one).
+const LEAF = "M50 3L58 22L71 14L68 38L84 27L83 38L97 41L81 58L84 66L54 71V97H46V71L16 66L19 58L3 41L17 38L16 27L32 38L29 14L42 22Z";
+const DRAW_AREA = {
+  blanket: { shape: '<rect x="3" y="3" width="94" height="94" rx="7"/>',
+    extra: '<path d="M34 3V97M66 3V97M3 34H97M3 66H97" stroke="#fffdf8" stroke-width="3" opacity="0.8"/>' +
+      '<g fill="#fffdf8" opacity="0.8"><circle cx="18" cy="18" r="6"/><circle cx="82" cy="18" r="6"/><circle cx="50" cy="50" r="6"/><circle cx="18" cy="82" r="6"/><circle cx="82" cy="82" r="6"/></g>' },
+  leaf: { shape: `<path d="${LEAF}"/>`,
+    extra: '<path d="M50 90V28M50 70L24 58M50 70L76 58M50 60L18 42M50 60L82 42M50 46L36 26M50 46L64 26" fill="none" stroke="#1d3557" stroke-width="2" opacity="0.55" stroke-linecap="round"/>' },
+  rug: { shape: '<circle cx="50" cy="50" r="47"/>',
+    extra: '<g fill="none" stroke="#fffdf8" opacity="0.85"><circle cx="50" cy="50" r="37" stroke-width="5"/><circle cx="50" cy="50" r="24" stroke-width="4" stroke-dasharray="7 5"/><circle cx="50" cy="50" r="10" stroke-width="5"/></g>' },
+};
+function areaSVG(item) {
+  const d = DRAW_AREA[item.k], c = colourOf(item.col).c;
+  return `<svg class="ghost" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#53637a" stroke-width="2.5" stroke-dasharray="6 5">${d.shape}</g></svg>` +
+    `<svg class="thing" viewBox="0 0 100 100" aria-hidden="true"><g fill="${c}" stroke="#1d3557" stroke-width="3" stroke-linejoin="round">${d.shape}</g>${d.extra}</svg>`;
+}
+// A rug made to be covered with square tiles; the tiles sit on it once it is time to count.
+function rugSVG(item) {
+  const W = item.w * 40, H = item.h * 40;
+  return `<svg class="rug" viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect x="1.5" y="1.5" width="${W - 3}" height="${H - 3}" rx="4" fill="${colourOf(item.col).c}" stroke="#1d3557" stroke-width="3"/>` +
+    `<rect x="8" y="8" width="${W - 16}" height="${H - 16}" rx="3" fill="none" stroke="#fffdf8" stroke-width="3" stroke-dasharray="9 5"/></svg>`;
+}
+function tilesHTML(item, numbers) {
+  return `<span class="tiles" aria-hidden="true">${Array.from({ length: item.v }, (_, i) => `<span class="tile">${numbers ? i + 1 : ""}</span>`).join("")}</span>`;
+}
 let cupIds = 0;
 function cupSVG(item) {
   const d = DRAW_CUP[item.k], id = "in" + (++cupIds);
@@ -706,6 +804,14 @@ function renderStage() {
       `<div class="plank" style="--tilt: ${deg}deg">` +
       q.items.map((it, i) => btn(i, "weight " + (i ? "right" : "left"), `<span aria-hidden="true">${weightOf(it.k).e}</span>`)).join("") +
       `</div><div class="pivot" aria-hidden="true"></div></div>`;
+  } else if (isTiled(q)) {
+    // After a first miss the tiles are there to count (no numbers yet); once answered they are numbered.
+    stage.innerHTML = `<div class="floor tiled">` + q.items.map((it, i) =>
+      btn(i, "mat big", rugSVG(it) + (locked || st.tries ? tilesHTML(it, locked) : ""), ` style="--w: ${it.w}; --h: ${it.h}"`)).join("") + `</div>`;
+  } else if (q.type === "area") {
+    const small = q.items[0].v < q.items[1].v ? 0 : 1;
+    stage.innerHTML = `<div class="floor${locked ? " over" : ""}">` + q.items.map((it, i) =>
+      btn(i, "mat" + (i === small ? " small" : ""), areaSVG(it), ` style="--s: ${it.s}; --to: ${i ? -1 : 1}"`)).join("") + `</div>`;
   } else {
     // The same pour fills every cup: a cup holding twice as much takes twice as long.
     const most = Math.max(...q.items.map(it => it.v));
@@ -723,6 +829,12 @@ function reveal() {
     plank.style.setProperty("--tilt", "0deg");
     void plank.offsetWidth;
     plank.style.setProperty("--tilt", end);
+  }
+  const floor = $("stage").querySelector(".floor:not(.tiled)");
+  if (floor) {
+    floor.classList.remove("over");
+    void floor.offsetWidth;
+    floor.classList.add("over");
   }
   if (q.type === "capacity") {
     const cups = $("stage").querySelectorAll(".cup");
@@ -800,10 +912,11 @@ function choose(value, btn) {
     st.tries++;
     st.missed.push(value);
     if (st.tries > RETRIES) { lockMissed(); return; }
+    if (isTiled(q)) { renderStage(); btn = $("stage").querySelector(`.choice[data-value="${value}"]`); if (btn) btn.focus(); }
     wobble(btn);
     if (btn) btn.classList.add("tried");
     beep(220, 0.15, "sine");
-    $("msg").textContent = "Try again!";
+    $("msg").textContent = isTiled(q) ? "Try again! Count the tiles!" : "Try again!";
     playSequence(["try-again", ...promptClips(q)]);
     resetHint();
     return;
@@ -818,7 +931,7 @@ function lockMissed() {
   clearTimeout(hintTimer);
   renderQuestion();
   reveal();
-  playSequence(["here-it-is", ...answerClips(q)]);
+  playAnswer(["here-it-is"], q);
 }
 
 /* ---------- success ---------- */
@@ -836,7 +949,7 @@ function celebrate() {
   if (done) { done.classList.add("grow"); done.focus(); }
   const pi = Math.floor(Math.random() * PRAISE.length);
   $("msg").textContent = `${PRAISE[pi]} ${answerText(q)}`;
-  playSequence([`p-${pi}`, ...answerClips(q)]);
+  playAnswer([`p-${pi}`], q);
   fanfare();
   burst();
 }

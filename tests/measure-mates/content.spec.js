@@ -7,30 +7,30 @@ let C;
 
 test.beforeEach(async ({ page }) => {
   await openApp(page, "measure-mates");
-  C = await page.evaluate(() => ({ COMPARE, LENGTHS, CONTAINERS, WEIGHTS, COLOURS, PRAISE, PHRASES, DEVICE_PHRASES, CLIPS_RECORDED }));
+  C = await page.evaluate(() => ({ COMPARE, LENGTHS, CONTAINERS, WEIGHTS, AREAS, AREA_SIZES, RUG_PAIRS, MAX_TILES, COLOURS, PRAISE, PHRASES, DEVICE_PHRASES, CLIPS_RECORDED }));
 });
 
 /** Every clip name the game can play, derived from the content tables (shared with tools/voices). */
 const allClips = () => sharedAllClips(C);
 
-test("three ways to measure, each asked both ways (more and less)", () => {
-  expect(C.COMPARE.map((c) => c.k)).toEqual(["longer", "shorter", "heavier", "lighter", "more", "less"]);
-  for (const type of ["length", "mass", "capacity"]) {
+test("four ways to measure, each asked both ways (more and less)", () => {
+  expect(C.COMPARE.map((c) => c.k)).toEqual(["longer", "shorter", "heavier", "lighter", "more", "less", "covermore", "coverless"]);
+  for (const type of ["length", "mass", "capacity", "area"]) {
     const cs = C.COMPARE.filter((c) => c.type === type);
     expect(cs.map((c) => c.more), type).toEqual([true, false]);
   }
   for (const c of C.COMPARE) {
-    expect(c.q, c.k).toMatch(/^Which one (is|holds) [a-z]+\?$/);
-    expect(c.q, c.k).toContain(c.k === "more" || c.k === "less" ? `holds ${c.k}` : `is ${c.k}`);
+    expect(c.q, c.k).toMatch(/^Which one (is|holds|covers) [a-z]+\?$/);
+    expect(c.q, c.k).toContain({ capacity: `holds ${c.k}`, area: `covers ${c.k.slice(5)}` }[c.type] || `is ${c.k}`);
     expect(c.why, c.k).toMatch(/^[A-Z][^!?]*\.$/);
     // mass names the thing first ("The rock" + "is heavier!"); the others point at it ("This one is longer!")
     if (c.type === "mass") expect(c.a, c.k).toBe(`is ${c.k}!`);
-    else expect(c.a, c.k).toMatch(/^This one (is|holds) [a-z]+!$/);
+    else expect(c.a, c.k).toMatch(/^This one (is|holds|covers) [a-z]+!$/);
   }
 });
 
 test("things to line up and containers to fill: unique keys and names", () => {
-  for (const table of [C.LENGTHS, C.CONTAINERS, C.COLOURS]) {
+  for (const table of [C.LENGTHS, C.CONTAINERS, C.AREAS, C.COLOURS]) {
     const keys = table.map((x) => x.k);
     expect(new Set(keys).size).toBe(keys.length);
     for (const x of table) expect(x.k).toMatch(/^[a-z]+$/);
@@ -40,6 +40,22 @@ test("things to line up and containers to fill: unique keys and names", () => {
   expect(C.COLOURS.length).toBeGreaterThanOrEqual(3); // three in a row at the Big level
   for (const x of [...C.LENGTHS, ...C.CONTAINERS]) expect(x.say, x.k).toMatch(/^[a-z ]+$/);
   for (const x of C.COLOURS) expect(x.c, x.k).toMatch(/^#[0-9a-f]{6}$/);
+});
+
+test("rugs for the Big level fit the screen, can be counted, and the longer one does not always cover more", () => {
+  const longerCovers = C.RUG_PAIRS.map((pair) => {
+    const [[aw, ah], [bw, bh]] = pair;
+    const [a, b] = [aw * ah, bw * bh];
+    expect(a, JSON.stringify(pair)).not.toBe(b);
+    expect(aw, "never the same length").not.toBe(bw);
+    expect(Math.max(a, b)).toBeLessThanOrEqual(C.MAX_TILES);
+    expect(Math.max(aw, bw)).toBeLessThanOrEqual(6);
+    expect(aw + bw).toBeLessThanOrEqual(9);
+    expect(ah + bh).toBeLessThanOrEqual(5);
+    return aw > bw === a > b;
+  });
+  expect(longerCovers).toContain(true);
+  expect(longerCovers).toContain(false);
 });
 
 test("see-saw things: unique keys, a picture, a name and a weight", () => {
@@ -83,10 +99,10 @@ test("every clip the game can ask for is in the content tables", async ({ page }
     const out = new Set(["try-again", "here-it-is", "great"]);
     for (const lv of ["little", "big"]) {
       level = lv;
-      for (const type of ["length", "mass", "capacity"]) {
+      for (const type of ["length", "mass", "capacity", "area"]) {
         for (let r = 0; r < 80; r++) {
           const q = makeQuestion(type);
-          [...promptClips(q), ...answerClips(q)].forEach((c) => out.add(c));
+          [...promptClips(q), ...answerClips(q)].filter(Boolean).forEach((c) => out.add(c));
         }
       }
     }
@@ -101,23 +117,23 @@ test("generated rounds always have one clear answer, for every game, level and s
   const problems = await page.evaluate(() => {
     const out = [];
     for (const lv of ["little", "big"]) {
-      for (const m of ["length", "mass", "capacity", "all"]) {
+      for (const m of ["length", "mass", "capacity", "area", "all"]) {
         for (const size of [3, 6, 9]) {
           for (let r = 0; r < 40; r++) {
             mode = m; level = lv;
             const d = makeDeck(size);
             if (d.length !== size) out.push(`${m}/${size}: ${d.length} questions`);
             if (m === "all") {
+              // four games take turns: each comes up as often as the others, give or take one
               const types = d.map((q) => q.type);
-              for (const t of ["length", "mass", "capacity"]) {
-                if (types.filter((x) => x === t).length !== size / 3) out.push(`all/${size}: not even (${types})`);
-              }
+              const n = ["length", "mass", "capacity", "area"].map((t) => types.filter((x) => x === t).length);
+              if (Math.max(...n) - Math.min(...n) > 1) out.push(`all/${size}: not even (${types})`);
             }
             for (const q of d) {
               if (m !== "all" && q.type !== m) out.push(`${m}: got ${q.type}`);
               const c = COMPARE.find((x) => x.k === q.cmp);
               if (!c || c.type !== q.type) out.push(`${q.type}: bad compare ${q.cmp}`);
-              const want = q.type === "mass" ? 2 : lv === "big" ? 3 : 2;
+              const want = q.type === "mass" || q.type === "area" ? 2 : lv === "big" ? 3 : 2;
               if (q.items.length !== want) out.push(`${lv}/${q.type}: ${q.items.length} things`);
               const vs = q.items.map((x) => x.v);
               if (new Set(vs).size !== vs.length) out.push(`${q.type}: two the same`);
@@ -128,8 +144,10 @@ test("generated rounds always have one clear answer, for every game, level and s
               for (let i = 1; i < s.length; i++) {
                 if (q.type === "length" && s[i] - s[i - 1] < (lv === "big" ? 1 : 3)) out.push(`length gap ${s}`);
                 if (q.type === "capacity" && s[i] / s[i - 1] < (lv === "big" ? 1.3 : 1.9)) out.push(`capacity ratio ${s}`);
+                if (q.type === "area" && lv === "little" && s[i] / s[i - 1] < 2.2) out.push(`area ratio ${s}`);
                 if (q.type === "mass" && s[i] / s[i - 1] < (lv === "big" ? 10 : 4)) out.push(`mass ratio ${q.items.map((x) => x.k)}`);
               }
+              if (q.type === "area" && lv === "big" && q.items.some((x) => x.v !== x.w * x.h)) out.push("area: tiles don't match");
               if (q.type !== "mass") {
                 if (new Set(q.items.map((x) => x.k)).size !== 1) out.push(`${q.type}: mixed kinds`);
                 if (new Set(q.items.map((x) => x.col)).size !== q.items.length) out.push(`${q.type}: same colour twice`);
@@ -154,6 +172,8 @@ test("answer lines are grammatical (The elephant is heavier! / This one holds mo
       m("lighter", [{ k: el.k, v: el.g }, { k: fe.k, v: fe.g }], 1),
       answerText({ type: "capacity", cmp: "more", items: [], answer: 0 }),
       answerText({ type: "length", cmp: "shorter", items: [], answer: 0 }),
+      answerText({ type: "area", cmp: "covermore", items: [{ s: 1 }], answer: 0 }),
+      answerText({ type: "area", cmp: "coverless", items: [{ w: 5, h: 1 }], answer: 0 }),
     ];
   });
   expect(lines).toEqual([
@@ -161,5 +181,7 @@ test("answer lines are grammatical (The elephant is heavier! / This one holds mo
     "The feather is lighter! Its side of the see-saw goes up.",
     "This one holds more! It takes more water to fill.",
     "This one is shorter! It stops first.",
+    "This one covers more! The other one fits inside it.",
+    "This one covers less! It takes fewer tiles.",
   ]);
 });
