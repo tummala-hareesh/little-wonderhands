@@ -353,7 +353,10 @@ const PLAYS = [
   { k: "car", say: "Let's go for a drive!", gear: "seat", not: ["sun", "rain", "snow"] },
   { k: "puddles", say: "It's raining! Let's jump in the puddles!", gear: "rain", not: ["snow"] },
 ];
-const PRAISE = ["Amazing!", "You did it!", "Healthy hero!", "Wow, you're a star!", "Hooray!"];
+// Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
+// a right answer; pickPraise(true) is for free play, where no choice is wrong.
+const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Healthy hero!"];
+const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
 // Spoken text for the device voices (the clip files use the same words)
 const PHRASES = {
   "first": "What comes first?", "next": "What comes next?", "later": "That comes later. What do we do now?",
@@ -1055,7 +1058,7 @@ function celebrate(justNow) {
   clearTimeout(hintTimer);
   renderQuestion(justNow);
   restart($("stars"), "pop");
-  const pi = Math.floor(Math.random() * PRAISE.length);
+  const pi = pickPraise(q.type === "plate");
   $("msg").textContent = `${PRAISE[pi]} ${msgText(q, st)}`;
   const done = $("choices").querySelector(".done");
   (done || $("next")).focus();

@@ -337,7 +337,10 @@ const LEVELS = {
   big: { size: 5, steps: [3, 6], trees: [2, 4], maxCards: 8 },
 };
 const PICS = { bunny: "🐰", carrot: "🥕", tree: "🌳" };
-const PRAISE = ["Hooray!", "You did it!", "Super coding!", "Great hopping!", "Wow, you're a star!"];
+// Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
+// a right answer; pickPraise(true) is for free play, where no choice is wrong.
+const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super coding!"];
+const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
 // Spoken text for the device voices (the clip files use the same words). Shown text uses the same words.
 const PHRASES = {
   "hop-there": "Help Bunny hop to the carrot!",
@@ -950,7 +953,7 @@ function celebrate() {
   renderQuestion();
   const stars = $("stars");
   restart(stars, "pop");
-  const pi = Math.floor(Math.random() * PRAISE.length);
+  const pi = pickPraise();
   $("msg").textContent = PRAISE[pi];
   playSequence([`p-${pi}`, "yum"]);
   fanfare();

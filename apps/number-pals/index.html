@@ -439,7 +439,10 @@ const FRIENDS = [
   { k: "rabbit", name: "rabbit", e: "🐰" },
   { k: "frog", name: "frog", e: "🐸" },
 ];
-const PRAISE = ["Amazing!", "You did it!", "Super counting!", "Wow, you're a star!", "Hooray!"];
+// Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
+// a right answer; pickPraise(true) is for free play, where no choice is wrong.
+const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super counting!"];
+const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
 // Spoken text for the device voices (the clip files use the same words)
 const PHRASES = { "how-many": "How many", "show-me": "Show me", "put-in": "in the basket", "count-again": "Let's count again!",
   "here-it-is": "Here it is!", "all-right": "You got them all! Here is your shield!",
@@ -1382,7 +1385,7 @@ function celebrate() {
   renderQuestion();
   const done = $("choices").querySelector(".done");
   if (done) { done.classList.add("grow"); done.focus(); }
-  const pi = Math.floor(Math.random() * PRAISE.length);
+  const pi = pickPraise();
   const q = deck[index];
   $("msg").textContent = `${PRAISE[pi]} ${solvedText(q)}`;
   const at = index;

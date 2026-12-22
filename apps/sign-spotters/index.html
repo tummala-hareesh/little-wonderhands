@@ -330,7 +330,10 @@ const TRIP = [
   { sign: "crossing", act: "slow" },
 ];
 const ACTIONS = ["stop", "slow", "go"]; // the Road trip buttons, always in this order
-const PRAISE = ["Amazing!", "You did it!", "Super spotting!", "Wow, you're a star!", "Hooray!"];
+// Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
+// a right answer; pickPraise(true) is for free play, where no choice is wrong.
+const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super spotting!"];
+const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
 // Spoken text for the device voices (the clip files use the same words)
 const PHRASES = {
   "here-it-is": "Here it is!", "all-right": "You got them all! Here is your shield!",
@@ -788,7 +791,7 @@ function celebrate() {
   stars.classList.add("pop");
   const done = $("choices").querySelector(".done");
   if (done) { done.classList.add("grow"); done.focus(); }
-  const pi = Math.floor(Math.random() * PRAISE.length);
+  const pi = pickPraise();
   $("msg").textContent = `${PRAISE[pi]} ${answerText(q)}`;
   playSequence([`p-${pi}`, ...answerClips(q)]);
   fanfare();

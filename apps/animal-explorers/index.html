@@ -341,7 +341,10 @@ const FACTS = {
   owl: "Owls fluff up their feathers to keep warm.",
   wolf: "Wolves have thick fur to keep warm in the snow.",
 };
-const PRAISE = ["Amazing!", "You did it!", "Super exploring!", "Wow, you're a star!", "Hooray!"];
+// Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
+// a right answer; pickPraise(true) is for free play, where no choice is wrong.
+const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super exploring!"];
+const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
 // Spoken text for the device voices (the clip files use the same words)
 const PHRASES = {
   "here-it-is": "Here it is!", "all-right": "You got them all! Here is your shield!",
@@ -730,7 +733,7 @@ function celebrate() {
   stars.classList.add("pop");
   const done = $("choices").querySelector(".done");
   if (done) { done.classList.add("grow"); done.focus(); }
-  const pi = Math.floor(Math.random() * PRAISE.length);
+  const pi = pickPraise();
   $("msg").textContent = `${PRAISE[pi]} ${answerText(q)}`;
   playSequence([`p-${pi}`, ...answerClips(q)]);
   fanfare();

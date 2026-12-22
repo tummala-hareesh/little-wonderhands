@@ -325,7 +325,10 @@ const WAYS = [
   { k: "door", label: "Hold the door", say: "You held the door open!" }, { k: "toys", label: "Pick up the toys", say: "You picked up the toys!" },
   { k: "recycle", label: "Recycle", say: "You put the recycling in the bin!" }, { k: "pet", label: "Give the dog some water", say: "You gave the dog some water!" },
 ];
-const PRAISE = ["Amazing!", "You did it!", "Super helper!", "Wow, you're a star!", "Hooray!"];
+// Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
+// a right answer; pickPraise(true) is for free play, where no choice is wrong.
+const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super helper!"];
+const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
 // Spoken text for the device voices (the clip files use the same words)
 const PHRASES = {
   "who": "Who can help?", "find-place": "Find it on the map!", "how": "How will you help today?", "pick": "Pick one!",
@@ -908,7 +911,7 @@ function celebrate() {
   clearTimeout(hintTimer);
   renderQuestion();
   restart($("stars"), "pop");
-  const pi = Math.floor(Math.random() * PRAISE.length);
+  const pi = pickPraise(q.type === "me");
   $("msg").textContent = `${PRAISE[pi]} ${msgText(q, st)}`;
   ($("choices").querySelector(".done") || $("next")).focus();
   playSequence([`p-${pi}`, ...doneClips(q, st)]);

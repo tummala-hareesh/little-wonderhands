@@ -411,7 +411,10 @@ const MAKE = {
   ],
 };
 const MAKE_STEPS = ["who", "where", "what"];
-const PRAISE = ["Hooray!", "You did it!", "Good thinking!", "Great story work!", "Wow, you're a star!"];
+// Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
+// a right answer; pickPraise(true) is for free play, where no choice is wrong.
+const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Great story work!"];
+const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
 // Spoken text for the device voices (the clip files use the same words). Shown text uses the same words.
 const PHRASES = {
   "pick-story": "Pick a story!",
@@ -1278,10 +1281,10 @@ function makePick(v) {
   restart($("stars"), "pop");
   fanfare();
   burst();
-  const clips = ["my-story", ...madeClips(st), praiseClip()];
+  const clips = ["my-story", ...madeClips(st), praiseClip(true)];
   playSequence(clips, i => markLine(clips[i]), () => { markLine(null); $("next").classList.add("hint"); });
 }
-const praiseClip = () => `p-${Math.floor(Math.random() * PRAISE.length)}`;
+const praiseClip = open => `p-${pickPraise(open)}`;
 // A miss: the first one is the retry ("Try again!"), the second locks the question (golden rules R2, R3).
 function missed(v, say) {
   const st = states[index];

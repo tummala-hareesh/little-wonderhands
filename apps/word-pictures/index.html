@@ -337,7 +337,10 @@ const WORDS = [
   { w: "DRAGON", e: "🐉" }, { w: "ROCKET", e: "🚀" }
 ];
 const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff8fab"];
-const PRAISE = ["Amazing!", "You did it!", "Super spelling!", "Wow, you're a star!", "Hooray!"];
+// Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
+// a right answer; pickPraise(true) is for free play, where no choice is wrong.
+const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super spelling!"];
+const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
 // Spoken text for each IPA sound (used only with a device voice)
 const IPA_TEXT = {
   p: "puh", b: "buh", t: "tuh", d: "duh", k: "kuh", g: "guh", m: "mmm", n: "nnn", ng: "ng", f: "fff", v: "vvv",
@@ -709,7 +712,7 @@ function celebrate() {
   stars.classList.remove("pop");
   void stars.offsetWidth;
   stars.classList.add("pop");
-  const pi = Math.floor(Math.random() * PRAISE.length);
+  const pi = pickPraise();
   const T = deck[index].w;
   $("msg").textContent = `${PRAISE[pi]} ${T}!`;
   spellSequence(T, pi);

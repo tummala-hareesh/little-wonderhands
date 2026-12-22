@@ -430,7 +430,10 @@ const OBJECTS = [
   { k: "battery", say: "battery", e: "🔋", shape: "cylinder" },
   { k: "tent", say: "tent", e: "⛺", shape: "pyramid" },
 ];
-const PRAISE = ["Amazing!", "You did it!", "Super spotting!", "Wow, you're a star!", "Hooray!"];
+// Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
+// a right answer; pickPraise(true) is for free play, where no choice is wrong.
+const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super shapes!"];
+const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
 // Spoken text for the device voices (the clip files use the same words)
 const PHRASES = { "find-the": "Find the", "what-shape": "What shape is this?", "try-again": "Try again!", "is-a": "is a", "is-an": "is an",
   "here-it-is": "Here it is!", "all-right": "You got them all! Here is your shield!", "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!" };
@@ -1147,7 +1150,7 @@ function tapShape() {
   popStars();
   fanfare();
   burst();
-  playSequence(["still-" + q.shape, `p-${Math.floor(Math.random() * PRAISE.length)}`]);
+  playSequence(["still-" + q.shape, `p-${pickPraise(true)}`]);
 }
 // 🔊 on a finished card: count the parts again, say the line, change the shape.
 function replayMeet(q) {
@@ -1311,7 +1314,7 @@ function place(p, byKey) {
     popStars();
     fanfare();
     burst();
-    playSequence([part, "done-" + s.k, `p-${Math.floor(Math.random() * PRAISE.length)}`]);
+    playSequence([part, "done-" + s.k, `p-${pickPraise(true)}`]);
   }
   if (byKey) (document.querySelector(".piece") || $("next")).focus({ preventScroll: true });
 }
@@ -1453,7 +1456,7 @@ function celebrate() {
   clearTimeout(hintTimer);
   renderQuestion();
   popStars();
-  const pi = Math.floor(Math.random() * PRAISE.length);
+  const pi = pickPraise();
   const q = deck[index];
   $("msg").textContent = `${PRAISE[pi]} ${q.type === "halves" ? PHRASES["fold-shut"] : foundText(q)}`;
   playSequence([`p-${pi}`, ...solvedClips(q)], foldOnCue);

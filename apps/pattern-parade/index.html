@@ -358,7 +358,10 @@ const CHOICES = 3;  // answers offered in What comes next? / What's missing?
 // Find the part that repeats: the answers offered for each core, with the same beads. Never another way to cut the same
 // pattern (BA or ABAB for AB), so only one of them fits all along the row.
 const PARTS = { AB: ["AB", "AAB", "ABB"], AAB: ["AAB", "AB", "ABB"], ABB: ["ABB", "AB", "AAB"], ABC: ["ABC", "AB", "ACB"] };
-const PRAISE = ["Amazing!", "You did it!", "Super pattern!", "Wow, you're a star!", "Hooray!"];
+// Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
+// a right answer; pickPraise(true) is for free play, where no choice is wrong.
+const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super pattern!"];
+const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
 // Spoken text for the device voices (the clip files use the same words)
 const PHRASES = {
   "what-next": "What comes next?", "whats-missing": "What's missing?", "make-sounds": "Make it with sounds!",
@@ -870,7 +873,7 @@ function celebrate() {
   stars.classList.add("pop");
   const done = $("choices").querySelector(".done");
   if (done) { done.classList.add("grow"); done.focus(); }
-  const pi = Math.floor(Math.random() * PRAISE.length);
+  const pi = pickPraise();
   const q = deck[index];
   $("msg").textContent = q.type === "core" ? `${PRAISE[pi]} ${PHRASES["this-part"]}` : PRAISE[pi];
   if (q.type === "core") playSteps([[`p-${pi}`, -1], ["this-part", -1], ...playbackSteps(q)]);

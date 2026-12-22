@@ -343,7 +343,10 @@ const SHOPS = {
   ],
 };
 const TILL_MAX = 10; // coins the till holds
-const PRAISE = ["Amazing!", "You did it!", "Super shopping!", "Wow, you're a star!", "Hooray!"];
+// Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
+// a right answer; pickPraise(true) is for free play, where no choice is wrong.
+const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super shopping!"];
+const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
 // Spoken text for the device voices (the clip files use the same words)
 const PHRASES = {
   "find-the": "Find the", "which-more": "Which coin is worth more?", "which-most": "Which coin is worth the most?",
@@ -824,7 +827,7 @@ function celebrate() {
   const q = deck[index];
   const done = $("choices").querySelector(".done");
   if (done) { if (q.type !== "shop") done.classList.add("grow"); done.focus(); }
-  const pi = Math.floor(Math.random() * PRAISE.length);
+  const pi = pickPraise();
   if (q.type === "shop") {
     $("msg").textContent = `${PRAISE[pi]} You paid ${money(q.price)}!`;
     playSequence([`p-${pi}`, amountClip(q.price)]);

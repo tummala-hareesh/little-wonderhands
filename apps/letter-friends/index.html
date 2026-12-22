@@ -419,7 +419,10 @@ const WORDS = [
 ];
 const VOWELS = "aeou";                                   // never two in one question (they sound close)
 const NEAR_SOUNDS = ["bdpt", "dgj", "mn", "fvsz", "vb", "wrl", "jy"]; // close sounds: Big pals only
-const PRAISE = ["Amazing!", "You did it!", "Super letters!", "Wow, you're a star!", "Hooray!"];
+// Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
+// a right answer; pickPraise(true) is for free play, where no choice is wrong.
+const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super letters!"];
+const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
 // Spoken text for the device voices (the clip files use the same words)
 const PHRASES = {
   "find-the": "Find the letter", "this-is": "This is", "find-little": "Find its little letter!",
@@ -929,7 +932,7 @@ function celebrate() {
   stars.classList.add("pop");
   const done = $("stage").querySelector(".choice.done");
   if (done) { done.classList.add("grow"); done.focus(); }
-  const pi = Math.floor(Math.random() * PRAISE.length);
+  const pi = pickPraise();
   $("msg").textContent = `${PRAISE[pi]} ${answerText(q)}`;
   playSequence([`p-${pi}`, ...answerClips(q)]);
   fanfare();

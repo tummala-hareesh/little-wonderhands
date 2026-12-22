@@ -411,7 +411,10 @@ const AIRS = [
   { k: "cold", e: "❄️", say: "Cold", label: "Cold air" },
 ];
 const FILL_TAPS = 3; // taps on the cloud until it is full, grey and rains
-const PRAISE = ["Amazing!", "You made a cloud!", "Super scientist!", "Wow, you're a star!", "Hooray!"];
+// Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
+// a right answer; pickPraise(true) is for free play, where no choice is wrong.
+const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super scientist!"];
+const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
 // Spoken text for the device voices (the clip files use the same words)
 const PHRASES = {
   "here-it-is": "Here it is!", "all-right": "You got them all! Here is your shield!",
@@ -945,7 +948,7 @@ function celebrate() {
   popStars();
   const done = $("choices").querySelector(".done");
   if (done) { done.classList.add("grow"); done.focus(); }
-  const pi = Math.floor(Math.random() * PRAISE.length);
+  const pi = pickPraise();
   $("msg").textContent = `${PRAISE[pi]} ${lineText(q.step, q.cold)}`;
   playSequence([`p-${pi}`, lineClip(q.step, q.cold)]);
   fanfare();

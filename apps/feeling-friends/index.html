@@ -443,7 +443,8 @@ const MOMENTS = [
   { k: "drum", who: "raccoon", pal: "bear", big: true, ok: ["try", "watch"], no: ["yell", "sock"], say: "The drum is new to Raccoon, and it looks tricky. What could help?" },
   { k: "hat", who: "bunny", pal: "beaver", big: true, ok: ["kind", "tell"], no: ["laugh", "leave"], say: "Someone laughed at Beaver's hat. What could Bunny do?" },
 ];
-const PRAISE = ["You did it!", "Kind thinking!", "You look so carefully!", "What a good friend!", "Hooray!"];
+// Said after a finished question (clips p-<0..4>). Never "Correct!" here: a feeling is a "maybe".
+const PRAISE = ["Well done!", "Good thinking!", "Kind thinking!", "You look so carefully!", "What a good friend!"];
 // Spoken text for the device voices (the clip files use the same words)
 const PHRASES = {
   "here-it-is": "Here it is!", "also": "This can help too.",

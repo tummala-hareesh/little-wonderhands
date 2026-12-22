@@ -371,7 +371,8 @@ const FACTS = {
   soak: "It has lots of tiny spaces that fill up with water.",
   bridge: "Folding or rolling makes the same paper much stronger!",
 };
-const PRAISE = ["Amazing!", "You did it!", "Super testing!", "Wow, you're a star!", "Hooray!"];
+// Said after a finished question (clips p-<0..4>). Never "Correct!" here: a guess that didn't match is a discovery, not a mistake.
+const PRAISE = ["Well done!", "You found out!", "Good testing!", "Super testing!", "Super scientist!"];
 // Spoken text for the device voices (the clip files use the same words)
 const PHRASES = {
   "your-guess": "What's your guess?", "any-guess": "Any guess is a good guess! Pick one.",

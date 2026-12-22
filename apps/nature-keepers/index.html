@@ -378,7 +378,10 @@ const SHARES = [
   { k: "geese", a: "park", b: "tundra", thing: "goose", say: "Both have Canada geese! Some fly north in spring." },
   { k: "frogs", a: "forest", b: "pond", thing: "frog", say: "Both have frogs! Frogs like damp places." },
 ];
-const PRAISE = ["Amazing!", "You did it!", "Super nature keeping!", "Wow, you're a star!", "Hooray!"];
+// Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
+// a right answer; pickPraise(true) is for free play, where no choice is wrong.
+const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super nature keeping!"];
+const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
 // Spoken text for the device voices (the clip files use the same words)
 const PHRASES = {
   "alive-ask": "Is it living, or not living?", "living": "Living!", "not-living": "Not living!",
@@ -965,7 +968,7 @@ function celebrate(said = []) {
   clearTimeout(hintTimer);
   renderQuestion();
   restart($("stars"), "pop");
-  const pi = Math.floor(Math.random() * PRAISE.length);
+  const pi = pickPraise();
   if (q.type === "alive") {
     focusChoice(0);
     $("msg").textContent = `${PRAISE[pi]} Living things grow, and need food and water.`;

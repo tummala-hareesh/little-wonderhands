@@ -324,6 +324,8 @@ Ontario Kindergarten (2026) D22.1 and D22.2; it touches on D20.1 and D20.2.
 - **The victory shield** (each game has its own) appears only when every question is right. Otherwise the child
   hears "Good job! Let's practise again" and a **Practise again** button replays just the missed ones.
 - Stars count the right answers, and confetti and a fanfare celebrate each one.
+- **A right answer says so:** "Correct!", "That's right!", "You got it!", "Well done!" or the game's own line ("Super
+  counting!"). Where no choice is wrong, such as filling your own plate or a dance, it is just "Well done!".
 - Swipe left or right, or use ◀ ▶, to move between questions (on a computer the arrow keys do it too; in Bunny Hops, Page Up and Page Down).
 - **⚙ Settings are for grown-ups:** press and hold ⚙ for 2 seconds (or hold Enter/Space on it). A quick tap only
   nudges it, so a child can't restart the round by accident. One tap closes the settings.

@@ -386,7 +386,10 @@ const EVENTS = [
   { k: "cat", ans: "wont", say: "A cat will read you a bedtime story.", why: "Cats can't read!" },
   { k: "tree", ans: "wont", say: "A tree will walk to the park.", why: "Trees have roots. They can't walk!" },
 ];
-const PRAISE = ["Amazing!", "You did it!", "Super sorting!", "Wow, you're a star!", "Hooray!"];
+// Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
+// a right answer; pickPraise(true) is for free play, where no choice is wrong.
+const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super sorting!"];
+const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
 // Spoken text for the device voices (the clip files use the same words)
 const PHRASES = {
   "sort-color": "Sort by colour!", "sort-kind": "Sort by what it is!", "make-graph": "Make a picture graph!",
@@ -923,7 +926,7 @@ function celebrate() {
   clearTimeout(hintTimer);
   renderQuestion();
   restart($("stars"), "pop");
-  const pi = Math.floor(Math.random() * PRAISE.length);
+  const pi = pickPraise();
   let say;
   if (isQuiz(q)) {
     const done = $("choices").querySelector(".done");

@@ -587,7 +587,10 @@ const FLIGHT = {
 // The games of each level (Settings shows only these).
 const MODES = { little: ["meet", "find", "home", "puzzle", "mix"], big: ["countries", "fly", "find", "puzzle", "mix"] };
 const PLANE_START = [160, 62]; // over the Atlantic Ocean
-const PRAISE = ["Amazing!", "You found it!", "Super explorer!", "Wow, you're a star!", "Hooray!"];
+// Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
+// a right answer; pickPraise(true) is for free play, where no choice is wrong.
+const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super explorer!"];
+const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
 // Spoken text for the device voices (the clip files use the same words)
 const PHRASES = {
   "here-it-is": "Here it is!", "all-right": "You got them all! Here is your shield!",
@@ -1327,7 +1330,7 @@ function tapLand(k) {
   if (st.solved || st.lost) { if (!praising()) playSequence([`c-${k}`]); return; }
   if (st.missed.includes(k) || tapBusy()) return;
   if (k === answerOf(q)) {
-    const pi = Math.floor(Math.random() * PRAISE.length);
+    const pi = pickPraise();
     const said = q.type === "find" ? [`p-${pi}`, `c-${k}`] : [`p-${pi}`, `home-${q.a}`];
     if (q.type === "home") freshPin = q.a;
     win();
