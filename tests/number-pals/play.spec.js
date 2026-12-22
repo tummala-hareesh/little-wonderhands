@@ -49,7 +49,9 @@ test.beforeEach(async ({ page }) => {
 test("starts a 5-question round with the right prompt and things to count", async ({ page }) => {
   await expect(page.locator("#progress .dot")).toHaveCount(5);
   const q = await current(page);
-  if (q.type === "how" || q.type === "more") {
+  if (["quick", "make", "guess", "back"].includes(q.type)) {
+    await expect(page.locator("#choices .choice")).toHaveCount(3); // their own tests are in number-sense.spec.js
+  } else if (q.type === "how" || q.type === "more") {
     if (q.type === "how") await expect(page.locator("#prompt")).toHaveText(`How many ${q.many}?`);
     else await expect(page.locator("#prompt")).toContainText("How many now?");
     if (!q.bar) await expect(page.locator("#stage .obj")).toHaveCount(q.n);
@@ -65,7 +67,8 @@ test("starts a 5-question round with the right prompt and things to count", asyn
   }
   await expect(page.locator("#back")).toBeDisabled();
   // the built-in voice says the prompt (a clip, or the device voice while clips aren't recorded)
-  await expect.poll(() => spoken(page)).toContain({ how: "How many", more: "How many now?", share: "Share", show: "Show me" }[q.type]);
+  await expect.poll(() => spoken(page)).toContain({ how: "How many", more: "How many now?", share: "Share", show: "Show me", quick: "Quick look!", make: "How many more to make",
+    guess: "Make a guess!", back: "Count back from" }[q.type]);
 });
 
 test("each tap counts the next number out loud; a counted thing is not counted twice", async ({ page }) => {
@@ -215,6 +218,7 @@ test("a hint appears by itself after 10 seconds", async ({ page }) => {
   await page.clock.install();
   await page.reload();
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
+  await setDeck(page, [{ type: "how", n: 4 }]); // Quick look's own hint is in number-sense.spec.js
   await expect(page.locator(".hint")).toHaveCount(0);
   await page.clock.fastForward(10_500);
   await expect(page.locator(".hint")).toHaveCount(1);
@@ -224,7 +228,12 @@ test("finishing a full round shows the score and Play again restarts", async ({ 
   test.slow();
   for (let i = 0; i < 5; i++) {
     const q = await current(page);
-    if (q.type === "how" || q.type === "more") await choice(page, q.n).click();
+    if (q.type === "quick") await expect(page.locator("#choices")).not.toHaveClass(/wait/);
+    if (["how", "more", "quick", "make"].includes(q.type)) await choice(page, q.n).click();
+    else if (q.type === "guess") await page.locator("#choices .choice").first().click();
+    else if (q.type === "back") {
+      for (let c = q.n - 1; c >= 1; c--) { await choice(page, c).click(); await page.waitForTimeout(TAP_GAP); }
+    }
     else if (q.type === "share") {
       for (let j = 0; j < q.n; j++) await page.locator(`#plates .friend[data-f="${j % q.friends}"]`).click();
     } else {

@@ -12,7 +12,7 @@ async function setDeck(page, qs) {
       const thing = THINGS.find((t) => t.k === (q.thing || "bug"));
       const out = { ...q, thing };
       if (q.type === "more") {
-        out.n = q.from + q.dir;
+        out.n = q.from + q.dir * (q.by || 1);
         out.bar = Math.max(out.n, q.from) > 10;
         out.choices = q.choices || [...new Set([out.n, q.from, out.n + q.dir])].sort((a, b) => a - b);
       } else if (q.type === "share") {
@@ -174,6 +174,22 @@ test("One more with teens: 10 and one more is the ten bar and one; 11 take one a
   await expect(page.locator("#stars")).toHaveText("⭐ 2");
 });
 
+test("Two and three more or fewer, within 10 (A6.12)", async ({ page }) => {
+  await setDeck(page, [{ type: "more", from: 5, dir: 1, by: 3, thing: "car" }, { type: "more", from: 7, dir: -1, by: 2, thing: "apple" }]);
+  await expect(page.locator("#prompt")).toHaveText("5 cars and three more. How many now?");
+  await expect(page.locator("#stage .obj.new")).toHaveCount(3);
+  await page.locator("#sayBtn").click();
+  await expect.poll(() => spoken(page)).toEqual(["five", "cars", "and three more!", "How many now?"]);
+  await choice(page, 8).click();
+  await expect(page.locator("#stars")).toHaveText("⭐ 1");
+  await page.locator("#next").click();
+  await expect(page.locator("#prompt")).toHaveText("7 apples, take two away. How many now?");
+  await expect(page.locator("#stage .obj")).toHaveCount(5);
+  await expect(page.locator("#stage .ghost")).toHaveCount(2);
+  await choice(page, 5).click();
+  await expect(page.locator("#stars")).toHaveText("⭐ 2");
+});
+
 test("One more: a burst of taps counts once (R1)", async ({ page }) => {
   await setDeck(page, [{ type: "more", from: 4, dir: 1, choices: [4, 5, 6] }]);
   // two taps on different numerals in one go (a mash): only the first counts
@@ -244,12 +260,13 @@ test("Share fairly: tapping a thing in the pile says to tap a friend; ▶ leaves
 
 /* ---------- settings, audio, layout ---------- */
 
-test("Mix is the default and mixes all four kinds of question", async ({ page }) => {
-  await expect(page.locator('.chip[data-group="mode"][data-val="mix"]')).toHaveText("Mix");
+test("Mix is the default and mixes all eight kinds of question; a round of 5 has 5 different kinds", async ({ page }) => {
+  await expect(page.locator('.chip[data-group="mode"][data-val="mix"]')).toContainText("Mix");
   await expect(page.locator('.chip[data-group="mode"][data-val="mix"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator('.chip[data-group="mode"][data-val="both"]')).toHaveCount(0);
   const types = await page.evaluate(() => { const s = new Set(); for (let i = 0; i < 200; i++) s.add(makeQuestion().type); return [...s].sort(); });
-  expect(types).toEqual(["how", "more", "share", "show"]);
+  expect(types).toEqual(["back", "guess", "how", "make", "more", "quick", "share", "show"]);
+  expect(await page.evaluate(() => new Set(deck.map((q) => q.type)).size)).toBe(5);
 });
 
 test("Mix: a Share question in a mixed round counts as right when it is fair (R7)", async ({ page }) => {
