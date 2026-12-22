@@ -231,8 +231,8 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
   <div class="opt">
     <span>Voice</span>
     <select id="voice" class="voice-select" aria-label="Voice">
-      <option value="girl">Girl voice (built in)</option>
-      <option value="boy">Boy voice (built in)</option>
+      <option value="girl">Girl</option>
+      <option value="boy">Boy</option>
     </select>
   </div>
   <div class="opt">
@@ -424,26 +424,6 @@ function clipText(n) {
   if (n.startsWith("p-")) return PRAISE[Number(n.slice(2))] || "";
   return DEVICE_PHRASES[n] || "";
 }
-function speakDevice(text, voiceName, done, refused) {
-  let fired = false;
-  const fin = () => { if (!fired) { fired = true; setTimeout(done, 300); } };
-  try {
-    if (!("speechSynthesis" in window) || !text) return fin();
-    const u = new SpeechSynthesisUtterance(text);
-    const v = speechSynthesis.getVoices().find(x => x.name === voiceName);
-    if (v) u.voice = v;
-    u.rate = 0.85; u.pitch = 1.2;
-    u.onend = fin;
-    u.onerror = e => {
-      if (e && e.error === "not-allowed" && refused && !fired) { fired = true; refused(); }
-      else fin();
-    };
-    window.__utter = u; // keep a reference so the browser does not drop it
-    speechSynthesis.resume();
-    speechSynthesis.speak(u);
-    setTimeout(fin, 4000);
-  } catch (e) { fin(); }
-}
 // Play one clip with the chosen voice, then call done exactly once. If the browser refuses to play
 // before the first touch, call refused instead (the sequence waits for that touch).
 // A null clip (a silent letter) just waits a moment.
@@ -452,10 +432,6 @@ function playOne(name, done, refused) {
   const d = () => { if (!fired) { fired = true; done(); } };
   if (name === null) { setTimeout(d, 450); return; }
   const voice = $("voice").value;
-  if (voice.startsWith("dev:")) {
-    speakDevice(clipText(name), voice.slice(4), d, () => { if (!fired) { fired = true; refused(); } });
-    return;
-  }
   const a = player;
   a.onended = d;
   a.onerror = d;
@@ -822,25 +798,6 @@ function tick() {
   if (parts.length) requestAnimationFrame(tick); else running = false;
 }
 
-/* ---------- voices ---------- */
-function fillVoices() {
-  const sel = $("voice");
-  if (!("speechSynthesis" in window)) return;
-  const prev = sel.value;
-  const keep = [...sel.querySelectorAll("option")].filter(o => !o.value.startsWith("dev:"));
-  sel.innerHTML = "";
-  keep.forEach(o => sel.appendChild(o));
-  speechSynthesis.getVoices()
-    .filter(v => /^en/i.test(v.lang))
-    .forEach(v => {
-      const o = document.createElement("option");
-      o.value = "dev:" + v.name;
-      o.textContent = "Device: " + v.name;
-      sel.appendChild(o);
-    });
-  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
-}
-
 /* ---------- settings panel ---------- */
 function setSettings(open) {
   $("setup").classList.toggle("open", open);
@@ -950,9 +907,6 @@ $("voice").addEventListener("change", () => { audio(); sayWord(); });
 
 // Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
 addEventListener("pagehide", stopAudio);
-fillVoices();
-[300, 1000, 2500].forEach(t => setTimeout(fillVoices, t));
-if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = fillVoices;
 newGame();
 </script>
 </body>

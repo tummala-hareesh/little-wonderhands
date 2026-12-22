@@ -205,8 +205,8 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 80
     <a class="way" href="welcome/index.html"><span>How to use it at home</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L17 12L9 20"/></svg></a>
     <h3>Voice on this screen</h3>
     <select id="voice" class="voice-select" aria-label="Voice">
-      <option value="girl">Girl voice (built in)</option>
-      <option value="boy">Boy voice (built in)</option>
+      <option value="girl">Girl</option>
+      <option value="boy">Boy</option>
     </select>
     <h3>Evening colours</h3>
     <div class="evening"><button class="chip" data-evening-choice="off" aria-pressed="true">Off</button><button class="chip" data-evening-choice="on" aria-pressed="false">On</button><button class="chip" data-evening-choice="auto" aria-pressed="false">Match device</button></div>
@@ -350,12 +350,10 @@ function stopAudio() {
   if (playing) { try { playing.pause(); } catch (e) {} playing = null; }
   try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
 }
-function speakDevice(text, voiceName) {
+function speakDevice(text) {
   try {
     if (!("speechSynthesis" in window) || !text) return;
     const u = new SpeechSynthesisUtterance(text);
-    const v = voiceName && speechSynthesis.getVoices().find(x => x.name === voiceName);
-    if (v) u.voice = v;
     u.rate = 0.85; u.pitch = 1.2;
     window.__utter = u; // keep a reference so the browser does not drop it
     speechSynthesis.resume();
@@ -366,7 +364,6 @@ function speakDevice(text, voiceName) {
 function sayApp(app) {
   stopAudio();
   const voice = $("voice").value;
-  if (voice.startsWith("dev:")) { speakDevice(app.say, voice.slice(4)); return; }
   if (app.clips === false) { speakDevice(app.say); return; }
   const token = seq;
   const a = new Audio((voice === "boy" ? "hub/audio-m/" : "hub/audio/") + "app-" + app.id + ".wav");
@@ -532,28 +529,6 @@ function closePanel() {
   $("grownups").focus();
 }
 
-/* ---------- voices ---------- */
-let pickedVoice = null; // chosen in this visit; otherwise the saved choice is retried on every refresh
-function fillVoices() {
-  const sel = $("voice");
-  const want = pickedVoice || load(VOICE_KEY) || "girl";
-  if ("speechSynthesis" in window) {
-    const keep = [...sel.querySelectorAll("option")].filter(o => !o.value.startsWith("dev:"));
-    sel.innerHTML = "";
-    keep.forEach(o => sel.appendChild(o));
-    speechSynthesis.getVoices()
-      .filter(v => /^en/i.test(v.lang))
-      .forEach(v => {
-        const o = document.createElement("option");
-        o.value = "dev:" + v.name;
-        o.textContent = "Device: " + v.name;
-        sel.appendChild(o);
-      });
-  }
-  // A saved device voice that isn't on this device: use Girl for now, keep the saved choice.
-  sel.value = [...sel.options].some(o => o.value === want) ? want : "girl";
-}
-
 /* ---------- wiring ---------- */
 $("grid").addEventListener("click", e => {
   const t = e.target.closest(".tile");
@@ -594,7 +569,7 @@ gu.addEventListener("contextmenu", e => e.preventDefault());
 
 $("closePanel").addEventListener("click", closePanel);
 $("panel").addEventListener("click", e => { if (e.target === $("panel")) closePanel(); });
-$("voice").addEventListener("change", () => { pickedVoice = $("voice").value; save(VOICE_KEY, pickedVoice); });
+$("voice").addEventListener("change", () => { save(VOICE_KEY, $("voice").value); });
 // Keep Tab inside the grown-ups corner while it is open (the page behind it is inert).
 $("panel").addEventListener("keydown", e => {
   if (e.key !== "Tab") return;
@@ -631,9 +606,7 @@ fitGrid();
 // Re-fit on rotate/resize and when the go-bar changes height (the grid's own box changes either way).
 if ("ResizeObserver" in window) new ResizeObserver(() => fitGrid()).observe($("grid"));
 else window.addEventListener("resize", fitGrid);
-fillVoices();
-[300, 1000, 2500].forEach(t => setTimeout(fillVoices, t));
-if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = fillVoices;
+{ const v = load(VOICE_KEY); if (v === "boy") $("voice").value = v; }   // anything else, or nothing saved: Girl
 </script>
 </body>
 </html>

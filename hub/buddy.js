@@ -324,7 +324,7 @@ var Buddy = (() => {
   }
 
   /* ---------- the child's helper and buddy maker (playroom only) ---------- */
-  // opts: voice() → "girl" | "boy" | "dev:<name>", games = the playroom's APPS, open(id), onOpen()
+  // opts: voice() → "girl" | "boy", games = the playroom's APPS, open(id), onOpen()
   function mountPlayroom(button, opts) {
     addStyles();
     let me = get(), draft = null, screen = "", tab = "body", at = 0, picked = null, pickedAt = 0, feel = null, list = [], from = 0, overArmed = null, seq = 0;
@@ -345,11 +345,10 @@ var Buddy = (() => {
       try { audio.pause(); } catch (e) {}
       try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
     }
-    function speak(text, voiceName, done) {
+    function speak(text, done) {
       try {
         if (!("speechSynthesis" in window) || !text) return done();
-        const u = new SpeechSynthesisUtterance(text), v = voiceName && speechSynthesis.getVoices().find(x => x.name === voiceName);
-        if (v) u.voice = v;
+        const u = new SpeechSynthesisUtterance(text);
         u.rate = .85; u.pitch = 1.2; u.onend = u.onerror = done;
         window.__utter = u;   // keep a reference so the browser does not drop it
         speechSynthesis.resume(); speechSynthesis.speak(u);
@@ -364,10 +363,9 @@ var Buddy = (() => {
         const l = lines[i], voice = opts.voice() || "girl";
         let left = false;
         const on = () => { if (!left && token === seq) { left = true; next(i + 1); } };
-        if (voice.startsWith("dev:")) return speak(l.text, voice.slice(4), on);
-        if (!l.clip) return speak(l.text, null, on);
+        if (!l.clip) return speak(l.text, on);
         let fell = false;
-        const fall = () => { if (!fell && token === seq) { fell = true; speak(l.text, null, on); } };
+        const fall = () => { if (!fell && token === seq) { fell = true; speak(l.text, on); } };
         audio.onended = on; audio.onerror = fall;
         audio.src = `${voice === "boy" ? "hub/audio-m/" : "hub/audio/"}${l.clip}.wav`;
         const p = audio.play();

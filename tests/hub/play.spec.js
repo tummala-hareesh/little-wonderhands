@@ -123,34 +123,19 @@ test("the boy voice uses the audio-m clips, and the choice survives the voice-li
   await holdOpen(page);
   await page.locator("#voice").selectOption("boy");
   await page.keyboard.press("Escape");
-  await page.clock.fastForward(3_000); // past every scheduled fillVoices() refresh
+  await page.clock.fastForward(3_000);
   await expect(page.locator("#voice")).toHaveValue("boy");
   await tile(page, app.id).click();
   await expect.poll(() => playedClips(page)).toContain(`/hub/audio-m/app-${app.id}.wav`);
 });
 
-test("a saved device voice is restored when the device's voices load late", async ({ page }) => {
-  await page.clock.install();
+test("a device voice saved by an older version falls back to Girl", async ({ page }) => {
   await prepare(page);
-  await page.addInitScript(() => {
-    try { localStorage.setItem("ll.hub.voice", "dev:Late Voice"); } catch (e) {}
-    let ready = false;
-    window.speechSynthesis.getVoices = () => (ready ? [{ name: "Late Voice", lang: "en-US" }] : []);
-    window.__voicesReady = () => { ready = true; if (speechSynthesis.onvoiceschanged) speechSynthesis.onvoiceschanged(); };
-  });
+  await page.addInitScript(() => { try { localStorage.setItem("ll.hub.voice", "dev:Old Voice"); } catch (e) {} });
   await page.goto("/index.html");
   await expect(page.locator("#voice")).toHaveValue("girl");
-  await page.clock.fastForward(1_100); // a refresh before the voices exist must not lose the saved choice
-  await page.evaluate(() => window.__voicesReady());
-  await expect(page.locator("#voice")).toHaveValue("dev:Late Voice");
-});
-
-test("a saved device voice that this device lacks falls back to Girl without losing the choice", async ({ page }) => {
-  await prepare(page);
-  await page.addInitScript(() => { try { localStorage.setItem("ll.hub.voice", "dev:Not A Real Voice"); } catch (e) {} });
-  await page.goto("/index.html");
-  await expect(page.locator("#voice")).toHaveValue("girl");
-  expect(await page.evaluate(() => localStorage.getItem("ll.hub.voice"))).toBe("dev:Not A Real Voice");
+  await page.locator("#grid .tile").first().click();
+  await expect.poll(() => playedClips(page)).toContain(`/hub/audio/app-${await page.evaluate(() => APPS[0].id)}.wav`);
 });
 
 test("keyboard: arrows move between tiles, Enter picks, Enter again opens", async ({ page, isMobile }) => {
