@@ -1097,7 +1097,7 @@ function renderPage(p) {
   $("stage").innerHTML = `<div class="scene">${svg(SCENES[pg.scene](), `Picture: ${pg.t}`)}</div>`;
   $("words").dataset.line = lineClip(s.id, p);
   $("words").innerHTML = wordsOf(pg.t).map(w =>
-    `<button class="word${s.word.page === p && wordKey(w) === s.word.w ? " new" : ""}" data-w="${wordKey(w)}">${w}</button>`).join("");
+    `<button class="word${s.word.page === p && wordKey(w) === s.word.w ? " new" : ""}" data-w="${wordKey(w)}">${w}</button>`).join(" ");
 }
 function renderPics(q, st) {
   const s = storyOf(q), locked = isLocked(st);
