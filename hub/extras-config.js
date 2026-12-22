@@ -16,4 +16,5 @@ var EXTRAS_PRINTS = {
   "world-explorer": ["colour-the-continents", "where-from", "colour-the-flags", "my-passport", "food-hunt"],
   "bunny-hops": ["robot-licence", "arrow-cards", "hop-board", "bug-hunt", "secret-star", "build-a-snowman"],
   "pattern-parade": ["parade-crown", "pattern-walk", "kitchen-music", "quilt-surprise", "out-of-step", "pattern-train"],
+  "measure-mates": ["hands-disagree", "bookworm-ruler", "sleeping-guess", "heavier-than-my-shoe", "paper-cup-mystery", "me-today"],
 };
