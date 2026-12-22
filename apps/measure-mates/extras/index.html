@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Measure Mates · for grown-ups</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- design tokens (the same in every page) ---------- */
+:root {
+  --ink: #1d3557; --soft: #53637a; --card: #fffdf8; --cream: #fbf7f0;
+  --accent: #e05252; --accent-dark: #b23b3b; --ok: #06d6a0; --hl: #ffd23f;
+  --pink: #ff8a9e; --blue: #3fb8e6; --yel: #ffc93c;
+}
+/* Evening mode: dimmer, warmer colours for the whole page, pictures and emoji included. */
+html[data-evening] { filter: brightness(0.8) sepia(0.08) saturate(0.9); }
+/* ---------- end design tokens ---------- */
+/* Grown-ups only: reached from the hub's grown-ups corner (behind the 2 s hold), never from a game screen.
+   Fits one phone screen with the craft projects closed. */
+:root { --bg: #f3eee2; --slot: #f8f4e8; --edge: #d3c3a0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; }
+main { max-width: 520px; margin: 0 auto; padding: 8px 14px; display: flex; flex-direction: column; gap: 8px; }
+header { display: flex; align-items: center; gap: 10px; min-height: 52px; }
+h1 { margin: 0; font-size: 1.25rem; line-height: 1.15; }
+h1 small { display: block; font-size: 0.85rem; font-weight: 600; opacity: 0.75; }
+h2 { margin: 0 0 6px; font-size: 1rem; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+#bookTitle { line-height: 1.25; }
+h2 span { font-size: 0.8rem; font-weight: 600; opacity: 0.7; }
+a, button { color: var(--ink); font-family: inherit; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; }
+.back {
+  flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--card); display: grid; place-items: center;
+  text-decoration: none; font-size: 1.2rem; box-shadow: 0 3px 0 rgba(29, 53, 87, 0.15);
+}
+section { background: var(--card); border-radius: 18px; padding: 10px 12px; box-shadow: 0 4px 0 rgba(29, 53, 87, 0.12); }
+
+/* Free prints */
+.prints { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; list-style: none; margin: 0; padding: 0; }
+.prints a {
+  min-height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 4px;
+  border-radius: 12px; background: var(--slot); border: 2px solid var(--edge); text-decoration: none; text-align: center; line-height: 1.1;
+}
+.prints svg { width: 30px; height: 30px; fill: none; stroke: var(--ink); stroke-width: 9; stroke-linejoin: round; }
+.prints b { font-size: 0.85rem; }
+.prints i { font-style: normal; font-size: 0.72rem; opacity: 0.75; }
+
+/* Paperback: low-quality peeks */
+.peeks { display: flex; gap: 8px; margin: 4px 0 6px; align-items: center; }
+.peeks .hint { font-size: 0.78rem; opacity: 0.75; line-height: 1.2; }
+.peeks button { flex: none; width: 56px; min-height: 44px; padding: 0; border: 1px solid #ccc; border-radius: 6px; background: var(--card); cursor: zoom-in; overflow: hidden; }
+.peeks img { display: block; width: 100%; height: auto; aspect-ratio: 8.5 / 11; }
+.book p { margin: 0; font-size: 0.85rem; line-height: 1.35; }
+.book .status { margin-top: 4px; font-weight: 600; }
+.buy { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; padding: 0 16px; border-radius: 22px;
+  background: var(--ink); color: #fff !important; font-weight: 600; text-decoration: none; }
+.buy[hidden] { display: none; }
+
+/* Make it for real */
+details { border-top: 1px solid #eee; }
+details:first-of-type { border-top: none; }
+summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; font-size: 0.95rem; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "▸"; margin-left: auto; }
+details[open] summary::after { content: "▾"; }
+summary span { font-weight: 400; font-size: 0.8rem; opacity: 0.75; }
+details ul, details ol { margin: 0 0 8px; padding-left: 22px; font-size: 0.88rem; line-height: 1.4; }
+details h3 { margin: 4px 0 2px; font-size: 0.85rem; }
+.kit { font-size: 0.8rem; line-height: 1.35; margin: 4px 0 0; opacity: 0.85; }
+summary b { font-weight: 600; }
+.src { display: flex; align-items: center; min-height: 44px; font-size: 0.85rem; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+.pager { display: flex; align-items: center; gap: 8px; }
+.pager span { flex: 1; text-align: center; font-size: 0.85rem; }
+.pager a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--slot); font-weight: 700; text-decoration: none; }
+.pager a.next { order: 3; }
+.note { margin: 0; text-align: center; font-size: 0.8rem; opacity: 0.75; }
+
+/* Preview viewer */
+dialog { border: none; border-radius: 18px; padding: 12px; max-width: min(92vw, 380px); color: var(--ink); }
+dialog::backdrop { background: rgba(29, 53, 87, 0.45); }
+dialog img { display: block; width: min(80vw, 320px); height: auto; aspect-ratio: 8.5 / 11; image-rendering: auto; border: 1px solid #ccc; }
+dialog .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 0.85rem; }
+dialog button { min-width: 44px; min-height: 44px; border: none; border-radius: 22px; background: var(--slot); font-size: 1.1rem; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+<script>
+/* ---------- evening mode (the same in every page) ---------- */
+// Grown-ups choose Off, On or Match device (follows the device's dark mode) in the grown-ups corner or a game's
+// settings. Saved on this browser only (ll.evening). Runs in <head> so a page never flashes bright first.
+(() => {
+  const KEY = "ll.evening", dark = matchMedia("(prefers-color-scheme: dark)");
+  const get = () => { try { return localStorage.getItem(KEY) || "off"; } catch (e) { return "off"; } };
+  const apply = () => {
+    const m = get();
+    document.documentElement.toggleAttribute("data-evening", m === "on" || (m === "auto" && dark.matches));
+    document.querySelectorAll("[data-evening-choice]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.eveningChoice === m)));
+  };
+  window.setEvening = m => { try { localStorage.setItem(KEY, m); } catch (e) {} apply(); };
+  apply();
+  if (dark.addEventListener) dark.addEventListener("change", apply);
+  addEventListener("storage", e => { if (e.key === KEY) apply(); });
+  document.addEventListener("DOMContentLoaded", apply);
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-evening-choice]");
+    if (b) setEvening(b.dataset.eveningChoice);
+  });
+})();
+/* ---------- end evening mode ---------- */
+</script>
+</head>
+<body>
+<main>
+  <header>
+    <a class="back" href="../../../index.html" aria-label="Back to the playroom">◀</a>
+    <h1>Measure Mates<small>Off the screen · for grown-ups</small></h1>
+  </header>
+
+  <section aria-labelledby="printsTitle">
+    <h2 id="printsTitle">Free 1-page prints <span>black &amp; white · Letter or A4</span></h2>
+    <ul class="prints" id="prints"></ul>
+  </section>
+
+  <section class="book" aria-labelledby="bookTitle">
+    <h2 id="bookTitle"><span style="font-size:1rem;opacity:1;font-weight:700"><span id="bookName" style="opacity:1;font-size:1rem"></span> · paperback</span></h2>
+    <div class="peeks" id="peeks"></div>
+    <p id="bookAbout"></p>
+    <p class="status" id="bookStatus"></p>
+    <a class="buy" id="bookLink" hidden rel="noopener noreferrer" target="_blank">See the paperback on Amazon ↗</a>
+  </section>
+
+  <section aria-labelledby="doTitle">
+    <h2 id="doTitle">Do it together <span>tap an idea</span></h2>
+    <div id="activities"></div>
+  </section>
+
+  <section aria-labelledby="craftTitle">
+    <h2 id="craftTitle">Make it for real <span>tap a project</span></h2>
+    <div id="crafts"></div>
+    <p class="kit" id="kit"></p>
+  </section>
+
+  <p class="note">No accounts. No tracking. Nothing leaves this device.</p>
+</main>
+
+<dialog id="viewer" aria-labelledby="viewerCaption">
+  <img id="viewerImg" alt="">
+  <div class="row">
+    <button type="button" id="prevPeek" aria-label="Previous preview">◀</button>
+    <span id="viewerCaption" aria-live="polite"></span>
+    <button type="button" id="nextPeek" aria-label="Next preview">▶</button>
+    <button type="button" id="closeViewer" aria-label="Close">✕</button>
+  </div>
+</dialog>
+
+<!-- The owner's choice of prints (optional: without it every print shows). -->
+<script src="../../../hub/extras-config.js"></script>
+<script>
+/* ---------- content: every micro app's extras page has these four tables ---------- */
+// Free one-page prints (files in this folder). art: a small outline for the tile, in a 100 × 100 box.
+const PRINTS = [
+  { href: "print-hands-disagree.html", name: "Hands disagree!", kind: "Measure together",
+    art: "<path d=\"M30 92C26 74 22 62 20 48V28M32 50V16M45 48V10M58 50V18M30 92H64C66 74 86 58 84 46C76 42 68 56 62 62\"/>" },
+  { href: "print-bookworm-ruler.html", name: "Bookworm ruler", kind: "Cut and tape",
+    art: "<path d=\"M6 42H64V64H6Z M25 42V64 M45 42V64 M74 32L68 18 M84 32L90 18\"/><circle cx=\"79\" cy=\"50\" r=\"16\"/>" },
+  { href: "print-sleeping-guess.html", name: "The sleeping guess", kind: "Fold and check",
+    art: "<path d=\"M12 10H88V90H12Z M64 10V90 M22 34H52 M22 54H52 M22 74H52\"/>" },
+  { href: "print-heavier-than-my-shoe.html", name: "Heavier than my shoe?", kind: "Hunt and draw",
+    art: "<path d=\"M10 46L90 66 M50 56L36 88H64Z\"/><circle cx=\"26\" cy=\"32\" r=\"14\"/><path d=\"M68 36H88V56L68 52Z\"/>" },
+  { href: "print-paper-cup-mystery.html", name: "The paper cup mystery", kind: "Roll and test",
+    art: "<path d=\"M14 18V84H36V18Z M48 48V84H90V48Z\"/>" },
+  { href: "print-me-today.html", name: "Me, today", kind: "Keep and compare",
+    art: "<path d=\"M10 10H90V90H10Z M50 10V90 M24 48V66 M76 44V70\"/><circle cx=\"24\" cy=\"36\" r=\"8\"/><circle cx=\"76\" cy=\"30\" r=\"9\"/>" },
+];
+// The print-on-demand paperback. Its source is books/measure-mates/book.html (not on this site); the peeks are made by
+// tools/book.js. status: "soon" until it is on sale; then "available" with its isbn and url: the plain Amazon product
+// page (no affiliate tag, no tracking parameters). Grown-up page, so this is the one link out allowed. Never a price.
+const BOOK = {
+  title: "Little Wonderhands Measure Builders", pages: 32, ink: "black & white", ages: "3–6",
+  about: "The book is the ruler and the see-saw. Guess, fold the guess to sleep, find out.",
+  peeks: [
+    { src: "peek-1.jpg", page: 3 }, { src: "peek-2.jpg", page: 9 }, { src: "peek-3.jpg", page: 13 }, { src: "peek-4.jpg", page: 19 },
+  ],
+  status: "soon", isbn: "", url: "",
+};
+// Hands-on ideas to do together, strongest first. cost: "free" | "$" | "$$" | "$$$" (under $5 / $10 / $20 for anything
+// new). from: the print it uses, if any. Nothing small enough to choke on. src: pages we opened and checked.
+const ACTIVITIES = [
+  { e: "🖐️", name: "Hands disagree", time: "10 min", ages: "3–6", cost: "free", from: "Hands disagree!",
+    need: ["the Hands disagree! print", "a table", "some sheets of paper, all the same size"],
+    steps: ["Your child measures the table in hands, edge to edge. Then you do. Write both numbers.", "Look puzzled. “It’s the same table!” Wait for ideas, and don’t explain.", "Now both measure with sheets of paper, end to end. What happened to the numbers?"],
+    say: ["“Why are our numbers different?”", "“Did we leave any gaps?”", "“What could we both use?”"],
+    older: "Ages 3–4: which is longer, the table or the bed? Ages 5–6: guess the number in a baby’s hands.",
+    src: [{ t: "Measurement at a Glance, Stanford", u: "https://preschoolmath.stanford.edu/toolkit/measurement-at-a-glance" },
+      { t: "Math Talk: Measurement at Home, DREME", u: "https://dreme.stanford.edu/news/math-talk-measurement-home" }] },
+  { e: "👢", name: "How many cups fill a boot?", time: "15 min", ages: "3–6", cost: "free", from: "The sleeping guess",
+    need: ["The sleeping guess print", "a clean rain boot, a bowl and a cooking pot", "one small cup, and the bath or sink"],
+    steps: ["Guess how many cups fill each one. Write the guess and fold it to sleep.", "Fill the cup right to the top, pour, and count aloud. Stay beside the water.", "Wake up the guess. Was it more, less or close? Which one holds the most?"],
+    say: ["“Is the cup full every time?”", "“It looks half full. Change your guess?”", "“Tall or wide: which holds more?”"],
+    older: "Ages 3–4: which holds more, the boot or the bowl? Ages 5–6: use a bigger cup. More cups, or fewer?",
+    src: [] },
+  { e: "🧦", name: "Cover the mat", time: "10 min", ages: "3–6", cost: "free", from: null,
+    need: ["a door mat or a big tray", "socks, then sheets of paper all the same size"],
+    steps: ["Cover the mat with socks. No mat showing, no piles! Count them.", "Now cover it with sheets of paper, edge to edge, and count again.", "Which was easier to count and fit? Try another mat. Which one is bigger?"],
+    say: ["“Can you still see any mat?”", "“Which shape leaves gaps?”", "“This one’s longer. Is it bigger?”"],
+    older: "Ages 3–4: just cover it all. Ages 5–6: guess first, and fold sheets in half for the edges.",
+    src: [] },
+];
+// Real things to build from the game's ideas, with what you need. Grown-up does any cutting.
+const CRAFTS = [
+  { e: "⚖️", name: "Coat hanger see-saw", from: "Heavier than my shoe?",
+    need: ["a coat hanger with notches or hooks at the ends", "2 paper bags with handles, the same size", "a door handle or a towel rail"],
+    steps: ["A grown-up hangs the hanger where it can swing freely, at your child’s chest height.", "Hang one bag on each end. Is it level? Slide the bags until it is.", "Put one toy in each bag. Which side goes down? That one is heavier!", "Can you make it level again? Put it away when you’re done."] },
+  { e: "🌧️", name: "Rain and snow catcher", from: "Bookworm ruler",
+    need: ["a clear plastic tub with straight sides", "one strip of the Bookworm ruler print", "clear tape"],
+    steps: ["Tape the strip up the outside, with 1 at the bottom. Cover it with clear tape to keep it dry.", "Set it outside in the open, before rain or snow. Guess how many bits will fall.", "Look together the next day. How many bits?", "Caught snow? Bring it in and let it melt. How many bits of water? Tip it out when you finish."] },
+  { e: "📏", name: "Growing door", from: "Me, today",
+    need: ["a long strip of paper, taller than your child", "tape", "crayons"],
+    steps: ["Tape the strip up a wall or a door, touching the floor.", "Your child stands tall, heels to the wall. Mark the top of their head, and write the date.", "Measure the family and the teddies too. Who is taller than whom?", "Mark it again in three months. Keep it for years: roll it up and it moves house with you."] },
+];
+
+/* ---------- page ---------- */
+const $ = id => document.getElementById(id);
+/* ---------- which prints, and which page ----------
+   The owner picks the prints, and their order, in hub/extras-config.js (a game left out shows all of them).
+   Page 1: up to 6 prints, the book and up to 3 cards (2 when more pages follow). The rest continue 6 to a page (prints first): index.html?page=2. */
+const GAME = decodeURIComponent(location.pathname.split("/").slice(-3)[0]);
+const PICK = typeof EXTRAS_PRINTS === "object" && EXTRAS_PRINTS ? EXTRAS_PRINTS[GAME] : null;
+const SHOWN = Array.isArray(PICK) ? PICK.map(n => PRINTS.find(p => p.href === `print-${n}.html`)).filter(Boolean) : PRINTS;
+const CARDS = [...ACTIVITIES.map(a => ({ ...a, together: true })), ...CRAFTS];   // ideas first, then projects
+const ONE = SHOWN.length <= 6 && CARDS.length <= 3;   // everything fits page 1
+const FIRST = ONE ? 3 : 2;                              // with a pager, page 1 keeps room for it
+const PAGES = [{ prints: SHOWN.slice(0, 6), cards: CARDS.slice(0, FIRST), book: true }];
+const REST = [...SHOWN.slice(6).map(p => ({ p })), ...CARDS.slice(FIRST).map(c => ({ c }))];
+for (let i = 0; i < REST.length; i += 6) {
+  const chunk = REST.slice(i, i + 6);
+  PAGES.push({ prints: chunk.filter(x => x.p).map(x => x.p), cards: chunk.filter(x => x.c).map(x => x.c), book: false });
+}
+const ASKED = Number(new URLSearchParams(location.search).get("page"));
+const PAGE = Number.isInteger(ASKED) && ASKED >= 1 && ASKED <= PAGES.length ? ASKED : 1;
+const HERE = PAGES[PAGE - 1];
+
+$("prints").innerHTML = HERE.prints.map(p => `<li><a href="${p.href}"><svg viewBox="0 0 100 100" aria-hidden="true">${p.art}</svg>` +
+  `<b>${p.name}</b><i>${p.kind}</i></a></li>`).join("");
+$("prints").closest("section").hidden = !HERE.prints.length;
+document.querySelector("section.book").hidden = !HERE.book;
+const IDEAS = HERE.cards.filter(c => c.together), PROJECTS = HERE.cards.filter(c => !c.together);
+$("activities").closest("section").hidden = !IDEAS.length;
+$("crafts").closest("section").hidden = !PROJECTS.length;
+if (PAGES.length > 1) {
+  const go = (n, cls, text, label) => `<a class="${cls}" href="index.html${n > 1 ? `?page=${n}` : ""}" aria-label="${label}">${text}</a>`;
+  const nav = document.createElement("nav");
+  nav.className = "pager";
+  nav.setAttribute("aria-label", "More for grown-ups");
+  nav.innerHTML = (PAGE > 1 ? go(PAGE - 1, "prev", "◀ Back", `Back to page ${PAGE - 1}`) : "") +
+    `<span>Page ${PAGE} of ${PAGES.length}</span>` +
+    (PAGE < PAGES.length ? go(PAGE + 1, "next", "More ▶", `More: page ${PAGE + 1}`) : "");
+  document.querySelector("main .note").before(nav);
+}
+
+$("bookName").textContent = BOOK.title;
+$("bookAbout").textContent = `${BOOK.pages} pages, ${BOOK.ink}, ages ${BOOK.ages}. ${BOOK.about}`;
+$("bookStatus").textContent = BOOK.status === "available"
+  ? `On sale now. Search for “${BOOK.title}”${BOOK.isbn ? ` or ISBN ${BOOK.isbn}` : ""}. Every print above stays free.`
+  : `Paperback coming soon. Every print above stays free.`;
+if (BOOK.status === "available" && BOOK.url) { $("bookLink").href = BOOK.url; $("bookLink").hidden = false; }
+$("peeks").innerHTML = BOOK.peeks.map((p, i) =>
+  `<button type="button" data-i="${i}" aria-label="Preview of page ${p.page}, low quality"><img src="${p.src}" alt="" width="204" height="264"></button>`).join("") +
+  `<span class="hint">Tap a page for a quick look. Previews are low quality on purpose.</span>`;
+
+const COST = { free: "free", $: "under $5", $$: "under $10", $$$: "under $20" };
+const list = (tag, items) => `<${tag}>${items.map(i => `<li>${i}</li>`).join("")}</${tag}>`;
+$("activities").innerHTML = IDEAS.map(a => `<details><summary><span aria-hidden="true" style="opacity:1;font-size:1.2rem">${a.e}</span><b>${a.name}</b></summary>` +
+  `<p class="kit" style="margin:0 0 4px">${a.time} · ages ${a.ages} · ${COST[a.cost]}${a.from ? ` · uses the ${a.from} print` : ""}</p>` +
+  `<h3>You need</h3>${list("ul", a.need)}<h3>Do it</h3>${list("ol", a.steps)}<h3>Say</h3>${list("ul", a.say)}<p class="kit">${a.older}</p>` +
+  a.src.map(x => `<a class="src" href="${x.u}" target="_blank" rel="noopener noreferrer">Source: ${x.t} ↗</a>`).join("") + `</details>`).join("");
+$("crafts").innerHTML = PROJECTS.map(c => `<details><summary><span aria-hidden="true" style="opacity:1;font-size:1.2rem">${c.e}</span><b>${c.name}</b>` +
+  `</summary><p class="kit" style="margin:0 0 4px">Goes with the ${c.from} print.</p><h3>You need</h3><ul>${c.need.map(n => `<li>${n}</li>`).join("")}</ul>` +
+  `<h3>Make it</h3><ol>${c.steps.map(s => `<li>${s}</li>`).join("")}</ol></details>`).join("");
+$("kit").textContent = "A grown-up does all the cutting.";
+
+// Preview viewer: the same tiny pictures, just bigger, so they stay blurry.
+const viewer = $("viewer");
+let at = 0;
+function showPeek(i) {
+  at = (i + BOOK.peeks.length) % BOOK.peeks.length;
+  const p = BOOK.peeks[at];
+  $("viewerImg").src = p.src;
+  $("viewerImg").alt = `Page ${p.page} of ${BOOK.title}, low-quality preview`;
+  $("viewerCaption").textContent = `Page ${p.page} of ${BOOK.pages} · preview`;
+}
+$("peeks").addEventListener("click", e => {
+  const b = e.target.closest("button[data-i]");
+  if (!b) return;
+  showPeek(Number(b.dataset.i));
+  viewer.showModal();
+});
+$("prevPeek").addEventListener("click", () => showPeek(at - 1));
+$("nextPeek").addEventListener("click", () => showPeek(at + 1));
+$("closeViewer").addEventListener("click", () => viewer.close());
+viewer.addEventListener("click", e => { if (e.target === viewer) viewer.close(); });   // tap outside the picture
+viewer.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") { e.preventDefault(); showPeek(at - 1); }
+  if (e.key === "ArrowRight") { e.preventDefault(); showPeek(at + 1); }
+});
+</script>
+</body>
+</html>
