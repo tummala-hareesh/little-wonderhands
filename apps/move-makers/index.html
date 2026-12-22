@@ -99,6 +99,7 @@ main {
 .scene.frozen { background: #cfe6fb; }
 .scene .frost { visibility: hidden; }
 .scene.frozen .frost { visibility: visible; }
+.rowed { --sceneh: clamp(110px, min(32vh, 100vh - 520px), 290px); }
 .moving { --sceneh: calc(100vh - 300px); }
 .moving.rowed { --sceneh: calc(100vh - 390px); }
 .moving main { max-width: 1100px; }
@@ -182,7 +183,9 @@ main {
   #prompt { min-height: 38px; padding: 2px 16px; }
   .moving #prompt { padding: 0 24px; font-size: 1.7rem; }
   .moving #progress, .moving #msg { display: none; }
-  .choice.hear { width: 96px; padding: 4px; }
+  .rowed { --sceneh: calc(100vh - 262px); }
+  .choice.hear { width: 128px; padding: 4px; }
+  .choice.hear svg { width: auto; height: 46px; }
   .choice { font-size: 0.95rem; }
   .go { min-height: 52px; }
   .go.stop { min-height: 44px; }
@@ -433,7 +436,7 @@ const PHRASES = {
 // The girl/boy clips (audio/, audio-m/) are made with Kokoro (tools/voices) from clipText(), so they say
 // the same words as the device voice. false = the built-in voices use the device voice instead
 // (tests/move-makers/content.spec.js fails if this is out of date either way).
-let CLIPS_RECORDED = false;
+let CLIPS_RECORDED = true;
 const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff8fab"];
 
 /* ---------- state ---------- */
@@ -651,7 +654,7 @@ const SCENERY = {
   heron: '<ellipse cx="180" cy="122" rx="170" ry="9" fill="#b7dcec"/><path d="M20 126V88M27 126V80M334 126V84M342 126V92" stroke="#7fa583" stroke-width="4" stroke-linecap="round"/>',
   tree: '<circle cx="320" cy="34" r="16" fill="#ffd98a"/>', cat: '<path d="M8 122V92L16 84L24 92V122M34 122V92L42 84L50 92V122M306 122V92L314 84L322 92V122M332 122V92L340 84L348 92V122M4 104H54M302 104H352" fill="#efe2cd" stroke="#cdb893" stroke-width="3"/>',
   beaver: '<ellipse cx="180" cy="122" rx="170" ry="9" fill="#b7dcec"/><path d="M296 122L352 104M300 108L350 122M306 122L330 98" stroke="#b08a63" stroke-width="6" stroke-linecap="round"/>',
-  fox: '<path d="M22 118L36 70L50 118ZM318 120L334 62L350 120Z" fill="#8fb79a"/><path d="M300 26A14 14 0 1 0 316 42A11 11 0 1 1 300 26Z" fill="#fff0c2"/>',
+  fox: '<path d="M22 118L36 70L50 118ZM318 120L334 62L350 120Z" fill="#8fb79a"/><path d="M118 20A14 14 0 1 0 134 36A11 11 0 1 1 118 20Z" fill="#ffd98a"/>',
 };
 const FLAKE = '<path d="M0 -10V10M-9 -5L9 5M-9 5L9 -5" stroke="#3a7ca5" stroke-width="3.4" stroke-linecap="round"/>';
 // Draw the picture: a standing child, the animal, a sitting child. Without an animal (making room): just the children.
@@ -1219,7 +1222,7 @@ async function runMove(r) {
     await moveTo(r, m, { tune: m.k, beats: 8, bpm: m.bpm });
     word("And…");
     await talk(r, ["and-freeze"]);
-    stopDancing(); hold(m); frozen(true); word("Freeze!");
+    stopMusic(); stopDancing(); hold(m); frozen(true); word("Freeze!");
     await wait(r, 2800);
   }
   await rest(r);

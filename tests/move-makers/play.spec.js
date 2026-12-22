@@ -376,6 +376,7 @@ test.describe("dancing right through (fast clock)", () => {
   });
 
   test("Make a dance: the row is danced twice in order, then a bow; it can be danced again", async ({ page }) => {
+    test.slow(); // two whole dances
     await openFast(page);
     await setDeck(page, [{ type: "dance" }]);
     await page.evaluate(() => { states[0].row = ["flap", "stomp", "stretch"]; renderQuestion(); });
@@ -423,7 +424,12 @@ test.describe("dancing right through (fast clock)", () => {
       for (let b = 0; b < 8; b += 0.05) seen.add(JSON.stringify(poseAt(m, "sit", b)));
       return seen.size;
     });
+    await page.emulateMedia({ reducedMotion: "reduce" });
     expect(await count()).toBe(2);
+    await setDeck(page, [{ type: "move", k: "balance" }]);
+    await clickThe(page, "#goBtn");
+    await danceOn(page);
+    expect(await page.evaluate(() => states[0].solved)).toBe(true);
     await page.emulateMedia({ reducedMotion: "no-preference" });
     expect(await count()).toBeGreaterThan(20);
   });
