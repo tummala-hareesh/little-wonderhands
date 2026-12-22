@@ -171,7 +171,9 @@ main {
 @media (max-height: 500px) and (min-width: 560px) {
   :root { --sceneh: 58vh; }
   #item, .asker { width: 34vh; height: 34vh; }
-  .bin { min-height: 25vh; }
+  .bin { min-height: 25vh; padding: 4px 6px; gap: 3px; }
+  .bin .lab { font-size: 1rem; }
+  .bin .in { width: 30px; height: 30px; }
   .pick .scene { aspect-ratio: 16 / 9; }
   .pick { max-width: 150px; }
 }
@@ -389,7 +391,7 @@ const DEVICE_PHRASES = {};
 // The girl/boy clips (audio/, audio-m/) are made with Kokoro (tools/voices) from clipText(), so they say
 // the same words as the device voice. false = the built-in voices use the device voice instead
 // (tests/nature-keepers/content.spec.js fails if this is out of date either way).
-let CLIPS_RECORDED = false;
+let CLIPS_RECORDED = true;
 const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff8fab"];
 const TYPES = ["alive", "pond", "home"];
 const SORT_ITEMS = { little: 4, big: 6 }; // things to sort in one question
