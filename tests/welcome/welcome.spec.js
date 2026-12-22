@@ -11,7 +11,7 @@ const REFERENCES = new Set(["www.montessori-canada.ca", "en.wikipedia.org", "www
 const STEPS = ["Watch", "Play", "Explore together", "Paper and pencil", "Design it for real", "Build it for real"];
 const SOON = ["Watch", "Design it for real", "Build it for real"];
 const NUMBER = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
-  "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
+  "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one"];
 
 const hubApps = () => [...fs.readFileSync(path.join(ROOT, "index.html"), "utf8")
   .matchAll(/\{ id: "([^"]+)", href: "[^"]+", e: "[^"]+", name: "([^"]+)"/g)].map((m) => ({ id: m[1], name: m[2] }));
