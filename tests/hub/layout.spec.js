@@ -120,7 +120,8 @@ for (const count of [0, 6, 8]) {
 test("rotating the device re-fits the tiles without a reload and keeps the pick and focus", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await openHub(page, { clock: false });
-  await settle(page);
+  // 8 tiles fit both ways round; with more games the sideways phone scrolls (checked in the tests above).
+  await useAppCount(page, 8);
   const before = await measure(page);
   await page.locator('#grid .tile[data-id="number-pals"]').click();
   await page.evaluate(() => { window.__notReloaded = true; });
