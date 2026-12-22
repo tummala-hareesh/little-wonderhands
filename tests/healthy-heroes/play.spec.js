@@ -106,6 +106,7 @@ test("scrub: a ring fills for 20 seconds with a line every 5, then the hands are
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
   await setDeck(page, [HANDS]);
   await page.evaluate(() => { states[0].done = ["wet", "soap"]; renderQuestion(); });
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000)); // only runFor moves time, however slow the machine
   await card(page, "scrub").click();
   await expect(page.locator("#ring")).toBeVisible();
   await expect(page.locator("#msg")).toHaveText("Scrub, scrub, scrub! Fronts and backs!");
