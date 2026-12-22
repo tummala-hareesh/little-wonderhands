@@ -204,7 +204,8 @@ body.away #corner {
   #finish { flex-direction: row; max-width: none; font-size: 0.95rem; }
   #finish .practise { flex: none; padding: 0 16px; font-size: 1.1rem; white-space: nowrap; }
   body.away #corner { gap: 6px; padding-top: 0; }
-  #cornerText { min-height: 44px; font-size: 1.05rem; padding: 4px 16px; }
+  #cornerText { min-height: 44px; font-size: 1rem; padding: 4px 14px; line-height: 1.15; }
+  .big svg { height: min(38vh, 80vw); } /* room for two lines in a device's own wide font */
   .calm-pick { --face: clamp(68px, calc((100vh - 200px) * 0.62), 140px); }
   .calm-pick .choice { font-size: 0.75rem; }
   .faces, .faces.ten { grid-template-columns: repeat(8, auto); }

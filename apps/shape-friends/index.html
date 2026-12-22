@@ -221,7 +221,9 @@ main.halves #board { --size: min(100vw - 128px, 340px, 100vh - 440px); }
   #board, main.build #board, main.halves #board { --size: min(100vh - 100px, 48vw); }
   main.halves #board { --size: min(100vh - 100px, 40vw); }
   .choice.half { min-width: 60px; min-height: 0; }
-  .choice.half svg { --hh: clamp(84px, 30vh, 120px); }
+  .choice.half { padding: 5px 6px; }
+  .choice.half svg { --hh: clamp(76px, 27vh, 120px); }
+  main.halves #msg { font-size: 0.8rem; }
   .choice.half.across svg { --hw: clamp(70px, 11vw, 100px); }
   main:not(.find) #board { grid-row: 1 / span 6; }
   #stage { width: 130px; height: 130px; }
