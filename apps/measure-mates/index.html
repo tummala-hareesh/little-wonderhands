@@ -201,12 +201,6 @@ main {
   #prompt { min-height: 44px; padding: 4px 16px; }
   #progress { min-height: 0; }
   :root { --cup: clamp(56px, 22vh, 90px); --mat: clamp(110px, 38vh, 160px); --u: clamp(24px, min(12vh, calc((100vw - 220px) / 9)), 44px); }
-  .bench { width: min(100%, 340px); padding: 6px 10px; }
-  .numbers { min-height: 54px; }
-  .numbers .choice { height: 50px; font-size: 1.6rem; }
-  .pile { min-height: 48px; padding: 2px 20px; }
-  .two { --step: min(calc((100vw - 220px) / 11.4), 5vh, 30px); }
-  .two .right { gap: 6px; }
   .row { width: min(100%, 340px); padding: 3px 8px; }
   .seesaw { height: 118px; }
   .plank { bottom: 40px; }
@@ -267,6 +261,15 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .two .right { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 3vh, 24px); }
 @media (prefers-reduced-motion: no-preference) { .two .string { stroke-dasharray: 1; animation: draw 0.9s ease-out; } }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* Low screens: blocks and string smaller, so everything stays in view. */
+@media (max-height: 480px) {
+  .bench { width: min(100%, 340px); padding: 6px 10px; }
+  .numbers { min-height: 54px; }
+  .numbers .choice { height: 50px; font-size: 1.6rem; }
+  .pile { min-height: 48px; padding: 2px 20px; }
+  .two { --step: min(calc((100vw - 220px) / 11.4), 5vh, 30px); }
+  .two .right { gap: 6px; }
+}
 /* ---------- level (the same in every game) ---------- */
 #levelNote { flex-basis: 100%; margin: 0; text-align: center; font-size: 0.95rem; color: var(--soft); }
 /* ---------- end level ---------- */

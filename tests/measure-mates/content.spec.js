@@ -37,12 +37,12 @@ test("things to line up and containers to fill: unique keys and names", () => {
   }
   expect(C.LENGTHS.length).toBeGreaterThanOrEqual(3);
   expect(C.CONTAINERS.length).toBeGreaterThanOrEqual(3);
-  expect(C.COLOURS.length).toBeGreaterThanOrEqual(3); // three in a row at the Big level
+  expect(C.COLOURS.length).toBeGreaterThanOrEqual(3); // three in a row on Medium
   for (const x of [...C.LENGTHS, ...C.CONTAINERS]) expect(x.say, x.k).toMatch(/^[a-z ]+$/);
   for (const x of C.COLOURS) expect(x.c, x.k).toMatch(/^#[0-9a-f]{6}$/);
 });
 
-test("rugs for the Big level fit the screen, can be counted, and the longer one does not always cover more", () => {
+test("rugs for Medium fit the screen, can be counted, and the longer one does not always cover more", () => {
   const longerCovers = C.RUG_PAIRS.map((pair) => {
     const [[aw, ah], [bw, bh]] = pair;
     const [a, b] = [aw * ah, bw * bh];
@@ -97,7 +97,7 @@ test("clips exist in both voices, or CLIPS_RECORDED says they aren't recorded ye
 test("every clip the game can ask for is in the content tables", async ({ page }) => {
   const asked = await page.evaluate(() => {
     const out = new Set(["try-again", "here-it-is", "great"]);
-    for (const lv of ["little", "big"]) {
+    for (const lv of ["easy", "medium"]) {
       level = lv;
       for (const type of ["length", "mass", "capacity", "area"]) {
         for (let r = 0; r < 80; r++) {
@@ -116,7 +116,7 @@ test("every clip the game can ask for is in the content tables", async ({ page }
 test("generated rounds always have one clear answer, for every game, level and size", async ({ page }) => {
   const problems = await page.evaluate(() => {
     const out = [];
-    for (const lv of ["little", "big"]) {
+    for (const lv of ["easy", "medium"]) {
       for (const m of ["length", "mass", "capacity", "area", "all"]) {
         for (const size of [3, 6, 9]) {
           for (let r = 0; r < 40; r++) {
@@ -133,21 +133,21 @@ test("generated rounds always have one clear answer, for every game, level and s
               if (m !== "all" && q.type !== m) out.push(`${m}: got ${q.type}`);
               const c = COMPARE.find((x) => x.k === q.cmp);
               if (!c || c.type !== q.type) out.push(`${q.type}: bad compare ${q.cmp}`);
-              const want = q.type === "mass" || q.type === "area" ? 2 : lv === "big" ? 3 : 2;
+              const want = q.type === "mass" || q.type === "area" ? 2 : lv === "medium" ? 3 : 2;
               if (q.items.length !== want) out.push(`${lv}/${q.type}: ${q.items.length} things`);
               const vs = q.items.map((x) => x.v);
               if (new Set(vs).size !== vs.length) out.push(`${q.type}: two the same`);
               const best = c.more ? Math.max(...vs) : Math.min(...vs);
               if (q.answer !== vs.indexOf(best)) out.push(`${q.type}: answer is not the ${c.k} one`);
-              // Little: a big, easy difference; Big: closer, but still plain to see
+              // Easy: a big, easy difference; Medium: closer, but still plain to see
               const s = [...vs].sort((a, b) => a - b);
               for (let i = 1; i < s.length; i++) {
-                if (q.type === "length" && s[i] - s[i - 1] < (lv === "big" ? 1 : 3)) out.push(`length gap ${s}`);
-                if (q.type === "capacity" && s[i] / s[i - 1] < (lv === "big" ? 1.3 : 1.9)) out.push(`capacity ratio ${s}`);
-                if (q.type === "area" && lv === "little" && s[i] / s[i - 1] < 2.2) out.push(`area ratio ${s}`);
-                if (q.type === "mass" && s[i] / s[i - 1] < (lv === "big" ? 10 : 4)) out.push(`mass ratio ${q.items.map((x) => x.k)}`);
+                if (q.type === "length" && s[i] - s[i - 1] < (lv === "medium" ? 1 : 3)) out.push(`length gap ${s}`);
+                if (q.type === "capacity" && s[i] / s[i - 1] < (lv === "medium" ? 1.3 : 1.9)) out.push(`capacity ratio ${s}`);
+                if (q.type === "area" && lv === "easy" && s[i] / s[i - 1] < 2.2) out.push(`area ratio ${s}`);
+                if (q.type === "mass" && s[i] / s[i - 1] < (lv === "medium" ? 10 : 4)) out.push(`mass ratio ${q.items.map((x) => x.k)}`);
               }
-              if (q.type === "area" && lv === "big" && q.items.some((x) => x.v !== x.w * x.h)) out.push("area: tiles don't match");
+              if (q.type === "area" && lv === "medium" && q.items.some((x) => x.v !== x.w * x.h)) out.push("area: tiles don't match");
               if (q.type !== "mass") {
                 if (new Set(q.items.map((x) => x.k)).size !== 1) out.push(`${q.type}: mixed kinds`);
                 if (new Set(q.items.map((x) => x.col)).size !== q.items.length) out.push(`${q.type}: same colour twice`);
@@ -157,7 +157,7 @@ test("generated rounds always have one clear answer, for every game, level and s
         }
       }
     }
-    mode = "all"; level = "little";
+    mode = "all"; level = "easy";
     return [...new Set(out)].slice(0, 20);
   });
   expect(problems).toEqual([]);
