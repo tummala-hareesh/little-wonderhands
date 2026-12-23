@@ -171,6 +171,25 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
 .tried { opacity: 0.4; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* Short screens: the spelled word takes the place of the letter tiles once it is done. */
+@media (max-height: 620px) {
+  main { gap: 6px; }
+  #pic { width: clamp(84px, 22vh, 130px); height: clamp(84px, 22vh, 130px); border-radius: 26px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.15); }
+  #banner:not(.show), #banner.show ~ #tiles { display: none; }
+}
+/* Phones on their side: the picture on the left, the letters on the right. */
+@media (max-height: 480px) and (min-width: 540px) {
+  main { max-width: 900px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 14px; align-content: center; align-items: center; justify-items: center;
+    grid-template-areas: "progress slots" "pic tiles" "msg buttons"; padding: 0 60px 6px; }
+  #progress { grid-area: progress; } #pic { grid-area: pic; } #msg { grid-area: msg; font-size: 1rem; line-height: 1.2; }
+  #slots { grid-area: slots; gap: 5px; } #tiles, #banner { grid-area: tiles; } .buttons { grid-area: buttons; flex-wrap: nowrap; }
+  .tile { width: 48px; height: 48px; border-radius: 16px; }
+  .buttons .btn { white-space: nowrap; font-size: 0.92rem; padding: 4px 10px; }
+  #banner { min-height: 48px; padding: 4px 10px; gap: 2px; font-size: 1.4rem; }
+  #banner span { padding: 2px 5px; }
+  .win .shield { width: 64px; }
+}
+@media (max-width: 360px) { #slots { gap: 3px; } }
 /* ---------- level (the same in every game) ---------- */
 #levelNote { flex-basis: 100%; margin: 0; text-align: center; font-size: 0.95rem; color: var(--soft); }
 /* ---------- end level ---------- */
@@ -393,7 +412,7 @@ const SWAPS = [
   { from: "BAG", to: "BUG", also: [["E", "eh"], ["I", "ih"]] },
   { from: "PEN", to: "PAN", also: [["I", "ih"], ["U", "uh"]] },
   { from: "PIN", to: "PEN", also: [["A", "ae"], ["U", "uh"]] },
-  { from: "BALL", to: "BELL", also: [["I", "ih"], ["U", "uh"]] }
+  { from: "CAP", to: "CUP", also: [["I", "ih"], ["O", "ah"]] }
 ];
 // What each level means here: how many letters the words have.
 const LEVELS = { easy: { len: [2, 3] }, medium: { len: [4] }, hard: { len: [5, 6] } };

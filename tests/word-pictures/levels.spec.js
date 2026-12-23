@@ -169,5 +169,14 @@ for (const [w, h] of [[320, 568], [360, 640], [568, 320], [768, 1024]]) {
     expect(await check(), "change a letter").toEqual([]);
     await page.evaluate(() => { stopAudio(); deck = [WORDS.find((x) => x.w === "BANANA")]; states = deck.map(freshState); index = 0; renderQuestion(); });
     expect(await check(), "six letters").toEqual([]);
+    const oneRow = () => page.evaluate(() => new Set([...document.querySelectorAll("#slots .slot")].map((e) => Math.round(e.getBoundingClientRect().top))).size);
+    expect(await oneRow(), "six letters stay on one line").toBe(1);
+    await page.evaluate(() => { states[0].solved = true; states[0].filled = 6; states[0].used = states[0].used.map(() => true); renderWord(); });
+    expect((await check()).filter((x) => !/^tile/.test(x)), "the finished word").toEqual([]);
+    await page.evaluate(() => { index = 1; renderQuestion(); });
+    expect(await page.evaluate(() => {
+      const a = document.querySelector(".win .shield").getBoundingClientRect(), b = document.getElementById("msg").getBoundingClientRect();
+      return a.bottom <= b.top + 1 || a.right <= b.left + 1;
+    }), "the shield is clear of its message").toBe(true);
   });
 }

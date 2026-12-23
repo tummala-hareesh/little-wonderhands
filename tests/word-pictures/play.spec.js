@@ -142,6 +142,7 @@ test("confetti stays off with reduced motion", async ({ page }) => {
 
 test("settings controls are at least 44px tall", async ({ page }) => {
   await toggleSettings(page);
+  await page.locator('.chip[data-group="level"][data-val="hard"]').click(); // Hard shows every control
   for (const h of await page.locator("#setup .chip, #setup select, #settingsBtn").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) {
     expect(h).toBeGreaterThanOrEqual(44);
   }
