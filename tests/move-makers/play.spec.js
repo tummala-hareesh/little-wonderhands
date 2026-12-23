@@ -4,7 +4,7 @@ const TAP_GAP = 400; // ms, longer than the game's one-tap window (golden rule R
 const { openApp, playedClips, clipExists, swipe, toggleSettings } = require("../helpers");
 
 /** Replace the round with fixed activities, past "Make some room!". */
-async function setDeck(page, qs, { level = "little" } = {}) {
+async function setDeck(page, qs, { level = "easy" } = {}) {
   await page.evaluate(([qs, lv]) => {
     stopAudio();
     level = lv;
@@ -154,7 +154,7 @@ test.describe("with a real clock", () => {
   });
 
   test("a double tap or mashing an answer counts once", async ({ page }) => {
-    await setDeck(page, [{ type: "listen", about: "speed", answer: "slow" }], { level: "big" });
+    await setDeck(page, [{ type: "listen", about: "speed", answer: "slow" }], { level: "medium" });
     await choice(page, "fast").dblclick({ force: true });
     await page.evaluate(() => { for (let i = 0; i < 5; i++) { choose("fast"); choose("faster"); } });
     expect(await page.evaluate(() => [states[0].tries, states[0].lost])).toEqual([1, false]);
@@ -164,7 +164,7 @@ test.describe("with a real clock", () => {
   });
 
   test("two wrong taps lock: the answer is shown and said, ◀ keeps it, Practise again replays just that one", async ({ page }) => {
-    await setDeck(page, [{ type: "listen", about: "pitch", answer: "higher" }, { type: "listen", about: "speed", answer: "slow" }], { level: "big" });
+    await setDeck(page, [{ type: "listen", about: "pitch", answer: "higher" }, { type: "listen", about: "speed", answer: "slow" }], { level: "medium" });
     // Clips play but don't end, so the answer stays up to be looked at (test clips are over in 5 ms).
     await page.evaluate(() => { HTMLMediaElement.prototype.play = function () { window.__clips.push(new URL(this.src).pathname); return Promise.resolve(); }; });
     await choice(page, "low").click();
@@ -268,8 +268,8 @@ test.describe("with a real clock", () => {
       expect(await page.evaluate((m) => deck.every((q) => q.type === m), m)).toBe(true);
       await expect(page.locator("#prompt")).toHaveText("Make some room!");
     }
-    await chip("level", "big").click();
-    expect(await page.evaluate(() => [level, deck[0].size])).toEqual(["big", 4]);
+    await chip("level", "medium").click();
+    expect(await page.evaluate(() => [level, deck[0].size])).toEqual(["medium", 4]);
     await page.keyboard.press("Escape");
     await expect(page.locator("#setup")).not.toHaveClass(/open/);
   });
@@ -306,7 +306,7 @@ test.describe("with a real clock", () => {
       const looks = [["room", { type: "move", k: "stomp" }], ["idle", { type: "move", k: "stomp" }], ["moving", { type: "move", k: "stretch" }], ["idle", { type: "listen", about: "pitch", answer: "low" }],
         ["idle", { type: "freeze" }], ["idle", { type: "dance" }], ["full", { type: "dance" }], ["moving", { type: "dance" }]];
       for (const [how, q] of looks) {
-        await setDeck(page, [q], { level: "big" });
+        await setDeck(page, [q], { level: "medium" });
         problems.push(...(await page.evaluate((how) => {
           if (how === "room") { ready = false; renderQuestion(); }
           if (deck[0].type === "dance" && how !== "idle") { states[0].row = ["stomp", "flap", "stretch", "curl"]; renderQuestion(); }
@@ -386,7 +386,7 @@ test.describe("dancing right through (fast clock)", () => {
 
   test("Big freeze dance names an animal to freeze like", async ({ page }) => {
     await openFast(page);
-    await setDeck(page, [{ type: "freeze" }], { level: "big" });
+    await setDeck(page, [{ type: "freeze" }], { level: "medium" });
     const likes = await page.evaluate(() => deck[0].likes.map((k) => moveOf(k).like));
     await clickThe(page, "#goBtn");
     await danceOn(page);
@@ -411,7 +411,7 @@ test.describe("dancing right through (fast clock)", () => {
 
   test("after a listening question the dancing ends by itself and the answer is still there", async ({ page }) => {
     await openFast(page);
-    await setDeck(page, [{ type: "listen", about: "speed", answer: "faster" }], { level: "big" });
+    await setDeck(page, [{ type: "listen", about: "speed", answer: "faster" }], { level: "medium" });
     await page.evaluate(() => choose("faster"));
     await danceOn(page);
     await expect(choice(page, "faster")).toHaveClass(/done/);

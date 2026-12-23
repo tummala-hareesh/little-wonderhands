@@ -103,6 +103,13 @@ main {
   background: var(--card); border: 3px solid var(--ink); border-radius: 12px 26px 26px 12px; padding: 4px 16px;
   font-size: clamp(1.4rem, 6vw, 2.2rem); font-weight: 700; box-shadow: 0 4px 0 rgba(29, 53, 87, 0.15);
 }
+/* Pay two ways (Hard): the first way stays in view, small. Count the money (Hard): the coins in a purse. */
+#stage .way { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; max-width: 142px; padding: 5px 7px; border-radius: 14px; background: #e3fcef; box-shadow: inset 0 0 0 3px var(--ok); }
+#stage .purse { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 290px; padding: 16px 14px 12px; border-radius: 18px 18px 40px 40px; background: #f7c9d3; border: 4px solid var(--ink); border-top-width: 10px; }
+.purse .pc { width: clamp(48px, 11vh, 64px); height: clamp(48px, 11vh, 64px); display: grid; place-items: center; border-radius: 50%; }
+.purse .pc svg { width: calc(clamp(48px, 11vh, 64px) * var(--s) * 0.94); height: auto; }
+.purse .pc.lit { background: var(--hl); }
+.choice.amount { font-size: clamp(1.5rem, 7vw, 2.2rem); font-weight: 700; height: clamp(56px, 11vh, 90px); }
 #tillWrap { position: relative; }
 #tillWrap[hidden] { display: none; }
 #till {
@@ -177,6 +184,17 @@ main {
   #msg { font-size: 1rem; }
   .btn.check { min-height: 48px; padding: 6px 16px; }
 }
+/* The smallest phones on their side: the price is already in the question, so the first way takes the tag's place. */
+@media (max-height: 380px) and (min-width: 400px) {
+  #stage { gap: 8px; }
+  #stage .emo { font-size: 38px; }
+  #stage .tag { font-size: 1.3rem; padding: 4px 10px; }
+  #stage:has(.way) .tag { display: none; }
+  #stage .way { width: 134px; flex: none; }
+  #stage .way svg { max-width: 22px; height: auto; }
+  #stage .purse { flex-wrap: nowrap; max-width: none; padding: 8px 16px; }
+  .choice.amount { height: 52px; }
+}
 canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 @keyframes pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
@@ -199,6 +217,9 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
 .tried { opacity: 0.4; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- level (the same in every game) ---------- */
+#levelNote { flex-basis: 100%; margin: 0; text-align: center; font-size: 0.95rem; color: var(--soft); }
+/* ---------- end level ---------- */
 /* ---------- settings gate (the same in every game) ---------- */
 #settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 #settingsBtn.holding { background: #ffd23f; }
@@ -252,17 +273,23 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 </header>
 
 <div id="setup" aria-label="Settings">
+  <!-- level (the same in every game) -->
+  <div class="opt level" role="group" aria-label="Level">
+    <span>Level</span>
+    <button class="chip" data-group="level" data-val="easy" aria-pressed="false">Easy</button>
+    <button class="chip" data-group="level" data-val="medium" aria-pressed="false">Medium</button>
+    <button class="chip" data-group="level" data-val="hard" aria-pressed="false">Hard</button>
+    <p id="levelNote"></p>
+  </div>
+  <!-- end level -->
   <div class="opt">
     <span>Game</span>
     <button class="chip" data-group="mode" data-val="name" aria-pressed="false">Name it</button>
     <button class="chip" data-group="mode" data-val="more" aria-pressed="false">Which is more?</button>
     <button class="chip" data-group="mode" data-val="shop" aria-pressed="false">Shop</button>
+    <button class="chip" data-group="mode" data-val="ways" aria-pressed="false">Pay two ways</button>
+    <button class="chip" data-group="mode" data-val="purse" aria-pressed="false">Count the money</button>
     <button class="chip" data-group="mode" data-val="all" aria-pressed="true">All</button>
-  </div>
-  <div class="opt">
-    <span>Level</span>
-    <button class="chip" data-group="level" data-val="little" aria-pressed="true">Little</button>
-    <button class="chip" data-group="level" data-val="big" aria-pressed="false">Big</button>
   </div>
   <div class="opt">
     <span>Questions per round</span>
@@ -334,15 +361,28 @@ const DOLLARS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const CENTS = [5, 10, 15, 20, 25];
 const NUMBER_WORDS = { 1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine",
   10: "ten", 15: "fifteen", 20: "twenty", 25: "twenty-five" };
-// The shop, by level: Little pays $1–$5 with loonies; Big pays $2–$10 with loonies and toonies, or 10¢–25¢ with
+// The shop, by level: Easy pays $1–$5 with loonies; Medium and Hard pay $2–$10 with loonies and toonies, or 10¢–25¢ with
 // nickels, dimes and quarters. max = the most the till takes (there is a clip for every total up to it).
 const SHOPS = {
-  little: [{ tray: ["loonie"], prices: [100, 200, 300, 400, 500], max: 1000 }],
-  big: [
+  easy: [{ tray: ["loonie"], prices: [100, 200, 300, 400, 500], max: 1000 }],
+  medium: [
     { tray: ["loonie", "toonie"], prices: [200, 300, 400, 500, 600, 700, 800, 900, 1000], max: 1000 },
     { tray: ["nickel", "dime", "quarter"], prices: [10, 15, 20, 25], max: 25 },
   ],
 };
+SHOPS.hard = SHOPS.medium;
+// What each level changes. more: how many coins in "Which is more?".
+const LEVELS = {
+  easy: { more: 2, all: ["name", "more", "shop"] },
+  medium: { more: 3, all: ["name", "more", "shop"] },
+  hard: { more: 3, all: ["purse", "ways", "more"] },
+};
+const LEVEL_NOTES = {
+  easy: "Find a coin, and pay with loonies",
+  medium: "Compare three coins, and pay with every coin",
+  hard: "Pay the same price two ways, and count loonies and toonies",
+};
+const MODE_LEVELS = { ways: ["hard"], purse: ["hard"] };
 const TILL_MAX = 10; // coins the till holds
 // Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
 // a right answer; pickPraise(true) is for free play, where no choice is wrong.
@@ -354,6 +394,8 @@ const PHRASES = {
   "try-again": "Try again!", "this-one": "This one is the", "more-is": "This one is worth more!",
   "most-is": "This one is worth the most!", "tap-to-pay": "Tap the coins to pay!", "need-more": "We need a bit more!",
   "too-much": "That's a bit too much!",
+  "another-way": "Now pay it another way!", "same-way": "That's the same way! Try other coins.", "two-ways": "You paid it two ways!",
+  "how-much": "How much money is this?", "here-it-is": "Here it is!", "count-on": "Let's count on!",
   "all-right": "You got them all! Here is your shield!", "practise-again": "Good job! Let's practise again.",
   "lets-practise": "Let's practise!",
 };
@@ -369,7 +411,23 @@ const COIN_COLORS = {
 
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
-let mode = "all", level = "little", roundSize = 5;
+/* ---------- level (the same in every game) ---------- */
+// Easy, Medium or Hard, chosen by a grown-up: here for this game (ll.level.<game>), or in the playroom's grown-ups
+// corner for every game (ll.level). This browser only. Nothing chosen yet: the game starts at its own first level.
+function savedLevel(game, first) {
+  for (const key of ["ll.level." + game, "ll.level"]) {
+    try { const v = localStorage.getItem(key); if (["easy", "medium", "hard"].includes(v)) return v; } catch (e) {}
+  }
+  return first;
+}
+function saveLevel(game, v) { try { localStorage.setItem("ll.level." + game, v); } catch (e) {} }
+function showLevel(v) {
+  document.querySelectorAll('.chip[data-group="level"]').forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === v)));
+  $("levelNote").textContent = LEVEL_NOTES[v];
+}
+/* ---------- end level ---------- */
+let level = savedLevel("coin-buddies", "easy");
+let mode = "all", roundSize = 5;
 let deck = [];       // questions in this round
 let states = [];     // per question: { solved, lost, tries, wrong: [coin keys], till: [coin keys] }
 let index = 0;       // deck.length means the finish screen
@@ -450,21 +508,37 @@ function recordRound(app, stars) {
 
 // "Name it": find the named coin among three. "Which is more?": the coin worth the most of two (Big: three).
 // "Shop": pay the price into the till from the tray of coins, then tap ✅.
-function makeQuestion() {
-  const type = mode === "all" ? pick(["name", "more", "shop"]) : mode;
+// Hard: "Pay two ways": the shop, paid twice with different coins. "Count the money": how much is in the purse?
+const isShop = q => q.type === "shop" || q.type === "ways";
+const wayKey = till => till.slice().sort().join();
+function makePurse() {
+  let coins, total;
+  do {
+    coins = [...Array(1 + Math.floor(Math.random() * 3)).fill("toonie"), ...Array(1 + Math.floor(Math.random() * 3)).fill("loonie")];
+    total = coins.reduce((s, k) => s + coin(k).v, 0);
+  } while (coins.length < 3 || total > 900);
+  // the number of coins is offered too: a toonie is one coin, but two dollars
+  const near = pick([1, -1]) * 100;
+  const other = total + near === coins.length * 100 ? total - near : total + near;
+  return { type: "purse", coins, answer: String(total), choices: [total, coins.length * 100, other].sort((a, b) => a - b).map(String) };
+}
+// The totals while counting on: two, four, five dollars.
+function countOn(q) { let s = 0; return q.coins.map(k => amountClip(s += coin(k).v)); }
+function makeQuestion(type = mode === "all" ? pick(LEVELS[level].all) : mode) {
+  if (type === "purse") return makePurse();
   if (type === "name") {
     const answer = pick(COINS).k;
     const others = shuffle(COINS.filter(c => c.k !== answer)).slice(0, 2).map(c => c.k);
     return { type, answer, choices: shuffle([answer, ...others]) };
   }
   if (type === "more") {
-    const choices = shuffle(COINS.slice()).slice(0, level === "big" ? 3 : 2).map(c => c.k);
+    const choices = shuffle(COINS.slice()).slice(0, LEVELS[level].more).map(c => c.k);
     return { type, choices, answer: choices.reduce((a, b) => (coin(a).v > coin(b).v ? a : b)) };
   }
   const shop = pick(SHOPS[level]);
   return { type, item: pick(ITEMS), price: pick(shop.prices), tray: shop.tray.slice(), max: shop.max };
 }
-function freshState() { return { solved: false, lost: false, tries: 0, wrong: [], till: [] }; }
+function freshState() { return { solved: false, lost: false, tries: 0, wrong: [], till: [], first: null }; }
 
 /* ---------- audio ---------- */
 function stopAudio() {
@@ -549,18 +623,22 @@ function playBlocked() {
 }
 ["click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, playBlocked, true));
 // Spoken prompt before the child answers.
-function promptClips(q) {
+function promptClips(q, st = states[index]) {
   if (q.type === "name") return ["find-the", `coin-${q.answer}`];
   if (q.type === "more") return [q.choices.length > 2 ? "which-most" : "which-more"];
-  return [`cost-${q.item.k}`, amountClip(q.price), "tap-to-pay"];
+  if (q.type === "purse") return ["how-much"];
+  return [`cost-${q.item.k}`, amountClip(q.price), st && st.first ? "another-way" : "tap-to-pay"];
 }
 function promptHTML(q, st) {
   if (q.type === "name") return `Find the ${coin(q.answer).name}!`;
   if (q.type === "more") return `Which coin is worth ${q.choices.length > 2 ? "the most" : "more"}?`;
+  if (q.type === "purse") return PHRASES["how-much"];
+  if (st.first && !st.solved) return `Pay <span class="big">${money(q.price)}</span> another way!`;
   if (st.solved) return `You paid <span class="big">${money(q.price)}</span>!`;
   return `The ${q.item.one} costs <span class="big">${money(q.price)}</span>`;
 }
 function lockedText(q) {
+  if (q.type === "purse") return `Here it is! ${money(Number(q.answer))}!`;
   return q.type === "name" ? `This one is the ${coin(q.answer).name}!` : `This one is worth ${q.choices.length > 2 ? "the most" : "more"}!`;
 }
 
@@ -609,7 +687,8 @@ document.addEventListener("click", e => { if (e.target.closest && e.target.close
 function newGame() {
   logged = false;
   stopAudio();
-  deck = Array.from({ length: roundSize }, makeQuestion);
+  const turns = shuffle(LEVELS[level].all.slice()); // the games take turns
+  deck = Array.from({ length: roundSize }, (_, i) => makeQuestion(mode === "all" ? turns[i % turns.length] : undefined));
   states = deck.map(freshState);
   index = 0;
   renderQuestion();
@@ -618,9 +697,9 @@ function newGame() {
 function sayPrompt() {
   if (index >= deck.length) return;
   const q = deck[index], st = states[index];
-  if (q.type === "shop") playSequence(st.solved ? [amountClip(q.price)] : promptClips(q));
-  else if (st.solved) playSequence([`worth-${q.answer}`]);
-  else if (st.lost) playSequence(lockClips(q));
+  if (isShop(q)) playSequence(st.solved ? [amountClip(q.price)] : promptClips(q));
+  else if (st.solved) playSequence(q.type === "purse" ? [amountClip(Number(q.answer))] : [`worth-${q.answer}`]);
+  else if (st.lost) { if (q.type === "purse") playCount(q, ["here-it-is"], countOn(q)); else playSequence(lockClips(q)); }
   else playSequence(promptClips(q));
 }
 function renderDots() {
@@ -645,7 +724,7 @@ function renderTill() {
     b.innerHTML = coinSVG(coin(k), 44);
     till.appendChild(b);
   });
-  if (!st.solved) $("msg").textContent = st.till.length ? `You have ${money(tillTotal(st))}` : "Tap the coins to pay!";
+  if (!st.solved) $("msg").textContent = st.till.length ? `You have ${money(tillTotal(st))}` : st.first ? "Use other coins!" : "Tap the coins to pay!";
   return q;
 }
 function renderQuestion() {
@@ -659,9 +738,10 @@ function renderQuestion() {
   const stage = $("stage"), box = $("choices");
   stage.className = "";
   box.innerHTML = "";
-  if (q.type === "shop") {
+  if (isShop(q)) {
     stage.innerHTML = `<span class="emo" role="img" aria-label="${q.item.one}">${q.item.e}</span><span class="tag" aria-label="Price ${money(q.price)}">${money(q.price)}</span>`;
     $("tillWrap").hidden = false;
+    if (st.first) stage.insertAdjacentHTML("beforeend", `<span class="way" role="img" aria-label="The first way: ${st.first.map(k => coin(k).name).join(", ")}">${st.first.map(k => coinSVG(coin(k), 26)).join("")}</span>`);
     q.tray.forEach(k => {
       const b = document.createElement("button");
       b.className = "tray";
@@ -679,20 +759,21 @@ function renderQuestion() {
     renderTill();
     if (st.solved) $("msg").textContent = `Yes! You paid ${money(q.price)}!`;
   } else {
-    stage.innerHTML = "";
+    stage.innerHTML = q.type === "purse" ? `<span class="purse" role="img" aria-label="${q.coins.map(k => coin(k).name).join(", ")}">${q.coins.map(k => `<span class="pc">${coinSVG(coin(k), 60)}</span>`).join("")}</span>` : "";
     $("tillWrap").hidden = true;
     q.choices.forEach(k => {
       const b = document.createElement("button");
       const right = k === q.answer;
       b.className = "choice" + (right ? (st.solved ? " done" : st.lost ? " answer" : "") : (!isLocked(st) && st.wrong.includes(k) ? " tried" : ""));
       b.dataset.k = k;
-      b.setAttribute("aria-label", coin(k).name + (right && st.lost ? ", the answer" : right && st.solved ? ", right" : ""));
-      b.innerHTML = coinSVG(coin(k), 120);
+      const purse = q.type === "purse";
+      b.setAttribute("aria-label", (purse ? clipText(amountClip(Number(k))) : coin(k).name) + (right && st.lost ? ", the answer" : right && st.solved ? ", right" : ""));
+      if (purse) { b.classList.add("amount"); b.textContent = money(Number(k)); } else b.innerHTML = coinSVG(coin(k), 120);
       box.appendChild(b);
     });
-    if (st.solved) $("msg").textContent = `Yes! ${worthText(coin(q.answer))}`;
+    if (st.solved) $("msg").textContent = q.type === "purse" ? `Yes! ${money(Number(q.answer))}!` : `Yes! ${worthText(coin(q.answer))}`;
     else if (st.lost) $("msg").textContent = lockedText(q);
-    else $("msg").textContent = q.type === "name" ? "Look at the numbers!" : "Tap a coin!";
+    else $("msg").textContent = q.type === "name" ? "Look at the numbers!" : q.type === "purse" ? "Count every coin!" : "Tap a coin!";
   }
   setNav();
   resetHint();
@@ -746,7 +827,7 @@ function chooseCoin(k, btn) {
   if (index >= deck.length) return;
   const st = states[index];
   const q = deck[index];
-  if (isLocked(st) || q.type === "shop") return;
+  if (isLocked(st) || isShop(q)) return;
   if (st.wrong.includes(k) || tapBusy()) return;
   if (k !== q.answer) {
     st.tries++;
@@ -755,12 +836,24 @@ function chooseCoin(k, btn) {
     restart(btn, "wobble");
     if (btn) btn.classList.add("tried");
     beep(220, 0.15, "sine");
+    if (q.type === "purse") {               // count on together, stopping before the last total
+      $("msg").textContent = "Try again! Let's count on!";
+      playCount(q, ["try-again", "count-on"], countOn(q).slice(0, -1));
+      resetHint(14000);
+      return;
+    }
     $("msg").textContent = `${worthText(coin(k))} Try again!`;
     playSequence([`worth-${k}`, "try-again"]);
     resetHint();
     return;
   }
   celebrate();
+}
+// Count on: each coin in the purse lights up as the total so far is said.
+function playCount(q, before, totals) {
+  playSequence([...before, ...totals, null], i => {
+    document.querySelectorAll(".purse .pc").forEach((c, k) => c.classList.toggle("lit", k === i - before.length && k < totals.length));
+  });
 }
 function lockClips(q) {
   return q.type === "name"
@@ -774,14 +867,15 @@ function lockMissed() {
   clearTimeout(hintTimer);
   renderQuestion();
   if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
-  playSequence(lockClips(q));
+  if (q.type === "purse") playCount(q, ["here-it-is"], countOn(q));
+  else playSequence(lockClips(q));
 }
 
 /* ---------- the shop (a free activity: no lock, right when paid) ---------- */
 function tapTray(k, btn) {
   if (index >= deck.length) return;
   const q = deck[index], st = states[index];
-  if (q.type !== "shop" || st.solved) return;
+  if (!isShop(q) || st.solved) return;
   if (tillTotal(st) + coin(k).v > q.max || st.till.length >= TILL_MAX) {
     restart(btn, "wobble");
     $("msg").textContent = "That's a bit too much!";
@@ -797,7 +891,7 @@ function tapTray(k, btn) {
 }
 function tapTill(i) {
   const q = deck[index], st = states[index];
-  if (!q || q.type !== "shop" || st.solved) return;
+  if (!q || !isShop(q) || st.solved) return;
   st.till.splice(i, 1);
   renderTill();
   const next = $("till").children[Math.min(i, st.till.length - 1)] || $("choices").querySelector(".tray");
@@ -809,8 +903,23 @@ function tapTill(i) {
 function checkPay() {
   if (index >= deck.length) return;
   const q = deck[index], st = states[index];
-  if (q.type !== "shop" || st.solved) return;
+  if (!isShop(q) || st.solved) return;
   const total = tillTotal(st);
+  if (total === q.price && q.type === "ways" && !st.first) { // paid once: the same price again, with other coins
+    st.first = st.till;
+    st.till = [];
+    renderQuestion();
+    $("choices").querySelector(".tray").focus();
+    playSequence([amountClip(q.price), "another-way"]);
+    return;
+  }
+  if (total === q.price && q.type === "ways" && wayKey(st.till) === wayKey(st.first)) {
+    restart($("till"), "wobble");
+    $("msg").textContent = PHRASES["same-way"];
+    playSequence(["same-way"]);
+    resetHint();
+    return;
+  }
   if (total === q.price) { celebrate(); return; }
   restart($("till"), "wobble");
   beep(220, 0.15, "sine");
@@ -828,9 +937,15 @@ function celebrate() {
   restart($("stars"), "pop");
   const q = deck[index];
   const done = $("choices").querySelector(".done");
-  if (done) { if (q.type !== "shop") done.classList.add("grow"); done.focus(); }
+  if (done) { if (!isShop(q)) done.classList.add("grow"); done.focus(); }
   const pi = pickPraise();
-  if (q.type === "shop") {
+  if (q.type === "ways") {
+    $("msg").textContent = `${PRAISE[pi]} ${PHRASES["two-ways"]}`;
+    playSequence([`p-${pi}`, "two-ways"]);
+  } else if (q.type === "purse") {
+    $("msg").textContent = `${PRAISE[pi]} ${money(Number(q.answer))}!`;
+    playCount(q, [`p-${pi}`], countOn(q));
+  } else if (q.type === "shop") {
     $("msg").textContent = `${PRAISE[pi]} You paid ${money(q.price)}!`;
     playSequence([`p-${pi}`, amountClip(q.price)]);
   } else {
@@ -842,15 +957,29 @@ function celebrate() {
 }
 
 /* ---------- help ---------- */
-function resetHint() {
+function resetHint(wait = 10000) {
   clearTimeout(hintTimer);
   document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
-  if (index < deck.length && !isLocked(states[index])) hintTimer = setTimeout(autoHint, 10000);
+  if (index < deck.length && !isLocked(states[index])) hintTimer = setTimeout(autoHint, wait);
 }
 function autoHint() {
   if (index >= deck.length || isLocked(states[index])) return;
   if ($("setup").classList.contains("open") || document.hidden) { hintTimer = setTimeout(autoHint, 10000); return; }
   showHint();
+}
+// The next coin to put in: the biggest that fits. Paying a second way: a coin that still leads to a new way.
+function nextCoin(q, st) {
+  const fits = (till, left) => q.tray.filter(k => coin(k).v <= left).sort((a, b) => coin(b).v - coin(a).v);
+  const newWay = till => {
+    const left = q.price - till.reduce((s, k) => s + coin(k).v, 0);
+    if (!left) return wayKey(till) !== wayKey(st.first) ? till : null;
+    if (till.length >= TILL_MAX) return null;
+    for (const k of fits(till, left)) { const w = newWay([...till, k]); if (w) return w; }
+    return null;
+  };
+  if (!st.first) return fits(st.till, q.price - tillTotal(st))[0] || q.tray[0];
+  const w = newWay(st.till);
+  return w && w[st.till.length];           // undefined: a full till, or null: no new way from here
 }
 function showHint() {
   if (index >= deck.length) return;
@@ -859,16 +988,15 @@ function showHint() {
   if (st.lost) { sayPrompt(); return; }
   document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
   let el;
-  if (q.type !== "shop") {
+  if (!isShop(q)) {
     el = $("choices").querySelector(`.choice[data-k="${q.answer}"]`);
   } else {
     const total = tillTotal(st);
-    if (total < q.price) {
-      // the biggest coin that still fits the price
-      const fit = q.tray.filter(k => coin(k).v <= q.price - total).sort((a, b) => coin(b).v - coin(a).v)[0] || q.tray[0];
+    const fit = nextCoin(q, st);
+    if (total < q.price && fit) {
       el = $("choices").querySelector(`.tray[data-k="${fit}"]`);
       $("msg").textContent = `Put ${article(coin(fit).name)} ${coin(fit).name} in!`;
-    } else if (total > q.price) {
+    } else if (total !== q.price || (st.first && wayKey(st.till) === wayKey(st.first))) {
       el = $("till").lastElementChild;
       $("msg").textContent = "Take a coin out!";
     } else {
@@ -877,7 +1005,7 @@ function showHint() {
     }
   }
   if (el) el.classList.add("hint");
-  playSequence(promptClips(q));
+  if (q.type === "purse") playCount(q, ["count-on"], countOn(q)); else playSequence(promptClips(q));
 }
 
 /* ---------- sound effects and confetti ---------- */
@@ -973,7 +1101,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowDown") { e.preventDefault(); moveFocus(1); return; }
   if (e.key === "ArrowUp") { e.preventDefault(); moveFocus(-1); return; }
   // Digits pick a coin in a pick-one question: 1 is the first coin.
-  if (/^[1-9]$/.test(e.key) && index < deck.length && deck[index].type !== "shop") {
+  if (/^[1-9]$/.test(e.key) && index < deck.length && !isShop(deck[index])) {
     const k = deck[index].choices[Number(e.key) - 1];
     if (!k) return;
     audio();
@@ -1036,6 +1164,15 @@ document.addEventListener("click", e => {
   if ($("setup").contains(e.target) || $("settingsBtn").contains(e.target)) return;
   setSettings(false);
 });
+// Games that belong to one level only are offered there; leaving that level goes back to the mix.
+function showModes() {
+  const off = v => !!MODE_LEVELS[v] && !MODE_LEVELS[v].includes(level);
+  if (off(mode)) mode = "all";
+  document.querySelectorAll('.chip[data-group="mode"]').forEach(c => {
+    c.hidden = off(c.dataset.val);
+    c.setAttribute("aria-pressed", String(c.dataset.val === mode));
+  });
+}
 document.querySelectorAll(".chip[data-group]").forEach(b => {
   b.addEventListener("click", () => {
     const g = b.dataset.group;
@@ -1043,7 +1180,7 @@ document.querySelectorAll(".chip[data-group]").forEach(b => {
       c.setAttribute("aria-pressed", c === b ? "true" : "false");
     });
     if (g === "mode") mode = b.dataset.val;
-    if (g === "level") level = b.dataset.val;
+    if (g === "level") { level = b.dataset.val; saveLevel("coin-buddies", level); showLevel(level); showModes(); }
     if (g === "round") roundSize = Number(b.dataset.val);
     audio();
     newGame();
@@ -1053,6 +1190,8 @@ $("voice").addEventListener("change", () => { audio(); sayPrompt(); });
 
 // Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
 addEventListener("pagehide", stopAudio);
+showLevel(level);
+showModes();
 newGame();
 </script>
 </body>

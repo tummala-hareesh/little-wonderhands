@@ -118,9 +118,9 @@ test("Make it rain: tapping the wrong thing just repeats what to tap, never 'wro
   await expect(page.locator("body")).not.toContainText(/wrong/i);
 });
 
-test("Big explorer: pick cold air and it snows, then the snow melts back to the sea", async ({ page }) => {
+test("Medium: pick cold air and it snows, then the snow melts back to the sea", async ({ page }) => {
   await toggleSettings(page);
-  await chip(page, "level", "big").click();
+  await chip(page, "level", "medium").click();
   await chip(page, "mode", "make").click();
   await page.keyboard.press("Escape");
   await expect(page.locator("#progress .dot.loop")).toHaveCount(3);
@@ -144,8 +144,8 @@ test("Big explorer: pick cold air and it snows, then the snow melts back to the 
   await expect.poll(() => spoken(page)).toContain("The snow melts and runs down the hill back to the sea. That's called collection!");
 });
 
-test("Big explorer: warm air makes rain", async ({ page }) => {
-  await page.evaluate(() => { level = "big"; });
+test("Medium: warm air makes rain", async ({ page }) => {
+  await page.evaluate(() => { level = "medium"; });
   await setDeck(page, ["make"]);
   await tap(page, "sun");
   await tap(page, "wind");
@@ -176,7 +176,7 @@ test("What's happening?: one tap answers; the right one gets praise and the line
 });
 
 test("What's happening?: a wrong pick says the word and Try again; a second miss locks and shows the answer", async ({ page }) => {
-  await page.evaluate(() => { level = "big"; });
+  await page.evaluate(() => { level = "medium"; });
   await setDeck(page, [{ quiz: "prec", choices: ["evap", "coll", "prec"] }]);
   await expect(scene(page)).toHaveClass(/rain/);
   await answer(page, "evap");
@@ -202,11 +202,11 @@ test("What's happening? in cold air: snow falls, and the line says so", async ({
   await expect(page.locator("#msg")).toContainText("Down comes the snow!");
 });
 
-test("Little explorer quiz has two words to pick from, Big explorer three", async ({ page }) => {
+test("Easy's quiz has two words to pick from, Medium's has three", async ({ page }) => {
   await toggleSettings(page);
   await chip(page, "mode", "quiz").click();
   await expect(page.locator("#choices .choice")).toHaveCount(2);
-  await chip(page, "level", "big").click();
+  await chip(page, "level", "medium").click();
   await expect(page.locator("#choices .choice")).toHaveCount(3);
 });
 
@@ -296,7 +296,7 @@ test("skipping gets Let's practise and isn't logged; a miss gets Practise again 
   await page.locator("#next").click();
   await expect(page.locator("#msg")).toHaveText("Let's practise!");
   expect(await page.evaluate(() => localStorage.getItem("ll.plays"))).toBeNull();
-  await page.evaluate(() => { level = "big"; });
+  await page.evaluate(() => { level = "medium"; });
   await setDeck(page, [{ quiz: "prec", choices: ["evap", "coll", "prec"] }, { quiz: "evap", choices: ["evap", "cond"] }]);
   await answer(page, "evap");
   await answer(page, "coll");
@@ -341,7 +341,7 @@ test("settings: game, level and quiz size each start a new game; Esc closes", as
   await expect(chip(page, "round", 4)).toHaveAttribute("aria-pressed", "false");
   await chip(page, "mode", "make").click();
   await expect(page.locator("#progress .dot.loop")).toHaveCount(2);
-  await chip(page, "level", "big").click();
+  await chip(page, "level", "medium").click();
   await expect(page.locator("#progress .dot.loop")).toHaveCount(3);
   await page.keyboard.press("Escape");
   await expect(page.locator("#setup")).not.toHaveClass(/open/);
@@ -374,7 +374,7 @@ test("reduced motion: nothing animates, but each step's picture still shows and 
 test("no missing audio (404) during play in either voice", async ({ page }) => {
   const bad = [];
   page.on("response", (r) => { if (r.status() >= 400) bad.push(r.url()); });
-  await page.evaluate(() => { level = "big"; });
+  await page.evaluate(() => { level = "medium"; });
   await setDeck(page, ["make", { quiz: "coll", cold: true, choices: ["coll", "evap", "prec"] }]);
   await tap(page, "sun");
   await tap(page, "wind");
@@ -412,7 +412,7 @@ for (const [w, h] of [[320, 568], [360, 740], [412, 915], [1280, 720]]) {
   test(`at ${w}×${h} nothing to tap sits under the ◀ ▶ arrows or off screen, and targets are big enough`, async ({ page, isMobile }) => {
     test.skip(isMobile, "viewport set explicitly; run once");
     await page.setViewportSize({ width: w, height: h });
-    await page.evaluate(() => { level = "big"; });
+    await page.evaluate(() => { level = "medium"; });
     const problems = [];
     // a loop at the cloud step (all four targets showing), at the warm/cold pick, and a 3-word quiz
     const views = [

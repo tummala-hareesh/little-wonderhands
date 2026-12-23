@@ -4,7 +4,7 @@ const TAP_GAP = 400; // ms, longer than the game's one-tap window (golden rule R
 const { openApp, clipExists, playedClips, toggleSettings } = require("../helpers");
 
 /** Replace the round with fixed pictures; the three halves are always match, same, other from the left. */
-async function setDeck(page, pics, lv = "little") {
+async function setDeck(page, pics, lv = "easy") {
   await page.evaluate(([pics, lv]) => {
     mode = "halves"; level = lv;
     showOptions();
@@ -21,7 +21,7 @@ const half = (page, v) => page.locator(`#choices .choice[data-value="${v}"]`);
 
 test.beforeEach(async ({ page }) => { await openApp(page, "shape-friends", { seed: 4 }); });
 
-test("the table: known pictures, drawn safely, sideways folds only at the Big level", async ({ page }) => {
+test("the table: known pictures, drawn safely, sideways folds never on Easy", async ({ page }) => {
   const H = await page.evaluate(() => HALVES);
   expect(new Set(H.map((h) => h.k)).size).toBe(H.length);
   expect(H.filter((h) => !h.big).length).toBeGreaterThanOrEqual(5);
@@ -35,17 +35,17 @@ test("the table: known pictures, drawn safely, sideways folds only at the Big le
   }
 });
 
-test("rounds: every picture once, Little never folds sideways, Big always does at least once", async ({ page }) => {
+test("rounds: every picture once, Easy never folds sideways, Medium always does at least once", async ({ page }) => {
   const problems = await page.evaluate(() => {
     const out = [];
     mode = "halves";
-    for (const lv of ["little", "big"]) for (const n of [3, 5, 10]) for (let r = 0; r < 60; r++) {
+    for (const lv of ["easy", "medium"]) for (const n of [3, 5, 10]) for (let r = 0; r < 60; r++) {
       level = lv; roundSize = n;
-      const d = makeDeck(), pool = HALVES.filter((h) => lv === "big" || !h.big);
+      const d = makeDeck(), pool = HALVES.filter((h) => lv === "medium" || !h.big);
       if (d.length !== Math.min(n, pool.length)) out.push(`${lv}/${n}: ${d.length}`);
       if (new Set(d.map((q) => q.pic)).size !== d.length) out.push(`${lv}/${n}: a picture twice`);
       const sideways = d.filter((q) => halfOf(q.pic).across).length;
-      if (lv === "little" ? sideways : !sideways) out.push(`${lv}/${n}: ${sideways} sideways`);
+      if (lv === "easy" ? sideways : !sideways) out.push(`${lv}/${n}: ${sideways} sideways`);
       for (const q of d) {
         if ([...q.choices].sort().join() !== "match,other,same") out.push("choices");
         if (q.other === q.pic || !!halfOf(q.other).across !== !!halfOf(q.pic).across) out.push(`${q.pic}: other ${q.other}`);
@@ -119,7 +119,7 @@ test("not flipped: it is shown on the card for a moment, with a kind clue; right
 });
 
 test("two misses lock it and show the match; ◀ keeps it locked; Practise again replays it", async ({ page }) => {
-  await setDeck(page, ["ladybug", "leaf"], "big");
+  await setDeck(page, ["ladybug", "leaf"], "medium");
   await expect(page.locator("#board .flap")).toHaveClass(/across/);
   await half(page, "other").click();
   await page.waitForTimeout(TAP_GAP);
@@ -178,7 +178,7 @@ test("settings: Halves is a game of its own, with a level and a round size", asy
 test("no missing audio in either voice", async ({ page }) => {
   for (const v of ["girl", "boy"]) {
     await page.locator("#voice").evaluate((s, v) => { s.value = v; }, v);
-    await setDeck(page, ["plane"], "big");
+    await setDeck(page, ["plane"], "medium");
     await page.locator("#sayBtn").click();
     await half(page, "same").click();
     await page.waitForTimeout(TAP_GAP);
@@ -196,7 +196,7 @@ for (const [w, h] of [[320, 568], [360, 740], [390, 844], [844, 390], [568, 320]
     await page.setViewportSize({ width: w, height: h });
     const out = [];
     for (const pic of ["snowflake", "ladybug"]) for (const how of ["open", "solved", "lost"]) {
-      await setDeck(page, [pic], "big");
+      await setDeck(page, [pic], "medium");
       out.push(...(await page.evaluate(([how, pic]) => {
         if (how !== "open") { states[0][how] = true; renderQuestion(); }
         if (how === "open") document.getElementById("msg").textContent = "Try again! " + PHRASES["other-way"];

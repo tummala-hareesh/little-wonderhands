@@ -95,6 +95,9 @@ main {
 #stage > svg { height: var(--stageh); width: auto; max-width: 100%; border-radius: 22px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.15); }
 #stage.short { --stageh: clamp(78px, 17vh, 190px); }
 #stage.mid { --stageh: clamp(124px, 24vh, 300px); }
+#stage.way { --stageh: clamp(170px, min(38vh, 60vw), 420px); }
+#stage [data-road] { cursor: pointer; }
+#choices.roads { --cardw: clamp(64px, 11vh, 110px); }
 #msg { min-height: 1.5em; font-size: clamp(1rem, 3.5vw, 1.3rem); font-weight: 600; text-align: center; }
 
 /* What the child can tap. */
@@ -158,6 +161,7 @@ main {
 @media (max-height: 500px) and (min-width: 560px) {
   :root { --stageh: 40vh; --cardw: clamp(72px, min(12vw, 30vh), 110px); --placew: min(19vw, 36vh); }
   #stage.short, #stage.mid { --stageh: 38vh; }
+  #stage.way { --stageh: 50vh; }
   #prompt { min-height: 40px; font-size: 1.1rem; padding: 4px 14px; }
   #msg { font-size: 1.05rem; }
   #choices.four { --cardw: clamp(72px, min(12vw, 28vh), 110px); max-width: calc(2 * var(--cardw) + 14px); }
@@ -180,6 +184,7 @@ main {
   header { padding: 2px 16px; }
   :root { --stageh: 22vh; --cardw: clamp(72px, min(12vw, 28vh), 110px); }
   #stage.short, #stage.mid { --stageh: 21vh; }
+  #stage.way { --stageh: 45vh; }
   main { row-gap: 4px; padding-bottom: 4px; }
   #progress { min-height: 12px; } .dot { width: 10px; height: 10px; }
   #prompt { min-height: 32px; padding: 3px 12px; font-size: 0.95rem; line-height: 1.15; border-radius: 18px; }
@@ -207,6 +212,9 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
 .tried { opacity: 0.4; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- level (the same in every game) ---------- */
+#levelNote { flex-basis: 100%; margin: 0; text-align: center; font-size: 0.95rem; color: var(--soft); }
+/* ---------- end level ---------- */
 /* ---------- settings gate (the same in every game) ---------- */
 #settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 #settingsBtn.holding { background: #ffd23f; }
@@ -259,10 +267,21 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 </header>
 
 <div id="setup" aria-label="Settings">
+  <!-- level (the same in every game) -->
+  <div class="opt level" role="group" aria-label="Level">
+    <span>Level</span>
+    <button class="chip" data-group="level" data-val="easy" aria-pressed="false">Easy</button>
+    <button class="chip" data-group="level" data-val="medium" aria-pressed="false">Medium</button>
+    <button class="chip" data-group="level" data-val="hard" aria-pressed="false">Hard</button>
+    <p id="levelNote"></p>
+  </div>
+  <!-- end level -->
   <div class="opt">
     <span>Game</span>
     <button class="chip" data-group="mode" data-val="help" aria-pressed="false">Who can help?</button>
     <button class="chip" data-group="mode" data-val="place" aria-pressed="false">Where do they work?</button>
+    <button class="chip" data-group="mode" data-val="two" aria-pressed="false">Two helpers</button>
+    <button class="chip" data-group="mode" data-val="way" aria-pressed="false">Find the way</button>
     <button class="chip" data-group="mode" data-val="me" aria-pressed="false">I help too</button>
     <button class="chip" data-group="mode" data-val="all" aria-pressed="true">All</button>
   </div>
@@ -342,6 +361,26 @@ const WAYS = [
   { k: "door", label: "Hold the door", say: "You held the door open!" }, { k: "toys", label: "Pick up the toys", say: "You picked up the toys!" },
   { k: "recycle", label: "Recycle", say: "You put the recycling in the bin!" }, { k: "pet", label: "Give the dog some water", say: "You gave the dog some water!" },
 ];
+// TEAMS (Hard): it takes two helpers. who = the two; not = helpers who might also do some of it, so they are never
+// offered. Clip t-<k>, picture TEAM_ART[<k>]. What each one does is said with their own y-<k> clip.
+const TEAMS = [
+  { k: "snow", who: ["snowplow", "paramedic"], say: "Grandpa fell, and the road is full of snow!", not: ["nurse", "vet", "firefighter", "custodian", "farmer"] },
+  { k: "pipe", who: ["plumber", "custodian"], say: "A pipe broke, and now the school floor is all wet!", not: ["teacher"] },
+  { k: "kitten", who: ["firefighter", "vet"], say: "The kitten is up in the tree, and has a sore paw!", not: ["paramedic", "nurse", "farmer"] },
+  { k: "trip", who: ["busdriver", "farmer"], say: "Our class wants to ride to the farm and pick pumpkins!", not: ["teacher", "baker"] },
+  { k: "bread", who: ["farmer", "baker"], say: "We need wheat to grow, and bread to bake!", not: [] },
+  { k: "teeth", who: ["teacher", "dentist"], say: "Our class wants to learn how to look after our teeth!", not: ["nurse", "librarian", "paramedic"] },
+];
+// ROADS (Hard): the marks where the three roads start, on the map and on the cards.
+const ROADS = [{ k: "circle", name: "red circle road" }, { k: "square", name: "blue square road" }, { k: "triangle", name: "yellow triangle road" }];
+const HOUSE_WORDS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]; // house numbers 1 to 9
+const LEVELS = { easy: { all: ["help", "me"] }, medium: { all: ["help", "place", "me"] }, hard: { all: ["two", "way", "place"] } };
+const LEVEL_NOTES = {
+  easy: "Who can help, and how you help",
+  medium: "Find where the helpers work on the town map",
+  hard: "Two helpers together, and the road to the right house",
+};
+const MODE_LEVELS = { place: ["medium", "hard"], two: ["hard"], way: ["hard"] };
 // Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
 // a right answer; pickPraise(true) is for free play, where no choice is wrong.
 const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super helper!"];
@@ -350,6 +389,9 @@ const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length 
 const PHRASES = {
   "who": "Who can help?", "find-place": "Find it on the map!", "how": "How will you help today?", "pick": "Pick one!",
   "thanks": "Thank you for helping!", "try-again": "Try again!", "here-it-is": "Here it is!", "here-who": "This is who can help!",
+  "two-help": "Two helpers can work together! Which two?", "who-else": "Yes! Who else can help?",
+  "which-road": "Which road goes there?", "road-tip": "Start at the house. Follow the road back with your finger.",
+  "mail": "The letter is here! Thank you, letter carrier!",
   "all-right": "You got them all! Here is your shield!",
   "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!",
 };
@@ -524,6 +566,45 @@ const PLACE_BODY = {
 };
 const PLACE_ART = Object.fromEntries(PLACES.map(p => [p.k, on => svg("0 0 100 72", `<rect width="100" height="72" fill="#cfe8b8"/>${PLACE_BODY[p.k]}${on ? `<circle cx="80" cy="50" r="19" fill="#fffdf8" ${O}/><svg x="63" y="33" width="34" height="34" viewBox="-25 -27 50 50">${helperAt(on, 0, 0)}</svg>` : ""}`)]));
 
+// TEAMS pictures: what is needed on the left; when it is answered (on), the two helpers come on the right.
+const grandpa = x => person({ x, y: 72, s: 0.95, skin: "#c98f62", hair: "#d5d9df", style: "bald", beard: "#d5d9df", glasses: true, top: "#7fa870", pants: "#53637a", arms: [[-16, 44], [22, 40]], legs: [[[-3, 46], [32, 48]], [[4, 44], [22, 30], [40, 46]]] }) + `<path d="M${x + 38} 92L${x + 48} 84M${x + 42} 102H${x + 54}" stroke="#e05252" stroke-width="3.5" stroke-linecap="round"/>`;
+const wheat = (x, y) => `<path d="M${x} ${y}V${y - 38}" stroke="#a8791f" stroke-width="3" stroke-linecap="round"/>` + [0, 9, 18].map(d => `<ellipse cx="${x - 5}" cy="${y - 34 + d}" rx="4" ry="6.5" fill="#ffd25e" stroke="${INK}" stroke-width="1.6" transform="rotate(-28 ${x - 5} ${y - 34 + d})"/><ellipse cx="${x + 5}" cy="${y - 34 + d}" rx="4" ry="6.5" fill="#ffd25e" stroke="${INK}" stroke-width="1.6" transform="rotate(28 ${x + 5} ${y - 34 + d})"/>`).join("") + `<ellipse cx="${x}" cy="${y - 42}" rx="4" ry="7" fill="#ffd25e" stroke="${INK}" stroke-width="1.6"/>`;
+const TEAM_ART = {
+  snow: on => outdoors("#d7ebf7", "#fffdf8") + tree(20, 104, 0.8) + (on ? '<path d="M0 126H220" stroke="#8d97a5" stroke-width="20"/><path d="M0 126H220" stroke="#ffe08a" stroke-width="2.5" stroke-dasharray="14 12"/>' :
+    '<path d="M112 128C124 96 146 108 158 98C176 86 196 104 220 90V140H108Z" fill="#fffdf8" stroke="#a9c4d8" stroke-width="2.5"/>') + grandpa(60) +
+    `<g fill="#fffdf8" stroke="#a9c4d8" stroke-width="1">${[[16, 20], [66, 30], [96, 12], [128, 34], [156, 16], [204, 24]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.4"/>`).join("")}</g>`,
+  pipe: on => room("#e6eefb", "#cdb892") + '<path d="M14 22H34V106H14ZM36 22H56V106H36Z" fill="#6fa3d8" ' + O + '/><path d="M20 32H28M42 32H50M20 38H28M42 38H50" stroke="' + INK + '" stroke-width="2"/>' +
+    `<path d="M82 0V58H112V108" fill="none" stroke="${INK}" stroke-width="15" stroke-linejoin="round"/><path d="M82 0V58H112V108" fill="none" stroke="#c9d6e6" stroke-width="10" stroke-linejoin="round"/>` +
+    (on ? "" : `<path d="M80 62C70 66 64 80 62 98M88 64C84 76 82 88 82 104M74 50C62 50 56 60 54 74" stroke="#3fb8e6" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="88" cy="124" rx="70" ry="10" fill="#6cc9ea" stroke="#3a8fb5" stroke-width="2"/>` + kid("c", 172, 48, 0.95, { arms: [[-15, 4], [15, 4]] })),
+  kitten: on => outdoors() + `<path d="M66 122V58M66 82L96 62" stroke="#8a5a3c" stroke-width="13" stroke-linecap="round" fill="none"/><g fill="#58b368"><circle cx="42" cy="40" r="27"/><circle cx="70" cy="26" r="25"/><circle cx="26" cy="58" r="17"/></g>` + cat(98, 44, 1) + '<path d="M108 66L118 72M102 70L106 80" stroke="#e05252" stroke-width="3.5" stroke-linecap="round"/>' + (on ? "" : kid("a", 166, 50, 0.92, { arms: [[-26, 12], [19, 42]] })),
+  trip: on => outdoors() + '<path d="M0 126H220" stroke="#8d97a5" stroke-width="20"/>' + pumpkin(22, 104, 0.9) + pumpkin(46, 106, 1.1) + pumpkin(70, 104, 0.8) + (on ? busArt(64, 126, 1.1) : kid("a", 118, 50, 0.85, { arms: [[-26, 14], [19, 42]] }) + kid("b", 156, 50, 0.85) + kid("c", 194, 50, 0.85, { arms: [[-19, 42], [24, 10]] })),
+  bread: on => outdoors("#fde8c8", "#e6cf8a") + [16, 36, 56, 76].map((x, i) => wheat(x, 122 - (i % 2) * 6)).join("") + (on ? loaf(102, 112, 0.95) : '<path d="M96 80H124M114 70L125 80L114 90" fill="none" stroke="#e05252" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' + loaf(170, 88, 2)),
+  teeth: on => room("#fff1d6", "#c9b18f") + '<rect x="16" y="10" width="92" height="54" rx="4" fill="#3f7a63" stroke="#a87548" stroke-width="5"/>' + tooth(62, 38, 1.7) + kid("b", 40, 70, 0.76) + kid("d", 84, 70, 0.76) + (on ? "" : kid("a", 132, 70, 0.76, { arms: [[-19, 42], [20, 2]] }) + kid("c", 178, 70, 0.76)),
+};
+const teamScene = (q, st) => svg("0 0 220 140", TEAM_ART[q.team](isLocked(st)) + (isLocked(st) ? teamOf(q).who.map((k, i) => helperAt(k, 142 + i * 44, 48, 0.95)).join("") : ""));
+// The road map: three roads cross on the way from their marks to three houses. The one drawn later goes over, like a bridge.
+const MARK = {
+  circle: (x, y, s = 1) => `<circle cx="${x}" cy="${y}" r="${12 * s}" fill="#e05252" ${O}/>`,
+  square: (x, y, s = 1) => `<rect x="${x - 11 * s}" y="${y - 11 * s}" width="${22 * s}" height="${22 * s}" rx="${2 * s}" fill="#3f8fd0" ${O}/>`,
+  triangle: (x, y, s = 1) => `<path d="M${x} ${y - 13 * s}L${x + 13 * s} ${y + 10 * s}H${x - 13 * s}Z" fill="#ffc93c" ${O}/>`,
+};
+const MARK_ART = Object.fromEntries(ROADS.map(r => [r.k, svg("0 0 64 64", MARK[r.k](32, 32, 1.7))]));
+const ROW = [26, 70, 114];
+function roadPath(q, i) { // road i starts in row i, passes row mid[i] and ends in row end[i]
+  const a = ROW[i], b = ROW[q.mid[i]], c = ROW[q.end[i]];
+  return `M26 ${a}C70 ${a} 58 ${b} 102 ${b}S136 ${c} 172 ${c}`;
+}
+function roadScene(q, st) {
+  const right = answerOf(q), done = isLocked(st);
+  const road = (i, on) => `<path d="${roadPath(q, i)}" fill="none" stroke="${INK}" stroke-width="15"/><path class="road${on ? " right" : ""}" d="${roadPath(q, i)}" fill="none" stroke="${on ? "#ffc93c" : "#c3cbd6"}" stroke-width="10.5"/>` +
+    `<path d="${roadPath(q, i)}" fill="none" stroke="#fffdf8" stroke-width="2" stroke-dasharray="6 6"/>`;
+  const order = [0, 1, 2].filter(i => !done || i !== right).concat(done ? [right] : []);
+  return svg("0 0 220 140", '<rect width="220" height="140" fill="#cfe9b8"/>' + order.map(i => road(i, done && i === right)).join("") +
+    ROADS.map((r, i) => `<g data-road="${i}">${MARK[r.k](20, ROW[i], 1.15)}</g>`).join("") +
+    ROW.map((y, r) => { const right = q.houses[r] === q.house;
+      return `<path d="M170 ${y - 6}L192 ${y - 23}L214 ${y - 6}Z" fill="#c4553a" ${O}/><rect x="174" y="${y - 7}" width="36" height="27" rx="2" fill="${right && done ? "#8ff0cf" : "#fff1d6"}" ${O}/>` +
+        `<text x="192" y="${y + 15}" text-anchor="middle" font-size="24" font-weight="700" fill="${INK}" font-family="Fredoka, sans-serif">${q.houses[r]}</text>` + (right && done ? letterArt(160, y - 4, 0.95) : ""); }).join(""));
+}
 // Ways to help: a small picture for each card and the child doing it.
 const wateringCan = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-10 -8H8V12H-10Z" fill="#3fb8e6" ${O}/><path d="M8 4L22 -8M18 -12L26 -4M-8 -8C-8 -18 6 -18 6 -8" fill="none" ${O}/></g>`;
 const plantPot = (x, y, s = 1, flower = true) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0V-24M0 -10C-10 -10 -14 -16 -14 -22C-6 -22 0 -18 0 -10ZM0 -6C10 -6 14 -12 14 -18C6 -18 0 -14 0 -6Z" fill="#58b368" ${O}/>${flower ? `<circle cx="0" cy="-30" r="8" fill="#ff8a9e" ${O}/><circle cx="0" cy="-30" r="3" fill="#ffc93c"/>` : ""}<path d="M-12 0H12L9 18H-9Z" fill="#c4754a" ${O}/></g>`;
@@ -559,9 +640,25 @@ function wayScene(k) {
 
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
+/* ---------- level (the same in every game) ---------- */
+// Easy, Medium or Hard, chosen by a grown-up: here for this game (ll.level.<game>), or in the playroom's grown-ups
+// corner for every game (ll.level). This browser only. Nothing chosen yet: the game starts at its own first level.
+function savedLevel(game, first) {
+  for (const key of ["ll.level." + game, "ll.level"]) {
+    try { const v = localStorage.getItem(key); if (["easy", "medium", "hard"].includes(v)) return v; } catch (e) {}
+  }
+  return first;
+}
+function saveLevel(game, v) { try { localStorage.setItem("ll.level." + game, v); } catch (e) {} }
+function showLevel(v) {
+  document.querySelectorAll('.chip[data-group="level"]').forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === v)));
+  $("levelNote").textContent = LEVEL_NOTES[v];
+}
+/* ---------- end level ---------- */
+let level = savedLevel("town-helpers", "medium");
 let mode = "all", roundSize = 5;
 let deck = [];       // questions in this round
-let states = [];     // per question: { solved, lost, tries, wrong: [choice indexes], way: the way to help the child picked }
+let states = [];     // per question: { solved, lost, tries, wrong: [choice indexes], way: the way to help the child picked, got: [two helpers: the right ones so far] }
 let index = 0;       // deck.length means the finish screen
 let hintTimer = null;
 let seq = 0;         // changes whenever audio is stopped, so old callbacks do nothing
@@ -605,8 +702,23 @@ function recordRound(app, stars) {
 function helperOf(k) { return HELPERS.find(h => h.k === k); }
 function placeOf(k) { return PLACES.find(p => p.k === k); }
 
+function teamOf(q) { return TEAMS.find(t => t.k === q.team); }
+function makeTeam(k) {
+  const t = TEAMS.find(x => x.k === k) || pick(TEAMS);
+  const others = shuffle(HELPERS.filter(h => h.need && !t.who.includes(h.k) && !t.not.includes(h.k)).map(h => h.k)).slice(0, 2);
+  return { type: "two", team: t.k, choices: shuffle([...t.who, ...others]) };
+}
+// Three roads to three houses. The right road never simply goes straight across.
+function makeWay(n) {
+  const house = Number(n), others = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9].filter(x => x !== house)).slice(0, 2), houses = shuffle([house, ...others]);
+  let mid, end, r;
+  do { mid = shuffle([0, 1, 2]); end = shuffle([0, 1, 2]); r = end.indexOf(houses.indexOf(house)); } while (mid[r] === r || end[r] === mid[r]);
+  return { type: "way", house, houses, mid, end, choices: ROADS.map(x => x.k) };
+}
 // Help: somebody needs help, and 3 helpers. Place: a helper, and a map with MAP_PLACES places. Me: 4 ways to help.
 function makeQuestion(type, k) {
+  if (type === "two") return makeTeam(k);
+  if (type === "way") return makeWay(k || randInt(1, 9));
   if (type === "me") return { type, choices: shuffle(WAYS.map(w => w.k)).slice(0, 4) };
   const h = helperOf(k) || pick(HELPERS.filter(x => type === "help" ? x.need : x.place));
   if (type === "help") {
@@ -616,18 +728,19 @@ function makeQuestion(type, k) {
   const others = shuffle(PLACES.map(p => p.k).filter(p => p !== h.place && !h.far.includes(p))).slice(0, MAP_PLACES - 1);
   return { type: "place", helper: h.k, choices: shuffle([h.place, ...others]) };
 }
-// A round: the chosen game, or all three in turn, going through every helper before one comes back.
+// A round: the chosen game, or all of the level in turn, going through every helper before one comes back.
 function makeRound() {
-  const types = mode === "all" ? shuffle(Array.from({ length: roundSize }, (_, i) => TYPES[i % TYPES.length])) : Array(roundSize).fill(mode);
-  const bag = { help: [], place: [], me: [] };
-  const from = { help: HELPERS.filter(h => h.need), place: HELPERS.filter(h => h.place), me: [] };
+  const types = mode === "all" ? shuffle(Array.from({ length: roundSize }, (_, i) => LEVELS[level].all[i % LEVELS[level].all.length])) : Array(roundSize).fill(mode);
+  const bag = { help: [], place: [], me: [], two: [], way: [] };
+  const from = { help: HELPERS.filter(h => h.need), place: HELPERS.filter(h => h.place), me: [], two: TEAMS, way: HOUSE_WORDS.map((_, i) => ({ k: i })).slice(1) };
   return types.map(t => {
     if (!bag[t].length) bag[t] = shuffle(from[t].map(x => x.k));
     return makeQuestion(t, bag[t].pop());
   });
 }
-function answerOf(q) { return q.type === "me" ? -1 : q.choices.indexOf(q.type === "help" ? q.helper : helperOf(q.helper).place); }
-function freshState() { return { solved: false, lost: false, tries: 0, wrong: [], way: null }; }
+function answersOf(q) { return q.type === "two" ? teamOf(q).who.map(k => q.choices.indexOf(k)) : [answerOf(q)]; }
+function answerOf(q) { return q.type === "me" || q.type === "two" ? -1 : q.type === "way" ? q.end.indexOf(q.houses.indexOf(q.house)) : q.choices.indexOf(q.type === "help" ? q.helper : helperOf(q.helper).place); }
+function freshState() { return { solved: false, lost: false, tries: 0, wrong: [], way: null, got: [] }; }
 
 /* ---------- audio ---------- */
 function stopAudio() {
@@ -642,6 +755,8 @@ function clipText(name) {
   if (m) {
     const of = (list, text) => { const x = list.find(o => o.k === m[2]); return x ? text(x) || "" : ""; };
     if (m[1] === "p") return PRAISE[Number(m[2])] || "";
+    if (m[1] === "house") return HOUSE_WORDS[Number(m[2])] ? `This letter is for house number ${HOUSE_WORDS[Number(m[2])]}!` : "";
+    if (m[1] === "t") return of(TEAMS, t => t.say);
     if (m[1] === "n") return of(HELPERS, h => h.need);
     if (m[1] === "y") return of(HELPERS, h => h.can);
     if (m[1] === "h") return of(HELPERS, h => `the ${h.name}`);
@@ -714,22 +829,27 @@ function playBlocked() {
 ["click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, playBlocked, true));
 
 // Spoken prompt: "My tooth hurts! Who can help?" / "Where does the librarian work? Find it on the map!" / "How will you help today? Pick one!"
-function promptClips(q) {
+function promptClips(q, st) {
+  if (q.type === "two") return [`t-${q.team}`, st && st.got.length ? "who-else" : "two-help"];
+  if (q.type === "way") return [`house-${q.house}`, "which-road"];
   if (q.type === "help") return [`n-${q.helper}`, "who"];
   if (q.type === "place") return [`where-${q.helper}`, "find-place"];
   return ["how", "pick"];
 }
-function promptText(q) { return clipText(promptClips(q)[0]); }
+function promptText(q) { return q.type === "way" ? `This letter is for house ${q.house}!` : clipText(promptClips(q)[0]); }
 // What is said about a finished question.
 function doneClips(q, st) {
+  if (q.type === "two") return teamOf(q).who.map(k => `y-${k}`);
+  if (q.type === "way") return ["mail"];
   if (q.type === "help") return [`y-${q.helper}`];
   if (q.type === "place") return [`at-${helperOf(q.helper).place}`];
   return st.way ? [`m-${st.way}`, "thanks"] : ["thanks"];
 }
-function lostClip(q) { return q.type === "help" ? "here-who" : "here-it-is"; }
+function lostClip(q) { return q.type === "help" || q.type === "two" ? "here-who" : "here-it-is"; }
 function msgText(q, st) {
+  if (q.type === "two" && isLocked(st)) return `The ${teamOf(q).who.map(k => helperOf(k).name).join(" and the ")} can help!`; // the clips say how
   if (isLocked(st)) return (st.lost ? clipText(lostClip(q)) + " " : "") + doneClips(q, st).map(clipText).join(" ");
-  return clipText(promptClips(q)[1]);
+  return clipText(promptClips(q, st)[1]);
 }
 
 /* ---------- game flow ---------- */
@@ -786,7 +906,7 @@ function newGame() {
 function sayPrompt() {
   if (index >= deck.length) return;
   const q = deck[index], st = states[index];
-  playSequence(isLocked(st) ? doneClips(q, st) : promptClips(q));
+  playSequence(isLocked(st) ? doneClips(q, st) : promptClips(q, st));
 }
 function renderDots() {
   const box = $("progress");
@@ -799,22 +919,24 @@ function renderDots() {
   box.setAttribute("aria-label", `Question ${Math.min(index + 1, deck.length)} of ${deck.length}`);
 }
 function pictureHTML(q, st) {
+  if (q.type === "two") return teamScene(q, st);
+  if (q.type === "way") return roadScene(q, st);
   if (q.type === "help") return needScene(q.helper, isLocked(st));
   return q.type === "place" ? walkScene(q.helper) : wayScene(st.way);
 }
 function renderChoices(q, st) {
   const box = $("choices");
   box.innerHTML = "";
-  box.className = q.type === "place" ? "map" : q.type === "me" ? "four" : "";
+  box.className = q.type === "place" ? "map" : q.type === "me" || q.type === "two" ? "four" : q.type === "way" ? "roads" : "";
   box.setAttribute("aria-label", q.type === "place" ? "Town map" : "Choices");
   if (q.type === "me" && st.solved) return;
   q.choices.forEach((k, i) => {
-    const b = document.createElement("button"), right = i === answerOf(q);
+    const b = document.createElement("button"), right = answersOf(q).includes(i);
     b.type = "button";
-    b.className = (q.type === "place" ? "place" : "card") + (right ? (st.solved ? " done" : st.lost ? " answer" : "") : (st.wrong.includes(i) ? " tried" : ""));
+    b.className = (q.type === "place" ? "place" : "card") + (right ? (st.solved || st.got.includes(i) ? " done" : st.lost ? " answer" : "") : (st.wrong.includes(i) ? " tried" : ""));
     b.dataset.k = k;
-    b.innerHTML = q.type === "help" ? HELPER_ART[k] : q.type === "place" ? PLACE_ART[k](right && isLocked(st) ? q.helper : null) : WAY_ART[k];
-    const name = q.type === "help" ? helperOf(k).name : q.type === "place" ? placeOf(k).name : WAYS.find(w => w.k === k).label;
+    b.innerHTML = q.type === "help" || q.type === "two" ? HELPER_ART[k] : q.type === "way" ? MARK_ART[k] : q.type === "place" ? PLACE_ART[k](right && isLocked(st) ? q.helper : null) : WAY_ART[k];
+    const name = q.type === "help" || q.type === "two" ? helperOf(k).name : q.type === "way" ? ROADS[i].name : q.type === "place" ? placeOf(k).name : WAYS.find(w => w.k === k).label;
     b.setAttribute("aria-label", name + (right && st.lost ? ", the answer" : ""));
     box.appendChild(b);
   });
@@ -826,10 +948,10 @@ function renderQuestion() {
   $("stars").textContent = "⭐ " + solvedCount();
   $("prompt").textContent = promptText(q);
   const stage = $("stage");
-  stage.className = q.type === "place" ? "short" : q.type === "me" ? "mid" : "";
+  stage.className = q.type === "place" ? "short" : q.type === "me" || q.type === "two" ? "mid" : q.type === "way" ? "way" : "";
   stage.innerHTML = pictureHTML(q, st);
   stage.setAttribute("role", "img");
-  stage.setAttribute("aria-label", q.type === "help" ? helperOf(q.helper).need : q.type === "place" ? `The ${helperOf(q.helper).name}` : "Helping at home");
+  stage.setAttribute("aria-label", q.type === "help" ? helperOf(q.helper).need : q.type === "two" ? teamOf(q).say : q.type === "way" ? `A map with three roads to houses ${q.houses.join(", ")}` : q.type === "place" ? `The ${helperOf(q.helper).name}` : "Helping at home");
   renderChoices(q, st);
   $("msg").textContent = msgText(q, st);
   setNav();
@@ -884,18 +1006,31 @@ function restart(el, cls) {
 /* ---------- Who can help? and Where do they work? (quiz questions: one retry, then lock) ---------- */
 function chooseAnswer(i, btn) {
   const q = deck[index], st = states[index];
-  if (isLocked(st) || st.wrong.includes(i) || tapBusy()) return;
-  if (i !== answerOf(q)) {
+  if (isLocked(st) || st.wrong.includes(i) || st.got.includes(i) || tapBusy()) return;
+  if (!answersOf(q).includes(i)) {
     st.tries++;
     st.wrong.push(i);
     if (st.tries > RETRIES) { lockMissed(); return; }
     restart(btn, "wobble");
     btn.classList.add("tried");
     beep(220, 0.15, "sine");
-    $("msg").textContent = "Try again!";
-    playSequence(["try-again"]);
+    const clue = { two: promptClips(q, st)[1], way: "road-tip" }[q.type];
+    $("msg").textContent = "Try again!" + (clue ? " " + clipText(clue) : "");
+    playSequence(["try-again", ...(clue ? [clue] : [])]);
     resetHint();
     return;
+  }
+  if (q.type === "two") {
+    st.got.push(i);
+    if (st.got.length < 2) {                 // one of the two: say how they help, and ask for the other
+      renderChoices(q, st);
+      $("choices").children[i].focus({ preventScroll: true });
+      $("msg").textContent = clipText("who-else");
+      beep(660, 0.2);
+      playSequence([`y-${btn.dataset.k}`, "who-else"]);
+      resetHint();
+      return;
+    }
   }
   celebrate();
 }
@@ -957,8 +1092,9 @@ function showHint() {
   if (isLocked(st)) { sayPrompt(); return; }
   document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
   const cards = [...$("choices").children];
-  (q.type === "me" ? cards : [cards[answerOf(q)]]).forEach(b => b.classList.add("hint"));
-  playSequence(q.type === "me" ? ["pick"] : [q.type === "help" ? `h-${q.helper}` : `at-${helperOf(q.helper).place}`]);
+  (q.type === "me" ? cards : answersOf(q).filter(i => !st.got.includes(i)).slice(0, 1).map(i => cards[i])).forEach(b => b.classList.add("hint"));
+  if (q.type === "way") $("msg").textContent = PHRASES["road-tip"];
+  playSequence(q.type === "way" ? ["road-tip"] : q.type === "two" ? [`h-${teamOf(q).who.find(k => !st.got.includes(q.choices.indexOf(k)))}`] : q.type === "me" ? ["pick"] : [q.type === "help" ? `h-${q.helper}` : `at-${helperOf(q.helper).place}`]);
 }
 
 /* ---------- sound effects and confetti ---------- */
@@ -1025,6 +1161,10 @@ function setSettings(open) {
 }
 
 /* ---------- wiring ---------- */
+$("stage").addEventListener("click", e => { // the mark on the map works like its card
+  const r = e.target.closest("[data-road]");
+  if (r) choose(Number(r.dataset.road));
+});
 $("choices").addEventListener("click", e => {
   const b = e.target.closest("button");
   if (b) choose([...$("choices").children].indexOf(b));
@@ -1105,6 +1245,15 @@ document.addEventListener("click", e => {
   if ($("setup").contains(e.target) || $("settingsBtn").contains(e.target)) return;
   setSettings(false);
 });
+// Games that belong to one level only are offered there; leaving that level goes back to the mix.
+function showModes() {
+  const off = v => !!MODE_LEVELS[v] && !MODE_LEVELS[v].includes(level);
+  if (off(mode)) mode = "all";
+  document.querySelectorAll('.chip[data-group="mode"]').forEach(c => {
+    c.hidden = off(c.dataset.val);
+    c.setAttribute("aria-pressed", String(c.dataset.val === mode));
+  });
+}
 document.querySelectorAll(".chip[data-group]").forEach(b => {
   b.addEventListener("click", () => {
     const g = b.dataset.group;
@@ -1112,6 +1261,7 @@ document.querySelectorAll(".chip[data-group]").forEach(b => {
       c.setAttribute("aria-pressed", c === b ? "true" : "false");
     });
     if (g === "mode") mode = b.dataset.val;
+    if (g === "level") { level = b.dataset.val; saveLevel("town-helpers", level); showLevel(level); showModes(); }
     if (g === "round") roundSize = Number(b.dataset.val);
     audio();
     newGame();
@@ -1121,6 +1271,8 @@ $("voice").addEventListener("change", () => { audio(); sayPrompt(); });
 
 // Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
 addEventListener("pagehide", stopAudio);
+showLevel(level);
+showModes();
 newGame();
 </script>
 </body>

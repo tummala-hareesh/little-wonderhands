@@ -3,7 +3,7 @@
 // tests always agree on the list).
 
 /** Globals of apps/animal-detectives/index.html that allClips() reads. */
-const TABLES = ["GROUPS", "ANIMALS", "PRAISE", "PHRASES", "DEVICE_PHRASES"];
+const TABLES = ["GROUPS", "ANIMALS", "CLUES", "PRAISE", "PHRASES", "DEVICE_PHRASES"];
 
 /** Clip names from the content tables C (an object holding the TABLES). */
 function allClips(C) {
@@ -14,6 +14,7 @@ function allClips(C) {
     names.add(`grp-${g.k}`);
     for (const b of g.beats) { names.add(`beat-${b.k}`); names.add(`tap-${b.target}`); }
   }
+  for (const c of C.CLUES) for (const say of ["ask", "yes", "not", "too", "nor"]) names.add(`${say}-${c.k}`);
   for (const a of C.ANIMALS) { names.add(`a-${a.k}`); names.add(`clue-${a.k}`); }
   return [...names];
 }
@@ -34,6 +35,11 @@ const SAMPLES = [
   ["p-2", "clue-newt", "a-newt", "is-an", "grp-amphibian"],
   ["clue-owl", "a-owl", "is-a", "grp-bird"],
   ["try-again", "clue-eel"],
+  ["ask-clue", "ask-milk", "ask-fly", "ask-egg"],
+  ["yes-milk", "cross-off"], ["not-feathers", "cross-off"],
+  ["try-again", "a-whale", "too-milk"], ["try-again", "a-snake", "nor-legs"],
+  ["next-clue", "ask-gills", "ask-legs", "ask-feathers"],
+  ["p-1", "clue-whale", "a-whale", "is-a", "grp-mammal"],
   ["great"],
 ];
 

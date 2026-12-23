@@ -20,9 +20,10 @@ test("four directions, each a one-step move with a spoken word", () => {
   }
 });
 
-test("levels: Little is a small board with short paths and no trees; Big is bigger, with trees", () => {
-  expect(Object.keys(C.LEVELS).sort()).toEqual(["big", "little"]);
-  const { little, big } = C.LEVELS;
+test("levels: Easy is a small board with short paths and no trees; Medium is bigger, with trees; Hard is no bigger", () => {
+  expect(Object.keys(C.LEVELS).sort()).toEqual(["easy", "hard", "medium"]);
+  const { easy: little, medium: big, hard } = C.LEVELS;
+  expect([hard.size, hard.steps, hard.maxCards]).toEqual([big.size, big.steps, big.maxCards]);
   expect(little.trees).toEqual([0, 0]);
   expect(little.steps[0]).toBeGreaterThanOrEqual(2);
   expect(little.steps[1]).toBeLessThanOrEqual(3);
@@ -77,7 +78,7 @@ test("generated puzzles are always solvable and fair, for every mode and level",
       return seen.get(key(q.goal));
     };
     for (const m of ["hop", "fix", "both"]) {
-      for (const lv of ["little", "big"]) {
+      for (const lv of ["easy", "medium"]) {
         mode = m; level = lv;
         const L = LEVELS[lv], seen = new Set();
         for (let i = 0; i < 300; i++) {

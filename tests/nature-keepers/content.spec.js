@@ -80,7 +80,7 @@ test("homes: five places, and nothing is listed as both living in a place and on
 
 test("the animal two places share is drawn in both pictures; frogs are never a wrong answer with the tundra", async ({ page }) => {
   const out = await page.evaluate(() => {
-    level = "big"; const bad = [];
+    level = "medium"; const bad = [];
     for (const s of SHARES) {
       deck = [{ type: "share", s: s.k, opts: ["swing", "crab", s.thing], a: 2 }]; states = deck.map(freshState); index = 0; renderQuestion();
       const plain = [s.a, s.b].map((k) => { const d = document.createElement("div"); d.innerHTML = scene(k); return d.innerHTML.length; });
@@ -106,7 +106,7 @@ test("every clip has text, and the list stays lean", async ({ page }) => {
   expect(await page.evaluate((names) => names.filter((n) => !clipText(n)), allClips())).toEqual([]);
   expect(await page.evaluate(() => ["i-frog", "why-seed", "ev-dog", "ew-dog", "fix-dog", "pl-shore", "me-fox", "t-goose", "both-ducks", "p-9", "i-nope"].map(clipText)))
     .toEqual(["a frog", C.WHY.seed, "A dog is chasing the ducks!", "Scared ducks can leave their nests.", "Keep the dog on a leash", "the seashore", "I'm an Arctic fox.", "Canada geese", "Both have ducks!", "", ""]);
-  expect(allClips().length).toBeLessThanOrEqual(100);
+  expect(allClips().length).toBeLessThanOrEqual(140);
 });
 
 test("clips exist in both voices, or CLIPS_RECORDED says they aren't recorded yet", () => {
@@ -119,13 +119,13 @@ test("generated questions are always answerable, with one right answer, at both 
   const problems = await page.evaluate(() => {
     const out = [];
     for (let i = 0; i < 800; i++) {
-      level = i % 2 ? "big" : "little";
+      level = i % 2 ? "medium" : "easy";
       const type = ["alive", "pond", "home", "share"][(i >> 1) % 4], q = makeQuestion(type), tag = `${level} ${JSON.stringify(q)}`;
       if (type === "alive") {
         const ts = q.items.map(itemOf), half = SORT_ITEMS[level] / 2;
         if (ts.filter((t) => t.alive).length !== half || ts.length !== half * 2) out.push(`${tag}: uneven`);
         if (new Set(q.items).size !== q.items.length) out.push(`${tag}: twice`);
-        if (level === "little" && ts.some((t) => t.big)) out.push(`${tag}: too hard`);
+        if (level === "easy" && ts.some((t) => t.big)) out.push(`${tag}: too hard`);
         continue;
       }
       if (q.opts.length !== CHOICES[level] || new Set(q.opts).size !== q.opts.length) out.push(`${tag}: choices`);

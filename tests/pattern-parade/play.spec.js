@@ -85,7 +85,8 @@ test("one wrong tap: wobble, Try again!, dimmed; right on the retry still counts
   await expect(choice(page, wrong)).toHaveClass(/tried/);
   await expect(page.locator("#msg")).toHaveText("Try again!");
   await expect(page.locator("#stars")).toHaveText("⭐ 0");
-  await expect.poll(() => spoken(page)).toEqual(["Try again!"]);
+  // then the clue: the pattern again, with a pause at the gap
+  await expect.poll(() => spoken(page)).toEqual(["Try again!", "yellow", "blue", "blue", "yellow", "blue"]);
   await page.waitForTimeout(TAP_GAP);
   await choice(page, "yellow").click();
   await expect(page.locator("#stars")).toHaveText("⭐ 1");
@@ -339,9 +340,9 @@ test("settings: game, level and round size each start a new game; Esc closes", a
   await chip("mode", "missing").click();
   expect(await page.evaluate(() => deck.every((q) => q.type === "missing"))).toBe(true);
   await expect(page.locator("#make")).toBeHidden();
-  await chip("level", "big").click();
-  expect(await page.evaluate(() => level)).toBe("big");
-  await chip("level", "little").click();
+  await chip("level", "medium").click();
+  expect(await page.evaluate(() => level)).toBe("medium");
+  await chip("level", "easy").click();
   expect(await page.evaluate(() => deck.every((q) => ["AB", "AAB"].includes(q.core)))).toBe(true);
   await page.keyboard.press("Escape");
   await expect(page.locator("#setup")).not.toHaveClass(/open/);

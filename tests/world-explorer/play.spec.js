@@ -1,6 +1,6 @@
-// Browser play-through tests for World Explorer. Level 1: Meet (tap each continent), Find ("Find Africa!"),
+// Browser play-through tests for World Explorer. Easy: Meet (tap each continent), Find ("Find Africa!"),
 // Where's it from? (fly an animal or food home) and Puzzle (tap-tap, drag or keyboard).
-// Level 2: Countries (zoom in: how many, five flags) and Fly (Toronto to Hyderabad, curved, then a globe).
+// Medium: Countries (zoom in: how many, five flags) and Fly (Toronto to Hyderabad, curved, then a globe).
 const { test, expect } = require("@playwright/test");
 const { openApp, playedClips, clipExists, swipe, toggleSettings } = require("../helpers");
 
@@ -54,7 +54,7 @@ test("starts with Meet, then Find and Take them home take turns; the game asks t
 });
 
 test("Meet: each continent lifts up and says its name, its line and what comes from there; all met = a star", async ({ page }) => {
-  await setDeck(page, ["meet", { find: "asia" }], "little");
+  await setDeck(page, ["meet", { find: "asia" }], "easy");
   await hit(page, "africa").click();
   await expect(land(page, "africa")).toHaveClass(/lit/);
   await expect(page.locator("#msg")).toHaveText(LINE.africa);
@@ -156,7 +156,7 @@ test("Find: the praise never blocks the map for more than PRAISE_HOLD", async ({
 });
 
 test("Find: tapping the drawn shape (not only its button) answers too", async ({ page }) => {
-  await setDeck(page, [{ find: "asia" }], "big");
+  await setDeck(page, [{ find: "asia" }], "medium");
   // Far east Siberia: on the shape, away from Asia's button.
   const box = await page.locator("#scene").boundingBox();
   await page.mouse.click(box.x + box.width * (390 / 400), box.y + box.height * (28 / 200));
@@ -164,7 +164,7 @@ test("Find: tapping the drawn shape (not only its button) answers too", async ({
 });
 
 test("Find: tapping a continent's own land near a neighbour's button answers as that continent", async ({ page }) => {
-  await setDeck(page, [{ find: "europe" }], "big");
+  await setDeck(page, [{ find: "europe" }], "medium");
   // Eastern Europe near the Urals (52°E, 60°N), where Asia's bigger button also reaches.
   const box = await page.locator("#scene").boundingBox();
   await page.mouse.click(box.x + box.width * ((52 + 180) / 360), box.y + box.height * ((90 - 60) / 180));
@@ -173,7 +173,7 @@ test("Find: tapping a continent's own land near a neighbour's button answers as 
 
 test("a finger sliding across the map never changes the question", async ({ page, isMobile }) => {
   test.skip(!isMobile, "touch only");
-  await setDeck(page, [{ home: "kangaroo" }, { find: "asia" }, { find: "africa" }], "big");
+  await setDeck(page, [{ home: "kangaroo" }, { find: "asia" }, { find: "africa" }], "medium");
   await page.evaluate(() => { index = 1; renderQuestion(); });
   for (const dx of [-150, 150]) {
     await page.evaluate((dx) => {
@@ -189,7 +189,7 @@ test("a finger sliding across the map never changes the question", async ({ page
 });
 
 test("Where's it from?: the plane carries the animal; a wrong continent loops it back, the right one lands it", async ({ page }) => {
-  await setDeck(page, [{ home: "kangaroo" }, { find: "asia" }], "big");
+  await setDeck(page, [{ home: "kangaroo" }, { find: "asia" }], "medium");
   await expect(page.locator("#prompt")).toHaveText("🦘 Take me home!");
   await expect(page.locator("#plane")).toBeVisible();
   await expect(page.locator("#rider")).toHaveText("🦘");
@@ -217,7 +217,7 @@ test("Where's it from?: the plane carries the animal; a wrong continent loops it
 });
 
 test("Where's it from?: a food asks where it's from, and says the country and continent", async ({ page }) => {
-  await setDeck(page, [{ home: "pizza" }, { find: "asia" }], "little");
+  await setDeck(page, [{ home: "pizza" }, { find: "asia" }], "easy");
   await expect(page.locator("#prompt")).toHaveText("🍕 Where am I from?");
   await expect(page.locator("#rider")).toHaveText("🍕");
   await page.locator("#sayBtn").click();
@@ -235,7 +235,7 @@ test("Where's it from?: a food asks where it's from, and says the country and co
 });
 
 test("Antarctica's things: the emperor penguin and the Weddell seal (and never a polar bear)", async ({ page }) => {
-  await setDeck(page, [{ home: "weddell-seal" }], "little");
+  await setDeck(page, [{ home: "weddell-seal" }], "easy");
   await expect(page.locator("#prompt")).toHaveText("🦭 Take me home!");
   await hit(page, "antarctica").click();
   await expect(page.locator("#prompt")).toHaveText("Weddell seals live in Antarctica!");
@@ -243,7 +243,7 @@ test("Antarctica's things: the emperor penguin and the Weddell seal (and never a
 });
 
 test("Puzzle: tap a piece (it says its name), then tap its place; all back = a star", async ({ page }) => {
-  await setDeck(page, ["puzzle"], "little");
+  await setDeck(page, ["puzzle"], "easy");
   await expect(page.locator("#tray .piece")).toHaveCount(7);
   await expect(land(page, "africa")).toHaveClass(/hole/);
   await expect(land(page, "europe")).toHaveClass(/hole/);
@@ -279,7 +279,7 @@ test("Puzzle: tap a piece (it says its name), then tap its place; all back = a s
 });
 
 test("Puzzle: dragging a piece onto its place puts it back, and a drag never changes the page", async ({ page }) => {
-  await setDeck(page, ["puzzle", { find: "asia" }], "big");
+  await setDeck(page, ["puzzle", { find: "asia" }], "medium");
   await expect(page.locator("#tray .piece")).toHaveCount(7);
   const from = await piece(page, "australia").boundingBox();
   const to = await hit(page, "australia").boundingBox();
@@ -310,7 +310,7 @@ test("Puzzle: dragging a piece onto its place puts it back, and a drag never cha
 
 test("Puzzle: pieces don't start a swipe on touch screens", async ({ page, isMobile }) => {
   test.skip(!isMobile, "touch only");
-  await setDeck(page, ["puzzle", { find: "asia" }], "big");
+  await setDeck(page, ["puzzle", { find: "asia" }], "medium");
   await page.evaluate(() => {
     const b = document.querySelector("#tray .piece");
     const r = b.getBoundingClientRect();
@@ -324,7 +324,7 @@ test("Puzzle: pieces don't start a swipe on touch screens", async ({ page, isMob
 
 test("keyboard: Down/Up move through the continents west to east; Enter picks; a held Enter taps once", async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboard is a desktop feature");
-  await setDeck(page, [{ find: "africa" }, { find: "asia" }], "big");
+  await setDeck(page, [{ find: "africa" }, { find: "asia" }], "medium");
   const order = [];
   for (let i = 0; i < 7; i++) {
     await page.keyboard.press("ArrowDown");
@@ -348,7 +348,7 @@ test("keyboard: Down/Up move through the continents west to east; Enter picks; a
 
 test("keyboard: a whole puzzle with Enter and the arrows", async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboard is a desktop feature");
-  await setDeck(page, ["puzzle"], "little");
+  await setDeck(page, ["puzzle"], "easy");
   for (let n = 0; n < 7; n++) {
     await page.locator("#tray .piece").first().focus();
     await page.keyboard.press("Enter");
@@ -380,18 +380,18 @@ test("swipe left goes to the next item, swipe right goes back", async ({ page, i
 test("Help me makes the answer glow; the hint also comes by itself after 10 seconds", async ({ page }) => {
   await page.clock.install();
   await openApp(page, "world-explorer", { seed: 3 });
-  await setDeck(page, [{ find: "australia" }], "big");
+  await setDeck(page, [{ find: "australia" }], "medium");
   await page.locator("#hintBtn").click();
   await expect(land(page, "australia")).toHaveClass(/hint/);
   await expect(page.locator("#msg")).toHaveText("Here's a clue! 💡");
-  await setDeck(page, [{ home: "panda" }], "big");
+  await setDeck(page, [{ home: "panda" }], "medium");
   await expect(land(page, "asia")).not.toHaveClass(/hint/);
   await page.clock.fastForward(10_500);
   await expect(land(page, "asia")).toHaveClass(/hint/);
 });
 
 test("finish: the whole world lights up with every animal taken home; Practise again, then the shield", async ({ page }) => {
-  await setDeck(page, [{ home: "giraffe" }, { home: "panda" }], "little");
+  await setDeck(page, [{ home: "giraffe" }, { home: "panda" }], "easy");
   await hit(page, "africa").click();
   await page.locator("#next").click();
   await page.locator("#next").click();
@@ -431,8 +431,8 @@ test("settings: each level shows its own games; game, level and round size each 
   await chip(page, "mode", "home").click();
   expect(await page.evaluate(() => deck.every((q) => q.type === "home"))).toBe(true);
 
-  // Big explorer: Where's it from? isn't one of its games, so the round falls back to Mix.
-  await chip(page, "level", "big").click();
+  // Medium: Where's it from? isn't one of its games, so the round falls back to Mix.
+  await chip(page, "level", "medium").click();
   expect(await visible()).toEqual(["countries", "fly", "find", "puzzle", "mix"]);
   await expect(chip(page, "mode", "mix")).toHaveAttribute("aria-pressed", "true");
   expect(await page.evaluate(() => deck.map((q) => q.type))).toEqual(["countries", "find", "find", "find", "find", "fly"]);
@@ -442,7 +442,7 @@ test("settings: each level shows its own games; game, level and round size each 
   await expect(page.locator("#flyBtn")).toBeVisible();
   // Find is in both levels: it stays picked when the level changes.
   await chip(page, "mode", "find").click();
-  await chip(page, "level", "little").click();
+  await chip(page, "level", "easy").click();
   await expect(chip(page, "mode", "find")).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("Escape");
   await expect(page.locator("#setup")).not.toHaveClass(/open/);
@@ -451,7 +451,7 @@ test("settings: each level shows its own games; game, level and round size each 
 
 test("reduced motion: the plane jumps instead of flying, the animal is there at once, same words", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await setDeck(page, [{ home: "llama" }], "big");
+  await setDeck(page, [{ home: "llama" }], "medium");
   await hit(page, "south-america").click();
   const still = await page.evaluate(() => ({
     plane: getComputedStyle($("plane")).transitionDuration,
@@ -467,7 +467,7 @@ test("reduced motion: the plane jumps instead of flying, the animal is there at 
 test("no missing audio (404) during play in either voice", async ({ page }) => {
   const bad = [];
   page.on("response", (r) => { if (r.status() >= 400) bad.push(r.url()); });
-  await setDeck(page, ["meet", { find: "europe" }, { home: "bison" }, "puzzle"], "big");
+  await setDeck(page, ["meet", { find: "europe" }, { home: "bison" }, "puzzle"], "medium");
   for (const k of ["north-america", "south-america", "europe", "africa", "asia", "australia", "antarctica"]) {
     await hit(page, k).click();
   }
@@ -485,7 +485,7 @@ test("no missing audio (404) during play in either voice", async ({ page }) => {
   await hit(page, "australia").click();
   await page.waitForTimeout(300);
   const level1 = await playedClips(page); // setDeck clears the record
-  await setDeck(page, ["countries", "fly"], "big");
+  await setDeck(page, ["countries", "fly"], "medium");
   for (const k of ["africa", "antarctica", "australia"]) {
     await hit(page, k).click();
     await page.locator("#countries .ctry").first().click();
@@ -519,7 +519,7 @@ for (const [w, h] of [[320, 568], [360, 740], [412, 915], [1280, 720]]) {
     await page.setViewportSize({ width: w, height: h });
     const problems = [];
     for (const items of [[{ find: "europe" }], ["puzzle"]]) {
-      await setDeck(page, items, "big");
+      await setDeck(page, items, "medium");
       problems.push(...(await page.evaluate(() => {
         const out = [];
         const arrows = ["back", "next"].map((id) => document.getElementById(id).getBoundingClientRect());
@@ -546,10 +546,10 @@ for (const [w, h] of [[320, 568], [360, 740], [412, 915], [1280, 720]]) {
   });
 }
 
-/* ---------- Level 2 ---------- */
+/* ---------- Medium ---------- */
 
 test("Countries: a continent zooms in, says how many countries, and shows five flags to tap", async ({ page }) => {
-  await setDeck(page, ["countries", { find: "asia" }], "big");
+  await setDeck(page, ["countries", { find: "asia" }], "medium");
   await expect(page.locator("#prompt")).toHaveText("Tap a continent to see its countries!");
   await expect(page.locator("#countries .ctry")).toHaveCount(0);
 
@@ -601,7 +601,7 @@ test("Countries: a continent zooms in, says how many countries, and shows five f
 });
 
 test("Countries: tapping another continent while zoomed in moves there; Help me lights the next one", async ({ page }) => {
-  await setDeck(page, ["countries"], "big");
+  await setDeck(page, ["countries"], "medium");
   await page.locator("#hintBtn").click();
   await expect(land(page, "north-america")).toHaveClass(/hint/);
   await hit(page, "europe").click();
@@ -619,7 +619,7 @@ test("Countries: tapping another continent while zoomed in moves there; Help me 
 });
 
 test("Fly: the plane flies the curved way from Toronto to Hyderabad, then a globe shows it straight", async ({ page }) => {
-  await setDeck(page, ["fly", { find: "asia" }], "big");
+  await setDeck(page, ["fly", { find: "asia" }], "medium");
   await expect(page.locator("#prompt")).toHaveText("Fly from Toronto to Hyderabad! ✈️");
   await expect(page.locator("#msg")).toHaveText("About 12,900 km. Tap the plane to fly!");
   await expect(page.locator("#over .city text")).toHaveText(["Toronto", "Hyderabad"]);
@@ -655,7 +655,7 @@ test("Fly: the plane flies the curved way from Toronto to Hyderabad, then a glob
 
 test("Fly: with motion the plane really flies (about 4 seconds), and leaving mid-air starts it over", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await setDeck(page, ["fly", { find: "asia" }], "big");
+  await setDeck(page, ["fly", { find: "asia" }], "medium");
   await page.locator("#flyBtn").click();
   await expect(page.locator("#flyBtn")).toBeDisabled();
   await page.waitForTimeout(1200);
@@ -691,7 +691,7 @@ test("rounds played as World Puzzle carry over to World Explorer", async ({ page
   });
 });
 
-// Level 2 controls on phones: the flag buttons and the Fly button are big enough and never under the arrows.
+// Medium controls on phones: the flag buttons and the Fly button are big enough and never under the arrows.
 // Also with a wide fallback font (no Fredoka offline, and no Trebuchet MS on Linux): longer names wrap more.
 for (const [w, h, font] of [[320, 568], [360, 740], [412, 915], [320, 568, "DejaVu Sans"]]) {
   test(`at ${w}×${h}${font ? ` in ${font}` : ""} the flag buttons, Fly and the globe fit and are big enough`, async ({ page, isMobile }) => {
@@ -700,7 +700,7 @@ for (const [w, h, font] of [[320, 568], [360, 740], [412, 915], [320, 568, "Deja
     if (font) await page.addStyleTag({ content: `body, button { font-family: "${font}" !important; }` });
     const problems = [];
     for (const [items, k] of [[["countries"], "europe"], [["countries"], "australia"], [["fly"], null]]) {
-      await setDeck(page, items, "big");
+      await setDeck(page, items, "medium");
       if (k) await hit(page, k).click(); else await page.locator("#flyBtn").click();
       problems.push(...(await page.evaluate(() => {
         const out = [];

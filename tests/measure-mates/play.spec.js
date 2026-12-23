@@ -81,7 +81,7 @@ test("Longer: the things are lined up at one start line; tap the longer one", as
 });
 
 test("a wrong tap wobbles, dims and says Try again; the second miss locks and shows the answer", async ({ page }) => {
-  await page.evaluate(() => { level = "big"; });
+  await page.evaluate(() => { level = "medium"; });
   await setDeck(page, [["shorter", "scarf", 5, 9, 2], ["longer", "pencil", 3, 8]]);
   await expect(page.locator("#stage .choice")).toHaveCount(3);
   await choice(page, 0).click();
@@ -121,7 +121,7 @@ test("right on the second tap still counts (R4)", async ({ page }) => {
 });
 
 test("a double tap or mashing counts once (R1)", async ({ page }) => {
-  await page.evaluate(() => { level = "big"; });
+  await page.evaluate(() => { level = "medium"; });
   await setDeck(page, [["longer", "caterpillar", 2, 5, 9], ["longer", "pencil", 3, 8]]);
   await choice(page, 0).dblclick();
   expect(await page.evaluate(() => [states[0].tries, states[0].lost])).toEqual([1, false]);
@@ -133,7 +133,7 @@ test("a double tap or mashing counts once (R1)", async ({ page }) => {
   expect(await page.evaluate(() => index)).toBe(0);
 });
 
-test("Heavier, Little level: the see-saw already shows it; the heavy side is down", async ({ page }) => {
+test("Heavier, Easy: the see-saw already shows it; the heavy side is down", async ({ page }) => {
   await setDeck(page, [["heavier", null, "feather", "rock"], ["lighter", null, "elephant", "apple"]]);
   await expect(page.locator("#prompt")).toHaveText("Which one is heavier?");
   await expect(page.locator(".seesaw")).toHaveAttribute("data-tilt", "right");
@@ -149,8 +149,8 @@ test("Heavier, Little level: the see-saw already shows it; the heavy side is dow
   await expect(page.locator("#prompt")).toHaveText("The apple is lighter!");
 });
 
-test("Heavier, Big level: the see-saw waits level, then tips once answered", async ({ page }) => {
-  await page.evaluate(() => { level = "big"; });
+test("Heavier, Medium: the see-saw waits level, then tips once answered", async ({ page }) => {
+  await page.evaluate(() => { level = "medium"; });
   await setDeck(page, [["lighter", null, "dog", "leaf"]]);
   await expect(page.locator(".seesaw")).toHaveAttribute("data-tilt", "level");
   await expect(page.locator("#msg")).toHaveText("Think! Then tap one.");
@@ -182,7 +182,7 @@ test("Holds more: tapping fills every cup at the same pour; the big one takes lo
   await expect(page.locator("#msg")).toHaveText(/This one holds less! It fills up first\.$/);
 });
 
-test("Covers more, Little level: the small one slides onto the big one and fits inside", async ({ page }) => {
+test("Covers more, Easy: the small one slides onto the big one and fits inside", async ({ page }) => {
   await setDeck(page, [["covermore", "leaf", 0.55, 1], ["coverless", "blanket", 1, 0.45]]);
   await expect(page.locator("#prompt")).toHaveText("Which one covers more?");
   await expect(choice(page, 0)).toHaveAttribute("aria-label", "red leaf");
@@ -206,8 +206,8 @@ test("Covers more, Little level: the small one slides onto the big one and fits 
   await expect(page.locator(".floor")).toHaveClass(/over/);
 });
 
-test("Covers more, Big level: the longer rug covers less; same-size tiles are counted to show it", async ({ page }) => {
-  await page.evaluate(() => { level = "big"; });
+test("Covers more, Medium: the longer rug covers less; same-size tiles are counted to show it", async ({ page }) => {
+  await page.evaluate(() => { level = "medium"; });
   await setDeck(page, [["covermore", "rug", [3, 3], [6, 1]], ["coverless", "rug", [2, 2], [5, 1]]]);
   await expect(page.locator(".tile")).toHaveCount(0);
   await choice(page, 1).click();
@@ -303,7 +303,7 @@ test("▶ leaves a question unanswered; skipping everything gets Let's practise,
 });
 
 test("a missed question: Good job, no shield, and Practise again replays just that one", async ({ page }) => {
-  await page.evaluate(() => { level = "big"; });
+  await page.evaluate(() => { level = "medium"; });
   await setDeck(page, [["longer", "pencil", 2, 6, 9], ["heavier", null, "car", "sock"]]);
   await choice(page, 0).click();
   await page.waitForTimeout(TAP_GAP);
@@ -351,9 +351,9 @@ test("settings: game, level and round size each start a new game; Esc closes", a
     expect(await page.evaluate(() => deck.map((q) => q.type)), m).toEqual([m, m, m]);
   }
   await chip(page, "mode", "length").click();
-  await chip(page, "level", "big").click();
+  await chip(page, "level", "medium").click();
   await expect(page.locator("#stage .choice")).toHaveCount(3);
-  await expect(chip(page, "level", "big")).toHaveAttribute("aria-pressed", "true");
+  await expect(chip(page, "level", "medium")).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("Escape");
   await expect(page.locator("#setup")).not.toHaveClass(/open/);
   await expect(page.locator("#settingsBtn")).toHaveAttribute("aria-expanded", "false");
@@ -404,7 +404,7 @@ for (const [w, h] of [[320, 568], [360, 740], [568, 320], [412, 915], [1280, 720
   test(`at ${w}×${h} everything fits, nothing sits under the ◀ ▶ arrows, targets are 44 px`, async ({ page, isMobile }) => {
     test.skip(isMobile, "viewport set explicitly; run once");
     await page.setViewportSize({ width: w, height: h });
-    await page.evaluate(() => { level = "big"; });
+    await page.evaluate(() => { level = "medium"; });
     const problems = [];
     for (const q of [["longer", "scarf", 2, 6, 10], ["heavier", null, "elephant", "mouse"], ["more", "bucket", 0.25, 0.518, 1],
       ["covermore", "leaf", 0.55, 1], ["covermore", "rug", [6, 1], [3, 3]], ["coverless", "rug", [4, 2], [3, 3]], ["coverless", "rug", [5, 1], [4, 2]]]) {

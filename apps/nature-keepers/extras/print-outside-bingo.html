@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outside bingo · Nature Keepers</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* One printable page. Sized to fit both Letter and A4 (186 × 250 mm inside 12 mm margins). */
+@page { margin: 12mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #f3eee2; }
+.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #f3eee2; }
+.bar a, .bar button {
+  min-height: 44px; min-width: 44px; padding: 0 18px; border: none; border-radius: 22px; background: #fff; color: #1d3557;
+  font: inherit; font-size: 1rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+  text-decoration: none; cursor: pointer; box-shadow: 0 3px 0 rgba(29, 53, 87, 0.15);
+}
+.bar a:focus-visible, .bar button:focus-visible { outline: 4px solid #1d3557; outline-offset: 3px; }
+.sheet { width: 186mm; height: 250mm; margin: 8px auto 24px; padding: 6mm; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+@media screen { .sheet { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); } }
+@media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; zoom: 1 !important; } }
+h1 { margin: 0; font-size: 26pt; line-height: 1.1; }
+h2 { margin: 0; font-size: 14pt; line-height: 1.2; }
+.sub { margin: 1mm 0 3mm; font-size: 12.5pt; line-height: 1.3; }
+.foot { margin-top: auto; padding-top: 2mm; border-top: 0.4mm solid #999; font-size: 8.5pt; color: #444; display: flex; justify-content: space-between; gap: 4mm; }
+.tip { margin: 2.5mm 0 3mm; padding: 2mm 3mm; border: 0.4mm dashed #111; border-radius: 3mm; font-size: 10.5pt; line-height: 1.35; }
+.fill { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
+.row { display: flex; align-items: center; gap: 5mm; }
+.panel { border: 0.5mm solid #111; border-radius: 3mm; padding: 2.5mm 3.5mm; }
+.panel p, .fill p { margin: 0; font-size: 12.5pt; line-height: 1.3; }
+.cut { display: grid; border: 0.4mm dashed #111; }
+.cut > div { border: 0.4mm dashed #111; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.line { border-bottom: 0.5mm solid #111; display: inline-block; height: 7mm; }
+.ask { display: flex; gap: 3mm; align-items: flex-end; font-size: 13pt; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+.m { fill: none; stroke: #111; stroke-width: .7; stroke-linejoin: round; stroke-linecap: round; }
+.mw { fill: #fff; stroke: #111; stroke-width: .7; stroke-linejoin: round; stroke-linecap: round; }
+.cutl { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: 3 2; }
+.fold { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: .1 1.8; stroke-linecap: round; }
+.thin { fill: none; stroke: #777; stroke-width: .3; }
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Page">
+  <a href="index.html" aria-label="Back to Nature Keepers extras">◀ Back</a>
+  <button type="button" onclick="print()">🖨 Print</button>
+</nav>
+<main class="sheet">
+  <h1>Outside bingo</h1>
+  <p class="sub">Look, listen and touch! Colour the circle when you find one. Can you fill a whole row?</p>
+  <div class="fill"><svg viewBox="0 0 174 175" style="width:174mm;height:175mm" aria-hidden="true"><rect class="mw" style="" x="0.5" y="0.5" width="42.5" height="56" rx="3"/><g transform="translate(6.7 4.5) scale(0.3 0.3)"><path class="o" d="M34 40L14 28M30 56H8M34 72L16 86M66 40L86 28M70 56H92M66 72L84 86M44 20L34 6M56 20L66 6"/><ellipse class="w" cx="50" cy="60" rx="26" ry="32"/><path class="w" d="M32 36C32 14 68 14 68 36C60 42 40 42 32 36Z"/><path class="o" d="M50 40V92"/><circle class="k" cx="38" cy="54" r="5"/><circle class="k" cx="62" cy="54" r="5"/><circle class="k" cx="38" cy="74" r="5"/><circle class="k" cx="62" cy="74" r="5"/><circle class="k" cx="42" cy="29" r="3"/><circle class="k" cx="58" cy="29" r="3"/></g><text x="21.7" y="40.5" font-size="4.9" text-anchor="middle" font-weight="600" >a bug</text><circle class="mw" cx="21.7" cy="49" r="4.600"/><rect class="mw" style="" x="44" y="0.5" width="42.5" height="56" rx="3"/><g transform="translate(50.2 4.5) scale(0.3 0.3)"><path class="w" d="M34 52Q28 88 58 88Q90 88 96 54Q84 64 70 58Q56 50 50 50Z"/><circle class="w" cx="36" cy="32" r="20"/><path class="w" d="M18 30Q6 28 2 36Q8 44 20 40Z"/><circle class="k" cx="32" cy="27" r="3.4"/><path class="t" d="M54 66Q66 80 82 68"/><path class="o" style="stroke-width:2.6" d="M54 88V96H46M66 88V96H58"/></g><text x="65.2" y="40.5" font-size="4.9" text-anchor="middle" font-weight="600" >a bird</text><circle class="mw" cx="65.2" cy="49" r="4.600"/><rect class="mw" style="" x="87.5" y="0.5" width="42.5" height="56" rx="3"/><g transform="translate(93.7 4.5) scale(0.3 0.3)"><path class="o" d="M50 46V74"/><path class="w" d="M50 66Q64 52 72 60Q66 72 50 72Z"/><path class="w" d="M28 72H72L66 96H34Z"/><ellipse class="w" cx="50" cy="15" rx="8.5" ry="11" transform="rotate(0 50 30)"/><ellipse class="w" cx="50" cy="15" rx="8.5" ry="11" transform="rotate(72 50 30)"/><ellipse class="w" cx="50" cy="15" rx="8.5" ry="11" transform="rotate(144 50 30)"/><ellipse class="w" cx="50" cy="15" rx="8.5" ry="11" transform="rotate(216 50 30)"/><ellipse class="w" cx="50" cy="15" rx="8.5" ry="11" transform="rotate(288 50 30)"/><circle class="k" cx="50" cy="30" r="6"/></g><text x="108.7" y="40.5" font-size="4.9" text-anchor="middle" font-weight="600" >a flower</text><circle class="mw" cx="108.7" cy="49" r="4.600"/><rect class="mw" style="" x="131" y="0.5" width="42.5" height="56" rx="3"/><g transform="translate(137.2 4.5) scale(0.3 0.3)"><path class="w" d="M26 74A20 20 0 0 1 24 36A24 24 0 0 1 68 28A22 22 0 0 1 80 74Z"/><circle class="k" cx="42" cy="52" r="3.2"/><circle class="k" cx="60" cy="52" r="3.2"/><path class="o" style="stroke-width:2.4" d="M43 61Q51 68 59 61"/></g><text x="152.2" y="40.5" font-size="4.9" text-anchor="middle" font-weight="600" >a cloud</text><circle class="mw" cx="152.2" cy="49" r="4.600"/><rect class="mw" style="" x="0.5" y="58.5" width="42.5" height="56" rx="3"/><g transform="translate(6.7 62.5) scale(0.3 0.3)"><path class="w" d="M6 66C6 52 28 56 38 50C54 42 70 48 78 56C96 56 98 74 84 78C66 88 28 88 16 80C8 78 6 72 6 66Z"/><path class="t" d="M28 66Q40 60 52 66M46 76Q58 70 70 76"/></g><text x="21.7" y="98.5" font-size="4.9" text-anchor="middle" font-weight="600" >water</text><circle class="mw" cx="21.7" cy="107" r="4.600"/><rect class="mw" style="" x="44" y="58.5" width="42.5" height="56" rx="3"/><path class="m" style="stroke-width:1" transform="translate(65 77.5)" d="M-11 6q-3 -6 3 -8q1 -7 8 -5q7 -3 9 4q6 3 2 9q-3 4 -8 2q-6 3 -9 0q-4 1 -5 -2Z"/><text x="65.2" y="98.5" font-size="4.9" text-anchor="middle" font-weight="600" >something soft</text><circle class="mw" cx="65.2" cy="107" r="4.600"/><rect class="mw" style="" x="87.5" y="58.5" width="42.5" height="56" rx="3"/><g transform="translate(93.7 62.5) scale(0.3 0.3)"><path class="o" d="M50 4V16M50 84V96M4 50H16M84 50H96M17 17L26 26M74 74L83 83M83 17L74 26M26 74L17 83"/><circle class="w" cx="50" cy="50" r="26"/><circle class="k" cx="42" cy="46" r="3.4"/><circle class="k" cx="58" cy="46" r="3.4"/><path class="t" d="M40 56Q50 66 60 56"/></g><text x="108.7" y="98.5" font-size="4.9" text-anchor="middle" font-weight="600" >a sunny spot</text><circle class="mw" cx="108.7" cy="107" r="4.600"/><rect class="mw" style="" x="131" y="58.5" width="42.5" height="56" rx="3"/><g transform="translate(137.2 62.5) scale(0.3 0.3)"><path class="w" d="M50 42C40 8 8 8 10 34C11 48 30 54 50 50C70 54 89 48 90 34C92 8 60 8 50 42Z"/><path class="w" d="M50 50C32 50 16 60 22 78C30 94 48 80 50 56C52 80 70 94 78 78C84 60 68 50 50 50Z"/><ellipse class="k" cx="50" cy="52" rx="4" ry="22"/><path class="o" style="stroke-width:2" d="M49 32Q44 18 38 16M51 32Q56 18 62 16"/><circle class="t" cx="28" cy="32" r="7"/><circle class="t" cx="72" cy="32" r="7"/><circle class="t" cx="35" cy="71" r="5"/><circle class="t" cx="65" cy="71" r="5"/></g><text x="152.2" y="98.5" font-size="4.9" text-anchor="middle" font-weight="600" >wings</text><circle class="mw" cx="152.2" cy="107" r="4.600"/><rect class="mw" style="" x="0.5" y="116.5" width="42.5" height="56" rx="3"/><g transform="translate(6.7 120.5) scale(.3)"><path class="w" d="M50 8C86 26 86 64 50 84C14 64 14 26 50 8Z"/><path class="o" d="M50 18V96"/><path class="t" d="M50 40L68 30M50 40L32 30M50 58L70 48M50 58L30 48"/></g><text x="21.7" y="156.5" font-size="4.9" text-anchor="middle" font-weight="600" >a leaf</text><circle class="mw" cx="21.7" cy="165" r="4.600"/><rect class="mw" style="" x="44" y="116.5" width="42.5" height="56" rx="3"/><g transform="translate(50.2 120.5) scale(.3)"><path class="w" d="M42 58H58V96H42Z"/><circle class="w" cx="30" cy="46" r="20"/><circle class="w" cx="70" cy="46" r="20"/><circle class="w" cx="50" cy="28" r="22"/></g><text x="65.2" y="156.5" font-size="4.9" text-anchor="middle" font-weight="600" >a big tree</text><circle class="mw" cx="65.2" cy="165" r="4.600"/><rect class="mw" style="" x="87.5" y="116.5" width="42.5" height="56" rx="3"/><g transform="translate(93.7 120.5) scale(.3)"><path class="w" d="M10 70C10 40 34 26 56 30C80 34 94 54 90 74C84 86 20 88 10 70Z"/><path class="t" d="M34 48Q46 38 58 42"/></g><text x="108.7" y="156.5" font-size="4.9" text-anchor="middle" font-weight="600" >a round rock</text><circle class="mw" cx="108.7" cy="165" r="4.600"/><rect class="mw" style="" x="131" y="116.5" width="42.5" height="56" rx="3"/><g transform="translate(137.2 120.5) scale(.3)"><path class="w" d="M34 86C46 86 44 72 52 66C66 56 74 46 72 32C68 10 34 10 30 34"/><path class="o" d="M42 38C44 26 58 26 60 36C60 46 48 46 50 56"/><path class="t" d="M82 24Q92 36 84 50M12 30Q6 42 12 54"/></g><text x="152.2" y="156.5" font-size="4.9" text-anchor="middle" font-weight="600" >a sound</text><circle class="mw" cx="152.2" cy="165" r="4.600"/></svg></div>
+  <div class="tip">Works in a park, on a balcony or on the way to the bus. Four in a row is a bingo! Leave everything where it lives: look with your eyes, and put rocks back. Older children can play for the whole page. Play again in another season. What is different?</div>
+  <div class="foot"><span style="display:inline-flex;align-items:center;gap:1.5mm"><svg viewBox="14 16 172 154" style="width:7mm;height:6mm" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>Little Wonderhands · Nature Keepers · free to print</span><span>Also a paperback: <i>Little Wonderhands Nature Builders</i></span></div>
+</main>
+<script>
+// On a phone the page is shown smaller; printing always uses the real size.
+const sheet = document.querySelector(".sheet");
+function fit() { sheet.style.zoom = ""; sheet.style.zoom = String(Math.min(1, (innerWidth - 16) / sheet.offsetWidth)); }
+addEventListener("resize", fit); addEventListener("beforeprint", () => { sheet.style.zoom = ""; }); addEventListener("afterprint", fit);
+fit();
+</script>
+</body>
+</html>

@@ -27,6 +27,8 @@ const SAMPLES = [
   ["cost-sticker", "c-15", "tap-to-pay"],
   ["need-more", "c-10"],
   ["p-0", "d-7"],
+  ["cost-kite", "d-5", "another-way"], ["p-3", "two-ways"],
+  ["how-much"], ["try-again", "count-on", "d-2", "d-4"],
 ];
 
 module.exports = { TABLES, allClips, SAMPLES };

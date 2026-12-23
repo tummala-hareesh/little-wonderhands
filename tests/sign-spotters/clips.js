@@ -3,7 +3,7 @@
 // tests always agree on the list).
 
 /** Globals of apps/sign-spotters/index.html that allClips() reads. */
-const TABLES = ["SHAPES", "MEANINGS", "SIGNS", "LIGHTS", "PRAISE", "PHRASES", "DEVICE_PHRASES"];
+const TABLES = ["SHAPES", "MEANINGS", "SIGNS", "LIGHTS", "PRAISE", "PHRASES", "DEVICE_PHRASES", "WHY", "THINGS"];
 
 /** Clip names from the content tables C (an object holding the TABLES). */
 function allClips(C) {
@@ -13,6 +13,8 @@ function allClips(C) {
   for (const m of C.MEANINGS) names.add(`mean-${m.k}`);
   for (const l of C.LIGHTS) names.add(`light-${l.k}`);
   for (const s of C.SHAPES) names.add(`shape-${s}`);
+  for (const k of Object.keys(C.WHY)) names.add(`why-${k}`);
+  for (const t of C.THINGS) names.add(`also-${t.k}`).add(`why-${t.k}`);
   return [...names];
 }
 
@@ -25,6 +27,9 @@ const SAMPLES = [
   ["sign-walk", "mean-stop", "teddy-cross"],
   ["look-again", "find-the", "sign-give-way"],
   ["p-2", "sign-crossing", "its-a", "shape-square", "mean-cross-here"],
+  ["light-green", "also-bus", "what-do"], ["p-0", "why-bus", "mean-stop"], ["light-red", "also-snow", "what-do"],
+  ["which-way"], ["look-again", "why-no-entry", "which-way"], ["arrow-way"], ["p-1", "follow-arrow"], ["p-1", "road-open"],
+  ["light-yellow", "what-light"], ["p-2", "light-red", "lights-in-order"], ["thats-the", "sign-school", "find-the", "sign-road-works"],
   ["great"],
 ];
 

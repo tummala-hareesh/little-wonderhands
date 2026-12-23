@@ -11,7 +11,7 @@
 // Z is "zed" (Canada): LETTER_SAY in the game holds the letters whose name is written out for the voices.
 
 /** Globals of apps/letter-friends/index.html that allClips() reads. */
-const TABLES = ["LETTERS", "WORDS", "SOUNDS", "PRAISE", "PHRASES", "DEVICE_PHRASES"];
+const TABLES = ["LETTERS", "WORDS", "END_WORDS", "SOUNDS", "PRAISE", "PHRASES", "DEVICE_PHRASES"];
 
 /** Clip names from the content tables C (an object holding the TABLES). */
 function allClips(C) {
@@ -19,7 +19,7 @@ function allClips(C) {
   C.PRAISE.forEach((_, i) => names.add(`p-${i}`));
   for (const l of C.LETTERS) names.add(`l-${l}`);
   for (const l of Object.keys(C.SOUNDS)) names.add(`s-${l}`);
-  for (const w of C.WORDS) names.add(`w-${w.k}`);
+  for (const w of [...C.WORDS, ...C.END_WORDS]) names.add(`w-${w.k}`);
   return [...names];
 }
 
@@ -42,6 +42,12 @@ const SAMPLES = [
   ["trace-the", "l-i", "start-dot"],
   ["l-m", "says", "s-m", "which-starts", "w-moon", "w-sun", "w-goat"],
   ["p-2", "w-zebra", "starts-with", "s-z"],
+  ["try-again", "that-one-is", "l-b", "find-the", "l-d"],
+  ["w-goat", "which-box"], ["l-b", "says", "s-b"],
+  ["which-odd", "w-fish", "w-moon", "w-fox"],
+  ["p-0", "w-fish", "and", "w-fox", "both-start", "s-f", "w-moon", "starts-with", "s-m"],
+  ["l-m", "says", "s-m", "which-ends", "w-drum", "w-cat", "w-leaf"],
+  ["p-1", "w-drum", "ends-with", "s-m"],
   ["all-right", "great"],
 ];
 

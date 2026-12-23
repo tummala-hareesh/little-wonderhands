@@ -7,7 +7,7 @@ let C;
 
 test.beforeEach(async ({ page }) => {
   await openApp(page, "animal-explorers");
-  C = await page.evaluate(() => ({ WAYS, GROUPS, ANIMALS, FACTS, PRAISE, PHRASES, DEVICE_PHRASES, CLIPS_RECORDED }));
+  C = await page.evaluate(() => ({ WAYS, GROUPS, ANIMALS, FACTS, THINGS, WHY, PRAISE, PHRASES, DEVICE_PHRASES, CLIPS_RECORDED }));
 });
 
 /** Every clip name the game can play, derived from the content tables (shared with tools/voices). */
@@ -26,7 +26,7 @@ test("winter ways are sleep, trip and stay, in that order, each with a label and
   expect(C.WAYS.find((w) => w.k === "trip").line).toMatch(/migrat/);
 });
 
-test("Little explorer has mammal, bird and fish; Big explorer adds more; every button has a cue and a sample", () => {
+test("Easy has mammal, bird and fish; Medium adds more; every button has a cue and a sample", () => {
   expect(C.GROUPS.filter((g) => !g.big).map((g) => g.k)).toEqual(["mammal", "bird", "fish"]);
   expect(C.GROUPS.filter((g) => g.big).length).toBeGreaterThan(0);
   const animalEmoji = C.ANIMALS.map((a) => a.e);
@@ -114,7 +114,7 @@ test("every clip the game can ask for is in the content tables", async ({ page }
 test("generated rounds are always answerable, for every mode, level and size", async ({ page }) => {
   const problems = await page.evaluate(() => {
     const out = [];
-    for (const lv of ["little", "big"]) {
+    for (const lv of ["easy", "medium"]) {
       for (const m of ["winter", "groups", "both"]) {
         for (const size of [5, 8, 10]) {
           const seen = new Set();
@@ -128,14 +128,14 @@ test("generated rounds are always answerable, for every mode, level and size", a
               seen.add(q.type);
               if (m !== "both" && q.type !== m) out.push(`${m}: wrong type`);
               if (!choiceKeys(q).includes(answerOf(q))) out.push(`${q.animal.k}: answer not offered`);
-              if (q.type === "groups" && lv === "little" && GROUPS.find((g) => g.k === q.animal.group).big) out.push(`${q.animal.k}: big group in little`);
+              if (q.type === "groups" && lv === "easy" && GROUPS.find((g) => g.k === q.animal.group).big) out.push(`${q.animal.k}: Medium group on Easy`);
             }
           }
           if (m === "both" && size === 10 && seen.size !== 2) out.push(`both: only ${[...seen]}`);
         }
       }
     }
-    level = "little";
+    level = "easy";
     return [...new Set(out)].slice(0, 20);
   });
   expect(problems).toEqual([]);

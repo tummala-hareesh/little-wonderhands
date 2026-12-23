@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Climb the word ladder · Word Pictures</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* One printable page. Sized to fit both Letter and A4 (186 × 250 mm inside 12 mm margins). */
+@page { margin: 12mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #f3eee2; }
+.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #f3eee2; }
+.bar a, .bar button {
+  min-height: 44px; min-width: 44px; padding: 0 18px; border: none; border-radius: 22px; background: #fff; color: #1d3557;
+  font: inherit; font-size: 1rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+  text-decoration: none; cursor: pointer; box-shadow: 0 3px 0 rgba(29, 53, 87, 0.15);
+}
+.bar a:focus-visible, .bar button:focus-visible { outline: 4px solid #1d3557; outline-offset: 3px; }
+.sheet { width: 186mm; height: 250mm; margin: 8px auto 24px; padding: 6mm; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+@media screen { .sheet { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); } }
+@media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; zoom: 1 !important; } }
+h1 { margin: 0; font-size: 26pt; line-height: 1.1; }
+h2 { margin: 0; font-size: 14pt; line-height: 1.2; }
+.sub { margin: 1mm 0 3mm; font-size: 12.5pt; line-height: 1.3; }
+.foot { margin-top: auto; padding-top: 2mm; border-top: 0.4mm solid #999; font-size: 8.5pt; color: #444; display: flex; justify-content: space-between; gap: 4mm; }
+.tip { margin: 2.5mm 0 3mm; padding: 2mm 3mm; border: 0.4mm dashed #111; border-radius: 3mm; font-size: 10.5pt; line-height: 1.35; }
+.fill { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
+.row { display: flex; align-items: center; gap: 5mm; }
+.panel { border: 0.5mm solid #111; border-radius: 3mm; padding: 2.5mm 3.5mm; }
+.panel p, .fill p { margin: 0; font-size: 12.5pt; line-height: 1.3; }
+.cut { display: grid; border: 0.4mm dashed #111; }
+.cut > div { border: 0.4mm dashed #111; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.line { border-bottom: 0.5mm solid #111; display: inline-block; height: 7mm; }
+.ask { display: flex; gap: 3mm; align-items: flex-end; font-size: 13pt; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+.m { fill: none; stroke: #111; stroke-width: .7; stroke-linejoin: round; stroke-linecap: round; }
+.mw { fill: #fff; stroke: #111; stroke-width: .7; stroke-linejoin: round; stroke-linecap: round; }
+.cutl { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: 3 2; }
+.fold { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: .1 1.8; stroke-linecap: round; }
+.thin { fill: none; stroke: #777; stroke-width: .3; }
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Page">
+  <a href="index.html" aria-label="Back to Word Pictures extras">◀ Back</a>
+  <button type="button" onclick="print()">🖨 Print</button>
+</nav>
+<main class="sheet">
+  <h1>Climb the word ladder</h1>
+  <p class="sub">Start at the bottom with BAT. Change one letter on every step. Can you climb to the top?</p>
+  <div class="fill"><svg viewBox="0 0 174 179" style="width:174mm;height:179mm" aria-hidden="true"><path class="m" style="stroke-width:3.4" d="M24 178V10M132 178V10"/><path class="m" style="stroke-width:2;stroke:#fff" d="M24 178V10M132 178V10"/><rect class="mw" x="20" y="150" width="116" height="25" rx="4"/><g transform="translate(25 152) scale(0.21 0.21)"><path class="w" d="M42 42C30 22 14 24 4 34C12 38 12 46 10 54C18 50 24 54 26 62C32 56 38 58 42 64Z"/><path class="w" d="M58 42C70 22 86 24 96 34C88 38 88 46 90 54C82 50 76 54 74 62C68 56 62 58 58 64Z"/><ellipse class="w" cx="50" cy="56" rx="12" ry="19"/><path class="w" d="M38 34L38 16L47 25H53L62 16L62 34Q60 46 50 46Q40 46 38 34Z"/><circle class="k" cx="45" cy="33" r="2.6"/><circle class="k" cx="55" cy="33" r="2.6"/><path class="o" style="stroke-width:1.8" d="M46 40Q50 43 54 40"/><path class="t" d="M46 75V81M54 75V81"/></g><rect class="mw" style="" x="58" y="152.5" width="20" height="20" rx="3"/><text x="68" y="168.5" font-size="16.5" text-anchor="middle" font-weight="600" >B</text><rect class="mw" style="" x="82" y="152.5" width="20" height="20" rx="3"/><text x="92" y="168.5" font-size="16.5" text-anchor="middle" font-weight="600" >A</text><rect class="mw" style="" x="106" y="152.5" width="20" height="20" rx="3"/><text x="116" y="168.5" font-size="16.5" text-anchor="middle" font-weight="600" >T</text><text x="154" y="165" font-size="5.5" text-anchor="middle" font-weight="600" >Start</text><rect class="mw" x="20" y="121" width="116" height="25" rx="4"/><g transform="translate(25 123) scale(0.21 0.21)"><path class="w" d="M30 66L34 20Q50 12 66 20L70 66Z"/><path class="k" d="M31 54H69L70 66H30Z"/><ellipse class="w" cx="50" cy="70" rx="42" ry="11"/><path class="w" d="M30 68L31 56H69L70 68Q50 78 30 68Z" style="fill:#111"/></g><rect class="mw" style="stroke-dasharray:2 1.6;stroke-width:1" x="58" y="123.5" width="20" height="20" rx="3"/><rect class="mw" style="" x="82" y="123.5" width="20" height="20" rx="3"/><text x="92" y="139.5" font-size="16.5" text-anchor="middle" font-weight="600" >A</text><rect class="mw" style="" x="106" y="123.5" width="20" height="20" rx="3"/><text x="116" y="139.5" font-size="16.5" text-anchor="middle" font-weight="600" >T</text><text x="154" y="136" font-size="8" text-anchor="middle" font-weight="600" >1</text><rect class="mw" x="20" y="92" width="116" height="25" rx="4"/><g transform="translate(25 94) scale(0.21 0.21)"><path class="w" d="M16 44L14 10L38 24H62L86 10L84 44C92 74 72 92 50 92C28 92 8 74 16 44Z"/><circle class="k" cx="34" cy="50" r="4"/><circle class="k" cx="66" cy="50" r="4"/><path class="k" d="M45 62H55L50 68Z"/><path class="t" d="M50 68V72C46 78 40 77 38 73M50 72C54 78 60 77 62 73M30 64L6 58M30 68L6 72M70 64L94 58M70 68L94 72"/></g><rect class="mw" style="stroke-dasharray:2 1.6;stroke-width:1" x="58" y="94.5" width="20" height="20" rx="3"/><rect class="mw" style="" x="82" y="94.5" width="20" height="20" rx="3"/><text x="92" y="110.5" font-size="16.5" text-anchor="middle" font-weight="600" >A</text><rect class="mw" style="" x="106" y="94.5" width="20" height="20" rx="3"/><text x="116" y="110.5" font-size="16.5" text-anchor="middle" font-weight="600" >T</text><text x="154" y="107" font-size="8" text-anchor="middle" font-weight="600" >2</text><rect class="mw" x="20" y="63" width="116" height="25" rx="4"/><g transform="translate(25 65) scale(0.21 0.21)"><path class="w" d="M16 62C16 32 34 20 50 20C68 20 80 34 80 60Z"/><path class="w" d="M50 60C70 54 90 58 97 70C82 74 66 72 50 66Z"/><path class="t" d="M50 20C42 34 40 48 42 62M50 20C60 32 64 46 64 58"/><circle class="k" cx="50" cy="18" r="4"/></g><rect class="mw" style="" x="58" y="65.5" width="20" height="20" rx="3"/><text x="68" y="81.5" font-size="16.5" text-anchor="middle" font-weight="600" >C</text><rect class="mw" style="" x="82" y="65.5" width="20" height="20" rx="3"/><text x="92" y="81.5" font-size="16.5" text-anchor="middle" font-weight="600" >A</text><rect class="mw" style="stroke-dasharray:2 1.6;stroke-width:1" x="106" y="65.5" width="20" height="20" rx="3"/><text x="154" y="78" font-size="8" text-anchor="middle" font-weight="600" >3</text><rect class="mw" x="20" y="34" width="116" height="25" rx="4"/><g transform="translate(25 36) scale(0.21 0.21)"><path class="w" d="M72 36H80A14 14 0 0 1 80 66H70"/><path class="w" d="M20 26H74L68 82Q47 90 26 82Z"/><ellipse class="w" cx="47" cy="26" rx="27" ry="7"/><path class="t" d="M23 48H72"/></g><rect class="mw" style="" x="58" y="36.5" width="20" height="20" rx="3"/><text x="68" y="52.5" font-size="16.5" text-anchor="middle" font-weight="600" >C</text><rect class="mw" style="stroke-dasharray:2 1.6;stroke-width:1" x="82" y="36.5" width="20" height="20" rx="3"/><rect class="mw" style="" x="106" y="36.5" width="20" height="20" rx="3"/><text x="116" y="52.5" font-size="16.5" text-anchor="middle" font-weight="600" >P</text><text x="154" y="49" font-size="8" text-anchor="middle" font-weight="600" >4</text><rect class="mw" x="20" y="5" width="116" height="25" rx="4"/><g transform="translate(25 7) scale(0.21 0.21)"><path class="w" d="M66 68C80 64 86 52 82 44"/><path class="w" d="M38 54H64Q74 62 72 88H34Q30 66 38 54Z"/><path class="t" d="M48 88V72M58 88V72"/><path class="w" d="M26 32Q28 12 48 12Q68 12 70 32Q70 56 48 58Q26 56 26 32Z"/><path class="k" d="M28 18Q14 20 16 44Q26 46 32 26Z"/><path class="k" d="M68 18Q82 20 80 44Q70 46 64 26Z"/><circle class="k" cx="40" cy="32" r="3.2"/><circle class="k" cx="56" cy="32" r="3.2"/><ellipse class="k" cx="48" cy="42" rx="5" ry="3.6"/><path class="o" style="stroke-width:2" d="M48 46V50M41 50Q45 54 48 50Q51 54 55 50"/></g><rect class="mw" style="stroke-dasharray:2 1.6;stroke-width:1" x="58" y="7.5" width="20" height="20" rx="3"/><rect class="mw" style="" x="82" y="7.5" width="20" height="20" rx="3"/><text x="92" y="23.5" font-size="16.5" text-anchor="middle" font-weight="600" >U</text><rect class="mw" style="" x="106" y="7.5" width="20" height="20" rx="3"/><text x="116" y="23.5" font-size="16.5" text-anchor="middle" font-weight="600" >P</text><text x="154" y="31" font-size="8" text-anchor="middle" font-weight="600" >5</text><path class="mw" d="M154 2L156.35 7.76L162.56 8.22L157.8 12.24L159.29 18.28L154 15L148.71 18.28L150.2 12.24L145.44 8.22L151.65 7.76Z"/></svg></div>
+  <div class="tip">Look at the picture and say the word slowly. Which sound is new? Write that letter in the dashed box. Going up you make: hat, cat, cap, cup, pup. Then climb back down and read them all!</div>
+  <div class="foot"><span style="display:inline-flex;align-items:center;gap:1.5mm"><svg viewBox="14 16 172 154" style="width:7mm;height:6mm" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>Little Wonderhands · Word Pictures · free to print</span><span>Also a paperback: <i>Little Wonderhands Word Builders</i></span></div>
+</main>
+<script>
+// On a phone the page is shown smaller; printing always uses the real size.
+const sheet = document.querySelector(".sheet");
+function fit() { sheet.style.zoom = ""; sheet.style.zoom = String(Math.min(1, (innerWidth - 16) / sheet.offsetWidth)); }
+addEventListener("resize", fit); addEventListener("beforeprint", () => { sheet.style.zoom = ""; }); addEventListener("afterprint", fit);
+fit();
+</script>
+</body>
+</html>

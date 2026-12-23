@@ -7,7 +7,7 @@ let C; // content tables read from the page
 
 test.beforeEach(async ({ page }) => {
   await openApp(page, "word-pictures");
-  C = await page.evaluate(() => ({ WORDS, PHONICS, IPA_TEXT, PRAISE }));
+  C = await page.evaluate(() => ({ WORDS, PHONICS, IPA_TEXT, PRAISE, SWAPS, LEVELS }));
 });
 
 test("words are unique uppercase A–Z, 2–6 letters, each with an emoji", () => {
@@ -19,10 +19,34 @@ test("words are unique uppercase A–Z, 2–6 letters, each with an emoji", () =
   }
 });
 
-test("every word length offered in settings has words", () => {
-  for (const n of [2, 3, 4, 5, 6]) {
-    expect(C.WORDS.filter((x) => x.w.length === n).length, `length ${n}`).toBeGreaterThan(0);
+test("every level has enough words for the longest round, and every length it names", () => {
+  for (const [l, { len }] of Object.entries(C.LEVELS)) {
+    const pool = C.WORDS.filter((x) => len.includes(x.w.length));
+    expect(pool.length, l).toBeGreaterThanOrEqual(10);
+    for (const n of len) expect(pool.some((x) => x.w.length === n), `${l}: length ${n}`).toBe(true);
   }
+  expect(Object.values(C.LEVELS).flatMap((l) => l.len).sort()).toEqual([2, 3, 4, 5, 6]);
+});
+
+test("a swap changes exactly one letter and one sound; the other letters offered make other words", () => {
+  expect(C.SWAPS.length).toBeGreaterThanOrEqual(12);
+  const kinds = [];
+  for (const { from, to, also } of C.SWAPS) {
+    const name = `${from}→${to}`;
+    const a = C.WORDS.find((x) => x.w === from), b = C.WORDS.find((x) => x.w === to);
+    expect(a && b, `${name}: both are pictured words`).toBeTruthy();
+    expect(a.e, name).not.toBe(b.e);
+    const at = [...to].map((c, i) => (c === from[i] ? -1 : i)).filter((i) => i >= 0);
+    expect([from.length, at.length], name).toEqual([to.length, 1]);
+    const pa = C.PHONICS[from], pb = C.PHONICS[to];
+    expect(pa.length, name).toBe(pb.length);
+    expect(pa.filter(([k], i) => k !== pb[i][0]).length, `${name}: one sound`).toBe(1);
+    expect(also.length, name).toBe(2);
+    expect(new Set([from[at[0]], to[at[0]], ...also.map(([l]) => l)]).size, `${name}: four letters`).toBe(4);
+    for (const [, k] of also) expect(Object.keys(C.IPA_TEXT), name).toContain(k);
+    kinds.push(at[0] === 0 ? 0 : at[0] === to.length - 1 ? 2 : 3);
+  }
+  expect(kinds, "first sounds, then last, then middle").toEqual([...kinds].sort());
 });
 
 test("every word has phonics and every phonics entry is a word", () => {

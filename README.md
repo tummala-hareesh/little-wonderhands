@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://tummala-hareesh.github.io/little-wonderhands/"><b>▶️ Play now</b></a> ·
+  <a href="https://little-wonderhands.vercel.app/"><b>▶️ Play now</b></a> ·
   <a href="docs/games.md">🎮 The games</a> ·
   <a href="docs/development.md">🛠️ Develop</a> ·
   <a href="docs/deploy.md">🚀 Deploy</a>
@@ -41,6 +41,12 @@
 
 👉 [What a child does in each game](docs/games.md) · [How they link to Ontario's 2026 Kindergarten program](docs/ontario-kindergarten-checklist.md)
 
+## 🎚️ Three levels
+
+Every game has **Easy**, **Medium** and **Hard**. Hard adds a new idea, still with no reading needed.
+A grown-up picks: hold ⚙️ in a game for that game, or in the playroom for all of them.
+[What's new on Hard](docs/games.md)
+
 ## 🤝 Our promises
 
 - 🔒 **Private.** No accounts, ads, tracking or analytics. Nothing a child does leaves the device.
@@ -52,9 +58,10 @@
 
 ## 👋 For grown-ups
 
-- ⚙️ **Settings:** press and hold the gear for 2 seconds. Pick a girl or boy voice, a level, or evening colours.
-- 🖨️ **Prints and ideas:** open the [grown-ups page](https://tummala-hareesh.github.io/little-wonderhands/grownups/index.html).
-- 🏡 **Using it at home:** start with the [welcome page](https://tummala-hareesh.github.io/little-wonderhands/welcome/index.html).
+- ⚙️ **Settings:** press and hold the gear for 2 seconds. Pick a girl or boy voice, Easy, Medium or Hard, or evening colours.
+- 🖨️ **Prints and ideas:** open the [grown-ups page](https://little-wonderhands.vercel.app/grownups/index.html).
+- 🏡 **Using it at home:** start with the [welcome page](https://little-wonderhands.vercel.app/welcome/index.html).
+- 🌐 **Second address:** the games are on [GitHub Pages](https://tummala-hareesh.github.io/little-wonderhands/) too.
 - ⬇️ **Offline copy:** Code → Download ZIP → unzip → open `index.html`.
 
 ## 🛠️ For developers
@@ -72,7 +79,7 @@ npm test                          # every test, desktop and phone
 |---|---|
 | 🎮 [Games](docs/games.md) | Every game, and the rules they share |
 | 🛠️ [Development](docs/development.md) | Files, tests, adding content, voices, prints or a new game |
-| 🚀 [Deploy](docs/deploy.md) | How a merged pull request goes live |
+| 🚀 [Deploy](docs/deploy.md) | How a merged pull request goes live on Vercel and GitHub Pages |
 | 🔁 [Learning loop](docs/learning-loop.md) | Why the games lead away from the screen |
 | 🎙️ [Voices](tools/voices/README.md) | Making the voice clips |
 

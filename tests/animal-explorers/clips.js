@@ -3,7 +3,7 @@
 // tests always agree on the list).
 
 /** Globals of apps/animal-explorers/index.html that allClips() reads. */
-const TABLES = ["WAYS", "GROUPS", "ANIMALS", "FACTS", "PRAISE", "PHRASES", "DEVICE_PHRASES"];
+const TABLES = ["WAYS", "GROUPS", "ANIMALS", "FACTS", "THINGS", "WHY", "PRAISE", "PHRASES", "DEVICE_PHRASES"];
 
 /** Clip names from the content tables C (an object holding the TABLES). */
 function allClips(C) {
@@ -13,6 +13,8 @@ function allClips(C) {
   for (const k of Object.keys(C.FACTS)) names.add(`fact-${k}`);
   for (const w of C.WAYS) names.add(`way-${w.k}`);
   for (const g of C.GROUPS) names.add(`grp-${g.k}`);
+  for (const t of C.THINGS) names.add(`t-${t.k}`);
+  for (const k of Object.keys(C.WHY)) names.add(`why-${k}`);
   return [...names];
 }
 
@@ -27,6 +29,8 @@ const SAMPLES = [
   ["p-1", "a-whale", "is-a", "grp-mammal"],
   ["p-3", "a-ant", "is-an", "grp-insect"],
   ["try-again", "a-shark", "which-group"],
+  ["a-bear", "plan-q", "t-food", "t-mittens", "t-flock", "t-den"], ["t-food", "one-more"], ["try-again", "for-other"], ["p-0", "t-food", "t-den", "why-sleep"],
+  ["a-fox", "way-stay", "who-same", "a-duck", "a-owl", "a-bat"], ["p-1", "a-owl", "way-stay", "fact-owl"],
   ["great"],
 ];
 

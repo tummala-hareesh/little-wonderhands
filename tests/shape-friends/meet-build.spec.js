@@ -3,7 +3,7 @@ const { test, expect } = require("@playwright/test");
 const { openApp, playedClips, clipExists, toggleSettings } = require("../helpers");
 
 /** Start the app in a mode and level, with the sound log cleared. */
-async function start(page, mode, level = "little", at = 0) {
+async function start(page, mode, level = "easy", at = 0) {
   await page.evaluate(([m, l, i]) => {
     mode = m; level = l; meetAt = 0;
     showOptions();
@@ -14,7 +14,7 @@ async function start(page, mode, level = "little", at = 0) {
   }, [mode, level, at]);
 }
 async function meet(page, shape) {
-  await start(page, "meet", "big");
+  await start(page, "meet", "medium");
   await page.evaluate((s) => { deck = [{ type: "meet", shape: s }]; states = deck.map(freshState); index = 0; renderQuestion(); }, shape);
 }
 const clips = (page) => page.evaluate(() => window.__clips.map((p) => p.split("/").pop().replace(".wav", "")));
@@ -42,8 +42,8 @@ async function drag(page, shape, to, kind = "mouse") {
 test.beforeEach(async ({ page }) => { await page.emulateMedia({ reducedMotion: "reduce" }); await openApp(page, "shape-friends", { seed: 3 }); });
 
 /* ---------- Meet ---------- */
-test("a new player starts with Meet, at the Little level", async ({ page }) => {
-  expect(await page.evaluate(() => [mode, level, deck.map((q) => q.type)])).toEqual(["meet", "little", Array(5).fill("meet")]);
+test("a new player starts with Meet, at the Easy level", async ({ page }) => {
+  expect(await page.evaluate(() => [mode, level, deck.map((q) => q.type)])).toEqual(["meet", "easy", Array(5).fill("meet")]);
   await expect(page.locator("#prompt")).toHaveText("This is a circle!");
 });
 
@@ -120,25 +120,25 @@ test("Meet: a double-tap on the last part doesn't skip the line", async ({ page 
 });
 
 /* ---------- Build ---------- */
-test("Build: a double-tap on a place isn't a miss, and dropping a wrong shape only says Try again", async ({ page }) => {
+test("Build: a double-tap on a place isn't a miss, and dropping a wrong shape says Try again and where to look", async ({ page }) => {
   await start(page, "build");
   const { x, y } = await spotOn(page, "wall");
   await page.mouse.dblclick(x, y - 8);
   expect(await page.evaluate(() => [states[0].placed, states[0].misses])).toEqual([["wall"], 0]);
-  await start(page, "build", "big");
+  await start(page, "build", "medium");
   await drag(page, "triangle", await spotOn(page, "sun"));
   await page.waitForTimeout(100);
-  expect(await clips(page)).toEqual(["shape-triangle", "try-again"]);
+  expect(await clips(page)).toEqual(["shape-triangle", "try-again", "same-place"]);
 });
 
 for (const how of ["drag", "tap", "keyboard"]) {
-  for (const level of ["little", "big"]) {
+  for (const level of ["easy", "medium"]) {
     test(`Build: every ${level} scene finishes by ${how}`, async ({ page, isMobile }) => {
       test.skip(isMobile && how === "keyboard", "keyboard is a desktop feature");
       test.slow();
       await start(page, "build", level);
       const n = await page.evaluate(() => deck.length);
-      expect(n).toBe(level === "little" ? 2 : 5);
+      expect(n).toBe(level === "easy" ? 2 : 5);
       for (let i = 0; i < n; i++) {
         const total = (await build(page)).open.length;
         for (let j = 0; j < total; j++) {
@@ -170,29 +170,30 @@ test("Build: a piece says its role as it lands, and the last one finishes the pi
 });
 
 test("Build: a wrong shape goes back with Try again, and two misses show where it fits", async ({ page }) => {
-  await start(page, "build", "big");
+  await start(page, "build", "medium");
   const sun = await spotOn(page, "sun");
   for (let i = 0; i < 2; i++) {
     await drag(page, "triangle", sun);
-    await expect(page.locator("#msg")).toHaveText("Try again!");
+    await expect(page.locator("#msg")).toHaveText("Try again! Look for a place with the same shape!");
   }
+  expect(await spotOn(page, "sun"), "the longer message doesn't move the picture").toEqual(sun);
   expect((await build(page)).open.length).toBe(6);
   await expect(page.locator(".place.hint")).toHaveAttribute("data-part", "roof");
   await expect(page.locator('.piece[data-shape="triangle"]')).not.toHaveClass(/drag/);
 });
 
 test("Build: dropping a piece on nothing just puts it back", async ({ page }) => {
-  await start(page, "build", "big");
+  await start(page, "build", "medium");
   const h = await page.locator("#prompt").boundingBox();
   await drag(page, "circle", { x: h.x + 10, y: h.y + 10 });
-  await expect(page.locator("#msg")).not.toHaveText("Try again!");
+  await expect(page.locator("#msg")).not.toContainText("Try again!");
   expect((await build(page)).open.length).toBe(6);
 });
 
-test("Build: at Big the wall and roof share one outline; either part of it takes either shape", async ({ page }) => {
-  await start(page, "build", "little");
+test("Build: at Medium the wall and roof share one outline; either part of it takes either shape", async ({ page }) => {
+  await start(page, "build", "easy");
   await expect(page.locator(".slot.over")).toHaveCount(0);
-  await start(page, "build", "big");
+  await start(page, "build", "medium");
   await expect(page.locator(".slot.over")).toHaveCount(2);
   await drag(page, "triangle", await page.evaluate(() => { const r = document.getElementById("board").getBoundingClientRect(); return { x: r.left + r.width * 0.28, y: r.top + r.height * 0.82 }; })); // on the wall
   expect((await build(page)).open.map((p) => p.k)).not.toContain("roof");
@@ -200,7 +201,7 @@ test("Build: at Big the wall and roof share one outline; either part of it takes
 });
 
 test("Build: tapping a place with nothing picked asks for a shape first", async ({ page }) => {
-  await start(page, "build", "big");
+  await start(page, "build", "medium");
   const sun = await spotOn(page, "sun");
   await page.mouse.click(sun.x, sun.y);
   await expect(page.locator("#msg")).toHaveText("Pick a shape first!");
@@ -208,7 +209,7 @@ test("Build: tapping a place with nothing picked asks for a shape first", async 
 
 test("Build: a touch that starts on a piece or the picture never turns the page", async ({ page, isMobile }) => {
   test.skip(!isMobile, "touch only");
-  await start(page, "build", "big");
+  await start(page, "build", "medium");
   for (const sel of [".piece", "#board svg"]) {
     await page.locator(sel).first().evaluate((el) => {
       const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
@@ -237,7 +238,7 @@ test("settings only show what the chosen game uses", async ({ page }) => {
   await expect(page.locator('.chip[data-group="kind"]').first()).toBeVisible();
   await page.locator('.chip[data-group="mode"][data-val="build"]').click();
   await expect(page.locator('.chip[data-group="round"]').first()).toBeHidden();
-  await page.locator('.chip[data-group="level"][data-val="big"]').click();
+  await page.locator('.chip[data-group="level"][data-val="medium"]').click();
   await expect(page.locator("#progress .dot")).toHaveCount(5);
 });
 
@@ -278,7 +279,7 @@ for (const [w, h] of [[320, 568], [360, 640], [360, 740], [412, 915], [568, 320]
         const t = vis(".target").map((e) => e.getBoundingClientRect());
         t.forEach((a, i) => t.slice(i + 1).forEach((b) => { if (Math.hypot(a.left - b.left, a.top - b.top) < 38) out.push(`${tag}: spots too close`); }));
       };
-      for (const lv of ["little", "big"]) {
+      for (const lv of ["easy", "medium"]) {
         level = lv;
         mode = "build"; newGame();
         deck.forEach((q, i) => {
@@ -299,7 +300,7 @@ for (const [w, h] of [[320, 568], [360, 640], [360, 740], [412, 915], [568, 320]
 
 test("a real finger drags a piece into place without turning the page", async ({ page, isMobile }) => {
   test.skip(!isMobile, "touch only");
-  await start(page, "build", "big");
+  await start(page, "build", "medium");
   const b = await page.locator('.piece[data-shape="circle"]').boundingBox();
   const from = { x: b.x + b.width / 2, y: b.y + b.height / 2 }, to = await spotOn(page, "sun");
   const cdp = await page.context().newCDPSession(page);

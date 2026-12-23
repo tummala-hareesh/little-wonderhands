@@ -11,15 +11,15 @@ flowchart LR
 
 | | GitHub Pages | Vercel |
 |---|---|---|
-| **Status** | ✅ Live at [tummala-hareesh.github.io/little-wonderhands](https://tummala-hareesh.github.io/little-wonderhands/) | ⏳ Starts after the one-time setup below |
+| **Status** | ✅ Live at [tummala-hareesh.github.io/little-wonderhands](https://tummala-hareesh.github.io/little-wonderhands/) | ✅ Live at [little-wonderhands.vercel.app](https://little-wonderhands.vercel.app/) |
 | **Deployed by** | `pages-build` and `deploy` jobs | `vercel` job, which asks Vercel to build `main` |
 | **Settings** | `.github/workflows/test.yml` | `vercel.json` |
 
 Both publish exactly the same files: the ones `tools/build-site.sh` picks. Pull requests never deploy.
 
-## ▲ Set up Vercel (once, about 5 minutes)
+## ▲ How Vercel was set up (done 2026-12-23)
 
-Do this once `vercel.json` is on `main`.
+Only needed again if the project or its hook is ever deleted. `vercel.json` must be on `main`.
 
 1. **Import the repository.** In Vercel: *Add New → Project*, then pick `little-wonderhands`. Leave the build settings alone:
    `vercel.json` has them.
@@ -35,11 +35,11 @@ Do this once `vercel.json` is on `main`.
 > 🔑 Treat the address like a password: anyone who has it can start a deploy. If it leaks, delete the hook in Vercel and make
 > a new one.
 
-Until step 3 is done, the `vercel` job skips itself and stays green.
+Without the secret from step 3, the `vercel` job skips itself and stays green.
 
 ## 🤔 Why a Deploy Hook?
 
-The site is about 200 MB, nearly all voice clips. Uploading it from GitHub would break Vercel's
+The site is over 250 MB, nearly all voice clips. Uploading it from GitHub would break Vercel's
 [100 MB limit](https://vercel.com/docs/limits#static-file-uploads) for the free plan. With a
 [Deploy Hook](https://vercel.com/docs/deploy-hooks), Vercel fetches the code itself, so that limit doesn't apply.
 Vercel's own automatic deploys are off in `vercel.json`, so nothing skips the tests.

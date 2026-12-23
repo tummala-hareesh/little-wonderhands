@@ -238,6 +238,9 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
 .tried { opacity: 0.4; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- level (the same in every game) ---------- */
+#levelNote { flex-basis: 100%; margin: 0; text-align: center; font-size: 0.95rem; color: var(--soft); }
+/* ---------- end level ---------- */
 /* ---------- settings gate (the same in every game) ---------- */
 #settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 #settingsBtn.holding { background: #ffd23f; }
@@ -290,16 +293,21 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 </header>
 
 <div id="setup" aria-label="Settings">
+  <!-- level (the same in every game) -->
+  <div class="opt level" role="group" aria-label="Level">
+    <span>Level</span>
+    <button class="chip" data-group="level" data-val="easy" aria-pressed="false">Easy</button>
+    <button class="chip" data-group="level" data-val="medium" aria-pressed="false">Medium</button>
+    <button class="chip" data-group="level" data-val="hard" aria-pressed="false">Hard</button>
+    <p id="levelNote"></p>
+  </div>
+  <!-- end level -->
   <div class="opt">
     <span>Game</span>
     <button class="chip" data-group="mode" data-val="feel" aria-pressed="false">How do they feel?</button>
     <button class="chip" data-group="mode" data-val="help" aria-pressed="false">What could help?</button>
+    <button class="chip" data-group="mode" data-val="two" aria-pressed="false">Two feelings</button>
     <button class="chip" data-group="mode" data-val="all" aria-pressed="true">Both</button>
-  </div>
-  <div class="opt">
-    <span>Level</span>
-    <button class="chip" data-group="level" data-val="little" aria-pressed="true">Little friend</button>
-    <button class="chip" data-group="level" data-val="big" aria-pressed="false">Big friend</button>
   </div>
   <div class="opt">
     <span>Questions per round</span>
@@ -354,7 +362,7 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 // Feeling Friends: feelings, ours and other people's (Ontario Kindergarten 2026, C14–C16, D20.3, D21.1, D21.2).
 // The game says "maybe": nobody can know for sure how someone else feels, and no feeling is ever called wrong.
 // FEELINGS: k = clip key (f-<k> names it, a-<k> answers, t-<k> is the kind reply in "How are you today?").
-// big: true = Big level only. who = the friend who shows it in "How are you today?".
+// big: true = from Medium on. who = the friend who shows it in "How are you today?".
 const FEELINGS = [
   { k: "happy", say: "happy", who: "fox", a: "Maybe happy. A happy face has a big smile.",
     today: "You feel happy! Who could you share your smile with?" },
@@ -404,6 +412,32 @@ const SCENES = [
   { k: "zipper", who: "moose", f: "frustrated", big: true, also: ["mad", "sad", "scared", "surprised"], say: "The zipper is stuck. Moose pulls and pulls." },
   { k: "ball", who: "beaver", f: "leftout", big: true, also: ["sad", "shy", "mad", "frustrated", "scared"], say: "Two friends play ball. No one asks Beaver to play." },
 ];
+// PAIRS (Hard): two feelings in one story. who = two friends who feel differently about the same thing (each is asked in
+// turn), or one friend who feels two things at once. f = the feelings, in the same order. also = feelings that could fit
+// one of them too, so they are never offered. Clip: x-<k>. Pictures: DRAW_PAIR[k]. No age was found for mixed feelings,
+// so these stay gentle: small everyday stories, and both feelings are always okay.
+const PAIRS = [
+  { k: "rain", who: ["beaver", "raccoon"], f: ["happy", "sad"], also: ["proud", "calm", "surprised", "mad", "frustrated", "leftout"], say: "It starts to rain. Beaver loves to splash. Raccoon wanted a picnic." },
+  { k: "race", who: ["moose", "fox"], f: ["proud", "sad"], also: ["happy", "surprised", "mad", "frustrated", "leftout", "shy"], say: "The race is over. Moose came first. Fox wanted to win, too." },
+  { k: "dark", who: ["beaver", "moose"], f: ["happy", "scared"], also: ["proud", "calm", "surprised", "shy", "sad", "frustrated"], say: "Click! The lights go out. Beaver giggles. Moose holds a teddy tight." },
+  { k: "turn", who: ["raccoon", "bunny"], f: ["happy", "sad"], also: ["proud", "calm", "surprised", "mad", "frustrated", "leftout"], say: "Raccoon gets the last turn on the swing. Bunny waited and waited." },
+  { k: "school", who: ["bunny"], f: ["happy", "scared"], also: ["proud", "surprised", "shy", "frustrated"], say: "It is the first day of school. Bunny can't wait! Bunny's tummy feels wobbly, too." },
+  { k: "card", who: ["bear"], f: ["happy", "sad"], also: ["surprised", "leftout", "calm", "proud"], say: "Bear's best friend moved far away. Today, a card with a big heart came from them!" },
+  { k: "bye", who: ["moose"], f: ["happy", "sad"], also: ["calm", "leftout", "frustrated", "mad", "proud"], say: "Playing with Beaver was so much fun. Now Beaver waves goodbye to Moose." },
+  { k: "sing", who: ["fox"], f: ["proud", "shy"], also: ["happy", "scared", "calm", "surprised"], say: "Fox learned a whole song! Now everyone is looking, and Fox peeks at the floor." },
+];
+// What each level means here: faces to choose from, and whether the friend's own face stays plain until answered.
+const LEVELS = {
+  easy: { big: false, faces: 3, all: ["feel", "help"] },
+  medium: { big: true, faces: 4, all: ["feel", "help"] },
+  hard: { big: true, faces: 4, all: ["two", "help", "feel"] },
+};
+const LEVEL_NOTES = {
+  easy: "The friend's face shows the feeling",
+  medium: "Think about the story, and two new feelings",
+  hard: "Two friends feel differently, or one friend feels two things",
+};
+const MODE_LEVELS = { two: ["hard"] };
 // ACTS: things to do in "What could help?". ok: true = a kind way that can work. cap = the words under the picture.
 // Clip: act-<k>. Pictures: DRAW_ACT[k](a, b), a = who does it, b = the other friend.
 const ACTS = [
@@ -452,6 +486,8 @@ const PRAISE = ["Well done!", "Good thinking!", "Kind thinking!", "You look so c
 const PHRASES = {
   "here-it-is": "Here it is!", "also": "This can help too.",
   "both-ok": "Friends can feel different things. That's okay.",
+  "two-things": "You can feel two things at once! Which two?", "one-more": "Yes, maybe! What else?",
+  "two-ok": "Two feelings at the same time. That's okay.",
   "all-right": "You got them all! Here is your shield!", "practise-again": "Good job! Let's practise again.",
   "lets-practise": "Let's practise!", "try-again": "Try again!",
   // Child safety (C16.4): one general message, the same words everywhere.
@@ -482,7 +518,23 @@ const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff
 
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
-let mode = "all", level = "little", roundSize = 6;
+/* ---------- level (the same in every game) ---------- */
+// Easy, Medium or Hard, chosen by a grown-up: here for this game (ll.level.<game>), or in the playroom's grown-ups
+// corner for every game (ll.level). This browser only. Nothing chosen yet: the game starts at its own first level.
+function savedLevel(game, first) {
+  for (const key of ["ll.level." + game, "ll.level"]) {
+    try { const v = localStorage.getItem(key); if (["easy", "medium", "hard"].includes(v)) return v; } catch (e) {}
+  }
+  return first;
+}
+function saveLevel(game, v) { try { localStorage.setItem("ll.level." + game, v); } catch (e) {} }
+function showLevel(v) {
+  document.querySelectorAll('.chip[data-group="level"]').forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === v)));
+  $("levelNote").textContent = LEVEL_NOTES[v];
+}
+/* ---------- end level ---------- */
+let level = savedLevel("feeling-friends", "easy");
+let mode = "all", roundSize = 6;
 let deck = [];       // questions in this round: { type: "feel" | "help", k, items: [feeling or act keys], ok: [indexes] }
 let states = [];     // per question: { solved, lost, tries, missed: [indexes tapped], chosen: index of the right tap }
 let index = 0;       // deck.length means the finish screen
@@ -528,31 +580,41 @@ function recordRound(app, stars) {
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 const byKey = (table, k) => table.find(x => x.k === k);
 const feelingOf = k => byKey(FEELINGS, k), actOf = k => byKey(ACTS, k);
-const storyOf = q => byKey(q.type === "feel" ? SCENES : MOMENTS, q.k);
-const inLevel = x => level === "big" || !x.big;
+const storyOf = q => byKey(q.type === "feel" ? SCENES : q.type === "two" ? PAIRS : MOMENTS, q.k);
+const inLevel = x => LEVELS[level].big || !x.big;
 const levelFeelings = () => FEELINGS.filter(inLevel);
 
-// Little: 3 faces, and the friend's own face shows it. Big: 4 faces, and the friend's face stays plain until answered.
+// Easy: 3 faces, and the friend's own face shows it. After that: 4 faces, and the friend's face stays plain until answered.
 function makeFeel(s) {
-  const n = level === "big" ? 4 : 3;
+  const n = LEVELS[level].faces;
   const others = levelFeelings().map(f => f.k).filter(k => k !== s.f && !s.also.includes(k));
   const items = shuffle([s.f, ...shuffle(others).slice(0, n - 1)]);
   return { type: "feel", k: s.k, items, ok: [items.indexOf(s.f)] };
 }
+function makeTwo(s) {
+  const others = FEELINGS.map(f => f.k).filter(k => !s.f.includes(k) && !s.also.includes(k));
+  const items = shuffle([...s.f, ...shuffle(others).slice(0, 2)]);
+  return { type: "two", k: s.k, items, ok: s.f.map(k => items.indexOf(k)) };
+}
+// Two feelings: with two friends the answers come in turn (Fox, then Raccoon); one friend's two come in any order.
+const eachFriend = q => q.type === "two" && storyOf(q).who.length === 2;
+const wanted = (q, st) => q.type !== "two" ? q.ok : eachFriend(q) ? [q.ok[st.got.length]] : q.ok.filter(i => !st.got.includes(i));
+const askClip = (q, st) => eachFriend(q) ? `how-${storyOf(q).who[Math.min(st.got.length, 1)]}` : st.got.length ? "one-more" : "two-things";
 function makeHelp(m) {
   const items = shuffle([...m.ok, ...shuffle(m.no.slice()).slice(0, 3 - m.ok.length)]);
   return { type: "help", k: m.k, items, ok: items.map((k, i) => m.ok.includes(k) ? i : -1).filter(i => i >= 0) };
 }
 // A round: the chosen game, or the two in turn. No story comes twice in a round.
 function makeDeck(size) {
-  const piles = { feel: shuffle(SCENES.filter(inLevel)), help: shuffle(MOMENTS.filter(inLevel)) };
-  const kinds = mode === "all" ? ["feel", "help"] : [mode];
+  const piles = { feel: shuffle(SCENES.filter(inLevel)), help: shuffle(MOMENTS.filter(inLevel)),
+    two: [...shuffle(PAIRS.filter(p => p.who.length === 1)), ...shuffle(PAIRS.filter(p => p.who.length === 2))] }; // taken from the end: two friends first
+  const kinds = mode === "all" ? LEVELS[level].all : [mode];
   return Array.from({ length: size }, (_, i) => {
     const t = kinds[i % kinds.length], s = piles[t].pop();
-    return t === "feel" ? makeFeel(s) : makeHelp(s);
+    return t === "feel" ? makeFeel(s) : t === "two" ? makeTwo(s) : makeHelp(s);
   });
 }
-function freshState() { return { solved: false, lost: false, tries: 0, missed: [], chosen: -1 }; }
+function freshState() { return { solved: false, lost: false, tries: 0, missed: [], chosen: -1, got: [] }; }
 
 /* ---------- audio ---------- */
 function stopAudio() {
@@ -566,6 +628,8 @@ function clipText(name) {
   let m;
   if ((m = name.match(/^([fat])-(.+)$/))) { const f = feelingOf(m[2]); return f ? { f: cap(f.say) + ".", a: f.a, t: f.today }[m[1]] : ""; }
   if ((m = name.match(/^s-(.+)$/))) { const s = byKey(SCENES, m[1]); return s ? `${s.say} How might ${FRIENDS[s.who].say} feel?` : ""; }
+  if ((m = name.match(/^x-(.+)$/))) { const s = byKey(PAIRS, m[1]); return s ? s.say : ""; }
+  if ((m = name.match(/^how-(.+)$/))) return FRIENDS[m[1]] ? `How might ${FRIENDS[m[1]].say} feel?` : "";
   if ((m = name.match(/^m-(.+)$/))) { const s = byKey(MOMENTS, m[1]); return s ? s.say : ""; }
   if ((m = name.match(/^act-(.+)$/))) { const a = actOf(m[1]); return a ? a.say : ""; }
   if (name.startsWith("p-")) return PRAISE[Number(name.slice(2))] || "";
@@ -632,14 +696,15 @@ function playBlocked() {
 }
 ["click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, playBlocked, true));
 // What a question says: the story, then each choice by name (its card lights up while it is said).
-function storyClips(q) { return [(q.type === "feel" ? "s-" : "m-") + q.k]; }
-const choiceClip = (q, i) => (q.type === "feel" ? "f-" : "act-") + q.items[i];
+function storyClips(q) { return [({ feel: "s-", two: "x-" }[q.type] || "m-") + q.k]; }
+const choiceClip = (q, i) => (q.type === "help" ? "act-" : "f-") + q.items[i];
 function promptClips(q, st) {
-  return [...storyClips(q), ...q.items.map((_, i) => i).filter(i => !st.missed.includes(i)).map(i => choiceClip(q, i))];
+  return [...storyClips(q), ...(q.type === "two" ? [askClip(q, st)] : []), ...q.items.map((_, i) => i).filter(i => !st.missed.includes(i) && !st.got.includes(i)).map(i => choiceClip(q, i))];
 }
 // The answer: the feeling (and, with two friends, that both feelings are okay), or the kind way and the other one that works.
 function answerOrder(q, st) { return st.chosen >= 0 ? [st.chosen, ...q.ok.filter(i => i !== st.chosen)] : q.ok; }
 function answerClips(q, st) {
+  if (q.type === "two") return [...storyOf(q).f.map(k => `a-${k}`), eachFriend(q) ? "both-ok" : "two-ok"];
   if (q.type === "feel") return [`a-${storyOf(q).f}`, ...(storyOf(q).pal ? ["both-ok"] : [])];
   const [first, second] = answerOrder(q, st);
   return [choiceClip(q, first), ...(second === undefined ? [] : ["also", choiceClip(q, second)])];
@@ -647,13 +712,18 @@ function answerClips(q, st) {
 const textOf = clips => clips.map(clipText).join(" ");
 function promptText(q) { return textOf(storyClips(q)); }
 function answerText(q, st) {
+  if (q.type === "two") {                  // short, so it fits beside the picture; the clips say it all
+    const [a, b] = storyOf(q).f.map(k => feelingOf(k).say), [x, y] = storyOf(q).who.map(w => FRIENDS[w].say);
+    return y ? `${x}: maybe ${a}. ${y}: maybe ${b}. That's okay.` : `${x}: maybe ${a}, and ${b} too. That's okay.`;
+  }
   if (q.type === "feel") return textOf(answerClips(q, st));
   const [first, second] = answerOrder(q, st).map(i => actOf(q.items[i]).say);
   return first + (second ? " " + PHRASES.also : "");
 }
-function tipText(q) {
+function tipText(q, st) {
+  if (q.type === "two") return clipText(askClip(q, st));
   if (q.type === "help") return "Pick a kind way to help!";
-  return level === "big" ? "Think about the story!" : "Look at the face and the body!";
+  return LEVELS[level].big ? "Think about the story!" : "Look at the face and the body!";
 }
 
 /* ---------- game flow ---------- */
@@ -830,7 +900,7 @@ const splash = (x, y) => [[0, 0, 1], [16, -14, 0.8], [30, 2, 0.9], [14, 12, 0.7]
 // A grown-up: a taller friend with a scarf.
 const grownUp = (k, look, x, s = 1.12, opts = {}) => stand(k, look, x, s, { belly: shape("M32 66Q50 76 68 66L68 73Q50 83 32 73Z", "#e05252") + shape("M58 74L66 94L56 94L52 77Z", "#e05252"), ...opts });
 
-// SCENES pictures. look = how the friend looks now (plain at the Big level until the question is answered).
+// SCENES pictures. look = how the friend looks now (plain from Medium on, until the question is answered).
 const DRAW_SCENE = {
   tower: look => indoors + windowPane(24, "#c9ebf8") + stand("beaver", look, 210) + fallen(38),
   puzzle: look => indoors + windowPane(206, "#c9ebf8") + stand("bear", look, 106) +
@@ -867,10 +937,36 @@ const DRAW_MOMENT = {
   drum: () => indoors + stand("raccoon", "shy", 92) + drum(186, 128) + line("M212 104L236 88M210 112L238 104", 4, "#a9764e"),
   hat: () => outdoors + stand("beaver", "sad", 210, 0.95, { on: hat }) + stand("bunny", "plain", 88, 0.95),
 };
+// PAIRS pictures: a, b = how each friend looks. One friend with two feelings shows one, and thinks of the other.
+const rainDrops = [20, 58, 96, 134, 172, 210, 248, 284].map((x, i) => line(`M${x} ${14 + (i % 3) * 16}l-4 12`, 3, "#4a9fc4")).join("");
+const second = (who, look, x, y) => look === "plain" ? "" : `<circle cx="${x - 26}" cy="${y + 34}" r="4" fill="#fffdf8" ${OUT_INK}/>` + `<rect x="${x - 20}" y="${y - 28}" width="58" height="54" rx="20" fill="#fffdf8" ${OUT_INK}/>` + at(x - 16, y - 17, 0.5, `<svg x="0" y="-22" width="100" height="86" viewBox="0 -22 100 86">${friend(who, look)}</svg>`);
+const teddy = (x, y) => at(x, y, 1, ball(-8, -17, 4.5, "#e6b877") + ball(8, -17, 4.5, "#e6b877") + ball(-10, 4, 4.5, "#e6b877") + ball(10, 4, 4.5, "#e6b877") + ball(-6, 17, 5, "#e6b877") + ball(6, 17, 5, "#e6b877") +
+  oval(0, 6, 9, 11, "#e6b877") + ball(0, -9, 10, "#e6b877") + `<circle cx="-3.5" cy="-11" r="1.6" fill="${INK}"/><circle cx="3.5" cy="-11" r="1.6" fill="${INK}"/>` + line("M-3 -5Q0 -2 3 -5", 2));
+const DRAW_PAIR = {
+  rain: (a, b) => outdoors + '<ellipse cx="76" cy="138" rx="66" ry="10" fill="#8fd3ee"/>' + stand("beaver", a, 76, 0.95) + stand("raccoon", b, 224, 0.95) + `<path d="M134 142V122H172V142Z" fill="#e6b877" ${OUT_INK}/>` + line("M138 122Q153 96 168 122", 4, "#a9764e") + rainDrops,
+  race: (a, b) => outdoors + line("M34 142V30", 5, "#a9764e") + shape("M34 30H78V58H34Z", "#fffdf8") + `<path d="M34 30H45V37H34ZM56 30H67V37H56ZM45 37H56V44H45ZM67 37H78V44H67ZM34 44H45V51H34ZM56 44H67V51H56ZM45 51H56V58H45ZM67 51H78V58H67Z" fill="${INK}"/>` + stand("moose", a, 126, 0.95) + stand("fox", b, 236, 0.95),
+  dark: (a, b) => `<rect width="300" height="150" fill="#5b6a92"/><rect y="118" width="300" height="32" fill="#46547a"/>` + windowPane(116, "#2b3a63", ball(150, 40, 9, "#ffe9a8")) + stand("beaver", a, 60, 0.95) + stand("moose", b, 236, 0.95) + teddy(214, 112),
+  turn: (a, b) => outdoors + swing(104) + at(68, 26, 0.72, friend("raccoon", a)) + stand("bunny", b, 236, 0.95),
+  school: (a, b) => outdoors + shape("M176 142V62L228 30L284 62V142Z", "#f3b0a6") + shape("M214 142V102H244V142Z", "#7a5a44") + ball(229, 64, 10, "#fffdf8") + line("M229 64V58M229 64H234", 2.5) + stand("bunny", a, 78) + second("bunny", b, 134, 36),
+  card: (a, b) => indoors + windowPane(222, "#c9ebf8") + stand("bear", a, 78) + shape("M168 88H232V134H168Z", "#fffdf8") + heart(200, 110, 1.7) + second("bear", b, 142, 36),
+  bye: (a, b) => outdoors + tree(272) + stand("beaver", "calm", 218, 0.8, { arms: "up" }) + stand("moose", a, 76) + second("moose", b, 140, 34),
+  sing: (a, b) => `<rect width="300" height="150" fill="#fdebc8"/><path d="M0 0H40Q34 60 8 118H0ZM300 0H260Q266 60 292 118H300Z" fill="#e05252"/><rect y="118" width="300" height="32" fill="#c98f5a"/>` + stand("fox", a, 100, 0.95) + second("fox", b, 158, 36) + line("M206 52V34L220 30V48", 3.5) + ball(202, 53, 4, INK) + ball(216, 49, 4, INK) + [190, 226, 262].map((x, i) => ball(x, 150, 17, ["#b4bfcd", "#d9d3e6", "#c68f62"][i])).join(""),
+};
+// A face stays plain until it is answered. After a first miss the friend asked about shows the feeling: that is the clue.
+function pairLooks(q, st) {
+  const f = storyOf(q).f, all = isLocked(st), next = wanted(q, st)[0];
+  return q.ok.map((i, n) => all || st.got.includes(i) || (st.tries && i === next) ? f[n] : "plain");
+}
 function sceneSVG(q, st) {
   const s = storyOf(q);
-  const look = q.type === "feel" ? (level === "big" && !isLocked(st) ? "plain" : s.f) : "";
-  return `<svg viewBox="0 0 300 150" role="img" aria-label="${s.say.replace(/"/g, "&quot;")}">${(q.type === "feel" ? DRAW_SCENE : DRAW_MOMENT)[q.k](look)}</svg>`;
+  const look = q.type === "feel" ? (LEVELS[level].big && !isLocked(st) ? "plain" : s.f) : "";
+  let draw = q.type === "feel" ? () => DRAW_SCENE[q.k](look) : DRAW_MOMENT[q.k];
+  if (q.type === "two") {
+    let [a, b] = pairLooks(q, st);
+    if (s.who.length === 1 && a === "plain") [a, b] = [b, a]; // one friend: the feeling found first is on the face
+    draw = () => DRAW_PAIR[q.k](a, b);
+  }
+  return `<svg viewBox="0 0 300 150" role="img" aria-label="${s.say.replace(/"/g, "&quot;")}">${draw()}</svg>`;
 }
 
 // ACTS pictures, 120 × 100: a does it, b is the other friend.
@@ -901,21 +997,25 @@ const DRAW_ACT = {
   sock: a => solo(a, "happy", "", { on: shape("M38 20V-6H60V6Q60 12 70 14Q80 18 74 24Q62 28 50 21Q44 17 38 20Z", "#ff8a9e") + line("M38 0H60", 4, "#fffdf8"), arms: "out" }),
   moo: a => at(-6, 28, 0.6, friend(a, "happy", { arms: "out" })) + bubble(54, 6, 58, 48, 0.12, at(83, 30, 0.4, shape("M-34 -18Q-50 -22 -50 -8Q-42 0 -30 -4ZM34 -18Q50 -22 50 -8Q42 0 30 -4Z", "#53637a") + oval(0, 0, 32, 36, "#fffdf8") + `<path d="M4 -34Q30 -30 28 -4Q10 0 4 -34Z" fill="#53637a"/>` + oval(0, 26, 26, 17, "#ffb3c1") + `<circle cx="-13" cy="-6" r="5" fill="${INK}"/><circle cx="14" cy="-8" r="5" fill="#fffdf8"/><circle cx="14" cy="-8" r="3" fill="${INK}"/><circle cx="-9" cy="26" r="3.5" fill="${INK}"/><circle cx="9" cy="26" r="3.5" fill="${INK}"/>`)),
 };
-function choiceSVG(q, i) {
+function choiceSVG(q, i, st) {
   const s = storyOf(q), k = q.items[i];
+  if (q.type === "two") {               // the friend asked about now (answered faces keep their own friend)
+    const n = q.ok.indexOf(i), turn = isLocked(st) || st.got.includes(i) ? Math.max(n, 0) : st.got.length;
+    return `<svg viewBox="-9 -22 118 124" aria-hidden="true">${friend(s.who[turn] || s.who[0], k)}</svg>`;
+  }
   if (q.type === "feel") return `<svg viewBox="-9 -22 118 124" aria-hidden="true">${friend(s.who, k)}</svg>`;
   return `<svg viewBox="0 0 120 100" aria-hidden="true"><rect width="120" height="100" fill="#eaf5f0"/><ellipse cx="60" cy="102" rx="74" ry="16" fill="#cfe8c4"/>${DRAW_ACT[k](s.who, s.pal)}</svg>`;
 }
 const balloonSVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 34q-5 5 0 11" fill="none" stroke="#1d3557" stroke-width="2"/><path d="M24 4C12 4 10 24 24 33C38 24 36 4 24 4Z" fill="#8fd3ee" stroke="#1d3557" stroke-width="2.5"/><path d="M21 33h6l-3 -3z" fill="#1d3557"/><path d="M18 18q2 3 4 0M27 18q2 3 4 0M20 23q4 4 8 0" fill="none" stroke="#1d3557" stroke-width="2" stroke-linecap="round"/></svg>';
 const heartSVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 43C2 28 5 8 16 8Q22 8 24 14Q26 8 32 8C43 8 46 28 24 43Z" fill="#ffb3c1" stroke="#1d3557" stroke-width="2.5" stroke-linejoin="round"/><circle cx="18" cy="21" r="2.4" fill="#1d3557"/><circle cx="30" cy="21" r="2.4" fill="#1d3557"/><path d="M18 28q6 6 12 0" fill="none" stroke="#1d3557" stroke-width="2.4" stroke-linecap="round"/></svg>';
 
-function choiceLabel(q, i) { return q.type === "feel" ? feelingOf(q.items[i]).say : actOf(q.items[i]).cap; }
+function choiceLabel(q, i) { return q.type !== "help" ? feelingOf(q.items[i]).say : actOf(q.items[i]).cap; }
 function renderStage() {
   const q = deck[index], st = states[index], locked = isLocked(st);
-  const cls = i => i === st.chosen ? " done" : locked && q.ok.includes(i) ? " answer" : !locked && st.missed.includes(i) ? " tried" : "";
+  const cls = i => i === st.chosen || st.got.includes(i) ? " done" : locked && q.ok.includes(i) ? " answer" : !locked && st.missed.includes(i) ? " tried" : "";
   $("stage").innerHTML = `<div id="scene">${sceneSVG(q, st)}</div>` +
-    `<div id="choices" class="${q.type}${q.items.length === 4 ? " four" : ""}" role="group" aria-label="Choices">` + q.items.map((_, i) =>
-      `<button class="choice${cls(i)}" data-value="${i}" data-clip="${choiceClip(q, i)}" aria-label="${choiceLabel(q, i)}${locked && q.ok.includes(i) ? ", the answer" : ""}">${choiceSVG(q, i)}<span class="cap" aria-hidden="true">${choiceLabel(q, i)}</span></button>`).join("") + "</div>";
+    `<div id="choices" class="${q.type === "help" ? "help" : "feel"}${q.items.length === 4 ? " four" : ""}" role="group" aria-label="Choices">` + q.items.map((_, i) =>
+      `<button class="choice${cls(i)}" data-value="${i}" data-clip="${choiceClip(q, i)}" aria-label="${choiceLabel(q, i)}${locked && q.ok.includes(i) ? ", the answer" : ""}">${choiceSVG(q, i, st)}<span class="cap" aria-hidden="true">${choiceLabel(q, i)}</span></button>`).join("") + "</div>";
 }
 function renderQuestion() {
   if (index >= deck.length) { renderFinish(); return; }
@@ -929,7 +1029,7 @@ function renderQuestion() {
 
   if (st.solved) $("msg").textContent = "You got this one! 🎉";
   else if (st.lost) $("msg").textContent = "Here it is!";
-  else $("msg").textContent = tipText(q);
+  else $("msg").textContent = tipText(q, st);
   setNav();
   resetHint();
 }
@@ -981,18 +1081,31 @@ function choose(value, btn) {
   const st = states[index];
   const q = deck[index];
   if (!(value >= 0 && value < q.items.length)) return;
-  if (isLocked(st) || st.missed.includes(value) || tapBusy()) return;
-  if (!q.ok.includes(value)) {
+  if (isLocked(st) || st.missed.includes(value) || st.got.includes(value) || tapBusy()) return;
+  if (!wanted(q, st).includes(value)) {
     st.tries++;
     st.missed.push(value);
     if (st.tries > RETRIES) { lockMissed(); return; }
+    if (q.type === "two") $("scene").innerHTML = sceneSVG(q, st); // the friend's face shows it now
     wobble(btn);
     if (btn) btn.classList.add("tried");
     beep(220, 0.15, "sine");
-    $("msg").textContent = "Try again!";
-    playSequence(["try-again", ...storyClips(q)]);
+    $("msg").textContent = "Try again!" + (q.type === "two" ? " " + tipText(q, st) : "");
+    playSequence(["try-again", ...storyClips(q), ...(q.type === "two" ? [askClip(q, st)] : [])]);
     resetHint();
     return;
+  }
+  if (q.type === "two") {
+    st.got.push(value);
+    if (st.got.length < 2) {               // one of two: now the other friend, or the other feeling
+      st.missed = [];
+      renderQuestion();
+      const next = $("stage").querySelector(".choice:not(.done)");
+      if (next) next.focus({ preventScroll: true });
+      beep(660, 0.2);
+      playSequence([choiceClip(q, value), askClip(q, st)]);
+      return;
+    }
   }
   st.chosen = value;
   celebrate();
@@ -1051,10 +1164,10 @@ function showHint() {
     return;
   }
   document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
-  const right = $("stage").querySelector(`.choice[data-value="${q.ok[0]}"]`);
+  const right = $("stage").querySelector(`.choice[data-value="${wanted(q, st)[0]}"]`);
   if (right) right.classList.add("hint");
   $("msg").textContent = "Here's a clue! 💡";
-  playSequence(storyClips(q));
+  playSequence([...storyClips(q), ...(q.type === "two" ? [askClip(q, st)] : [])]);
 }
 
 /* ---------- calm corner and How are you today? ---------- */
@@ -1317,6 +1430,15 @@ document.addEventListener("click", e => {
   if ($("setup").contains(e.target) || $("settingsBtn").contains(e.target)) return;
   setSettings(false);
 });
+// Games that belong to one level only are offered there; leaving that level goes back to the mix.
+function showModes() {
+  const off = v => !!MODE_LEVELS[v] && !MODE_LEVELS[v].includes(level);
+  if (off(mode)) mode = "all";
+  document.querySelectorAll('.chip[data-group="mode"]').forEach(c => {
+    c.hidden = off(c.dataset.val);
+    c.setAttribute("aria-pressed", String(c.dataset.val === mode));
+  });
+}
 document.querySelectorAll(".chip[data-group]").forEach(b => {
   b.addEventListener("click", () => {
     const g = b.dataset.group;
@@ -1324,7 +1446,7 @@ document.querySelectorAll(".chip[data-group]").forEach(b => {
       c.setAttribute("aria-pressed", c === b ? "true" : "false");
     });
     if (g === "mode") mode = b.dataset.val;
-    if (g === "level") level = b.dataset.val;
+    if (g === "level") { level = b.dataset.val; saveLevel("feeling-friends", level); showLevel(level); showModes(); }
     if (g === "round") roundSize = Number(b.dataset.val);
     audio();
     newGame();
@@ -1342,6 +1464,8 @@ document.addEventListener("visibilitychange", () => {
   clearTimeout(calmTimer);
   stopAudio();
 });
+showLevel(level);
+showModes();
 newGame();
 </script>
 </body>
