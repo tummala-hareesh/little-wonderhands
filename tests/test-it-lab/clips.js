@@ -3,7 +3,7 @@
 // tests always agree on the list).
 
 /** Globals of apps/test-it-lab/index.html that allClips() reads. */
-const TABLES = ["THINGS", "LANES", "RACES", "SOAKERS", "BRIDGES", "FACTS", "PRAISE", "PHRASES", "DEVICE_PHRASES"];
+const TABLES = ["THINGS", "LANES", "RACES", "SOAKERS", "BRIDGES", "WANTS", "ODDS", "FACTS", "PRAISE", "PHRASES", "DEVICE_PHRASES"];
 
 /** Clip names from the content tables C (an object holding the TABLES). */
 function allClips(C) {
@@ -14,6 +14,8 @@ function allClips(C) {
   for (const m of C.SOAKERS) names.add(`m-${m.k}`);
   for (const b of C.BRIDGES) names.add(`b-${b.k}`);
   for (const k of [...Object.keys(C.FACTS), ...C.RACES.map((r) => r.k)]) names.add(`fact-${k}`);
+  for (const k of Object.keys(C.WANTS)) names.add(`want-${k}`);
+  for (const k of Object.keys(C.ODDS)) names.add(`c-${k}`);
   return [...names];
 }
 
@@ -22,6 +24,7 @@ const SAMPLES = [
   ["i-apple", "your-guess", "o-float", "o-sink"], ["you-guessed", "o-float", "lets-test"], ["happened", "did-float", "did-sink"],
   ["p-0", "fact-float", "matched"], ["p-1", "fact-sink", "surprise"],
   ["will-farther", "r-steep", "r-gentle"], ["you-guessed", "r-steep", "lets-test"], ["here-it-is", "r-steep", "fact-steep"],
+  ["want-ramps", "what-else", "c-car", "c-push", "c-floor"], ["try-again", "same-both"], ["p-2", "fair-now", "fact-steep"], ["fair-now", "m-sponge", "fact-soak"],
   ["will-soak", "m-foil", "m-sponge"], ["will-hold", "b-flat", "b-fold", "b-tube"], ["stronger", "b-fold", "b-tube"], ["p-2", "fact-bridge"],
 ];
 
