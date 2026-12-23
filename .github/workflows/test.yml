@@ -1,7 +1,8 @@
 name: Tests
 
-# Tests run on every PR and push. On main, a passing run also deploys the site to GitHub Pages:
-# https://tummala-hareesh.github.io/little-wonderhands/
+# Tests run on every PR and push. On main (every merged PR), a passing run also deploys the site:
+# - to GitHub Pages: https://tummala-hareesh.github.io/little-wonderhands/
+# - to Vercel, once the VERCEL_DEPLOY_HOOK_URL secret is set (docs/deploy.md)
 
 on:
   push:
@@ -150,3 +151,28 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+
+  # Vercel: this only asks it to deploy; Vercel then fetches main itself and builds it as vercel.json says. (Uploading
+  # the site from here would hit the 100 MB limit of its free plan: the voice clips alone are about 200 MB.)
+  # vercel.json turns Vercel's own automatic deploys off, so nothing goes live before the tests pass.
+  vercel:
+    needs: playwright
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency:
+      group: vercel
+      cancel-in-progress: false
+    steps:
+      - name: Ask Vercel to deploy main
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }} # anyone who has this address can start a deploy: never print it
+        run: |
+          if [ -z "$HOOK" ]; then echo "::notice::Vercel is not set up yet (no VERCEL_DEPLOY_HOOK_URL secret): skipped. See docs/deploy.md"; exit 0; fi
+          latest=$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}.git" refs/heads/main | cut -f1)
+          if [ "$latest" != "$GITHUB_SHA" ]; then echo "::notice::Skipped: $GITHUB_SHA is not the latest main, whose own run deploys it"; exit 0; fi
+          if ! reply=$(curl --silent --show-error --fail --max-time 30 --retry 3 -X POST "$HOOK" 2>/dev/null); then
+            echo "::error::Vercel did not accept the deploy. Check the Deploy Hook in Vercel and the VERCEL_DEPLOY_HOOK_URL secret."; exit 1
+          fi
+          echo "Vercel answered: $(jq -r '.job.state // "no job"' <<< "$reply")"
+          jq -e '.job.id' <<< "$reply" > /dev/null || { echo "::error::Vercel started no deploy"; exit 1; }
