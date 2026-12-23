@@ -82,7 +82,7 @@ test("generated questions are always answerable, for every mode and level", asyn
     const out = [];
     const val = (k) => COINS.find((c) => c.k === k).v;
     for (const m of ["name", "more", "shop", "all"]) {
-      for (const l of ["little", "big"]) {
+      for (const l of ["easy", "medium", "hard"]) {
         mode = m; level = l;
         const seen = new Set();
         for (let i = 0; i < 400; i++) {
@@ -95,17 +95,21 @@ test("generated questions are always answerable, for every mode and level", asyn
             if (new Set(q.choices).size !== q.choices.length) out.push(`${tag}: duplicate choices`);
             if (!q.choices.includes(q.answer)) out.push(`${tag}: answer missing`);
           } else if (q.type === "more") {
-            const n = l === "little" ? 2 : 3;
+            const n = l === "easy" ? 2 : 3;
             if (q.choices.length !== n) out.push(`${tag}: ${q.choices.length} coins`);
             if (new Set(q.choices).size !== q.choices.length) out.push(`${tag}: duplicate coins`);
             if (q.answer !== q.choices.reduce((a, b) => (val(a) > val(b) ? a : b))) out.push(`${tag}: answer is not the most`);
+          } else if (q.type === "purse") {
+            const total = q.coins.reduce((s, k) => s + val(k), 0);
+            if (q.answer !== String(total) || !q.choices.includes(q.answer) || new Set(q.choices).size !== 3) out.push(`${tag}: ${q.coins} ${q.choices}`);
+            if (q.choices.some((c) => !DOLLARS.includes(c / 100)) || !q.coins.includes("loonie") || !q.coins.includes("toonie")) out.push(`${tag}: amounts ${q.choices}`);
           } else {
             if (!ITEMS.includes(q.item)) out.push(`${tag}: unknown item`);
             if (q.price > q.max) out.push(`${tag}: price over the till's top`);
             if (q.price % Math.min(...q.tray.map(val))) out.push(`${tag}: can't be paid`);
             if (q.max >= 100 ? !DOLLARS.includes(q.max / 100) : !CENTS.includes(q.max)) out.push(`${tag}: no clip for the top`);
-            if (l === "little" && (q.tray.join() !== "loonie" || q.price < 100 || q.price > 500)) out.push(`${tag}: little shop ${q.price}`);
-            if (l === "big") {
+            if (l === "easy" && (q.tray.join() !== "loonie" || q.price < 100 || q.price > 500)) out.push(`${tag}: little shop ${q.price}`);
+            if (l !== "easy") {
               const dollars = q.tray.join() === "loonie,toonie" && q.price >= 200 && q.price <= 1000 && q.price % 100 === 0;
               const cents = q.tray.join() === "nickel,dime,quarter" && q.price >= 10 && q.price <= 25 && q.price % 5 === 0;
               if (!dollars && !cents) out.push(`${tag}: big shop ${q.tray} ${q.price}`);
