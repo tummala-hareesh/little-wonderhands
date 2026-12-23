@@ -128,7 +128,7 @@ test("Animal groups: articles are right (An owl is a bird)", async ({ page }) =>
   await expect(page.locator("#card")).toHaveAttribute("aria-label", "An owl");
 });
 
-test("Big explorer adds scales and six legs; An ant is an insect", async ({ page }) => {
+test("Medium adds scales and six legs; An ant is an insect", async ({ page }) => {
   await toggleSettings(page);
   await chip(page, "level", "medium").click();
   await chip(page, "mode", "groups").click();
@@ -144,7 +144,7 @@ test("Big explorer adds scales and six legs; An ant is an insect", async ({ page
   await expect(page.locator("#prompt")).toHaveText("A snake is a reptile!");
 });
 
-test("Little explorer never asks about reptiles or insects", async ({ page }) => {
+test("Easy never asks about reptiles or insects", async ({ page }) => {
   await toggleSettings(page);
   await chip(page, "mode", "groups").click();
   await chip(page, "round", 10).click();

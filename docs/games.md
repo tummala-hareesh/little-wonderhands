@@ -1,6 +1,6 @@
 # 🎮 The games
 
-Every game has short rounds, a Little and a Big level or a choice of games, and a girl and a boy voice.
+Every game has short rounds, three levels and a girl and a boy voice.
 Codes such as **A2.4** are the expectations a game is linked to in Ontario's Kindergarten program (2026).
 The [checklist](ontario-kindergarten-checklist.md) has them all.
 
@@ -50,6 +50,35 @@ The [checklist](ontario-kindergarten-checklist.md) has them all.
 | 💃 **Move Makers** | 3–6 | Puts the device down and moves, standing or sitting. Freezes, listens, makes a dance. | C17.1, C18.2, C18.3, D24.3, D25.1 |
 | 🥦 **Healthy Heroes** | 3–6 | Puts washing, brushing and bedtime in order, fills a plate, picks safe gear. | C16.2, C16.3 |
 
+## 🎚️ Easy, Medium and Hard
+
+A grown-up picks the level: in one game (hold ⚙️ there), or for every game at once (hold ⚙️ in the playroom). It is
+remembered on this device only. **Easy** and **Medium** grow a game's main idea. **Hard** adds a new one:
+
+| Game | New on Hard |
+|---|---|
+| ✏️ Letter Friends | Posts pictures by first sound, finds the odd one out, hears last sounds. |
+| 🐱 Word Pictures | Spells 5 or 6 letters, and changes one letter to make a new word. |
+| 📖 Story Steps | Says why it happened, and finds the page that is mixed up. |
+| 🐞 Number Pals | Numbers to 20, two groups at a glance, fixes the number train. |
+| 🔺 Shape Friends | Makes big shapes from smaller shapes. |
+| 🦓 Pattern Parade | Same pattern with new things, finds the mix-up, patterns that grow. |
+| 📏 Measure Mates | Measures with blocks, end to end, and with a string. |
+| 🐻 Sorting Bears | Two hoops that overlap, and "How many more?" |
+| 🪙 Coin Buddies | Pays the same price two ways, and counts loonies and toonies. |
+| 🦔 Animal Explorers | Packs a winter plan, and finds who does the same in winter. |
+| 🐸 Animal Detectives | Tricky animals like bats and whales, and a secret animal to find with clues. |
+| ☁️ Cloud Makers | Puts the water cycle in order, and thinks back one step. |
+| 🌱 Nature Keepers | Puts a life in order, and finds what a plant needs. |
+| 🔬 Test It Lab | Spots what makes a test unfair. |
+| 🌍 World Explorer | Follows a way on a map with a compass, and solves continent riddles. |
+| 🚦 Sign Spotters | Four signs, two things at once, picks the right road. |
+| 🚒 Town Helpers | Two helpers together, and the road to the right house. |
+| 🐰 Bunny Hops | Does it 2 or 3 times, and picks up a strawberry on the way. |
+| 🧸 Feeling Friends | Two friends who feel differently, or one friend with two feelings. |
+| 💃 Move Makers | Watches a dance, remembers it, and dances it back. |
+| 🥦 Healthy Heroes | Finds the missing step, fixes a mix-up, plans a whole day. |
+
 ## 🎲 The same in every game
 
 - 🔊 **Say it** repeats the question. 💡 **Help me** shows the way. A hint also comes by itself after a pause.
@@ -62,5 +91,5 @@ The [checklist](ontario-kindergarten-checklist.md) has them all.
 
 ## 🏠 The playroom
 
-Tap a tile to hear the game's name. Tap again to play. Hold ⚙️ for 2 seconds for the grown-ups corner: voice, evening
+Tap a tile to hear the game's name. Tap again to play. Hold ⚙️ for 2 seconds for the grown-ups corner: voice, level, evening
 colours, this week's play (kept on this device only), prints and ideas.

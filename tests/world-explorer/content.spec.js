@@ -1,5 +1,5 @@
-// Content-table integrity for World Explorer: continents, Level 1 foods and animals (one right home each),
-// Level 2 country counts, top-5 countries and their flags, the Toronto → Hyderabad flight, grammar and rounds.
+// Content-table integrity for World Explorer: continents, Easy foods and animals (one right home each),
+// Medium country counts, top-5 countries and their flags, the Toronto → Hyderabad flight, grammar and rounds.
 const { test, expect } = require("@playwright/test");
 const { openApp, missingClips } = require("../helpers");
 const { allClips: sharedAllClips } = require("./clips");
@@ -76,7 +76,7 @@ test("each outline is in the right place on the map", () => {
 });
 
 // Correctness trap 1: "Where is it from?" must have exactly one right answer.
-test("Level 1: 2–3 things per continent, each from exactly one continent, and the list is the agreed one", () => {
+test("Easy: 2–3 things per continent, each from exactly one continent, and the list is the agreed one", () => {
   expect(C.ITEMS.map((a) => [a.k, a.home, a.kind])).toEqual([
     ["bison", "north-america", "animal"], ["popcorn", "north-america", "food"], ["pancakes", "north-america", "food"],
     ["llama", "south-america", "animal"], ["potato", "south-america", "food"], ["pineapple", "south-america", "food"],
@@ -102,7 +102,7 @@ test("Level 1: 2–3 things per continent, each from exactly one continent, and 
   expect(C.ITEMS.find((a) => a.k === "emperor-penguin").call).toBe("An emperor penguin!");
 });
 
-test("Level 1: every thing stands on its own continent on the map, and no two cover each other", () => {
+test("Easy: every thing stands on its own continent on the map, and no two cover each other", () => {
   for (const a of C.ITEMS) {
     expect(a.at[0] >= 0 && a.at[0] <= 400 && a.at[1] >= 0 && a.at[1] <= 200, a.k).toBe(true);
     expect(nearest(unproject(a.at)), a.k).toBe(a.home);
@@ -133,7 +133,7 @@ test("grammar: what each thing says, and where it's from, ending with its contin
   }
 });
 
-test("Level 2: how many countries each continent has (Oceania for Australia's), and Antarctica has none", async ({ page }) => {
+test("Medium: how many countries each continent has (Oceania for Australia's), and Antarctica has none", async ({ page }) => {
   expect(Object.fromEntries(C.CONTINENTS.map((c) => [c.k, c.count]))).toEqual({
     "north-america": 23, "south-america": 12, europe: 44, africa: 54, asia: 48, australia: 14, antarctica: 0,
   });
@@ -146,7 +146,7 @@ test("Level 2: how many countries each continent has (Oceania for Australia's), 
   ]);
 });
 
-test("Level 2: five well-known countries per continent, each on its own continent, with a drawn flag", async ({ page }) => {
+test("Medium: five well-known countries per continent, each on its own continent, with a drawn flag", async ({ page }) => {
   expect(Object.fromEntries(KS.map((k) => [k, C.TOP.filter((t) => t.home === k).map((t) => t.name)]))).toEqual({
     "north-america": ["Canada", "United States", "Mexico", "Cuba", "Jamaica"],
     "south-america": ["Brazil", "Argentina", "Peru", "Chile", "Colombia"],
@@ -198,7 +198,7 @@ test("the flight: Toronto to Hyderabad on the great circle, over the far north, 
   expect(r.seen).toBe(true);
 });
 
-test("US spelling; 'Oceania' only where Level 2 explains it", () => {
+test("US spelling; 'Oceania' only where Medium explains it", () => {
   const text = JSON.stringify([C.CONTINENTS.map((c) => [c.name, c.line]), C.PHRASES, C.PRAISE, C.ITEMS]);
   expect(text).not.toMatch(/colour|Oceania/i);
 });

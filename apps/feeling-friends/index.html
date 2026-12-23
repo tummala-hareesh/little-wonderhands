@@ -900,7 +900,7 @@ const splash = (x, y) => [[0, 0, 1], [16, -14, 0.8], [30, 2, 0.9], [14, 12, 0.7]
 // A grown-up: a taller friend with a scarf.
 const grownUp = (k, look, x, s = 1.12, opts = {}) => stand(k, look, x, s, { belly: shape("M32 66Q50 76 68 66L68 73Q50 83 32 73Z", "#e05252") + shape("M58 74L66 94L56 94L52 77Z", "#e05252"), ...opts });
 
-// SCENES pictures. look = how the friend looks now (plain at the Big level until the question is answered).
+// SCENES pictures. look = how the friend looks now (plain from Medium on, until the question is answered).
 const DRAW_SCENE = {
   tower: look => indoors + windowPane(24, "#c9ebf8") + stand("beaver", look, 210) + fallen(38),
   puzzle: look => indoors + windowPane(206, "#c9ebf8") + stand("bear", look, 106) +

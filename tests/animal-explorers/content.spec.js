@@ -26,7 +26,7 @@ test("winter ways are sleep, trip and stay, in that order, each with a label and
   expect(C.WAYS.find((w) => w.k === "trip").line).toMatch(/migrat/);
 });
 
-test("Little explorer has mammal, bird and fish; Big explorer adds more; every button has a cue and a sample", () => {
+test("Easy has mammal, bird and fish; Medium adds more; every button has a cue and a sample", () => {
   expect(C.GROUPS.filter((g) => !g.big).map((g) => g.k)).toEqual(["mammal", "bird", "fish"]);
   expect(C.GROUPS.filter((g) => g.big).length).toBeGreaterThan(0);
   const animalEmoji = C.ANIMALS.map((a) => a.e);

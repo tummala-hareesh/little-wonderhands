@@ -118,7 +118,7 @@ test("Make it rain: tapping the wrong thing just repeats what to tap, never 'wro
   await expect(page.locator("body")).not.toContainText(/wrong/i);
 });
 
-test("Big explorer: pick cold air and it snows, then the snow melts back to the sea", async ({ page }) => {
+test("Medium: pick cold air and it snows, then the snow melts back to the sea", async ({ page }) => {
   await toggleSettings(page);
   await chip(page, "level", "medium").click();
   await chip(page, "mode", "make").click();
@@ -144,7 +144,7 @@ test("Big explorer: pick cold air and it snows, then the snow melts back to the 
   await expect.poll(() => spoken(page)).toContain("The snow melts and runs down the hill back to the sea. That's called collection!");
 });
 
-test("Big explorer: warm air makes rain", async ({ page }) => {
+test("Medium: warm air makes rain", async ({ page }) => {
   await page.evaluate(() => { level = "medium"; });
   await setDeck(page, ["make"]);
   await tap(page, "sun");
@@ -202,7 +202,7 @@ test("What's happening? in cold air: snow falls, and the line says so", async ({
   await expect(page.locator("#msg")).toContainText("Down comes the snow!");
 });
 
-test("Little explorer quiz has two words to pick from, Big explorer three", async ({ page }) => {
+test("Easy's quiz has two words to pick from, Medium's has three", async ({ page }) => {
   await toggleSettings(page);
   await chip(page, "mode", "quiz").click();
   await expect(page.locator("#choices .choice")).toHaveCount(2);

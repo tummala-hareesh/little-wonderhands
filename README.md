@@ -52,7 +52,7 @@
 
 ## 👋 For grown-ups
 
-- ⚙️ **Settings:** press and hold the gear for 2 seconds. Pick a girl or boy voice, a level, or evening colours.
+- ⚙️ **Settings:** press and hold the gear for 2 seconds. Pick a girl or boy voice, Easy, Medium or Hard, or evening colours.
 - 🖨️ **Prints and ideas:** open the [grown-ups page](https://tummala-hareesh.github.io/little-wonderhands/grownups/index.html).
 - 🏡 **Using it at home:** start with the [welcome page](https://tummala-hareesh.github.io/little-wonderhands/welcome/index.html).
 - ⬇️ **Offline copy:** Code → Download ZIP → unzip → open `index.html`.

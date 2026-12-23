@@ -89,7 +89,7 @@ carries it and a game at most starts the talk.
 | C14.3 | Make and keep friends | ○ | Feeling Friends (one or two moments) | ◐ |
 | C14.4 | Solve social problems | ○ | Feeling Friends | ☑ |
 | C15.1 | Self-reliance, responsibility | ○ | Off-screen: helper jobs | ☐ |
-| C15.2 | Try new things, adapt | ○ | Feeling Friends (one Big-level moment) | ◐ |
+| C15.2 | Try new things, adapt | ○ | Feeling Friends (one moment, from Medium on) | ◐ |
 | C15.3 | Motivation, confidence | ◐ | Every game's kind retry; the buddy | ◐ |
 | C15.4 | Self-control | ○ | Feeling Friends (calm-down ideas) | ☑ |
 | C15.5 | Empathy | ○ | Feeling Friends | ☑ |

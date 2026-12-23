@@ -1,6 +1,6 @@
-// Browser play-through tests for World Explorer. Level 1: Meet (tap each continent), Find ("Find Africa!"),
+// Browser play-through tests for World Explorer. Easy: Meet (tap each continent), Find ("Find Africa!"),
 // Where's it from? (fly an animal or food home) and Puzzle (tap-tap, drag or keyboard).
-// Level 2: Countries (zoom in: how many, five flags) and Fly (Toronto to Hyderabad, curved, then a globe).
+// Medium: Countries (zoom in: how many, five flags) and Fly (Toronto to Hyderabad, curved, then a globe).
 const { test, expect } = require("@playwright/test");
 const { openApp, playedClips, clipExists, swipe, toggleSettings } = require("../helpers");
 
@@ -431,7 +431,7 @@ test("settings: each level shows its own games; game, level and round size each 
   await chip(page, "mode", "home").click();
   expect(await page.evaluate(() => deck.every((q) => q.type === "home"))).toBe(true);
 
-  // Big explorer: Where's it from? isn't one of its games, so the round falls back to Mix.
+  // Medium: Where's it from? isn't one of its games, so the round falls back to Mix.
   await chip(page, "level", "medium").click();
   expect(await visible()).toEqual(["countries", "fly", "find", "puzzle", "mix"]);
   await expect(chip(page, "mode", "mix")).toHaveAttribute("aria-pressed", "true");
@@ -546,7 +546,7 @@ for (const [w, h] of [[320, 568], [360, 740], [412, 915], [1280, 720]]) {
   });
 }
 
-/* ---------- Level 2 ---------- */
+/* ---------- Medium ---------- */
 
 test("Countries: a continent zooms in, says how many countries, and shows five flags to tap", async ({ page }) => {
   await setDeck(page, ["countries", { find: "asia" }], "medium");
@@ -691,7 +691,7 @@ test("rounds played as World Puzzle carry over to World Explorer", async ({ page
   });
 });
 
-// Level 2 controls on phones: the flag buttons and the Fly button are big enough and never under the arrows.
+// Medium controls on phones: the flag buttons and the Fly button are big enough and never under the arrows.
 // Also with a wide fallback font (no Fredoka offline, and no Trebuchet MS on Linux): longer names wrap more.
 for (const [w, h, font] of [[320, 568], [360, 740], [412, 915], [320, 568, "DejaVu Sans"]]) {
   test(`at ${w}×${h}${font ? ` in ${font}` : ""} the flag buttons, Fly and the globe fit and are big enough`, async ({ page, isMobile }) => {

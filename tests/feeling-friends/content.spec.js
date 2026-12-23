@@ -19,7 +19,7 @@ test.beforeEach(async ({ page }) => {
 const allClips = () => sharedAllClips(C);
 const unique = (table) => expect(new Set(table.map((x) => x.k)).size).toBe(table.length);
 
-test("eight feelings, and two more at the Big level; each is drawn and has a friend", () => {
+test("eight feelings, and two more from Medium on; each is drawn and has a friend", () => {
   expect(C.FEELINGS.filter((f) => !f.big).map((f) => f.k)).toEqual(["happy", "sad", "mad", "scared", "proud", "surprised", "shy", "calm"]);
   expect(C.FEELINGS.filter((f) => f.big).map((f) => f.k)).toEqual(["frustrated", "leftout"]);
   for (const f of C.FEELINGS) {
