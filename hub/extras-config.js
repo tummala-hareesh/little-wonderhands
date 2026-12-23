@@ -25,4 +25,6 @@ var EXTRAS_PRINTS = {
   "coin-buddies": ["build-a-shop", "pretend-money", "toy-shop-trail", "fold-a-wallet", "cafe-menu", "coin-riddles", "market-match", "saving-up"],
   "healthy-heroes": ["dress-for-play", "bathroom-theatre", "mix-a-plate", "bedtime-map", "bubble-song", "pack-my-bag", "door-hanger", "brush-the-big-smile"],
   "town-helpers": ["find-the-house", "stand-up-street", "my-safe-facts", "mail-time", "helper-hat", "guess-who", "helping-tickets", "thank-you-card"],
+  "nature-keepers": ["pop-up-pond", "magic-pond", "turtle-maze", "pond-keeper-game", "living-looker", "nature-passport", "who-goes-home", "season-wheel"],
+  "test-it-lab": ["paper-helicopters", "paper-bridges", "float-guess", "ball-run", "guess-first-game", "ramp-shoes", "tower-cards", "lab-badge"],
 };
