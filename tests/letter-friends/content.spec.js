@@ -9,7 +9,7 @@ let C;
 
 test.beforeEach(async ({ page }) => {
   await openApp(page, "letter-friends");
-  C = await page.evaluate(() => ({ LETTERS, LETTER_SAY, STROKES, SOUNDS, WORDS, PRAISE, PHRASES, DEVICE_PHRASES, CLIPS_RECORDED }));
+  C = await page.evaluate(() => ({ LETTERS, LETTER_SAY, STROKES, SOUNDS, WORDS, ENDS, END_WORDS, PRAISE, PHRASES, DEVICE_PHRASES, CLIPS_RECORDED }));
 });
 
 /** Every clip name the game can play, derived from the content tables (shared with tools/voices). */
@@ -71,6 +71,27 @@ test("first-sound pictures: every sound has one, and the word is spelled with it
   for (const l of "ckqxi") expect(C.SOUNDS[l], l).toBeUndefined();
 });
 
+test("last-sound pictures end with their letter, and clearly say it", () => {
+  const all = [...C.WORDS, ...C.END_WORDS], keys = all.map((w) => w.k);
+  expect(new Set(keys).size).toBe(keys.length);
+  for (const w of C.END_WORDS) {
+    expect(w.e, w.k).not.toMatch(/[A-Za-z0-9]/);
+    expect(Object.values(C.ENDS).flat(), w.k).toContain(w.k);
+  }
+  const used = [];
+  for (const [l, ks] of Object.entries(C.ENDS)) {
+    expect(C.SOUNDS[l], l).toBeTruthy();
+    expect(ks.length, l).toBeGreaterThanOrEqual(2);
+    for (const k of ks) {
+      const w = all.find((x) => x.k === k);
+      expect(w, k).toBeTruthy();
+      expect(w.say.replace(/ll$/, "l").at(-1), k).toBe(l);
+      used.push(k);
+    }
+  }
+  expect(new Set(used).size, "a picture ends one way").toBe(used.length);
+});
+
 const PEAK = 29203; // -1 dBFS, where tools/voices/make_clips.py puts every other clip
 /** The 16-bit samples of a mono .wav: everything in its data chunk. */
 function samples(file) {
@@ -108,29 +129,41 @@ test("clips exist in both voices, or CLIPS_RECORDED says they aren't recorded ye
 test("generated rounds: one clear answer, fair choices, for every game, level, size and order", async ({ page }) => {
   const { problems, asked } = await page.evaluate(() => {
     const out = new Set(), asked = new Set();
-    for (const lv of ["little", "big"]) for (const m of ["find", "match", "trace", "sound", "all"]) for (const o of ["mixed", "abc"]) for (const size of [4, 8, 12]) {
+    for (const lv of ["easy", "medium", "hard"]) for (const m of ["find", "match", "trace", "sound", ...(lv === "hard" ? HARD_ONLY : []), "all"]) for (const o of ["mixed", "abc"]) for (const size of [4, 8, 12]) {
       for (let r = 0; r < 25; r++) {
         mode = m; level = lv; order = o;
         const at = `${lv}/${m}/${o}/${size}`, d = makeDeck(size);
         if (d.length !== size) out.add(`${at}: ${d.length} questions`);
-        if (new Set(d.map((q) => q.l)).size !== size) out.add(`${at}: a letter twice`);
-        if (m === "all") for (const t of ["find", "match", "trace", "sound"]) if (d.filter((q) => q.type === t).length !== size / 4) out.add(`${at}: not even`);
+        if (new Set(d.map((q) => q.l)).size !== Math.min(size, m === "all" ? size : LETTERS.filter((l) => fits(m, l)).length)) out.add(`${at}: a letter twice`);
+        if (m === "all" && !(lv === "hard" && o === "abc")) for (const t of LEVELS[lv].mix) if (d.filter((q) => q.type === t).length !== size / 4) out.add(`${at}: not even`);
         for (const q of d) {
           [...promptClips(q), ...answerClips(q)].forEach((c) => asked.add(c));
           if (m !== "all" && q.type !== m) out.add(`${at}: got ${q.type}`);
-          if (q.type === "trace") { if (q.upper !== (lv === "little")) out.add(`${at}: trace case`); continue; }
-          const want = q.type === "sound" || lv === "little" ? 3 : 4;
+          if (q.type === "trace") { if (q.upper !== (lv === "easy")) out.add(`${at}: trace case`); continue; }
+          const want = ["sound", "post", "odd", "last"].includes(q.type) || lv === "easy" ? 3 : 4;
           if (q.choices.length !== want || new Set(q.choices).size !== want) out.add(`${at}: choices ${q.choices}`);
           if (q.type === "sound") {
             const ws = q.choices.map(wordOf);
             if (ws.filter((w) => w.l === q.l).length !== 1 || ws[q.answer].l !== q.l) out.add(`${at}: answer ${q.l} ${q.choices}`);
             if (ws.some((w) => w.l !== q.l && w.not.includes(q.l))) out.add(`${at}: ${q.l} with ${q.choices}`);
             if (ws.filter((w) => VOWELS.includes(w.l)).length > 1) out.add(`${at}: two vowels ${q.choices}`);
+          } else if (q.type === "post") {
+            const w = wordOf(q.word);
+            if (w.l !== q.l || q.choices[q.answer] !== q.l) out.add(`${at}: post ${q.word} ${q.choices}`);
+            if (q.choices.some((c) => !SOUNDS[c] || w.not.includes(c))) out.add(`${at}: ${q.word} with ${q.choices}`);
+            for (const a of q.choices) for (const b of q.choices) if (a < b && clash([VOWELS, ...NEAR_SOUNDS], a, b)) out.add(`${at}: close boxes ${q.choices}`);
+          } else if (q.type === "odd") {
+            const ls = q.choices.map((k) => wordOf(k).l), odd = ls[q.answer];
+            if (ls.filter((l) => l === q.l).length !== 2 || odd === q.l || clash([VOWELS, ...NEAR_SOUNDS], odd, q.l)) out.add(`${at}: odd ${q.choices}`);
+          } else if (q.type === "last") {
+            const ends = q.choices.map(endOf);
+            if (ends[q.answer] !== q.l || new Set(ends).size !== 3) out.add(`${at}: last ${q.choices}`);
+            q.choices.forEach((k, i) => { if (i !== q.answer && (k[0] === q.l || clash(NEAR_SOUNDS, ends[i], q.l))) out.add(`${at}: last ${q.l} ${q.choices}`); });
           } else {
             if (q.choices[q.answer] !== q.l) out.add(`${at}: answer`);
-            if (q.type === "find" && q.upper !== (lv === "little")) out.add(`${at}: find case`);
+            if (q.type === "find" && q.upper !== (lv === "easy")) out.add(`${at}: find case`);
             const look = q.upper ? LOOK_BIG : LOOK_LITTLE;
-            if (lv === "little") {
+            if (lv === "easy") {
               for (const a of q.choices) for (const b of q.choices) if (a < b && (clash(look, a, b) || clash(SOUND_ALIKE, a, b))) out.add(`${at}: ${a} and ${b} are alike`);
             } else if (clash(look, "b", q.l) && !q.choices.some((c) => c !== q.l && clash(look, c, q.l))) out.add(`${at}: no look-alike for ${q.l}`);
           }
@@ -167,6 +200,10 @@ test("answer lines read well", async ({ page }) => {
   const lines = await page.evaluate(() => [
     answerText({ type: "find", l: "m" }), answerText({ type: "match", l: "z" }),
     answerText({ type: "sound", l: "y", choices: ["sun", "yoyo", "pig"], answer: 1 }),
+    answerText({ type: "post", l: "g", word: "goat", choices: ["g", "s", "m"], answer: 0 }),
+    answerText({ type: "last", l: "m", choices: ["cat", "drum", "leaf"], answer: 1 }),
+    answerText({ type: "odd", l: "f", choices: ["fish", "moon", "fox"], answer: 1 }),
   ]);
-  expect(lines).toEqual(["This is M!", "This is Z! They match!", "Yo-yo starts with Y!"]);
+  expect(lines).toEqual(["This is M!", "This is Z! They match!", "Yo-yo starts with Y!", "Goat starts with G!", "Drum ends with M!",
+    "Moon starts with M! Fish and fox start with F."]);
 });

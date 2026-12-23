@@ -22,6 +22,11 @@ const SAMPLES = [
   ["which-way"],
   ["here-it-is", "dir-up", "dir-left", "yum"],
   ["next", "dir-down"],
+  ["berry-first", "tap-arrows"],
+  ["hop-there", "do-2", "tap-arrows"],
+  ["do-3", "fix-it"],
+  ["try-again", "bumped"],
+  ["try-again", "get-berry"],
   ["all-right"],
 ];
 

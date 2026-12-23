@@ -3,16 +3,17 @@
 // tests always agree on the list). ipa-* (phonics sounds) are hand-recorded: generate with --skip ipa-.
 
 /** Globals of apps/word-pictures/index.html that allClips() reads. */
-const TABLES = ["WORDS", "PHONICS", "PRAISE"];
+const TABLES = ["WORDS", "PHONICS", "PRAISE", "SWAPS"];
 
 /** Clip names from the content tables C (an object holding the TABLES). */
 function allClips(C) {
-  const names = new Set(["great", "all-right", "practise-again", "lets-practise"]);
+  const names = new Set(["great", "all-right", "practise-again", "lets-practise", "find", "here-it-is", "this-says", "change-one", "that-says", "we-want"]);
   C.PRAISE.forEach((_, i) => names.add(`p-${i}`));
   for (const { w } of C.WORDS) names.add(`w-${w.toLowerCase()}`);
   for (const groups of Object.values(C.PHONICS)) {
     for (const [k] of groups) if (k !== "silent") names.add(`ipa-${k}`);
   }
+  for (const { from, to, also } of C.SWAPS) { names.add(`w-${from.toLowerCase()}`); names.add(`w-${to.toLowerCase()}`); also.forEach(([, k]) => names.add(`ipa-${k}`)); }
   return [...names];
 }
 
@@ -21,6 +22,9 @@ const SAMPLES = [
   ["p-0", "ipa-k", "ipa-ae", "ipa-t", "w-cat"],
   ["ipa-k", "ipa-ae", "ipa-t", "w-cat"],
   ["w-ox"],
+  ["find", "ipa-k", "w-cat"],
+  ["this-says", "w-cat", "change-one", "w-hat"],
+  ["that-says", "ipa-m", "ipa-ae", "ipa-t", "we-want", "w-hat"],
   ["great"],
 ];
 

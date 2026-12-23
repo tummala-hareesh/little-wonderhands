@@ -19,11 +19,11 @@ test.beforeEach(async ({ page }) => {
   await openApp(page, "word-pictures", { seed: 7 });
 });
 
-test("starts a 5-word round of 3-letter words with scrambled tiles", async ({ page }) => {
+test("starts a 5-word round of 2- and 3-letter words with scrambled tiles", async ({ page }) => {
   await expect(page.locator("#progress .dot")).toHaveCount(5);
   const { word } = await current(page);
-  expect(word).toHaveLength(3);
-  await expect(page.locator("#slots .slot")).toHaveCount(3);
+  expect([2, 3]).toContain(word.length);
+  await expect(page.locator("#slots .slot")).toHaveCount(word.length);
   const tiles = await page.locator("#tiles .tile").allTextContents();
   expect([...tiles].sort()).toEqual([...word].sort());
   await expect(page.locator("#pic")).toHaveText("?");
@@ -142,38 +142,28 @@ test("confetti stays off with reduced motion", async ({ page }) => {
 
 test("settings controls are at least 44px tall", async ({ page }) => {
   await toggleSettings(page);
+  await page.locator('.chip[data-group="level"][data-val="hard"]').click(); // Hard shows every control
   for (const h of await page.locator("#setup .chip, #setup select, #settingsBtn").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) {
     expect(h).toBeGreaterThanOrEqual(44);
   }
 });
 
-test("settings: word length is multi-select but keeps at least one; round size changes dots", async ({ page }) => {
+test("settings: the level sets the word length; round size changes dots; both start a new game", async ({ page }) => {
   await toggleSettings(page);
   await expect(page.locator("#setup")).toHaveClass(/open/);
   const chip = (g, v) => page.locator(`.chip[data-group="${g}"][data-val="${v}"]`);
 
-  await chip("len", 6).click();
-  await chip("len", 3).click();
-  await expect(chip("len", 3)).toHaveAttribute("aria-pressed", "false");
-  const lens = await page.evaluate(() => deck.map((d) => d.w.length));
-  expect(new Set(lens)).toEqual(new Set([6]));
-
-  await chip("len", 6).click(); // last one selected: must stay on
-  await expect(chip("len", 6)).toHaveAttribute("aria-pressed", "true");
+  await chip("level", "medium").click();
+  await expect(chip("level", "medium")).toHaveAttribute("aria-pressed", "true");
+  await expect(chip("level", "easy")).toHaveAttribute("aria-pressed", "false");
+  expect(await page.evaluate(() => [...new Set(deck.map((d) => d.w.length))])).toEqual([4]);
 
   await chip("count", 3).click();
+  await expect(chip("level", "medium")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#progress .dot")).toHaveCount(3);
 
   await page.keyboard.press("Escape");
   await expect(page.locator("#setup")).not.toHaveClass(/open/);
-});
-
-test("short rounds use every available word when the pool is smaller than the round", async ({ page }) => {
-  await toggleSettings(page);
-  await page.locator('.chip[data-group="len"][data-val="2"]').click();
-  await page.locator('.chip[data-group="len"][data-val="3"]').click();
-  const n2 = await page.evaluate(() => WORDS.filter((w) => w.w.length === 2).length);
-  await expect(page.locator("#progress .dot")).toHaveCount(Math.min(5, n2));
 });
 
 test("spoken clips exist on disk for both voices during play", async ({ page }) => {
