@@ -1,4 +1,7 @@
-# Plan: Little Wonderhands
+# 🗺️ Plan: Little Wonderhands
+
+> 📜 **History.** This is the plan from December 2026, kept for its decisions. Much of it is built now.
+> For today's picture see the [README](../README.md) and the [learning loop](learning-loop.md).
 
 Owner decisions 2026-12-17: the project is renamed **Little Wonderhands** (kids say "Wonderhands"). One micro app
 per topic stays the core. Every topic follows the same six-stage pipeline. Nothing below is built yet; each step
