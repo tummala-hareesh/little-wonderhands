@@ -82,13 +82,13 @@ test("clips exist in both voices, or CLIPS_RECORDED says they aren't recorded ye
 test("every clip the game can ask for is in the content tables", async ({ page }) => {
   const asked = await page.evaluate(() => {
     const out = new Set(["great", "try-again", "cycle", "whats-happening", "here-it-is", "all-right", "practise-again", "lets-practise"]);
-    for (const lv of ["little", "big"]) {
+    for (const lv of ["easy", "medium"]) {
       level = lv;
       const loop = makeLoop();
       for (const s of loop.steps) out.add(promptClip(s));
       for (const s of STEPS) { out.add(lineClip(s.k, false)); out.add(lineClip(s.k, true)); out.add(`word-${s.k}`); }
     }
-    level = "little";
+    level = "easy";
     PRAISE.forEach((_, i) => out.add(`p-${i}`));
     return [...out];
   });
@@ -99,19 +99,19 @@ test("every clip the game can ask for is in the content tables", async ({ page }
 test("generated rounds fit the mode and level, and the quiz covers every word", async ({ page }) => {
   const problems = await page.evaluate(() => {
     const out = [];
-    for (const lv of ["little", "big"]) {
+    for (const lv of ["easy", "medium"]) {
       for (const m of ["make", "quiz", "both"]) {
         for (const size of [4, 6, 8]) {
           for (let r = 0; r < 40; r++) {
             mode = m; level = lv; roundSize = size;
             const d = makeDeck();
             const loops = d.filter((q) => q.type === "make"), quiz = d.filter((q) => q.type === "quiz");
-            const wantLoops = m === "make" ? (lv === "big" ? 3 : 2) : m === "both" ? 1 : 0;
+            const wantLoops = m === "make" ? (lv === "medium" ? 3 : 2) : m === "both" ? 1 : 0;
             if (loops.length !== wantLoops) out.push(`${lv}/${m}: ${loops.length} loops`);
             if (quiz.length !== (m === "make" ? 0 : size)) out.push(`${lv}/${m}/${size}: ${quiz.length} questions`);
             if (m === "both" && d[0].type !== "make") out.push("both: the loop comes first");
             for (const q of loops) {
-              const want = lv === "big" ? ["evap", "cond", "air", "prec", "coll"] : ["evap", "cond", "prec", "coll"];
+              const want = lv === "medium" ? ["evap", "cond", "air", "prec", "coll"] : ["evap", "cond", "prec", "coll"];
               if (q.steps.join() !== want.join()) out.push(`${lv}: loop ${q.steps}`);
             }
             const steps = quiz.map((q) => q.step);
@@ -119,15 +119,15 @@ test("generated rounds fit the mode and level, and the quiz covers every word", 
             for (let i = 1; i < steps.length; i++) if (steps[i] === steps[i - 1]) out.push(`${m}/${size}: same word twice in a row`);
             for (const q of quiz) {
               if (!q.choices.includes(q.step)) out.push(`${q.step}: answer not offered`);
-              if (q.choices.length !== (lv === "big" ? 3 : 2)) out.push(`${lv}: ${q.choices.length} choices`);
+              if (q.choices.length !== (lv === "medium" ? 3 : 2)) out.push(`${lv}: ${q.choices.length} choices`);
               if (new Set(q.choices).size !== q.choices.length) out.push("repeated choice");
-              if (q.cold && (lv === "little" || !["prec", "coll"].includes(q.step))) out.push(`${lv}/${q.step}: snow`);
+              if (q.cold && (lv === "easy" || !["prec", "coll"].includes(q.step))) out.push(`${lv}/${q.step}: snow`);
             }
           }
         }
       }
     }
-    mode = "both"; level = "little"; roundSize = 4;
+    mode = "both"; level = "easy"; roundSize = 4;
     return [...new Set(out)].slice(0, 20);
   });
   expect(problems).toEqual([]);
