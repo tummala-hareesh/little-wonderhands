@@ -39,6 +39,7 @@ h2 { margin: 0; font-size: 14pt; line-height: 1.2; }
 table { width: 100%; border-collapse: collapse; }
 th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
 svg { display: block; flex: none; }
+.fill > svg { flex: 0 1 auto; min-height: 0; } /* a wider fallback font takes room: the picture gives way, never the foot */
 svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
 /* Line art in millimetres: o = outline, w = outline filled white, t = thin, d = cut here, f = fold here, k = black */
 .o, .w, .t, .d, .f { fill: none; stroke: #111; stroke-width: 0.7; stroke-linejoin: round; stroke-linecap: round; }
