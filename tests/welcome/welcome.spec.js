@@ -9,7 +9,8 @@ const URL_PATH = "/welcome/index.html";
 // Reference sources this grown-ups page may cite (owner decision 2026-12-17). Nothing else leaves the site.
 const REFERENCES = new Set(["www.montessori-canada.ca", "en.wikipedia.org", "www.dcp.edu.gov.on.ca", "caringforkids.cps.ca"]);
 const STEPS = ["Watch", "Play", "Explore together", "Paper and pencil", "Design it for real", "Build it for real"];
-const SOON = ["Watch", "Design it for real", "Build it for real"];
+const SUPPORT = "https://buymeacoffee.com/haritum1989"; // owner decision 2026-12-23: this page only, a plain link
+const SOON = ["Watch", "Design it for real"];
 const NUMBER = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
   "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one"];
 
@@ -30,7 +31,7 @@ test("loads cleanly with the logo, the top bar and every section", async ({ page
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator("h1")).toHaveText("A big hand, a small hand, and something to wonder about.");
   await expect(page.locator("header svg").first()).toBeVisible();
-  for (const id of ["how", "topics", "builds", "questions"]) await expect(page.locator(`#${id}`)).toBeVisible();
+  for (const id of ["how", "topics", "levels", "builds", "questions", "support"]) await expect(page.locator(`#${id}`)).toBeVisible();
   await expect(page.locator("header a.play")).toBeVisible();
   await expect(page.locator("header a.play")).toHaveAttribute("href", "../index.html");
   expect(problems).toEqual([]);
@@ -70,7 +71,7 @@ test("links stay on the site, except clean Amazon links and cited references", a
     if (h.startsWith("#")) { expect(await page.locator(h).count(), h).toBe(1); continue; }
     if (/^[a-z]+:|^\/\//i.test(h)) {
       const u = new URL(h);
-      expect(isCleanAmazonLink(h) || (u.protocol === "https:" && REFERENCES.has(u.hostname)), h).toBe(true);
+      expect(h === SUPPORT || isCleanAmazonLink(h) || (u.protocol === "https:" && REFERENCES.has(u.hostname)), h).toBe(true);
       expect(rel, h).toContain("noopener");
       expect(rel, h).toContain("noreferrer");
       continue;
@@ -80,6 +81,53 @@ test("links stay on the site, except clean Amazon links and cited references", a
   // Every reference the page cites is listed.
   const cited = links.filter(({ h }) => /^https:/.test(h)).map(({ h }) => new URL(h).hostname);
   for (const host of REFERENCES) expect(cited, host).toContain(host);
+});
+
+test("Support the initiative: one plain link, on this page only, and nothing from that site loads", async ({ page }) => {
+  const asked = [];
+  page.on("request", (r) => asked.push(r.url()));
+  await open(page);
+  const link = page.locator('a[href*="buymeacoffee"]');
+  await expect(link).toHaveCount(1);
+  await expect(link).toHaveAttribute("href", SUPPORT);
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(page.locator("#support h2")).toHaveText("Support the initiative");
+  await expect(page.locator("#support")).toContainText("free either way");
+  expect(asked.filter((u) => /buymeacoffee|bmc/i.test(u))).toEqual([]);
+  // Never where a child plays, and not on the other pages.
+  const others = [...["index.html", "grownups/index.html", "hub/buddy.js", "hub/catalogue.js"],
+    ...fs.readdirSync(path.join(ROOT, "apps")).flatMap((d) => [`apps/${d}/index.html`, `apps/${d}/extras/index.html`])];
+  for (const f of others.filter((f) => fs.existsSync(path.join(ROOT, f)))) expect(fs.readFileSync(path.join(ROOT, f), "utf8"), f).not.toMatch(/buymeacoffee/i);
+});
+
+test("topic buttons show one group, and All brings every topic back; a phone starts with one group", async ({ page, isMobile }) => {
+  await open(page);
+  const seen = () => page.locator("#topics .topic:visible").count(), all = hubApps().length;
+  expect(await seen()).toBe(isMobile ? 3 : all);
+  let sum = 0;
+  for (const b of await page.locator("#pick button:not([data-area=all])").all()) {
+    await b.click();
+    await expect(b).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#topics .area:visible")).toHaveCount(1);
+    expect(await b.locator("small").innerText()).toBe(String(await seen()));
+    sum += await seen();
+  }
+  expect(sum).toBe(all);
+  await page.locator("#pick [data-area=all]").click();
+  expect(await seen()).toBe(all);
+});
+
+test("what the page promises is there: 8 prints and 3 builds or more for every topic, and three levels", async ({ page }) => {
+  await open(page);
+  await expect(page.locator("#how")).toContainText("At least eight free pages per topic");
+  await expect(page.locator("#how")).toContainText("Three projects per topic");
+  await expect(page.locator("#levels li h3")).toHaveText(["Easy", "Medium", "Hard"]);
+  for (const { id } of hubApps()) {
+    const dir = path.join(ROOT, "apps", id, "extras"), html = fs.readFileSync(path.join(dir, "index.html"), "utf8");
+    expect(fs.readdirSync(dir).filter((f) => /^print-.*\.html$/.test(f)).length, `${id}: prints`).toBeGreaterThanOrEqual(8);
+    const from = html.indexOf("const CRAFTS = ["), crafts = html.slice(from, html.indexOf("\n];", from));
+    expect((crafts.match(/^\s+steps: \[/gm) || []).length, `${id}: builds`).toBeGreaterThanOrEqual(3);
+  }
 });
 
 test("the only money shown is the build budget bands", async ({ page }) => {
@@ -164,7 +212,7 @@ test("fits the phone screen's width, keeps Play in reach, and touch targets are 
   await open(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
   await expect(page.locator("header a.play")).toBeVisible();
-  const small = await page.locator("a[href]:visible, summary").evaluateAll((els) =>
+  const small = await page.locator("a[href]:visible:not(p a.in), summary, button:visible").evaluateAll((els) =>
     els.map((e) => [e.textContent.trim(), e.getBoundingClientRect().height]).filter(([, h]) => h > 0 && h < 44)); // 0 = folded away
   expect(small).toEqual([]);
   const tiny = await page.locator("p, li, summary, td").evaluateAll((els) =>
