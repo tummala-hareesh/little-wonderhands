@@ -7,6 +7,6 @@ const REFERENCE_HOSTS = [
   "montessorimom.com", "carleton.ca", "www.aboutkidshealth.ca", "parachute.ca", "ontariosciencecentre.ca",
   "www.birdscanada.org", "wow.osu.edu", "www.montessorialbum.com", "cangeoeducation.ca",
   "extension.purdue.edu", "preschoolmath.stanford.edu", "dreme.stanford.edu", "cdn.vanderbilt.edu",
-  "arocha.ca", "blog.ontarioparks.ca",
+  "arocha.ca", "blog.ontarioparks.ca", "blog.doublehelix.csiro.au", "www.nasa.gov",
 ];
 module.exports = { SMALL_PARTS, REFERENCE_HOSTS };

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Wonderhands Lab Builders · book interior</title>
+<!--
+TEACHING DESIGN · Lab Builders (goes with Test It Lab)
+
+Big idea     A guess is where finding out begins. You test it, you look at what really happened, and a surprise is worth
+             more than a match.
+
+What children usually get wrong
+  1. A guess is a quiz answer, so they wait for ours, or rub theirs out once they have seen what happened.
+  2. Big or heavy things sink, small or light things float.
+  3. They change everything at once (new car, new ramp, a push) and can't say what made the difference.
+  4. If it fell down, it is over. Builders change one thing and go again.
+
+The arc
+  Body      page 5         A test on their own feet: eyes open, eyes closed.
+  Objects   pages 6–19     Real water, a real ramp (this book!), real spills and real paper bridges.
+  Pictures  pages 20–26    Strong shapes, falling, shadows, sounds and a jar of surprises, drawn from life.
+  Symbols   pages 27–32    The child's own question, plan, test and science show.
+
+The one original mechanic
+  THE GUESS THAT HIDES. On four pages (7, 11, 19, 29) the guess goes in a column at the page's outside edge. The child
+  draws it, folds that column back behind the page, tests, and draws what happened. Then: unfold! The first guess is
+  still there, safe from the rubber and from anyone's face, and the two sit side by side: the same, or a surprise?
+  All four are right-hand pages, so the fold is always at the outside edge, on the right.
+  The book is also lab equipment: closed, it is the ramp on pages 10 and 11, so keep the cover plain and strong.
+
+Practice behind it (ideas, not evidence claims)
+  Predict, observe, compare on every flap page. One change at a time (10–12). A worked example first (4), the child's own test
+  last (27–29). Remember page with no peeking (30). One strip of grown-up words on every spread.
+  Ontario Kindergarten 2026 (linked to, not "covers"): B12.1, B12.2, B12.3, B12.4, B12.5.
+
+Paper        Pages 7, 11, 19 and 29 have a fold down the outside. Nothing in this book is cut.
+-->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Print-on-demand interior: 8.5 × 11 in, black ink, no bleed. Not part of the website (tools/build-site.sh
+   doesn't publish books/). Make the PDF and the low-res previews with: node tools/book.js test-it-lab
+   Margins: KDP asks for ≥ 0.375 in inside (24–150 pages) and ≥ 0.25 in outside; these are wider on purpose. */
+@page { size: 8.5in 11in; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #ddd; }
+.page {
+  width: 8.5in; height: 11in; overflow: hidden; position: relative; background: #fff;
+  padding: 0.55in 0.5in 0.75in 0.75in; display: flex; flex-direction: column;
+  break-after: page; filter: grayscale(1);
+}
+.page.even { padding-left: 0.5in; padding-right: 0.75in; }  /* left-hand page: the spine is on the right */
+@media screen { .page { margin: 0.25in auto; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); } }
+@media print { body { background: #fff; } .page { margin: 0; } }
+.num { position: absolute; bottom: 0.4in; font-size: 10pt; color: #444; }
+.page:not(.even) .num { right: 0.5in; }
+.page.even .num { left: 0.5in; }
+
+h1 { font-size: 40pt; margin: 0 0 0.1in; line-height: 1.05; }
+h2 { font-size: 29pt; margin: 0 0 0.06in; line-height: 1.1; }
+h3 { font-size: 16pt; margin: 0 0 0.04in; line-height: 1.2; }
+p { font-size: 14pt; line-height: 1.35; margin: 0 0 0.1in; }
+.lead { font-size: 17pt; }
+.fill { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; min-height: 0; }
+.row { display: flex; align-items: center; gap: 0.2in; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+/* Line art: o = outline, w = outline filled white (covers what is behind), t = thin, d = dashed, k = black */
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+.line { border-bottom: 1.5pt solid #111; display: inline-block; height: 0.3in; min-width: 1.5in; }
+.ask { display: flex; gap: 0.12in; align-items: flex-end; font-size: 15pt; margin: 0.06in 0; }
+.box { border: 1.5pt solid #111; border-radius: 0.15in; padding: 0.1in 0.14in; }
+.drawbox { border: 1.5pt dashed #111; border-radius: 0.15in; padding: 0.08in 0.12in; font-size: 12pt; color: #333; }
+.grid { display: grid; gap: 0.14in; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1.2pt solid #111; padding: 0.05in 0.1in; font-size: 13pt; text-align: left; }
+.f { fill: none; stroke: #111; stroke-width: 2; stroke-dasharray: 0.1 6; stroke-linecap: round; }
+.o, .w, .t, .d, .f { vector-effect: non-scaling-stroke; }
+.abs { position: absolute; left: 0.75in; }
+.page.even .abs { left: 0.5in; }
+/* The grown-up's words: one strip on every spread. */
+.gu { margin-top: auto; border-top: 1.5pt solid #111; padding-top: 0.07in; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.14in; }
+.gu p { margin: 0; font-size: 10pt; line-height: 1.28; }
+.gu b { display: block; font-size: 10.5pt; }
+/* Peek mode (?peek=N): one page, tiny, stamped PREVIEW: what tools/book.js photographs. */
+body.peek { background: #fff; }
+body.peek .page { display: none; margin: 0; box-shadow: none; }
+body.peek .page.shown { display: flex; transform: scale(var(--peek, 0.25)); transform-origin: 0 0; }
+body.peek .page.shown::after {
+  content: "PREVIEW"; position: absolute; top: 45%; left: -10%; right: -10%; text-align: center;
+  font-size: 110pt; font-weight: 700; color: rgba(0, 0, 0, 0.16); transform: rotate(-35deg); letter-spacing: 8pt;
+}
+</style>
+</head>
+<body>
+<div id="book"></div>
+<script>
+/* ---------- content (the things and words match the game) ---------- */
+const BOOK = {
+  title: "Lab Builders",
+  series: "Little Wonderhands",
+  app: "Test It Lab",
+  subtitle: "Hide your guess, test it for real, then unfold it and see: 32 pages of kitchen-table science for <span style=\"white-space:nowrap\">ages 4–6</span>",
+  site: "tummala-hareesh.github.io/little-wonderhands",
+  // Interior pages shown as low-quality previews in the grown-ups extras page (apps/test-it-lab/extras/).
+  peeks: [4, 7, 11, 24],
+};
+
+// The Little Wonderhands logo (one colour: the book's interior is black ink).
+const LOGO = '<defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/>';
+const svg = (inner, size, box = "0 0 200 200") => `<svg viewBox="${box}" style="width:${size};height:${size}" aria-hidden="true">${inner}</svg>`;
+const art = (w, h, inner) => `<svg viewBox="0 0 ${w} ${h}" style="width:${w / 100}in;height:${h / 100}in" aria-hidden="true">${inner}</svg>`;
+const blank = (w = "1.6in") => `<span class="line" style="min-width:${w}"></span>`;
+const drawbox = (text, h, more = "") => `<div class="drawbox" style="height:${h};${more}">${text}</div>`;
+// The strip of words for the grown-up.
+const grownUp = (say, notice, tricky, easy) => `<div class="gu"><p><b>Say</b>${say}</p><p><b>Notice</b>${notice}</p>` +
+  `<p><b>If it’s tricky</b>${tricky}</p><p><b>If it’s easy</b>${easy}</p></div>`;
+function titlePage(pic) {
+  return `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:0.16in">
+  ${svg(LOGO, "1.3in", "14 16 172 154")}
+  <p class="lead" style="letter-spacing:2pt;margin:0">${BOOK.series.toUpperCase()}</p>
+  <h1 style="font-size:54pt">${BOOK.title}</h1>
+  <p class="lead" style="max-width:6in">${BOOK.subtitle}</p>
+  ${pic}
+  <p style="margin-top:0.2in">This book belongs to: ${blank("3in")}</p></div>`;
+}
+const pages = [];
+const add = (html, opts = {}) => pages.push({ html, ...opts });
+
+/* ---------- drawing kit: black line art; each picture is a 100 × 100 box ---------- */
+const w = (d) => `<path class="w" d="${d}"/>`, o = (d) => `<path class="o" d="${d}"/>`, t = (d) => `<path class="t" d="${d}"/>`, k = (d) => `<path class="k" d="${d}"/>`, dash = (d) => `<path class="d" d="${d}"/>`;
+const ci = (x, y, r, c = "w") => `<circle class="${c}" cx="${x}" cy="${y}" r="${r}"/>`;
+const el = (x, y, rx, ry, c = "w", rot = 0) => `<ellipse class="${c}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ""}/>`;
+const re = (x, y, W, H, r = 0, c = "w") => `<rect class="${c}" x="${x}" y="${y}" width="${W}" height="${H}" rx="${r}"/>`;
+const at = (x, y, s, inner, rot = 0, flip = false) => `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})${rot ? ` rotate(${rot})` : ""}">${inner}</g>`;
+/** A picture by name, s wide, with its top left corner at (x, y); flip = facing the other way. */
+const pic = (name, x, y, s, flip = false) => flip ? at(x + s, y, s / 100, ART[name], 0, true) : at(x, y, s / 100, ART[name]);
+const T = (x, y, text, size = 16, anchor = "middle", weight = 600) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" font-weight="${weight}">${text}</text>`;
+const times = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+/** A child, front view, 100 × 100. hair: short | curly | long | puffs | scarf | cap; arms: down | up | wave | hold; coat = lab coat. */
+const HAIR = {
+  short: [``, `M31 25C30 8 42 3 51 3C62 3 71 10 69 26C62 22 60 16 58 13C50 19 40 19 31 25Z`],
+  curly: [``, `M30 28C23 24 25 15 31 14C31 6 41 2 46 5C52 -1 62 3 64 8C72 8 76 18 70 22C74 26 72 30 69 30C68 22 64 17 58 17C48 19 38 16 33 22Z`],
+  long: [w(`M30 20C30 4 70 4 70 20L74 52C66 56 34 56 26 52Z`), `M31 26C30 8 42 4 50 4C60 4 70 9 69 26C62 23 54 18 50 11C46 18 38 23 31 26Z`],
+  puffs: [ci(26, 11, 10.5) + ci(74, 11, 10.5) + t(`M20 9q5 -4 8 1 M26 15q5 0 6 -5 M68 10q4 -5 9 -1 M72 16q5 1 7 -4`), `M31 24C30 8 42 5 50 5C59 5 70 8 69 24C62 16 56 14 50 14C44 14 38 16 31 24Z`],
+};
+function child({ hair = "short", arms = "down", coat = false, mouth = "smile", dress = false } = {}) {
+  const [back, front] = HAIR[hair] || HAIR.short;
+  const legs = w(`M38 74H49V94H38Z M51 74H62V94H51Z`) + w(`M48 94C40 91 32 93 32 98H49V94Z M52 94C60 91 68 93 68 98H51V94Z`);
+  const A = { down: [w(`M34 48C28 52 25 62 24 70L31 72C33 64 35 60 38 58Z`) + ci(27, 74, 4.6), w(`M66 48C72 52 75 62 76 70L69 72C67 64 65 60 62 58Z`) + ci(73, 74, 4.6)],
+    up: [w(`M36 58C28 54 22 44 18 34L25 31C29 40 34 46 40 49Z`) + ci(20, 29, 4.6), w(`M64 58C72 54 78 44 82 34L75 31C71 40 66 46 60 49Z`) + ci(80, 29, 4.6)],
+    hold: [w(`M34 48C28 54 28 62 32 66L42 68L43 61L37 59Z`) + ci(45, 65, 4.6), w(`M66 48C72 54 72 62 68 66L58 68L57 61L63 59Z`) + ci(55, 65, 4.6)] };
+  const [l] = arms === "wave" ? A.down : A[arms], r = (arms === "wave" ? A.up : A[arms])[1];
+  const body = coat ? w(`M37 46H63C67 52 67 72 69 82H31C33 72 33 52 37 46Z`) + t(`M50 52V82 M43 46L50 56L57 46 M37 68H45V75H37Z M55 68H63 M63 68V75H55V68`) + ci(53, 62, .9, "k") : dress ? w(`M38 46H62L70 78H30Z`) + t(`M32 71H68`) : w(`M37 46H63C66 54 65 66 64 76H36C35 66 34 54 37 46Z`) + t(`M36 58H64 M36 64H64`);
+  const m = { smile: t(`M43 33C46 38 54 38 57 33`), oh: el(50, 35, 3, 3.6, "w"), think: t(`M45 35H54`) }[mouth];
+  return back + legs + (arms === "hold" ? body + l + r : l + r + body) + ci(50, 25, 20) + el(30, 27, 2.6, 4) + el(70, 27, 2.6, 4) + `<path class="${hair === "long" || hair === "short" ? "k" : "w"}" d="${front}"/>` + ci(43, 26, 1.9, "k") + ci(57, 26, 1.9, "k") + m;
+}
+const ART = {
+  ball: ci(50, 50, 38) + k(`M50 34L65 45L59 62H41L35 45Z`) + t(`M50 34V13 M65 45L85 38 M59 62L72 80 M41 62L28 80 M35 45L15 38`) + k(`M42 13H58L50 20Z M85 34L89 50L82 42Z M15 34L11 50L18 42Z M74 79L62 86L68 76Z M26 79L38 86L32 76Z`),
+  teddy: ci(28, 16, 10) + ci(72, 16, 10) + ci(28, 16, 4.5) + ci(72, 16, 4.5) + el(24, 60, 10, 15, "w", 28) + el(76, 60, 10, 15, "w", -28) + el(50, 68, 25, 25) + el(50, 71, 15, 15, "t") + ci(29, 88, 11) + ci(71, 88, 11) + ci(29, 88, 5, "t") + ci(71, 88, 5, "t") + el(50, 30, 27, 23) + el(50, 38, 11, 8.5) + el(50, 34, 4, 3, "k") + t(`M50 37V41C47 44 44 43 43 41 M50 41C53 44 56 43 57 41`) + ci(39, 26, 2.6, "k") + ci(61, 26, 2.6, "k"),
+  apple: w(`M50 30C36 20 14 26 14 52C14 76 32 92 42 90C47 89 53 89 58 90C68 92 86 76 86 52C86 26 64 20 50 30Z`) + o(`M50 31C49 22 51 14 56 8`) + w(`M55 18C62 8 74 8 80 12C76 22 64 26 55 18Z`) + t(`M24 46C25 40 28 37 32 35`),
+  orange: ci(50, 54, 38) + w(`M50 18C56 8 68 8 74 12C70 20 60 24 50 18Z`) + ci(50, 19, 3, "k") + t(`M30 44V45 M40 36V37 M60 40V41 M70 50V51 M34 62V63 M50 58V59 M62 68V69 M44 76V77 M74 64V65 M24 54V55`),
+  potato: w(`M14 60C10 36 34 20 56 24C80 26 94 44 88 62C82 82 58 82 42 80C26 80 16 74 14 60Z`) + t(`M34 42q5 -4 9 0 M62 38q5 -4 9 0 M50 60q5 -4 9 0 M72 58q4 -4 8 0 M28 62q4 -4 8 0`),
+  sock: w(`M34 6H64V46C64 54 70 60 80 66C92 72 92 90 76 92C60 94 40 80 36 66C33 56 34 40 34 6Z`) + t(`M34 18H64 M38 10V14 M44 10V14 M50 10V14 M56 10V14 M34 28H64 M36 58C42 52 52 50 64 50 M74 91C70 84 74 74 82 68`),
+  shoe: w(`M12 40C20 44 28 44 34 38L48 54C58 62 78 60 88 68C94 72 94 80 92 84H10C8 70 8 54 12 40Z`) + w(`M8 82H93V90H8Z`) + t(`M42 48L36 54 M49 55L43 61 M57 59L52 66 M70 62C68 70 74 78 80 82`),
+  standbook: w(`M50 20L20 10V84L50 94Z M50 20L82 10V84L50 94Z`) + t(`M28 26L42 31 M28 36L42 41`) + ci(66, 40, 7, "t"),
+  paper: w(`M22 8H66L82 24V92H22Z`) + t(`M66 8V24H82 M32 38H70 M32 50H70 M32 62H58`),
+  scrunch: w(`M26 24L46 12L70 18L88 38L84 66L64 88L36 86L14 68L12 42Z`) + t(`M26 24L40 44L70 18 M40 44L12 42 M40 44L56 60L88 38 M56 60L64 88 M56 60L36 86 M40 44L30 66L14 68 M30 66L36 86 M70 18L66 40L84 66`),
+  cupside: w(`M18 26L82 14V86L18 74Z`) + el(82, 50, 10, 36) + el(82, 50, 6, 28, "t") + el(18, 50, 5, 24),
+  door: re(20, 4, 60, 90, 2) + re(29, 13, 42, 30, 1, "t") + re(29, 52, 42, 32, 1, "t") + ci(71, 48, 3.4) + o(`M8 94H92`),
+  bowl: w(`M4 40H96C94 72 76 90 50 90C24 90 6 72 4 40Z`) + el(50, 40, 46, 9) + t(`M14 42q6 -4 12 0t12 0t12 0t12 0t12 0t10 0`),
+  star: w(`M50 6L63 36L95 39L71 60L78 92L50 75L22 92L29 60L5 39L37 36Z`),
+  woodspoon: `<path d="M44 42L18 88" fill="none" stroke="#111" stroke-width="15" stroke-linecap="round"/><ellipse class="w" cx="58" cy="28" rx="18" ry="24" transform="rotate(30 58 28)"/><path d="M46 40L18 88" fill="none" stroke="#111" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 40L18 88" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><ellipse class="w t" cx="59" cy="27" rx="10" ry="15" transform="rotate(30 59 27)"/>`,
+  spoon: `<path d="M44 42L18 88" fill="none" stroke="#111" stroke-width="13" stroke-linecap="round"/><ellipse class="w" cx="58" cy="28" rx="17" ry="24" transform="rotate(30 58 28)"/><path d="M46 40L18 88" fill="none" stroke="#111" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 40L18 88" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse class="w t" cx="59" cy="27" rx="10" ry="16" transform="rotate(30 59 27)"/><path class="t" d="M54 24q4-8 10-10"/>`,
+  block: `<path class="w" d="M14 34L52 18L88 32L50 50Z"/><path class="w" d="M14 34L50 50V88L14 70Z"/><path class="w" d="M88 32L50 50V88L88 68Z"/><path class="t" d="M22 48l20 10M22 60l20 9M60 58l20-9M60 72l20-10"/>`,
+  bottle: `<path class="w" d="M40 22V32Q28 38 28 50V88Q28 94 36 94H64Q72 94 72 88V50Q72 38 60 32V22Z"/><rect class="w" x="37" y="6" width="26" height="16" rx="3"/><path d="M36 46v38" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 46v38" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+  toycar: `<path class="w" d="M8 66V52Q10 46 20 45L32 28H64L78 45Q92 46 92 54V66Z"/><path class="w" d="M36 34H48V45H28ZM54 34H62L71 45H54Z"/><circle class="k" cx="28" cy="68" r="11"/><circle class="k" cx="72" cy="68" r="11"/><circle class="w t" cx="28" cy="68" r="4"/><circle class="w t" cx="72" cy="68" r="4"/>`,
+  sponge: `<rect class="w" x="8" y="30" width="84" height="44" rx="10"/><circle class="w t" cx="24" cy="44" r="5"/><circle class="w t" cx="42" cy="58" r="6"/><circle class="w t" cx="58" cy="42" r="4"/><circle class="w t" cx="74" cy="58" r="6"/><circle class="w t" cx="30" cy="64" r="3"/><circle class="w t" cx="76" cy="42" r="3"/><circle class="w t" cx="60" cy="64" r="3"/>`,
+  towel: `<path class="w" d="M34 16H82V70H34Z"/><path class="w" d="M34 16Q18 16 18 26V84Q18 92 30 92H70V70H34Z"/><ellipse class="w" cx="82" cy="43" rx="8" ry="27"/><ellipse class="w t" cx="82" cy="43" rx="3" ry="9"/><path class="t" d="M26 40h36M26 54h36M26 80h36"/>`,
+  cloth: `<path class="w" d="M12 26Q50 14 88 26L84 78Q50 90 16 78Z"/><path d="M14 40Q50 28 87 40M15 64Q50 76 85 64" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 40Q50 28 87 40M15 64Q50 76 85 64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path class="t" d="M32 24v58M68 24v58"/>`,
+  foil: `<path class="w" d="M12 22L86 16L90 76L18 84Z"/><path class="t" d="M12 22L40 44L86 16M40 44L36 82M40 44L90 60M62 32L70 78"/><path d="M20 30l10 8M66 26l8-4" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 30l10 8M66 26l8-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+  lid: `<ellipse class="w" cx="50" cy="56" rx="42" ry="26"/><ellipse class="w" cx="50" cy="48" rx="42" ry="26"/><ellipse class="t" cx="50" cy="48" rx="30" ry="17"/><path d="M28 42q8-8 18-9" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 42q8-8 18-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+  wax: `<path class="w" d="M20 18H80V74Q80 88 66 88H20Z"/><path class="w" d="M80 74Q80 88 66 88Q70 80 66 72Q74 78 80 74Z"/><path d="M30 28L44 74M46 26L60 70" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 28L44 74M46 26L60 70" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  duck: `<path class="w" d="M12 60q-6-16 4-18q10 10 28 8q-8-34 18-36q26 0 22 28q12 38-30 42q-36 2-42-24z"/><path class="w" d="M82 30l14 5q-4 10-16 6z"/><circle class="k" cx="70" cy="28" r="4"/><path class="o" d="M30 60q14 16 30 0"/>`,
+};
+
+/* ---------- things this book draws often (sizes are hundredths of an inch) ---------- */
+const tickbox = (x, y, s = 34) => re(x, y, s, s, 6, "o");
+const label = (x, y, text, size = 17, anchor = "middle") => T(x, y, text, size, anchor, 400);
+const wave = (x, y, n) => `<path class="t" d="M${x} ${y}${times(n, () => "q8 -6 16 0t16 0")}"/>`;
+/** A clear tank of water, W × H; the water starts 60 down. */
+const tank = (x, y, W, H) => o(`M${x} ${y}V${y + H - 16}Q${x} ${y + H} ${x + 16} ${y + H}H${x + W - 16}Q${x + W} ${y + H} ${x + W} ${y + H - 16}V${y}`) + `<path class="o" d="M${x} ${y + 60}${times(Math.floor(W / 32), () => "q8 -7 16 0t16 0")}H${x + W}"/>`;
+/** n books with this book leaning on them as a ramp, and a car at the top. */
+const ramp = (x, y, n, thing = "toycar", bumpy = false) => { const top = y - n * 20, a = Math.atan2(n * 20, 170) * 180 / Math.PI; return times(n, (i) => re(x + (i % 2) * 4, y - (i + 1) * 20, 74, 20, 3) + t(`M${x + 14 + (i % 2) * 4} ${y - (i + 1) * 20}v20`)) +
+  w(`M${x + 70} ${top}L${x + 240} ${y}H${x + 214}L${x + 70} ${top + 13}Z`) + `<g transform="translate(${x + 70} ${top}) rotate(${a.toFixed(1)})">${bumpy ? times(6, (i) => ci(62 + i * 20, -3, 5, "k")) : ""}${thing === "ball" ? ci(20, -20, 19) + t("M6 -30Q20 -20 34 -30 M6 -10Q20 -20 34 -10") : pic(thing, -10, -48, 60)}</g>`; };
+const books = (x, y) => re(x, y, 96, 26, 4) + re(x + 5, y - 26, 90, 26, 4) + re(x, y - 52, 96, 26, 4) + t(`M${x + 16} ${y}v26 M${x + 21} ${y - 26}v26 M${x + 16} ${y - 52}v26`);
+const shoeprint = (x, y, s) => at(x, y, s, w("M18 4C30 4 34 18 33 34C32 46 30 52 31 64C32 80 28 92 18 92C8 92 4 80 5 64C6 52 2 46 2 34C2 16 8 4 18 4Z") + t("M8 60H28 M10 24C14 20 22 20 26 24"));
+// Folded like a fan, the folds running from pile to pile (the game's own drawing).
+const pleats = (x, y, len, z) => { const e = Array.from({ length: 9 }, (_, i) => [x + i * 5 * z, y - (i * 2.5 + (i % 2 ? 11 : 0)) * z]); return e.slice(1).map((p, i) => w(`M${e[i]}L${p}h${len}L${e[i][0] + len} ${e[i][1]}Z`)).reverse().join(""); };
+const drop = (x, y, s = 1) => at(x, y, s, w("M0 -30C14 -10 20 0 20 10A20 20 0 0 1 -20 10C-20 0 -14 -10 0 -30Z") + t("M-10 12Q-8 20 0 22"));
+const star = (x, y, s) => pic("star", x, y, s);
+/** A page whose outside column holds the guess and folds back behind the page. */
+const flapPage = (title, sub, guess, found, end) => `<h2>${title}</h2><p style="width:4.9in;min-height:0.52in">${sub}</p>
+  <div style="display:flex;flex:1;min-height:0">
+    <div style="width:4.95in;display:flex;flex-direction:column"><h3 style="font-size:20pt">2 · Test it. I found out…</h3>${art(485, 680, found)}<p class="lead" style="margin:auto 0 0">${end}</p></div>
+    <div style="width:2.3in;padding-left:0.22in;display:flex;flex-direction:column"><h3 style="font-size:20pt">1 · My guess</h3>${art(208, 680, guess)}<p style="margin:auto 0 0"><b>Fold me back</b> on the dots before you test!</p></div>
+  </div>
+  <div class="abs" style="left:5.8in;top:0.2in">${art(6, 1060, `<path class="f" d="M3 0V1060" style="stroke-width:3.4;stroke-dasharray:0.1 9"/>`)}</div>`;
+const same = "3 · Unfold! The same, or a <b>surprise</b>? Colour a star for every surprise.";
+
+/* ---------- pages ---------- */
+add(titlePage(`<div style="margin:0.1in 0">${art(600, 320, at(40, 60, 2.4, child({ hair: "puffs", coat: true, arms: "up", mouth: "oh" })) + at(330, 60, 2.4, child({ hair: "short", coat: true })) + pic("bowl", 212, 138, 176) + pic("orange", 264, 92, 74) + t("M250 84L236 66 M300 78V56 M350 84L364 66") + o("M10 300H590"))}</div>`), { bare: true });
+// 2 · for the grown-up
+add(`<h2>For the grown-up</h2><p>Your kitchen is the lab. A page or two is plenty for one day, and the towel is part of the fun.</p>
+  <div class="fill" style="align-items:stretch"><div class="box"><h3>The guess that hides</h3><p style="margin:0">Pages 7, 11, 19 and 29 have a dotted line. Your child draws a guess at the edge, folds it back behind the page, and tests. Then unfold it and look at both. Please don’t fix or rub out a guess. <b>A guess can’t be wrong:</b> it is only what we thought before we looked.</p></div>
+  <div class="row" style="gap:0.3in">${art(250, 210, w("M10 14C50 4 90 6 124 20V200C90 186 50 184 10 194Z M238 14C200 4 158 6 124 20V200C158 186 200 184 238 194Z") + `<path class="f" d="M196 8V190"/>` + t("M30 50H100 M30 70H96 M30 90H100 M140 50H184 M140 70H180 M140 90H184") + o("M232 100C224 116 212 120 200 118 M200 118L208 110 M200 118L208 126") + T(217, 66, "?", 34))}
+  <div><h3>You need, over the whole book</h3><p style="margin:0 0 0.05in">A big bowl, water and a towel</p><p style="margin:0 0 0.05in">An apple, 2 oranges, a potato, a wooden spoon, a metal spoon</p><p style="margin:0 0 0.05in">A toy car, a ball, a soft toy, some books</p><p style="margin:0">Paper, foil, wax paper, paper towel, a sponge, a flashlight</p></div></div>
+  <div class="box"><h3>Safe and simple</h3><p style="margin:0">Stay beside your child near water, and empty the bowl when you finish. Nothing hot and nothing from the cleaning cupboard. Toys should be too big to fit through a toilet-paper roll. You do any cutting and peeling.</p></div>
+  <div class="box"><h3>Words that help</h3><p style="margin:0">“What do you think will happen?” … wait … “Let’s find out!” Then: “What a surprise! What shall we change?”</p></div></div>`);
+// 3 · me, the scientist
+add(`<h2>Me, the scientist</h2><p>Draw your face and hair. What is in your pockets? Draw that too!</p>
+  <div class="fill">${art(725, 640, `<circle class="d" cx="362" cy="160" r="120"/>` + w("M262 292H462C490 380 494 500 500 620H224C230 500 234 380 262 292Z") + w("M262 294C214 310 180 420 168 520L222 534C232 470 244 430 254 400Z M462 294C510 310 544 420 556 520L502 534C492 470 480 430 470 400Z") + ci(192, 548, 28) + ci(532, 548, 28) + o("M362 370V620 M310 292L362 370L414 292") + re(262, 460, 76, 86, 6) + re(388, 460, 76, 86, 6) + ci(376, 420, 5, "k") + ci(376, 580, 5, "k"))}
+  <div class="ask">Scientist ${blank("4.8in")}</div><div class="ask">I want to find out about ${blank("4in")}</div></div>
+  ${grownUp("“Scientists wonder about things. What do you wonder about?”", "Children may think scientists are only old men with wild hair. Yours just drew one who isn’t!", "Hold a mirror and draw together.", "“What tools would you carry?”")}`);
+// 4 · worked example
+const panel = (i, n, inner) => `<div class="row" style="gap:0.25in">${art(330, 226, re(2, 2, 326, 222, 14, "o") + inner)}<div style="width:3.6in"><h3 style="font-size:22pt">${n[0]}</h3><p class="lead" style="margin:0">${n[1]}</p></div></div>`;
+add(`<h2>Guess, test, find out</h2><p>This is how it works. Follow Ada with your finger.</p>
+  <div class="fill">${panel(0, ["1 · Guess", "“An orange is big. I think it will <b>sink</b>.”"], at(30, 60, 1.6, child({ hair: "puffs", coat: true, mouth: "think" })) + w("M196 40C196 20 300 20 306 44C324 60 316 104 290 108C270 124 214 122 206 106C184 100 180 56 196 40Z") + ci(188, 126, 6) + ci(176, 140, 4) + pic("orange", 222, 42, 40) + o("M284 54V88 M276 80L284 90L292 80"))}
+  ${panel(1, ["2 · Test", "She lets it go, very gently."], at(30, 60, 1.6, child({ hair: "puffs", coat: true, arms: "hold" })) + pic("bowl", 170, 100, 140) + pic("orange", 214, 40, 52) + t("M204 60V76 M288 60V76"))}
+  ${panel(2, ["3 · Find out", "“It floats! What a <b>surprise</b>!”"], at(30, 60, 1.6, child({ hair: "puffs", coat: true, arms: "up", mouth: "oh" })) + pic("orange", 214, 122, 52) + pic("bowl", 170, 100, 140).replace(/<ellipse[^>]*>/, "") + star(284, 24, 32) + star(206, 40, 24))}</div>
+  <p class="lead" style="margin:0 0 0.1in;text-align:center">A surprise! Now Ada knows something <b>new</b>.</p>
+  ${grownUp("“Was Ada sad? No! She found something out.”", "Some children want to change the guess afterwards, to match. Keep both.", "Tell the story with a real orange and a real bowl.", "“Why did she think it would sink?”")}`);
+// 5 · body
+const feet = (x, y) => times(10, (i) => shoeprint(x + i * 56, y, .92) + T(x + 17 + i * 56, y + 112, i + 1, 19)).replace(/$/, "");
+add(`<h2>Test your own feet</h2><p>Stand on one foot and count. How far can you count before the other foot comes down?</p>
+  <div class="fill">${[["Eyes open", "smile"], ["Eyes closed", "think"]].map(([n, m], i) => art(725, 350, re(2, 2, 721, 344, 14, "o") + `<g transform="translate(20 14) scale(1.4)">${i ? child({ hair: "curly", arms: "up", mouth: m }).replace(/<circle class="k" cx="43" cy="26" r="1.9"\/><circle class="k" cx="57" cy="26" r="1.9"\/>/, t("M40 26q3 3 6 0 M54 26q3 3 6 0")) : child({ hair: "curly", arms: "up", mouth: m })}</g>` + T(190, 50, n, 28, "start") + label(190, 84, "Colour one shoe for every number you count.", 18, "start") + times(10, (j) => shoeprint(150 + j * 56, 120, .92) + T(167 + j * 56, 232, j + 1, 19)) + label(150, 300, "Counted past 10? Write your number:", 19, "start") + re(500, 262, 90, 60, 8, "o"))).join("")}</div>
+  <p class="lead" style="margin:0;text-align:center">Your eyes help you balance. Did you guess that?</p>`);
+// 6 · get the tank ready
+add(`<h2>Get the water ready</h2><p>Set up your lab. Tick each thing when you have it.</p>
+  <div class="fill">${art(725, 340, tank(200, 40, 330, 280) + label(365, 200, "a big bowl of water", 20) + pic("towel", 570, 190, 130) + o("M20 326H705") + at(-8, 100, 2.2, child({ hair: "long", coat: true })))}
+  ${art(725, 330, [["apple", "an apple"], ["potato", "a raw potato"], ["woodspoon", "a wooden spoon"], ["spoon", "a metal spoon"], ["orange", "an orange"], ["towel", "a paper towel"]].map(([p, n], i) => { const x = (i % 3) * 245, y = Math.floor(i / 3) * 168; return tickbox(x + 6, y + 42, 38) + pic(p, x + 62, y + 4, 104) + label(x + 114, y + 140, n, 19); }).join(""))}
+  <p class="lead" style="margin:0;text-align:center"><b>One thing at a time.</b> Let it go gently. Watch where it stops.</p></div>
+  ${grownUp("“Hold it. Is it heavy? Now what’s your guess?”", "“Heavy things sink” is a sensible idea, and the potato and the apple put it to the test.", "Try just two: the apple and the metal spoon.", "“What else at home might float?” Find one more thing to test.")}`);
+// 7 · flap: float
+const things = [["apple", "apple"], ["potato", "potato"], ["woodspoon", "wooden spoon"], ["spoon", "metal spoon"], ["orange", "orange"]];
+const rowsGuess = times(5, (i) => { const y = i * 136 + 4; return o(`M10 ${y}V${y + 100}Q10 ${y + 112} 22 ${y + 112}H186Q198 ${y + 112} 198 ${y + 100}V${y}`) + `<path class="t" d="M10 ${y + 36}q8 -6 16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t12 0"/>`; });
+add(flapPage("Sink or float?", "At the edge, draw where each thing will go: on top, or at the bottom.", rowsGuess,
+  things.map(([p, n], i) => { const y = i * 136 + 4; return pic(p, 6, y - 2, 86) + label(56, y + 106, n, 15) + o(`M130 ${y}V${y + 100}Q130 ${y + 112} 142 ${y + 112}H378Q390 ${y + 112} 390 ${y + 100}V${y}`) + `<path class="t" d="M130 ${y + 36}${times(8, () => "q8 -6 16 0t16 0")}h4"/>` + star(410, y + 28, 60); }).join(""), same));
+// 8 · orange
+add(`<h2>The orange takes off its coat</h2><p>You know what the orange does with its peel <b>on</b>. A grown-up peels one. What will it do now? Guess, test, then draw both.</p>
+  <div class="fill">${art(725, 470, [["Peel on", 0], ["Peel off", 1]].map(([n, i]) => { const x = i * 372; return T(x + 176, 40, n, 26) + (i ? ci(x + 176, 110, 46) + t(`M${x + 176} 64V156 M${x + 132} 98L${x + 220} 122 M${x + 132} 122L${x + 220} 98 M${x + 150} 74L${x + 202} 146 M${x + 202} 74L${x + 150} 146`) : pic("orange", x + 122, 50, 108)) + tank(x + 6, 190, 340, 270); }).join(""))}
+  <div class="box row" style="width:100%">${art(150, 120, ci(60, 60, 52) + ci(60, 60, 40, "t") + times(14, (i) => { const a = i * Math.PI / 7; return ci(60 + 46 * Math.cos(a), 60 + 46 * Math.sin(a), 3.4, "t"); }) + o("M100 98L140 116"))}<p class="lead" style="margin:0">The peel is full of tiny pockets of <b>air</b>. It works like a life jacket! No peel, no life jacket.</p></div></div>
+  ${grownUp("“The orange got lighter when we peeled it. And then it… sank?”", "This feels upside down to grown-ups too. Enjoy it together.", "Drop the peel in by itself. What does it do?", "“What else wears a life jacket?” Then eat the science: rinse the orange and share it.")}`);
+// 9 · foil boat
+add(`<h2>Build a boat</h2><p>Make a boat from a sheet of kitchen foil. Will it carry a toy? Draw your first boat. Then change <b>one</b> thing!</p>
+  <div class="fill"><div class="grid" style="grid-template-columns:1fr 1fr;width:100%;gap:0.2in">${["My first boat", "My changed boat"].map((n) => `<div class="drawbox" style="height:3.5in;border-style:solid;font-size:17pt;color:#111"><b>${n}</b></div>`).join("")}</div>
+  ${art(725, 210, T(362, 30, "Which shapes could you try?", 24) + [["flat", o("M20 110H160") + t("M20 116H160")], ["low sides", o("M20 80V116H160V80")], ["tall sides", o("M30 50V116H150V50")], ["a point", o("M10 76C40 120 120 120 170 60L140 116H40Z")]].map(([n, d], i) => `<g transform="translate(${i * 183} 20)">${d}${label(90, 160, n, 20)}</g>`).join(""))}
+  <div class="ask"><span>I changed</span>${blank("2.5in")}<span style="white-space:nowrap">and then it</span>${blank("2in")}</div></div>`);
+// 10 · the book is a ramp
+add(`<h2>This book is a ramp!</h2><p>Close the book and lean it on other books. Now it’s a road for a toy car. (Read this page first!)</p>
+  <div class="fill">${art(725, 260, ramp(30, 220, 3) + o("M20 220H710") + label(480, 60, "the ramp: this book", 20, "start") + t("M474 54L250 180") + label(480, 110, "the car stops here", 20, "start") + t("M560 122V170") + pic("toycar", 530, 156, 80) + dash("M276 236H596") + label(436, 256, "how far?", 18))}
+  <div style="width:100%"><h3 style="font-size:20pt">Keep these the same every time</h3>${art(725, 180, [["toycar", "the same car"], ["shoe", "the same shoe|to measure"], ["door", "the same floor"]].map(([p, n], i) => tickbox(i * 245 + 4, 40, 40) + pic(p, i * 245 + 62, 4, 110) + n.split("|").map((l, j) => label(i * 245 + 117, 138 + j * 24, l, 19)).join("")).join("").replace(/<g transform="translate\(552 4\)[\s\S]*?<\/g>/, o("M560 90H680L700 60H580Z") + t("M600 60L584 90 M632 60L620 90 M664 60L656 90 M570 75H690")))}</div>
+  <div class="box" style="width:100%"><h3 style="font-size:20pt">Change just one thing</h3><p class="lead" style="margin:0">How many books are under the ramp. And let go. <b>Don’t push!</b></p></div></div>
+  ${grownUp("“If we changed the car and the ramp, how would we know which one did it?”", "Pushing is hard to resist! “Hands open, let go” helps.", "Compare only 1 book and 3 books.", "“What if there were ten books?” Guess first. (Very steep ramps make cars crash!)")}`);
+// 11 · flap: ramp
+add(flapPage("Which goes farthest?", "At the edge, put a tick beside the ramp you think will win.", times(3, (i) => { const y = i * 226 + 6; return T(104, y + 40, `${i + 1} book${i ? "s" : ""}`, 26) + tickbox(60, y + 66, 88); }),
+  times(3, (i) => { const y = i * 226 + 4; return re(2, y, 470, 210, 12, "o") + ramp(14, y + 96, i + 1).replace(/^/, "") + T(292, y + 40, `${i + 1} book${i ? "s" : ""}`, 24, "start") + label(292, y + 70, "Colour the shoes.", 17, "start") + o(`M10 ${y + 96}H262`) + times(10, (j) => shoeprint(16 + j * 45, y + 112, .84) + T(31 + j * 45, y + 152, j + 1, 17)); }), "3 · Unfold! Did the one you ticked win? Or a <b>surprise</b>?"));
+// 12 · fair?
+const pair = (n, a, b) => art(725, 210, re(2, 2, 721, 204, 14, "o") + ci(42, 104, 28) + T(42, 114, n, 28) + a + b + o("M94 160H372 M400 160H684"));
+add(`<h2>Is it a fair test?</h2><p>In a fair test, only <b>one</b> thing is different. Two of these are fair. In one of them, <b>two</b> things changed. Can you find it?</p>
+  <div class="fill">${pair("A", ramp(100, 160, 3), ramp(410, 160, 1))}${pair("B", ramp(100, 160, 3), ramp(410, 160, 1, "ball"))}${pair("C", ramp(100, 160, 2), ramp(410, 160, 2, "toycar", true))}
+  <p class="lead" style="margin:0;text-align:center">What is different in A? In C? Put a finger on it!</p></div>
+  ${grownUp("“If the ball wins, was it the ball, or the ramp?” (We can’t tell!)", "“Fair” means everyone gets a turn to a child. Here it means only one thing changed.", "Cover one side. Say what you see. Then the other side.", "“How could we fix B?” (Use the ball both times, or the car.)")}`);
+// 13 · read the chart
+add(`<h2>What do the shoes say?</h2><p>Sam rolled the same car three times. One shoe is one shoe far. Read the chart!</p>
+  <div class="fill">${art(725, 420, [["Smooth floor", 8], ["Thin rug", 5], ["Thick carpet", 3]].map(([n, c], i) => { const y = i * 136 + 6; return T(4, y + 62, n, 22, "start") + o(`M170 ${y + 112}H720`) + times(c, (j) => shoeprint(184 + j * 66, y + 8, 1.05)); }).join("") + o("M170 0V400"))}
+  <div style="width:100%"><div class="ask" style="margin:0.12in 0">1 · Where did the car roll the farthest? ${blank("2.6in")}</div><div class="ask" style="margin:0.12in 0">2 · How many shoes on the thick carpet? ${blank("0.9in")}</div>
+  <div class="ask" style="margin:0.12in 0">3 · How many more on the smooth floor than on the thin rug? ${blank("0.9in")}</div><div class="ask" style="margin:0.12in 0">4 · Why do you think carpet slows it down? <b>Tell</b> someone.</div></div></div>`);
+// 14 · spill
+add(`<h2>Oh, a spill!</h2><p>Some things drink water up. Look <b>very</b> close: a paper towel is full of tiny spaces. Colour the spaces blue, like water moving in.</p>
+  <div class="fill">${art(725, 700, pic("towel", 10, 20, 190) + o("M60 560C10 540 30 500 100 506C130 470 220 480 230 512C290 516 290 566 230 570C180 592 90 590 60 560Z") + wave(100, 540, 2) + label(150, 630, "the spill", 20) + t("M190 160L330 200 M190 130L420 96") + ci(480, 330, 236) + (() => { const g = []; for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) { const x = 300 + c * 60 + (r % 2) * 30, y = 150 + r * 60; if (Math.hypot(x - 480, y - 330) < 196) g.push(w(`M${x - 24} ${y - 10}C${x - 20} ${y - 28} ${x + 14} ${y - 26} ${x + 22} ${y - 12}C${x + 30} ${y + 6} ${x + 16} ${y + 24} ${x - 4} ${y + 22}C${x - 22} ${y + 22} ${x - 30} ${y + 6} ${x - 24} ${y - 10}Z`)); } return g.join(""); })() + `<path d="M318 502L250 590" stroke="#111" stroke-width="40" stroke-linecap="round"/><path d="M314 507L252 587" stroke="#fff" stroke-width="28" stroke-linecap="round"/>` + label(480, 610, "up close", 20))}</div>
+  ${grownUp("“Dip one corner in. Watch! Where is the water going?”", "Children may say the towel eats the water. Lovely! Squeeze it out: there it is again.", "Look at a sponge first. Its holes are easy to see.", "“Which clothes of yours have lots of tiny spaces?”")}`);
+// 15 · who soaks
+add(`<h2>Who soaks it up?</h2><p>Try each one on a small spill. Draw a line to the <b>drop</b> if it soaks up water, and to the <b>umbrella</b> if it keeps water out.</p>
+  <div class="fill">${art(725, 790, [["sponge", "sponge"], ["foil", "foil"], ["towel", "paper towel"], ["lid", "plastic lid"], ["wax", "wax paper"], ["cloth", "cotton cloth"]].map(([p, n], i) => pic(p, 14, i * 132, 96) + label(62, i * 132 + 116, n, 18) + ci(150, i * 132 + 48, 7, "k")).join("") + drop(590, 180, 3) + T(590, 312, "soaks it up", 24) + ci(490, 190, 7, "k") + o("M590 480V640C590 668 552 668 552 640") + w("M470 550C474 470 530 440 590 440C650 440 706 470 710 550C690 530 670 530 650 550C630 530 610 530 590 550C570 530 550 530 530 550C510 530 490 530 470 550Z") + t("M590 440C560 470 534 510 530 550 M590 440C620 470 646 510 650 550") + ci(456, 520, 7, "k") + T(590, 710, "keeps it out", 24))}</div>`);
+// 16 · water climbs
+add(`<h2>Can water climb?</h2><p>Hold a strip of paper towel so just the end is in water. Count slowly. Draw a line where the water is, and colour below it.</p>
+  <div class="fill">${art(725, 600, [["My guess", 0], ["Count to 10", 1], ["Count to 20", 2], ["Count to 30", 3]].map(([n, i]) => { const x = i * 183; return T(x + 88, 30, n, 22) + re(x + 52, 52, 72, 470, 3) + times(9, (j) => t(`M${x + 58} ${92 + j * 46}h8 M${x + 110} ${92 + j * 46}h8`)) + o(`M${x + 20} 440L${x + 34} 580H${x + 142}L${x + 156} 440`) + t(`M${x + 25} 486q8 -6 16 0h10 M${x + 126} 486q8 -6 16 0h8`); }).join(""))}
+  <p class="lead" style="margin:0;text-align:center">It climbs! Water creeps from one tiny space to the next.</p></div>
+  ${grownUp("“Nobody is pulling it. So how does it get up there?”", "Counting out loud together is the timer. Slow is good.", "Do only the guess and the count to 30.", "“Trees drink too. How could water get up a tree?”")}`);
+// 17 · raincoat for Teddy
+add(`<h2>A raincoat for Teddy</h2><p>It’s raining! What would you make Teddy’s coat from? You tested the materials. Now <b>you</b> choose.</p>
+  <div class="fill">${art(725, 600, `<g transform="translate(182 90) scale(3.6)">${ART.teddy}</g>` + [[60, 60], [150, 130], [40, 200], [130, 280], [60, 370], [250, 50], [360, 40], [470, 56], [580, 120], [670, 60], [600, 250], [690, 190], [660, 340], [590, 410], [150, 420]].map(([x, y]) => drop(x, y, .7)).join("") + o("M60 470H664") + label(362, 530, "Draw the coat right on Teddy. Add a hood and boots!", 20))}
+  <div class="ask">The coat is made of ${blank("4in")}</div><div class="ask">I chose it because ${blank("4.3in")}</div></div>`);
+// 18 · get the bridge ready
+add(`<h2>One sheet, three bridges</h2><p>Take three sheets of paper, all the same. Leave one <b>flat</b>. <b>Fold</b> one like a fan. <b>Roll</b> one, and tape it.</p>
+  <div class="fill">${[["Flat", (x) => w("M250 88Q360 128 480 88L480 82Q360 120 250 82Z"), "Just lay it across."], ["Folded", (x) => pleats(214, 92, 250, 1.5), "Up, down, up, down. The folds go from pile to pile."], ["Rolled", (x) => re(236, 56, 256, 30, 15) + el(246, 71, 7, 14), "Like a tube. Tape it so it stays."]].map(([n, d, s]) => `<div style="width:100%">${art(725, 176, books(170, 140) + books(462, 140) + d() + o("M130 167H596") + T(4, 90, n, 26, "start"))}<p style="margin:0.02in 0 0;text-align:center">${s}</p></div>`).join("")}</div>
+  ${grownUp("“Same paper every time. What did we change?” (Only the shape.)", "Waiting to guess is hard once the toys are out. Guess first, then bring the toys.", "You fold, your child chooses the toys.", "“Can you make a fourth shape?” Put a cushion under the bridge, and use only big, soft toys.")}`);
+// 19 · flap: bridges
+add(flapPage("Which one is strong?", "Put a soft toy on each bridge. At the edge, tick each bridge you think will hold it up.", ["Flat", "Folded", "Rolled"].map((n, i) => { const y = i * 226 + 6; return T(104, y + 40, n, 26) + tickbox(60, y + 66, 88); }).join(""),
+  ["Flat", "Folded", "Rolled"].map((n, i) => { const y = i * 226 + 4; return re(2, y, 470, 210, 12, "o") + T(20, y + 36, n, 24, "start") + label(455, y + 36, "Draw what happened.", 17, "end") + re(24, y + 130, 76, 24, 3) + re(28, y + 154, 72, 24, 3) + re(24, y + 178, 76, 24, 3) + re(374, y + 130, 76, 24, 3) + re(370, y + 154, 72, 24, 3) + re(374, y + 178, 76, 24, 3); }).join(""), "3 · Unfold! The same, or a <b>surprise</b>? What made the paper strong?"));
+// 20 · strong shapes
+add(`<h2>Strong shapes are everywhere</h2><p>Draw a line from each strong shape to the thing that uses it. Then go and find one more!</p>
+  <div class="fill">${art(725, 760, [["a fold", o("M20 100L50 40L80 100L110 40L140 100")], ["a tube", re(20, 50, 130, 44, 22) + el(36, 72, 10, 20)], ["an arch", o("M24 110V90A60 60 0 0 1 144 90V110")], ["a triangle", o("M84 26L150 110H18Z")]].map(([n, d], i) => `<g transform="translate(10 ${i * 190})">${d}${T(84, 146, n, 22)}</g>` + ci(200, i * 190 + 74, 7, "k")).join("") +
+    [["a tunnel", w("M20 130V60Q20 30 60 30H180Q220 30 220 60V130Z") + `<path class="k" d="M76 130V96A44 44 0 0 1 164 96V130Z"/>` + t("M34 60H60 M180 60H206 M30 92H56 M184 92H210")], ["the swings", o("M30 130L64 20 M98 130L64 20 M64 24H180 M146 130L180 20 M214 130L180 20") + t("M108 24V96 M140 24V96") + re(102, 94, 44, 9, 3)], ["the inside of a cardboard box", w("M10 46H230V58H10Z M10 96H230V108H10Z") + o("M10 96L30 58L50 96L70 58L90 96L110 58L130 96L150 58L170 96L190 58L210 96L230 58")], ["a bike frame", ci(56, 96, 40) + ci(188, 96, 40) + `<path d="M56 96L92 40H164L122 96H56M92 40L122 96M164 40L188 96" fill="none" stroke="#111" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="M56 96L92 40H164L122 96H56M92 40L122 96M164 40L188 96" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>` + o("M88 28H76 M92 40L88 28H104 M164 40L160 24H178")]].map(([n, d], i) => `<g transform="translate(470 ${i * 190})">${d}${T(120, 160, n, 20)}</g>` + ci(440, i * 190 + 74, 7, "k")).join(""))}</div>
+  ${grownUp("“Push down on it. Which part pushes back?”", "Naming the shape matters less than feeling it.", "Rip open a cardboard box and look at its wavy inside.", "“Where are the triangles in our home?” (Shelf holders, roofs, coat hangers.)")}`);
+// 21 · tower
+add(`<h2>Build, fall down, build again</h2><p>Build a tower as tall as Teddy. Use cups, boxes or blocks. If it falls, hooray: now you know where it’s weak!</p>
+  <div class="fill" style="align-items:stretch"><div class="grid" style="grid-template-columns:1fr 1fr;gap:0.2in"><div class="drawbox" style="height:3.6in;border-style:solid;font-size:17pt;color:#111"><b>1 · My plan</b></div><div class="drawbox" style="height:3.6in;border-style:solid;font-size:17pt;color:#111"><b>2 · What I built</b></div></div>
+  <div class="row" style="gap:0.25in"><div class="drawbox" style="height:3.1in;flex:1;border-style:solid;font-size:17pt;color:#111"><b>3 · What I changed</b></div>${art(250, 300, pic("teddy", 0, 90, 190) + dash("M-0 106H250") + re(196, 262, 46, 24, 3) + re(198, 238, 42, 24, 3) + re(196, 214, 46, 24, 3) + re(200, 190, 38, 24, 3) + o("M0 287H250"))}</div>
+  <div class="ask">It fell down ${blank("0.8in")} times, and I built it again ${blank("0.8in")} times!</div></div>`);
+// 22 · falling
+add(`<h2>Two papers fall down</h2><p>One sheet stays flat. One is squashed into a ball. It’s the <b>same</b> paper! Trace how each one falls.</p>
+  <div class="fill">${art(725, 600, pic("paper", 90, 6, 110) + pic("scrunch", 490, 10, 100) + `<path class="d" d="M145 120C40 170 40 210 150 230C270 250 270 290 150 320C40 346 40 390 150 420C240 440 250 480 170 540"/><path class="d" d="M540 124V540"/>` + k("M160 528L168 556L186 534Z M530 530L540 558L550 530Z") + o("M20 566H705") + label(330, 60, "Hold them up high.", 20) + label(330, 90, "Let go together!", 20) + t("M284 270q8 -12 0 -24 M300 276q12 -18 0 -36 M30 280q-8 -12 0 -24"))}
+  <div style="width:100%"><p class="lead" style="margin:0 0 0.08in">Which one landed first? Circle it. Try three times!</p>${art(725, 110, times(3, (i) => T(i * 245 + 8, 62, i + 1, 28, "start") + pic("paper", i * 245 + 40, 8, 80) + pic("scrunch", i * 245 + 136, 8, 80)))}</div></div>
+  ${grownUp("“Did it weigh more when we squashed it?” (No: same paper!)", "The flat sheet meets more air, so the air slows it down.", "Run with an open sheet held flat in front of you. Feel the push!", "“How could we make paper fall even slower?” (Print the paper helicopters.)")}`);
+// 23 · shadow
+add(`<h2>Catch a shadow</h2><p>Stand a toy on the cross. Shine a flashlight from the side. Trace the shadow! Hold the light <b>high</b>, then <b>low</b>, and trace again.</p>
+  <div class="fill">${art(725, 780, re(2, 2, 721, 776, 14, "o") + o("M120 380L150 410 M150 380L120 410") + `<g class="lamp">${w("M20 70L74 50L88 90L34 110Z")}${w("M74 44L110 24L132 88L90 98Z")}${t("M124 30L190 6 M134 56L210 44 M138 82L206 96")}</g>` + label(350, 760, "Which light made the longest shadow?", 20))}</div>`);
+// 24 · sounds
+add(`<h2>Tap, tap! Loud or quiet?</h2><p>Tap each thing with a wooden spoon, just the same way. Colour <b>1</b> ear for quiet and <b>3</b> ears for loud.</p>
+  <div class="fill">${art(725, 690, [["pillow", w("M10 26C30 34 70 34 90 26C84 46 84 60 90 80C70 72 30 72 10 80C16 60 16 46 10 26Z") + t("M10 26L22 34 M90 26L78 34 M10 80L22 72 M90 80L78 72")], ["cooking pot", w("M14 40H86V80Q86 90 76 90H24Q14 90 14 80Z M8 34H92V42H8Z") + o("M14 54H2V64H14 M86 54H98V64H86")], ["table", w("M4 30H96V42H4Z M12 42H22V92H12Z M78 42H88V92H78Z")], ["cardboard box", w("M12 40L50 26L88 40L50 56Z M12 40V78L50 94V56Z M88 40V78L50 94V56Z")], ["my own idea", `<rect class="d" x="8" y="22" width="84" height="70" rx="8"/>`]].map(([n, d], i) => { const y = i * 138; return at(16, y, 1.1, d) + T(160, y + 66, n, 23, "start") + times(3, (j) => at(410 + j * 104, y + 6, 1, w("M44 6C70 6 82 26 78 48C74 66 62 68 58 80C54 96 34 98 28 84C22 72 20 60 18 44C16 22 26 6 44 6Z") + t("M34 44C32 26 42 20 50 22C62 24 64 38 58 46C52 54 46 56 46 66 M46 38C52 40 50 50 42 50"))); }).join(""))}</div>
+  ${grownUp("“Guess first: which one will be loudest?”", "Sound is something shaking. Rest a hand on the pot after a tap: it hums.", "Just two: the pillow and the pot.", "“What happens to the pot’s sound if you put the pillow on it?”")}`);
+// 25 · roll or slide
+add(`<h2>Roll, slide, or both?</h2><p>Put each thing at the top of your ramp. What does it do? Tick what you see.</p>
+  <div class="fill">${art(725, 790, T(420, 30, "It rolls", 24) + T(610, 30, "It slides", 24) + [["ball", "ball"], ["block", "wooden block"], ["cupside", "paper cup"], ["standbook", "book"], ["potato", "potato"], ["bottle", "bottle, lying down"]].map(([p, n], i) => { const y = 48 + i * 124; return o(`M0 ${y}H725`) + (p === "bottle" ? `<g transform="translate(108 ${y + 12}) rotate(90)">${at(0, 0, 1, ART.bottle)}</g>` : pic(p, 8, y + 12, 100)) + T(136, y + 70, n, 22, "start") + tickbox(388, y + 32, 62) + tickbox(578, y + 32, 62); }).join(""))}</div>
+  <p class="lead" style="margin:0;text-align:center">Which one took a <b>curvy</b> path? Why do you think so?</p>`);
+// 26 · surprise jar
+add(`<h2>The surprise jar</h2><p>What didn’t you expect? Draw your best surprises, and keep them in the jar.</p>
+  <div class="fill">${art(725, 760, w("M190 20H536Q552 20 552 36V84H174V36Q174 20 190 20Z") + t("M200 84V34 M240 84V28 M290 84V26 M340 84V26 M390 84V26 M440 84V26 M490 84V28 M526 84V34") + o("M196 84V108C110 130 90 170 90 230V690Q90 750 150 750H576Q636 750 636 690V230C636 170 616 130 530 108V84") + star(20, 60, 60) + star(646, 140, 56) + star(30, 420, 44) + star(662, 520, 44) + t("M126 250V600"))}</div>
+  ${grownUp("“Tell me the story of this one.”", "This page is the heart of the book. A full jar means a lot of finding out.", "Look back at the stars on page 7. Choose one to draw.", "Add to the jar all year. Not only from this book!")}`);
+// 27 · my question
+add(`<h2>I wonder…</h2><p>Now <b>you</b> ask the question! Here are some to get you started. Colour one you like, or make your own.</p>
+  <div class="fill">${art(725, 500, [["sock", "What dries faster,|a sock or a T-shirt?"], ["ball", "Which ball bounces|the highest?"], ["bowl", "Does ice melt faster|in water or in air?"], ["toycar", "Can a car roll|over a sock?"]].map(([p, n], i) => { const x = (i % 2) * 370, y = Math.floor(i / 2) * 252; return re(x + 3, y + 3, 346, 236, 40) + pic(p, x + 122, y + 18, 110) + n.split("|").map((l, j) => T(x + 176, y + 168 + j * 32, l, 23)).join(""); }).join(""))}
+  <div class="box" style="width:100%"><p class="lead" style="margin:0">I wonder what happens if ${blank("3.7in")}</p><p style="margin:0.35in 0 0.1in">${blank("6.7in")}</p></div></div>`);
+// 28 · my plan
+add(`<h2>My very own test</h2><p>Every test needs a plan. Draw yours! A grown-up can write your words.</p>
+  <div class="fill" style="align-items:stretch">${[["I will use…", "2.1in"], ["I will change just <b>one</b> thing…", "2.1in"], ["I will keep all this the <b>same</b>…", "2.1in"]].map(([n, h]) => `<div class="drawbox" style="height:${h};border-style:solid;font-size:17pt;color:#111">${n}</div>`).join("")}</div>
+  ${grownUp("“How will we know what happened? Will we look, count or measure?”", "A tiny test is a real test. One change and one look is enough.", "Use a question from page 27 and do the drawing together.", "“What would you do if it surprised you?” Test it again, to be sure.")}`);
+// 29 · flap: own test
+add(flapPage("I found out!", "Draw your guess at the edge. Fold it back. Now test it!", re(8, 6, 194, 640, 12, "o"), re(2, 6, 470, 420, 12, "o") + label(20, 40, "Draw what happened.", 18, "start") + T(2, 480, "I tested it", 22, "start") + [1, 2, 3].map((n, i) => tickbox(124 + i * 88, 450, 44) + T(176 + i * 88, 482, n, 24, "start")).join("") + T(396, 480, "times.", 22, "start") + T(2, 566, "Now I know that", 22, "start") + o("M184 568H472 M2 636H472"), "3 · Unfold! The same, or a <b>surprise</b>?"));
+// 30 · remember
+add(`<h2>No peeking!</h2><p>Close the book. Tell your grown-up everything you found out. Then come back and try these.</p>
+  <div class="fill" style="align-items:stretch"><div class="box"><h3>1 · Which one sinks?</h3>${art(680, 120, ["apple", "spoon", "duck", "orange"].map((p, i) => pic(p, i * 170 + 34, 4, 108)).join(""))}</div>
+  <div class="box"><h3>2 · How do you make a sheet of paper strong?</h3>${drawbox("Draw it.", "1.55in", "border:none")}</div>
+  <div class="box"><h3>3 · Which one soaks up a spill?</h3>${art(680, 120, ["foil", "sponge", "lid", "wax"].map((p, i) => pic(p, i * 170 + 34, 4, 108)).join(""))}</div>
+  <div class="box"><h3>4 · Your guess didn’t match. What do you say?</h3><p class="lead" style="margin:0">“What a ${blank("2.4in")}”</p></div></div>
+  ${grownUp("“Tell me anything you remember.” Then go back and look together.", "Trying to remember first is the useful part.", "Give a clue: “We used it like a ramp…”", "Test one again tomorrow. Does it do the same thing?")}`);
+// 31 · science show
+add(`<h2>My science show</h2><p>Real scientists tell other people what they found out. Choose your best test, and put on a show!</p>
+  <div class="fill">${art(725, 420, o("M362 20V400") .replace(/.*/, "") + w("M10 40L170 10V360L10 400Z M715 40L555 10V360L715 400Z") + re(170, 10, 385, 350, 0) + T(362, 50, "What I found out", 24) + T(88, 80, "My guess", 20) + T(638, 80, "My test", 20))}
+  <div style="width:100%"><h3 style="font-size:20pt">Who came to my show?</h3><p style="margin:0">Everyone draws their face or writes their name.</p>${art(725, 200, times(5, (i) => ci(72 + i * 145, 100, 64, "o")))}</div>
+  <p class="lead" style="margin:0;text-align:center">Say: <b>“First I guessed… Then I tested… And I found out…”</b></p></div>`);
+// 32 · certificate
+add(`<h2>The lab is closed</h2><p class="lead">Wipe up the puddles. Hang up your coat. What a lot you found out!</p>
+  <div class="fill">${art(725, 330, at(60, 40, 2.6, child({ hair: "curly", coat: true, arms: "wave" })) + at(400, 40, 2.6, child({ hair: "long", coat: true, arms: "up" })) + star(330, 20, 70) + star(20, 30, 46) + star(660, 60, 46) + pic("duck", 306, 200, 100) + o("M20 300H705"))}
+  <div class="box" style="width:100%"><h3 style="text-align:center;font-size:22pt">Super Scientist</h3><div class="ask" style="justify-content:center"><span style="white-space:nowrap">This is to say that</span>${blank("2.1in")}<span style="white-space:nowrap">guesses, tests and finds out.</span></div>
+  <div class="ask" style="justify-content:center">My favourite question you asked was ${blank("3.3in")}</div><p style="margin:0;text-align:center;font-size:11pt">(the grown-up writes this one)</p></div></div>
+  <p style="margin:0;font-size:10.5pt;color:#333"><b>What usually happens</b> (yours may surprise you, and that’s fine: test it again). Page 7: the apple, wooden spoon and orange float; the potato and metal spoon sink. Page 8: the peeled orange sinks.
+  Page 11: a steeper ramp makes the car go farther. Page 12: B has two changes. Page 13: smooth floor; 3; 3 more. Page 15: sponge, paper towel and cloth soak it up; foil, lid and wax paper keep it out. Page 19: folded and rolled paper are much stronger than flat.
+  Page 20: fold, cardboard box; tube, bike frame; arch, tunnel; triangle, swings (bike frames have triangles too!). Page 22: the ball of paper lands first. Page 25: the cup rolls in a curve, because one end is wider. Page 30: the metal spoon; fold or roll it; the sponge; “What a surprise!”</p>`);
+
+/* ---------- lay out ---------- */
+document.getElementById("book").innerHTML = pages.map((p, i) => {
+  const n = i + 1;
+  return `<section class="page${n % 2 ? "" : " even"}" data-n="${n}">${p.html}${p.bare ? "" : `<span class="num">${n}</span>`}</section>`;
+}).join("");
+
+const peek = Number(new URLSearchParams(location.search).get("peek"));
+if (peek) {
+  document.body.classList.add("peek");
+  document.querySelector(`.page[data-n="${peek}"]`).classList.add("shown");
+}
+</script>
+</body>
+</html>

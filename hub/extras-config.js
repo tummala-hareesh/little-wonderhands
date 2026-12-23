@@ -18,4 +18,5 @@ var EXTRAS_PRINTS = {
   "pattern-parade": ["parade-crown", "pattern-walk", "kitchen-music", "quilt-surprise", "out-of-step", "pattern-train"],
   "measure-mates": ["hands-disagree", "bookworm-ruler", "sleeping-guess", "heavier-than-my-shoe", "paper-cup-mystery", "me-today"],
   "nature-keepers": ["pop-up-pond", "magic-pond", "turtle-maze", "pond-keeper-game", "living-looker", "nature-passport", "who-goes-home", "season-wheel"],
+  "test-it-lab": ["paper-helicopters", "paper-bridges", "float-guess", "ball-run", "guess-first-game", "ramp-shoes", "tower-cards", "lab-badge"],
 };
