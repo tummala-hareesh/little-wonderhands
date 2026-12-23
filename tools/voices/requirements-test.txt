@@ -1,0 +1,4 @@
+# Only what test_make_clips.py needs (a fake synthesiser stands in for Kokoro). Used by .github/workflows/test.yml.
+numpy==2.5.5
+scipy==1.18.1
+pytest==9.2.0
