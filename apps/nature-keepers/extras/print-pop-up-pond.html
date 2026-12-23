@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pop-up pond · Nature Keepers</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* One printable page. Sized to fit both Letter and A4 (186 × 250 mm inside 12 mm margins). */
+@page { margin: 12mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #e4f5df; }
+.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #e4f5df; }
+.bar a, .bar button {
+  min-height: 44px; min-width: 44px; padding: 0 18px; border: none; border-radius: 22px; background: #fff; color: #1d3557;
+  font: inherit; font-size: 1rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+  text-decoration: none; cursor: pointer; box-shadow: 0 3px 0 rgba(29, 53, 87, 0.15);
+}
+.bar a:focus-visible, .bar button:focus-visible { outline: 4px solid #1d3557; outline-offset: 3px; }
+.sheet { width: 186mm; height: 250mm; margin: 8px auto 24px; padding: 6mm; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+@media screen { .sheet { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); } }
+@media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; zoom: 1 !important; } }
+h1 { margin: 0; font-size: 26pt; line-height: 1.1; }
+h2 { margin: 0; font-size: 14pt; line-height: 1.2; }
+.sub { margin: 1mm 0 3mm; font-size: 12.5pt; line-height: 1.3; }
+.foot { margin-top: auto; padding-top: 2mm; border-top: 0.4mm solid #999; font-size: 8.5pt; color: #444; display: flex; justify-content: space-between; gap: 4mm; }
+.tip { margin: 2.5mm 0 3mm; padding: 2mm 3mm; border: 0.4mm dashed #111; border-radius: 3mm; font-size: 10.5pt; line-height: 1.35; }
+.fill { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
+.row { display: flex; align-items: center; gap: 5mm; }
+.panel { border: 0.5mm solid #111; border-radius: 3mm; padding: 2.5mm 3.5mm; }
+.panel p, .fill p { margin: 0; font-size: 12.5pt; line-height: 1.3; }
+.cut { display: grid; border: 0.4mm dashed #111; }
+.cut > div { border: 0.4mm dashed #111; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.line { border-bottom: 0.5mm solid #111; display: inline-block; height: 7mm; }
+.ask { display: flex; gap: 3mm; align-items: flex-end; font-size: 13pt; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+.f { fill: none; stroke: #111; stroke-width: 2; stroke-dasharray: 0.1 6; stroke-linecap: round; }
+.o, .w, .t, .d, .f { vector-effect: non-scaling-stroke; }
+.o, .w { stroke-width: 2.5; }
+.t { stroke-width: 1.4; }
+.steps { margin: 0; padding-left: 6mm; font-size: 11pt; line-height: 1.35; }
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Page">
+  <a href="index.html" aria-label="Back to Nature Keepers extras">◀ Back</a>
+  <button type="button" onclick="print()">🖨 Print</button>
+</nav>
+<main class="sheet">
+  <h1>Pop-up pond</h1>
+  <p class="sub">Colour the pond. Cut, fold, and make it stand up. Who comes to visit?</p>
+  <div class="fill" style="justify-content:space-evenly"><svg viewBox="0 0 174 189" style="width:170.5mm;height:185.2mm" aria-hidden="true"><rect class="d" x="0" y="0" width="174" height="132" rx="0"/><circle class="w" cx="18" cy="14" r="7"/><path class="t" d="M27.3 15.9L30.3 16.5M23.2 21.9L25.0 24.5M16.1 23.3L15.5 26.3M10.1 19.2L7.5 21.0M8.7 12.1L5.7 11.5M12.8 6.1L11.0 3.5M19.9 4.7L20.5 1.7M25.9 8.8L28.5 7.0"/><g transform="translate(38 10) scale(0.55 0.55)"><path class="w" d="M4 14C-3 12 -2 3 6 4C8 -4 20 -5 23 2C30 -2 38 4 35 10C39 14 35 18 30 17H8C5 17 4 16 4 14Z"/></g><g transform="translate(118 8) scale(0.6 0.6)"><path class="w" d="M4 14C-3 12 -2 3 6 4C8 -4 20 -5 23 2C30 -2 38 4 35 10C39 14 35 18 30 17H8C5 17 4 16 4 14Z"/></g><path class="o" d="M1 46C40 36 120 36 173 45"/><g transform="translate(2 14) scale(0.34 0.34)"><path class="w" d="M44 80H56V97H44Z"/><path class="w" d="M50 2L68 28H60L78 54H68L88 82H12L32 54H22L40 28H32Z"/><path class="t" d="M44 34L50 28L56 34 M38 60L46 52 M62 60L54 52 M34 74L42 66 M66 74L58 66"/></g><g transform="translate(138 8) scale(0.42 0.42)"><path class="w" d="M42 62H58V96H42Z"/><path class="w" d="M50 4C62 4 70 11 71 19C83 20 90 32 85 44C82 58 66 67 50 67C34 67 18 58 15 44C10 32 17 20 29 19C30 11 38 4 50 4Z"/><path class="t" d="M32 30q5 -7 10 0 M56 24q5 -7 10 0 M42 48q5 -7 10 0 M66 45q5 -7 10 0 M25 48q4 -6 8 0"/></g><g transform="translate(122 20) scale(0.26 0.26)"><path class="w" d="M44 80H56V97H44Z"/><path class="w" d="M50 2L68 28H60L78 54H68L88 82H12L32 54H22L40 28H32Z"/><path class="t" d="M44 34L50 28L56 34 M38 60L46 52 M62 60L54 52 M34 74L42 66 M66 74L58 66"/></g><g transform="translate(66 66) scale(0.62 0.62)"></g><g transform="translate(50 65) scale(0.62 0.62)"><path class="o" d="M0 0V-34"/><rect class="k" x="-3" y="-50" width="6" height="17" rx="3"/><path class="o" d="M11 0V-46"/><rect class="k" x="8" y="-62" width="6" height="17" rx="3"/><path class="o" d="M22 0V-34"/><rect class="k" x="19" y="-50" width="6" height="17" rx="3"/><path class="o" d="M-4 0C-5 -18 -10 -26 -15 -30 M28 0C29 -18 34 -26 39 -32"/></g><g transform="translate(110 65) scale(0.55 0.55)"><path class="o" d="M0 0V-34"/><rect class="k" x="-3" y="-50" width="6" height="17" rx="3"/><path class="o" d="M11 0V-46"/><rect class="k" x="8" y="-62" width="6" height="17" rx="3"/><path class="o" d="M22 0V-34"/><rect class="k" x="19" y="-50" width="6" height="17" rx="3"/><path class="o" d="M-4 0C-5 -18 -10 -26 -15 -30 M28 0C29 -18 34 -26 39 -32"/></g><g transform="translate(50 18) scale(0.19 0.19)"><path class="o" d="M50 80V93 M60 78V93"/><path class="k" d="M8 74L34 54L42 66Z"/><path class="k" d="M24 62C32 34 44 30 62 30C84 30 86 44 84 52C82 70 68 82 50 82C34 82 22 76 24 62Z"/><path d="M34 50C48 46 54 50 58 56C48 64 40 62 34 60Z" fill="#fff"/><path d="M34 62C42 66 50 66 57 61" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="73" cy="42" r="3" fill="#fff"/><path class="w" d="M83 42L98 47L83 53Z"/></g><path class="w" d="M8 98C8 78 40 69 87 69C134 69 166 78 166 98C166 118 134 127 87 127C40 127 8 118 8 98Z"/><path class="t" d="M24 94q3 -3 6 0t6 0q3 -3 6 0t6 0 M128 104q3 -3 6 0t6 0q3 -3 6 0t6 0 M76 120q3 -3 6 0t6 0q3 -3 6 0t6 0 M136 86q3 -3 6 0t6 0"/><g transform="translate(14 98) scale(0.2 0.2)"><path class="w" d="M4 60C4 48 26 42 50 42C74 42 96 48 96 60C96 70 74 78 50 78C40 78 30 76 24 74L48 60L12 68C6 66 4 64 4 60Z"/><path class="t" d="M50 60L70 48 M52 62L78 68 M46 58L36 48"/></g><g transform="translate(116 106) scale(0.22 0.22)"><path class="w" d="M4 60C4 48 26 42 50 42C74 42 96 48 96 60C96 70 74 78 50 78C40 78 30 76 24 74L48 60L12 68C6 66 4 64 4 60Z"/><path class="t" d="M50 60L70 48 M52 62L78 68 M46 58L36 48"/></g><g transform="translate(48 103) scale(0.2 0.2)"><path class="w" d="M66 50L94 30C90 44 90 56 94 70Z M40 30C46 16 60 16 64 34Z M42 70C46 80 54 80 56 68Z"/><path class="w" d="M6 50C16 30 34 24 48 28C62 32 70 44 74 50C70 56 62 68 48 72C34 76 16 70 6 50Z"/><circle class="k" cx="22" cy="46" r="3"/><path class="t" d="M34 34C40 44 40 56 34 66 M46 42q5 5 0 10 M56 44q5 5 0 10 M50 56q5 4 0 8 M8 52C14 54 16 56 18 58"/></g><path class="t" d="M4 72q2 -5 0 -8 M168 74q-2 -5 0 -8 M6 124q2 -5 0 -8 M166 126q-2 -5 0 -8 M170 126q2 -4 3 -7"/><rect x="14" y="51" width="34" height="30" fill="#fff"/><path class="d" d="M14 51V81 M48 51V81"/><path class="f" d="M14 51H48 M14 81H48"/><rect x="70" y="43" width="34" height="46" fill="#fff"/><path class="d" d="M70 43V89 M104 43V89"/><path class="f" d="M70 43H104 M70 89H104"/><rect x="126" y="51" width="34" height="30" fill="#fff"/><path class="d" d="M126 51V81 M160 51V81"/><path class="f" d="M126 51H160 M126 81H160"/><path class="f" d="M0 66H14 M48 66H70 M104 66H126 M160 66H174"/><text x="31" y="75" font-size="5" text-anchor="middle" font-weight="600">1</text><text x="87" y="79" font-size="5" text-anchor="middle" font-weight="600">2</text><text x="143" y="75" font-size="5" text-anchor="middle" font-weight="600">3</text><path class="d" d="M0 188V152Q0 137 16 137H40Q56 137 56 152V188Z"/><path class="t" d="M8 182q3 -3 6 0t6 0q3 -3 6 0t6 0q3 -3 6 0t6 0"/><g transform="translate(7 139) scale(0.42 0.42)"><path class="w" d="M6 54C16 58 26 54 36 50C46 46 56 48 60 42C52 32 54 12 70 12C84 12 88 24 84 32C82 40 88 46 88 58C88 74 74 82 54 82C28 82 12 72 6 54Z"/><path class="k" d="M59 41C52 32 54 12 70 12C84 12 88 24 84 32C83 36 83 38 84 40C76 44 66 45 59 41Z"/><path class="w" d="M84 22C92 22 99 25 98 29C96 33 88 33 83 33Z"/><circle cx="74" cy="24" r="2.8" fill="#fff"/><path class="t" d="M58 46C66 51 77 50 85 45 M28 58C38 74 58 72 68 56C54 60 42 58 28 58Z"/></g><text x="7" y="152" font-size="5" text-anchor="middle" font-weight="600">1</text><path class="d" d="M59 188V152Q59 137 75 137H99Q115 137 115 152V188Z"/><g transform="translate(64 150) scale(0.47 0.47)"><path class="w" d="M10 44H84C94 44 98 52 98 60C98 68 94 76 84 76H10Z"/><ellipse class="w" cx="12" cy="60" rx="9" ry="16"/><ellipse class="t" cx="12" cy="60" rx="4.4" ry="8"/><path class="t" d="M34 52H62 M46 60H80 M30 68H56 M70 52H84"/></g><g transform="translate(66 136) scale(0.4 0.4)"><path class="w" d="M22 70L15 86H31L36 72Z M62 72L66 86H81L78 68Z M10 64L0 70L12 71Z"/><path class="w" d="M72 60C76 46 80 32 90 30C103 29 107 44 98 50C91 54 90 62 84 70Z"/><path class="t" d="M81 65C85 56 88 52 99 46 M77 60C81 50 84 45 90 41 M94 46q4 0 7 -4"/><circle class="k" cx="95" cy="38" r="2.2"/><path class="w" d="M10 64C10 36 28 22 46 22C64 22 80 38 80 64Z"/><path class="w" d="M8 64H82C86 68 83 74 78 74H13C7 74 5 68 8 64Z"/><path class="t" d="M32 64L28 44L40 25 M60 64L64 44L52 25 M28 44H64 M14 48L28 44 M64 44L77 48 M20 64V74 M34 64V74 M47 64V74 M60 64V74 M72 65V74"/></g><text x="66" y="152" font-size="5" text-anchor="middle" font-weight="600">2</text><path class="d" d="M118 188V152Q118 137 134 137H158Q174 137 174 152V188Z"/><g transform="translate(124 154) scale(0.44 0.44)"><path class="w" d="M4 60C4 48 26 42 50 42C74 42 96 48 96 60C96 70 74 78 50 78C40 78 30 76 24 74L48 60L12 68C6 66 4 64 4 60Z"/><path class="t" d="M50 60L70 48 M52 62L78 68 M46 58L36 48"/></g><g transform="translate(128 138) scale(0.36 0.36)"><path class="w" d="M28 60C10 58 6 78 16 88H40Z M72 60C90 58 94 78 84 88H60Z"/><path class="w" d="M30 48C24 66 28 86 38 90H62C72 86 76 66 70 48Z"/><path class="w" d="M40 72V88C34 88 30 92 30 95H47C49 88 48 80 47 73 M60 72V88C66 88 70 92 70 95H53C51 88 52 80 53 73"/><path class="w" d="M8 95C8 88 18 86 26 90L28 95Z M92 95C92 88 82 86 74 90L72 95Z"/><path class="w" d="M18 38C18 20 34 16 50 16C66 16 82 20 82 38C82 52 66 58 50 58C34 58 18 52 18 38Z"/><circle class="w" cx="32" cy="17" r="11"/><circle class="w" cx="68" cy="17" r="11"/><circle class="k" cx="33" cy="17" r="4.6"/><circle class="k" cx="67" cy="17" r="4.6"/><path class="t" d="M25 40C34 51 66 51 75 40 M46 30V31 M54 30V31"/></g><text x="125" y="152" font-size="5" text-anchor="middle" font-weight="600">3</text></svg></div>
+  <div class="tip" style="margin-bottom:2.5mm"><b>Grown-up:</b> cut on the dashes, fold on the dots. Fold the pond in half and open it like an L. Push the three steps out towards you. Tape each animal to the front of the step with its number.</div>
+  <div class="foot"><span style="display:inline-flex;align-items:center;gap:1.5mm"><svg viewBox="14 16 172 154" style="width:7mm;height:6mm" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>Little Wonderhands · Nature Keepers · free to print</span><span>Also a paperback: <i>Little Wonderhands Nature Builders</i></span></div>
+</main>
+<script>
+// On a phone the page is shown smaller; printing always uses the real size.
+const sheet = document.querySelector(".sheet");
+function fit() { sheet.style.zoom = ""; sheet.style.zoom = String(Math.min(1, (innerWidth - 16) / sheet.offsetWidth)); }
+addEventListener("resize", fit); addEventListener("beforeprint", () => { sheet.style.zoom = ""; }); addEventListener("afterprint", fit);
+fit();
+</script>
+</body>
+</html>
