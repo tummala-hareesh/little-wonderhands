@@ -125,6 +125,7 @@ main {
   color: var(--ink); font-family: inherit; font-weight: 700;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
 }
+#choices.four { max-width: calc(2 * (var(--sign) + 16px) + 16px); }
 .choice.sign { width: calc(var(--sign) + 16px); height: calc(var(--sign) + 16px); }
 .choice.sign svg { width: var(--sign); height: var(--sign); display: block; }
 .choice.act { min-width: clamp(80px, 22vw, 116px); min-height: clamp(72px, 12vh, 104px); font-size: clamp(0.95rem, 3.6vw, 1.15rem); }
@@ -187,6 +188,54 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
 .tried { opacity: 0.4; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* Two things at once (Hard): something else by the road, and the car's helpers. Nothing flashes. */
+.thing { position: absolute; font-size: clamp(2rem, 8vh, 3.2rem); line-height: 1; }
+.thing.sky { left: 8%; top: 5%; }
+.thing.ahead { left: 67%; bottom: 3%; }
+.thing.behind { left: 5%; bottom: 3%; }
+.thing.behind .pic { display: inline-block; transform: scaleX(-1); }
+.thing .lamps { position: absolute; left: 12%; right: 12%; top: -6px; height: 9px; background: radial-gradient(circle at 5px 4.5px, #ff2d2d 4px, transparent 5px) 0 0 / 100% no-repeat, radial-gradient(circle at calc(100% - 5px) 4.5px, #ff2d2d 4px, transparent 5px); }
+.thing.snow { inset: 0; font-size: 1.3rem; background: linear-gradient(transparent 58%, rgba(255, 255, 255, 0.72) 58%); }
+.thing.snow i { position: absolute; font-style: normal; }
+/* The road splits (Hard): three roads to tap, and the car waiting below them. */
+#choices.fork { position: relative; width: min(100%, 400px); height: clamp(190px, 38vh, 300px); border-radius: 28px; overflow: hidden; background: #a9d86e;
+  box-shadow: 0 8px 0 rgba(29, 53, 87, 0.15); }
+#choices.fork > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.way { position: absolute; width: 27%; height: 38%; min-width: 64px; min-height: 60px; padding: 4px; border: none; border-radius: 20px; cursor: pointer;
+  background: #6c757d; box-shadow: inset 0 0 0 4px var(--card); display: grid; place-items: center; font-size: clamp(1.8rem, 8vh, 2.8rem); line-height: 1; }
+.way svg { height: 100%; max-height: 74px; width: auto; max-width: 100%; }
+.way[data-value="left"] { left: 3%; top: 24%; }
+.way[data-value="ahead"] { left: 36.5%; top: 4%; }
+.way[data-value="right"] { right: 3%; top: 24%; }
+.way.wobble { animation: wobble 0.45s; }
+.way.hint { animation: pulse 0.8s ease-in-out infinite; outline: 5px solid var(--hl); outline-offset: -5px; }
+.way.done { box-shadow: inset 0 0 0 6px var(--ok); }
+.way.answer { outline-offset: -8px; outline-color: #fff !important; }
+.arrowsign { position: absolute; left: 60%; bottom: 5%; width: clamp(48px, 13vh, 74px); }
+.arrowsign svg { display: block; width: 100%; height: auto; }
+#topcar { position: absolute; left: 50%; top: 80%; width: clamp(28px, 7vh, 40px); transform: translate(-50%, -50%); transition: left 1.2s ease-in-out, top 1.2s ease-in-out, transform 0.6s ease-in-out; pointer-events: none; }
+#topcar svg { display: block; width: 100%; height: auto; }
+#topcar.left { left: 30%; top: 60%; transform: translate(-50%, -50%) rotate(-55deg); }
+#topcar.ahead { top: 56%; }
+#topcar.right { left: 70%; top: 60%; transform: translate(-50%, -50%) rotate(55deg); }
+/* Phones on their side: the question on the left, the answers on the right. */
+@media (max-height: 480px) and (min-width: 540px) {
+  main { max-width: 900px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; row-gap: 6px; padding: 0 60px 6px;
+    grid-template-areas: "progress choices" "prompt choices" "stage choices" "msg buttons"; align-content: center; align-items: center; justify-items: center; }
+  #progress { grid-area: progress; } #prompt { grid-area: prompt; min-height: 40px; padding: 4px 12px; font-size: 1.05rem; } #stage { grid-area: stage; }
+  #msg { grid-area: msg; font-size: 0.92rem; line-height: 1.15; } .buttons { grid-area: buttons; flex-wrap: nowrap; } #choices { grid-area: choices; }
+  :root { --sign: clamp(56px, 22vh, 84px); }
+  #road { height: clamp(100px, 36vh, 170px); }
+  .choice.act { min-width: 64px; padding: 6px; font-size: 0.9rem; }
+  #choices.fork { height: clamp(176px, 56vh, 260px); }
+  .buttons .lbl { display: none; } .buttons .btn { min-width: 52px; }
+  .finished { grid-template-areas: "prompt" "stage" "msg"; grid-template-columns: minmax(0, 1fr); }
+  .finished #progress, .finished #choices, .finished .buttons { display: none; }
+  .finished .win .shield { width: clamp(64px, 27vh, 120px); }
+}
+/* ---------- level (the same in every game) ---------- */
+#levelNote { flex-basis: 100%; margin: 0; text-align: center; font-size: 0.95rem; color: var(--soft); }
+/* ---------- end level ---------- */
 /* ---------- settings gate (the same in every game) ---------- */
 #settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 #settingsBtn.holding { background: #ffd23f; }
@@ -239,6 +288,15 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 </header>
 
 <div id="setup" aria-label="Settings">
+  <!-- level (the same in every game) -->
+  <div class="opt level" role="group" aria-label="Level">
+    <span>Level</span>
+    <button class="chip" data-group="level" data-val="easy" aria-pressed="false">Easy</button>
+    <button class="chip" data-group="level" data-val="medium" aria-pressed="false">Medium</button>
+    <button class="chip" data-group="level" data-val="hard" aria-pressed="false">Hard</button>
+    <p id="levelNote"></p>
+  </div>
+  <!-- end level -->
   <div class="opt">
     <span>Game</span>
     <button class="chip" data-group="mode" data-val="find" aria-pressed="false">Find the sign</button>
@@ -340,7 +398,12 @@ const PHRASES = {
   "here-it-is": "Here it is!", "all-right": "You got them all! Here is your shield!",
   "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!",
   "find-the": "Find the", "what-do": "What does the car do?", "look-again": "Let's look again!",
-  "its-a": "It's a", "its-an": "It's an", "teddy-cross": "Teddy crosses with a grown-up. Look and listen!",
+  "its-a": "It's a", "its-an": "It's an", 
+  "thats-the": "That's the", "which-way": "The road splits! Which way can the car go?",
+  "arrow-way": "The road splits! Look at the arrow. Which way does the car go?",
+  "road-open": "This road is open!", "follow-arrow": "The car goes the way the arrow points.",
+  "what-light": "What light comes next?", "lights-in-order": "Green, then yellow, then red, then green again!",
+  "teddy-cross": "Teddy crosses with a grown-up. Look and listen!",
 };
 const DEVICE_PHRASES = { "great": "Great spotting! Can you find a stop sign outside, with a grown-up?" };
 // The girl/boy clips (audio/, audio-m/) are made with Kokoro (tools/voices) from clipText(), so they say
@@ -348,7 +411,6 @@ const DEVICE_PHRASES = { "great": "Great spotting! Can you find a stop sign outs
 // (tests/sign-spotters/content.spec.js fails if this is out of date either way).
 let CLIPS_RECORDED = true;
 const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff8fab"];
-const CHOICES = 3; // signs offered in "Find the sign"
 
 /* ---------- pictures (inline SVG, 100×100) ---------- */
 const RED = "#d62828", WHITE = "#ffffff", DARK = "#263238";
@@ -397,10 +459,82 @@ const CAR_SVG = `<svg viewBox="0 0 120 60" aria-hidden="true" focusable="false">
   `<circle cx="30" cy="46" r="10" fill="#1d3557"/><circle cx="90" cy="46" r="10" fill="#1d3557"/>` +
   `<circle cx="30" cy="46" r="4" fill="#ccc"/><circle cx="90" cy="46" r="4" fill="#ccc"/></svg>`;
 
+// Easy | Medium | Hard: `choices` = signs offered in "Find the sign"; `signs` and `acts` = fewer of them on Easy;
+// `alike` = one of the others has the same shape; `drive` = the Road trip is a drive with new kinds of stops.
+const LEVELS = {
+  easy: { choices: 2, signs: ["stop", "traffic-light", "walk", "no-entry"], trip: ["red", "green", "stop"], acts: ["stop", "go"] },
+  medium: { choices: 3, acts: ACTIONS },
+  hard: { choices: 4, acts: ACTIONS, alike: true, drive: true },
+};
+const LEVEL_NOTES = {
+  easy: "2 signs to choose from; red light, green light, stop",
+  medium: "3 signs to choose from; more signs on the road trip",
+  hard: "4 signs, two things at once, pick the right road",
+};
+// Hard, "two at once": the light says one thing, but is the road clear? (ICBC, Learn to Drive Smart, chapters 3 and 4:
+// "green means go only if the intersection is clear"; SGI Driver's Handbook: stop for a school bus with red lights
+// flashing, move over for a siren; CAA: slow down on winter roads.) Clip also-<k> says `say`, why-<k> says `why`.
+const THINGS = [
+  { k: "bird", e: "🐦", at: "sky", say: "And a bird in the sky!", why: "Birds don't tell cars what to do. Look at the light!" },
+  { k: "balloon", e: "🎈", at: "sky", say: "And a balloon in the sky!", why: "Balloons don't tell cars what to do." },
+  { k: "snow", e: "❄️", at: "snow", say: "And snow on the road!", why: "Snow makes the road slippery." },
+  { k: "teddy", e: "🧑🧸", at: "ahead", say: "And Teddy and a grown-up are still on the road!", why: "The road is not clear yet. The car waits." },
+  { k: "bus", e: "🚌", at: "ahead", lamps: true, say: "And a school bus with red lights flashing!", why: "Red lights on the bus mean children are getting on or off." },
+  { k: "ambulance", e: "🚑", at: "behind", lamps: true, say: "And an ambulance with its siren on!", why: "The ambulance goes first. Cars move over and stop." },
+];
+// From easier to harder. why: the one of the two that decides.
+const TWO = [
+  { light: "red", thing: "bird", act: "stop", why: "red" },
+  { sign: "stop", thing: "balloon", act: "stop", why: "balloon" },
+  { light: "red", thing: "snow", act: "stop", why: "red" },
+  { light: "green", thing: "bird", act: "go", why: "bird" },
+  { light: "green", thing: "snow", act: "slow", why: "snow" },
+  { light: "green", thing: "teddy", act: "stop", why: "teddy" },
+  { light: "green", thing: "bus", act: "stop", why: "bus" },
+  { light: "green", thing: "ambulance", act: "stop", why: "ambulance" },
+];
+// Why, after a first miss (clip why-<k>), for the lights and signs on the road.
+const WHY = {
+  "red": "Red tells cars to wait.", "yellow": "Yellow means red comes next.", "green": "Green means the road is open.",
+  "stop": "This sign has eight sides.", "no-entry": "Cars can't go in here.", "walk": "People are walking here.",
+  "school": "Children may be near the road.", "road-works": "People are working on the road.",
+  "give-way": "Other cars go first here.", "crossing": "People may be walking here.",
+};
+const NEXT_LIGHT = { green: "yellow", yellow: "red", red: "green" };
+const WAYS = ["left", "ahead", "right"]; // the roads where it splits
+const STOPS = ["next", "fork", "two", "arrow", "two"]; // the stops on a drive, in turn
+const ARROW_TURN = { left: -90, ahead: 0, right: 90 };
+// White on black, like the "turn left only" signs in Canada.
+function arrowSVG(way) {
+  return svg(`<rect x="3" y="3" width="94" height="94" rx="10" fill="${DARK}" stroke="${WHITE}" stroke-width="4"/>` +
+    `<g transform="rotate(${ARROW_TURN[way]} 50 50)"><path d="M50 82V30" stroke="${WHITE}" stroke-width="13"/><path d="M50 12L72 42H28Z" fill="${WHITE}"/></g>`);
+}
+const TOPCAR_SVG = '<svg viewBox="0 0 40 70" aria-hidden="true" focusable="false"><rect x="3" y="3" width="34" height="64" rx="12" fill="#e05252" stroke="#1d3557" stroke-width="3"/>' +
+  '<path d="M8 24Q20 16 32 24L30 33H10Z M10 50H30L31 57H9Z" fill="#bde0fe"/></svg>';
+const FORK_SVG = '<svg viewBox="0 0 400 240" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M200 250V20M200 200C200 130 120 110 40 105M200 200C200 130 280 110 360 105" fill="none" stroke="#6c757d" stroke-width="58"/>' +
+  '<path d="M200 250V20M200 200C200 130 120 110 40 105M200 200C200 130 280 110 360 105" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 12"/></svg>';
+
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
+/* ---------- level (the same in every game) ---------- */
+// Easy, Medium or Hard, chosen by a grown-up: here for this game (ll.level.<game>), or in the playroom's grown-ups
+// corner for every game (ll.level). This browser only. Nothing chosen yet: the game starts at its own first level.
+function savedLevel(game, first) {
+  for (const key of ["ll.level." + game, "ll.level"]) {
+    try { const v = localStorage.getItem(key); if (["easy", "medium", "hard"].includes(v)) return v; } catch (e) {}
+  }
+  return first;
+}
+function saveLevel(game, v) { try { localStorage.setItem("ll.level." + game, v); } catch (e) {} }
+function showLevel(v) {
+  document.querySelectorAll('.chip[data-group="level"]').forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === v)));
+  $("levelNote").textContent = LEVEL_NOTES[v];
+}
+/* ---------- end level ---------- */
+let level = savedLevel("sign-spotters", "medium");
 let mode = "both", roundSize = 5;
 let deck = [];       // questions in this round: { type: "find", sign, choices: [signs] } | { type: "trip", ev }
+                     //   | Hard: { type: "two", ev } | { type: "next", light } | { type: "fork", arrow, way }
 let states = [];     // per question: { solved, tries }
 let index = 0;       // deck.length means the finish screen
 let hintTimer = null;
@@ -449,33 +583,56 @@ function lightOf(k) { return LIGHTS.find(l => l.k === k); }
 function eventName(ev) { return ev.light ? lightOf(ev.light).say : cap(signOf(ev.sign).say); }
 function eventClip(ev) { return ev.light ? `light-${ev.light}` : `sign-${ev.sign}`; }
 
-// "Find the sign": the target and two signs of other shapes (so "look for the octagon" always helps).
+// "Find the sign": the target and others of different shapes (so "look for the octagon" always helps). On Hard one
+// of the others has the same shape, if there is one: the picture on it tells them apart.
 function findQuestion(sign) {
-  const others = shuffle(SIGNS.filter(s => s.shape !== sign.shape)).slice(0, CHOICES - 1);
+  const L = LEVELS[level], pool = SIGNS.filter(s => s !== sign && (!L.signs || L.signs.includes(s.k)));
+  const twin = L.alike ? shuffle(pool.filter(s => s.shape === sign.shape)).slice(0, 1) : [];
+  const others = [...twin, ...shuffle(pool.filter(s => s.shape !== sign.shape))].slice(0, L.choices - 1);
   return { type: "find", sign, choices: shuffle([sign, ...others]) };
 }
+// Two things at once: a TWO entry. Next light: the light now. Fork: one road is open (`way`), the others say no entry.
+// Arrow: every road is open and a sign says which `way`.
+function driveStop(kind, two) {
+  if (kind === "two") return { type: "two", ev: two };
+  if (kind === "next") return { type: "next", light: LIGHTS[Math.floor(Math.random() * LIGHTS.length)].k };
+  return { type: "fork", arrow: kind === "arrow", way: WAYS[Math.floor(Math.random() * WAYS.length)] };
+}
 // A round: question types by mode; signs and trip events come from shuffled bags so they don't
-// repeat until all have been used. Each Road trip starts with a traffic light.
+// repeat until all have been used. Each Road trip starts with a traffic light, and gets harder as it goes.
 function makeDeck(size) {
   const types = Array.from({ length: size }, () => mode === "both" ? (Math.random() < 0.5 ? "find" : "trip") : mode);
-  let signBag = [], tripBag = [], firstTrip = true;
+  const trips = makeTrip(types.filter(t => t === "trip").length);
+  let signBag = [];
   return types.map(type => {
-    if (type === "find") {
-      if (!signBag.length) signBag = shuffle(SIGNS.slice());
-      return findQuestion(signBag.pop());
-    }
-    if (firstTrip) {
-      firstTrip = false;
-      const lights = shuffle(TRIP.filter(e => e.light));
-      tripBag = shuffle(TRIP.filter(e => e !== lights[0]));
-      return { type: "trip", ev: lights[0] };
-    }
-    if (!tripBag.length) tripBag = shuffle(TRIP.slice());
-    return { type: "trip", ev: tripBag.pop() };
+    if (type === "trip") return trips.shift();
+    if (!signBag.length) signBag = shuffle(SIGNS.filter(s => !LEVELS[level].signs || LEVELS[level].signs.includes(s.k)));
+    return findQuestion(signBag.pop());
   });
 }
+function makeTrip(n) {
+  const L = LEVELS[level], out = [];
+  if (L.drive) {
+    const kinds = Array.from({ length: n }, (_, i) => STOPS[i % STOPS.length]);
+    const twos = shuffle(TWO.slice()).slice(0, kinds.filter(k => k === "two").length).sort((a, b) => TWO.indexOf(a) - TWO.indexOf(b));
+    return kinds.map(k => driveStop(k, k === "two" ? twos.shift() : null));
+  }
+  const all = TRIP.filter(e => !L.trip || L.trip.includes(e.light || e.sign));
+  while (out.length < n) {
+    const part = shuffle(all.slice()).slice(0, n - out.length);
+    const lights = all.filter(e => e.light);
+    if (!part.some(e => e.light)) part[0] = lights[Math.floor(Math.random() * lights.length)];
+    out.push(...part.sort((a, b) => all.indexOf(a) - all.indexOf(b)));
+  }
+  return out.map(ev => ({ type: "trip", ev }));
+}
 function freshState() { return { solved: false, lost: false, tries: 0, wrong: [] }; }
-function answerOf(q) { return q.type === "find" ? q.sign.k : q.ev.act; }
+function answerOf(q) {
+  if (q.type === "find") return q.sign.k;
+  if (q.type === "next") return NEXT_LIGHT[q.light];
+  return q.type === "fork" ? q.way : q.ev.act;
+}
+function thingOf(k) { return THINGS.find(t => t.k === k); }
 
 /* ---------- audio ---------- */
 function stopAudio() {
@@ -490,6 +647,8 @@ function clipText(name) {
   if ((m = name.match(/^mean-(.+)$/))) { const x = meaningOf(m[1]); return x ? x.line : ""; }
   if ((m = name.match(/^light-(.+)$/))) { const l = lightOf(m[1]); return l ? l.say : ""; }
   if ((m = name.match(/^shape-(.+)$/))) return SHAPES.includes(m[1]) ? m[1] : "";
+  if ((m = name.match(/^also-(.+)$/))) { const t = thingOf(m[1]); return t ? t.say : ""; }
+  if ((m = name.match(/^why-(.+)$/))) { const t = thingOf(m[1]); return t ? t.why : WHY[m[1]] || ""; }
   if (name.startsWith("p-")) return PRAISE[Number(name.slice(2))] || "";
   return PHRASES[name] || DEVICE_PHRASES[name] || "";
 }
@@ -547,17 +706,20 @@ function playBlocked() {
   if (blocked) playSequence(blocked);
 }
 ["click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, playBlocked, true));
-// "Find the stop sign" / "Red light. What does the car do?"
+// "Find the stop sign" / "Red light. What does the car do?" / "Green light. And snow on the road! What does the car do?"
 function promptClips(q) {
   if (q.type === "find") return ["find-the", `sign-${q.sign.k}`];
-  return [eventClip(q.ev), "what-do"];
+  if (q.type === "next") return [`light-${q.light}`, "what-light"];
+  if (q.type === "fork") return [q.arrow ? "arrow-way" : "which-way"];
+  return [eventClip(q.ev), ...(q.type === "two" ? [`also-${q.ev.thing}`] : []), "what-do"];
 }
 // "Stop sign. It's an octagon. Stop!" / "Walk sign. Stop! Teddy crosses with a grown-up…"
+function shapeClips(s) { return [article(s.shape) === "an" ? "its-an" : "its-a", `shape-${s.shape}`]; }
 function answerClips(q) {
-  if (q.type === "find") {
-    const s = q.sign;
-    return [`sign-${s.k}`, article(s.shape) === "an" ? "its-an" : "its-a", `shape-${s.shape}`, `mean-${s.means}`];
-  }
+  if (q.type === "find") return [`sign-${q.sign.k}`, ...shapeClips(q.sign), `mean-${q.sign.means}`];
+  if (q.type === "next") return [`light-${NEXT_LIGHT[q.light]}`, "lights-in-order"];
+  if (q.type === "fork") return [q.arrow ? "follow-arrow" : "road-open"];
+  if (q.type === "two") return [`why-${q.ev.why}`, `mean-${q.ev.act}`];
   return [eventClip(q.ev), `mean-${q.ev.act}`, ...(q.ev.teddy ? ["teddy-cross"] : [])];
 }
 function answerText(q) {
@@ -565,10 +727,30 @@ function answerText(q) {
     const s = q.sign;
     return `It's ${article(s.shape)} ${s.shape}. ${meaningOf(s.means).line}`;
   }
+  if (q.type === "next") return PHRASES["lights-in-order"];
+  if (q.type !== "trip") return answerClips(q).map(clipText).join(" ");
   return meaningOf(q.ev.act).line + (q.ev.teddy ? " " + PHRASES["teddy-cross"] : "");
+}
+// After a first miss: something that helps. The shape to look for, the name of the lookalike, or why.
+function missClips(q, value) {
+  if (q.type === "find") {
+    const s = signOf(value);
+    return s.shape === q.sign.shape ? ["thats-the", `sign-${s.k}`] : ["look-again", ...shapeClips(q.sign)];
+  }
+  if (q.type === "next") return ["look-again", "lights-in-order"];
+  if (q.type === "fork") return ["look-again", q.arrow ? "follow-arrow" : "why-no-entry"];
+  return ["look-again", `why-${q.type === "two" ? q.ev.why : q.ev.light || q.ev.sign}`];
+}
+function missText(q, value) {
+  const c = missClips(q, value).map(clipText);
+  if (q.type !== "find") return c.join(" ");
+  return c[0] === PHRASES["thats-the"] ? `${c[0]} ${c[1]}.` : `${c[0]} ${c[1]} ${c[2]}.`;
 }
 function promptText(q, st) {
   if (q.type === "find") return st.solved ? `${cap(q.sign.say)}!` : `Find the ${q.sign.say}!`;
+  if (q.type === "fork") return st.solved ? (q.arrow ? "Follow the arrow!" : "This road is open!") : promptClips(q).map(clipText).join(" ");
+  if (q.type === "next") return st.solved ? `${lightOf(NEXT_LIGHT[q.light]).say}!` : `${lightOf(q.light).say}! ${PHRASES["what-light"]}`;
+  if (q.type === "two") return st.solved ? meaningOf(q.ev.act).line : `${eventName(q.ev)}! ${thingOf(q.ev.thing).say}`;
   return st.solved ? `${eventName(q.ev)}! ${meaningOf(q.ev.act).line}` : `${eventName(q.ev)}! What does the car do?`;
 }
 
@@ -640,25 +822,42 @@ function renderDots() {
 }
 // Where the car ends up after the right answer.
 function carEnd(ev) { return ev.act === "stop" ? "stopped" : ev.act === "slow" ? "slow" : "gone"; }
+function thingHTML(t) {
+  if (!t) return "";
+  if (t.at === "snow") return '<div class="thing snow" aria-hidden="true">' + [[8, 10], [30, 28], [50, 8], [20, 44], [62, 36]].map(([x, y]) => `<i style="left:${x}%;top:${y}%">${t.e}</i>`).join("") + "</div>";
+  return `<div class="thing ${t.at}" aria-hidden="true">${t.lamps ? '<span class="lamps"></span>' : ""}<span class="pic">${t.e}</span></div>`;
+}
+// The road splits: each road is a button, with the car waiting below.
+function renderFork(q, st, box) {
+  box.className = "fork";
+  box.innerHTML = FORK_SVG + (q.arrow ? `<div class="arrowsign" role="img" aria-label="arrow sign: ${q.way}">${arrowSVG(q.way)}</div>` : "") +
+    WAYS.map(w => {
+      const open = q.arrow || w === q.way;
+      return `<button class="way${markOf(st, w, q.way)}" data-value="${w}" aria-label="${w} road${open ? "" : ", no entry sign"}">${open ? '<span aria-hidden="true">🌳</span>' : signSVG("no-entry")}</button>`;
+    }).join("") + `<div id="topcar" class="${st.solved ? q.way : ""}">${TOPCAR_SVG}</div>`;
+}
 function renderStage() {
   const q = deck[index], st = states[index];
   const stage = $("stage");
   stage.innerHTML = "";
-  if (q.type !== "trip") return;
-  const ev = q.ev;
+  if (q.type === "find" || q.type === "fork") return;
+  const ev = q.ev || { light: st.solved ? NEXT_LIGHT[q.light] : q.light };
+  const thing = ev.thing && thingOf(ev.thing);
   const art = ev.light ? svg(lightArt(ev.light)) : signSVG(ev.sign);
   const label = ev.light ? lightOf(ev.light).say : signOf(ev.sign).say;
   stage.innerHTML =
-    `<div id="road" role="img" aria-label="A car on the road and a ${label.toLowerCase()}">` +
+    `<div id="road" role="img" aria-label="A car on the road and a ${label.toLowerCase()}${thing ? `. ${thing.say}` : ""}">` + thingHTML(thing) +
     `<div class="roadside">${art}<div class="pole"></div></div>` +
     (ev.teddy ? `<span id="walker" class="${st.solved ? "cross" : ""}" aria-hidden="true">🧑🧸</span>` : "") +
-    `<div id="car" class="${st.solved ? carEnd(ev) : "enter"}">${CAR_SVG}</div></div>`;
+    `<div id="car" class="${st.solved && ev.act ? carEnd(ev) : q.type === "next" ? "" : "enter"}">${CAR_SVG}</div></div>`;
 }
+const TODO = { find: "Tap the sign!", trip: "Tap what the car should do!", two: "What does the car do?", next: "Tap the light!", fork: "Tap the road!" };
 function renderQuestion() {
   if (index >= deck.length) { renderFinish(); return; }
   const q = deck[index];
   const st = states[index];
 
+  document.querySelector("main").classList.remove("finished");
   renderDots();
   $("stars").textContent = "⭐ " + solvedCount();
   $("prompt").textContent = promptText(q, st);
@@ -666,8 +865,20 @@ function renderQuestion() {
 
   const box = $("choices");
   box.innerHTML = "";
+  box.className = "";
   const answer = answerOf(q);
-  if (q.type === "find") {
+  if (q.type === "fork") renderFork(q, st, box);
+  else if (q.type === "next") {
+    LIGHTS.forEach(l => {
+      const b = document.createElement("button");
+      b.className = "choice sign" + markOf(st, l.k, answer);
+      b.dataset.value = l.k;
+      b.setAttribute("aria-label", l.say);
+      b.innerHTML = svg(lightArt(l.k));
+      box.appendChild(b);
+    });
+  } else if (q.type === "find") {
+    if (q.choices.length === 4) box.className = "four";
     q.choices.forEach(s => {
       const b = document.createElement("button");
       b.className = "choice sign" + markOf(st, s.k, answer);
@@ -677,7 +888,7 @@ function renderQuestion() {
       box.appendChild(b);
     });
   } else {
-    ACTIONS.forEach(k => {
+    LEVELS[level].acts.forEach(k => {
       const m = meaningOf(k);
       const b = document.createElement("button");
       b.className = "choice act" + markOf(st, k, answer);
@@ -690,13 +901,14 @@ function renderQuestion() {
 
   if (st.solved) $("msg").textContent = answerText(q);
   else if (st.lost) $("msg").textContent = `Here it is! ${answerText(q)}`;
-  else $("msg").textContent = q.type === "find" ? "Tap the sign!" : "Tap what the car should do!";
+  else $("msg").textContent = TODO[q.type];
   setNav();
   resetHint();
 }
 function renderFinish() {
   const n = solvedCount();
   if (!logged && anyAnswered()) { logged = true; recordRound("sign-spotters", n); }
+  document.querySelector("main").classList.add("finished");
   $("progress").innerHTML = "";
   $("progress").setAttribute("aria-label", "All done");
   $("stars").textContent = "⭐ " + n;
@@ -704,6 +916,7 @@ function renderFinish() {
   $("stage").innerHTML = '<div id="finish">' + finishHTML() +
     "<span>Can you find a stop sign outside, with a grown-up? 🛑</span></div>";
   $("choices").innerHTML = "";
+  $("choices").className = "";
   $("msg").textContent = finishText();
   clearTimeout(hintTimer);
   setNav();
@@ -750,8 +963,8 @@ function choose(value, btn) {
     wobble(btn);
     if (btn) btn.classList.add("tried");
     beep(220, 0.15, "sine");
-    $("msg").textContent = "Let's look again!";
-    playSequence(["look-again", ...promptClips(q)]);
+    $("msg").textContent = missText(q, value);
+    playSequence([...missClips(q, value), ...promptClips(q)]);
     resetHint();
     return;
   }
@@ -778,7 +991,12 @@ function celebrate() {
   clearTimeout(hintTimer);
   const q = deck[index];
   renderQuestion();
-  if (q.type === "trip") {
+  if (q.type === "fork") {
+    const car = $("topcar");
+    car.className = "";
+    void car.offsetWidth;
+    car.className = q.way;
+  } else if (q.ev) {
     // Draw the car where it waited, then move it, so it visibly stops, slows or drives on.
     const car = $("car"), walker = $("walker");
     car.className = "";
@@ -822,9 +1040,10 @@ function showHint() {
   }
   const q = deck[index];
   document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
-  const right = $("choices").querySelector(`.choice[data-value="${answerOf(q)}"]`);
+  const right = $("choices").querySelector(`button[data-value="${answerOf(q)}"]`);
   if (right) right.classList.add("hint");
-  $("msg").textContent = q.type === "find" ? `Look for the ${q.sign.shape}!` : `Look at the ${q.ev.light ? "light" : "sign"}!`;
+  $("msg").textContent = q.type === "find" ? `Look for the ${q.sign.shape}!` : q.type === "two" ? "Look at both!" : q.type === "fork" ? answerText(q)
+    : `Look at the ${q.light || q.ev.light ? "light" : "sign"}!`;
   playSequence(promptClips(q));
 }
 
@@ -893,7 +1112,7 @@ function setSettings(open) {
 
 /* ---------- wiring ---------- */
 $("choices").addEventListener("click", e => {
-  const c = e.target.closest(".choice");
+  const c = e.target.closest("button");
   if (c) { audio(); choose(c.dataset.value, c); }
 });
 // Up/Down move between the answers (Enter/Space taps, as on any button).
@@ -914,10 +1133,10 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowDown") { e.preventDefault(); moveFocus(1); return; }
   if (e.key === "ArrowUp") { e.preventDefault(); moveFocus(-1); return; }
   if (index >= deck.length) return;
-  // 1–3 pick the answer in that place; in Road trip, S = stop and G = go.
+  // 1–4 pick the answer in that place; for what the car does, S = stop and G = go.
   let btn = null;
-  if (/^[1-9]$/.test(e.key)) btn = $("choices").querySelectorAll(".choice")[Number(e.key) - 1];
-  else if (deck[index].type === "trip" && /^[sg]$/i.test(e.key)) {
+  if (/^[1-9]$/.test(e.key)) btn = $("choices").querySelectorAll("button")[Number(e.key) - 1];
+  else if (deck[index].ev && /^[sg]$/i.test(e.key)) {
     btn = $("choices").querySelector(`.choice[data-value="${e.key.toLowerCase() === "s" ? "stop" : "go"}"]`);
   }
   if (btn) { audio(); choose(btn.dataset.value, btn); }
@@ -984,6 +1203,7 @@ document.querySelectorAll(".chip[data-group]").forEach(b => {
     document.querySelectorAll(`.chip[data-group="${g}"]`).forEach(c => {
       c.setAttribute("aria-pressed", c === b ? "true" : "false");
     });
+    if (g === "level") { level = b.dataset.val; saveLevel("sign-spotters", level); showLevel(level); }
     if (g === "mode") mode = b.dataset.val;
     if (g === "round") roundSize = Number(b.dataset.val);
     audio();
@@ -994,6 +1214,7 @@ $("voice").addEventListener("change", () => { audio(); sayPrompt(); });
 
 // Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
 addEventListener("pagehide", stopAudio);
+showLevel(level);
 newGame();
 </script>
 </body>
