@@ -71,10 +71,12 @@ test("gear: every activity has one answer, at least two others that don't fit, a
   expect(await page.evaluate(() => PLAYS.filter((p) => !GEAR_ART[p.gear] || playScene(p.k, false) === playScene(p.k, true)).map((p) => p.k))).toEqual([]);
 });
 
-test("helmets follow Parachute's chart: bicycle helmet on wheels, hockey helmet on ice and sleds, never both offered", () => {
+test("helmets follow Parachute's chart: bicycle helmet on wheels, hockey helmet on ice, ski helmet on sleds, never two helmets offered", () => {
   const by = Object.fromEntries(C.PLAYS.map((p) => [p.k, p]));
   for (const k of ["bike", "scooter"]) { expect(by[k].gear).toBe("bike"); expect(by[k].not).toContain("hockey"); }
-  for (const k of ["skate", "sled"]) { expect(by[k].gear).toBe("hockey"); expect(by[k].not).toContain("bike"); }
+  expect(by.skate.gear).toBe("hockey");
+  expect(by.sled.gear).toBe("ski"); // Parachute puts ski and snowboard helmets first for sledding
+  for (const k of ["bike", "scooter", "skate", "sled"]) for (const h of ["bike", "hockey", "ski"]) if (by[k].gear !== h) expect(by[k].not, k).toContain(h);
   for (const g of C.GEAR.filter((x) => /helmet/.test(x.name))) expect(g.why, "no helmet stops every injury").toContain("helps protect");
 });
 

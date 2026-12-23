@@ -21,7 +21,7 @@ const SAMPLES = [
   ["r-hands", "first"], ["s-soap", "next"], ["s-dry", "later"], ["p-0", "d-hands"],
   ["scrub-0", "scrub-1", "scrub-2", "scrub-3"],
   ["plate"], ["f-lentils", "g-protein"], ["f-roti", "g-grain"], ["p-2", "plate-done"],
-  ["a-sled", "need"], ["p-1", "y-hockey"], ["here-it-is", "y-seat"],
+  ["a-sled", "need"], ["p-1", "y-ski"], ["here-it-is", "y-seat"],
 ];
 
 module.exports = { TABLES, allClips, SAMPLES };

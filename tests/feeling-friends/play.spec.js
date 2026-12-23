@@ -147,6 +147,12 @@ test("all right: the shield, the safety message seen and said, one line in the p
   await page.locator("#next").click();
   expect(await at(page)).toBe(0);
   await expect(page.locator("#stars")).toHaveText("⭐ 0");
+  // the next finish still shows the message, without saying it again
+  await page.evaluate(() => { states.forEach((s) => { s.solved = true; }); index = deck.length - 1; renderQuestion(); goNext(); });
+  await expect(page.locator("#finish .safe")).toBeVisible();
+  await expect.poll(async () => (await said(page)).slice(-1)).toEqual(await text(page, "all-right"));
+  await page.waitForTimeout(300);
+  expect((await said(page)).slice(-1)).toEqual(await text(page, "all-right"));
 });
 
 test("▶ leaves a question unanswered: no shield, no log (R6)", async ({ page }) => {

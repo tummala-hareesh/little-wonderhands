@@ -332,7 +332,8 @@ const TRAY = { veg: 3, grain: 2, protein: 2, water: 1 }; // how many of each are
 // Gear up: key (clips w-<k> and y-<k>, picture GEAR_ART[<k>]), name and why. A helmet "helps protect": no helmet stops every injury.
 const GEAR = [
   { k: "bike", name: "a bike helmet", why: "A bike helmet helps protect your head." },
-  { k: "hockey", name: "a hockey helmet", why: "A hockey helmet helps protect your head on ice and snow." },
+  { k: "hockey", name: "a hockey helmet", why: "A hockey helmet helps protect your head on the ice." },
+  { k: "ski", name: "a ski helmet", why: "A ski helmet helps protect your head on the snow." },
   { k: "snow", name: "mittens and boots", why: "Mittens and boots keep you warm and dry." },
   { k: "sun", name: "a sun hat and sunscreen", why: "A sun hat and sunscreen help protect your skin." },
   { k: "life", name: "a life jacket", why: "A life jacket helps you float." },
@@ -341,14 +342,14 @@ const GEAR = [
 ];
 // What to get ready for (clip a-<k>, picture playScene(<k>)). gear = the answer; not = gear that would also make sense
 // or could mix a child up, so it is never offered. Which helmet: Parachute, "Which helmet for which activity?"
-// (bike and scooter: a bicycle helmet; skating: hockey; sledding: ski or hockey, never a bicycle helmet).
+// (bike and scooter: a bicycle helmet; skating: hockey; sledding: ski or snowboard first, never a bicycle helmet).
 const PLAYS = [
-  { k: "bike", say: "Let's ride a bike!", gear: "bike", not: ["hockey", "sun", "rain"] },
-  { k: "scooter", say: "Let's ride a scooter!", gear: "bike", not: ["hockey", "sun", "rain"] },
-  { k: "skate", say: "Let's go skating!", gear: "hockey", not: ["bike", "snow"] },
-  { k: "sled", say: "Let's go sledding!", gear: "hockey", not: ["bike", "snow"] },
-  { k: "snowman", say: "Let's build a snowman!", gear: "snow", not: ["hockey", "bike", "rain"] },
-  { k: "beach", say: "It's a sunny day! Let's play outside!", gear: "sun", not: ["life", "bike", "hockey"] },
+  { k: "bike", say: "Let's ride a bike!", gear: "bike", not: ["hockey", "ski", "sun", "rain"] },
+  { k: "scooter", say: "Let's ride a scooter!", gear: "bike", not: ["hockey", "ski", "sun", "rain"] },
+  { k: "skate", say: "Let's go skating!", gear: "hockey", not: ["bike", "ski", "snow"] },
+  { k: "sled", say: "Let's go sledding!", gear: "ski", not: ["bike", "hockey", "snow"] },
+  { k: "snowman", say: "Let's build a snowman!", gear: "snow", not: ["hockey", "ski", "bike", "rain"] },
+  { k: "beach", say: "It's a sunny day! Let's play outside!", gear: "sun", not: ["life", "bike", "hockey", "ski"] },
   { k: "boat", say: "Let's go out in a boat!", gear: "life", not: ["sun", "rain"] },
   { k: "car", say: "Let's go for a drive!", gear: "seat", not: ["sun", "rain", "snow"] },
   { k: "puddles", say: "It's raining! Let's jump in the puddles!", gear: "rain", not: ["snow"] },
@@ -474,6 +475,7 @@ const FOOD_ART = Object.fromEntries(FOODS.map(f => [f.k, svg("0 0 64 64", FOOD_B
 const WEAR = {
   bike: `<path d="M-13 4L-2 17M13 4L2 17" stroke="${INK}" stroke-width="2" fill="none"/><path d="M-18 -4C-19 -27 19 -27 18 -4C8 -8 -8 -8 -18 -4Z" fill="#e05252" ${O}/><path d="M-9 -10C-8 -15 -6 -18 -4 -20M0 -10V-21M9 -10C8 -15 6 -18 4 -20" stroke="#fffdf8" stroke-width="3" stroke-linecap="round" fill="none"/>`,
   hockey: `<path d="M-15 8L-2 17M15 8L2 17" stroke="${INK}" stroke-width="2" fill="none"/><path d="M-18 10V-4C-18 -26 18 -26 18 -4V10H12V-6H-12V10Z" fill="#2f6fb0" ${O}/><path d="M-12 -7H12" stroke="#fffdf8" stroke-width="3"/><g fill="${INK}"><circle cx="-6" cy="-15" r="1.7"/><circle cx="0" cy="-16" r="1.7"/><circle cx="6" cy="-15" r="1.7"/><circle cx="-15" cy="3" r="1.7"/><circle cx="15" cy="3" r="1.7"/></g>`,
+  ski: `<path d="M-14 9L-2 17M14 9L2 17" stroke="${INK}" stroke-width="2" fill="none"/><path d="M-18 9V-4C-18 -27 18 -27 18 -4V9C18 13 12 13 11 9V-5H-11V9C-12 13 -18 13 -18 9Z" fill="#43aa8b" ${O}/><path d="M-17 -16H17V-9C17 -6 5 -6 0 -9C-5 -6 -17 -6 -17 -9Z" fill="#ffc93c" ${O}/><path d="M-11 -13L-8 -10" stroke="#fffdf8" stroke-width="2.4" stroke-linecap="round"/>`,
   sun: `<path d="M-13 -9C-13 -26 13 -26 13 -9Z" fill="#ffc93c" ${O}/><ellipse cx="0" cy="-9" rx="25" ry="5.5" fill="#ffc93c" ${O}/><path d="M-12 -13H12" stroke="#e05252" stroke-width="4"/>`,
   life: `<path d="M-13 17L-5 16L0 26L5 16L13 17C16 28 15 40 14 48H-14C-15 40 -16 28 -13 17Z" fill="#ff9f1c" ${O}/><path d="M0 26V48" stroke="${INK}" stroke-width="2"/><path d="M-14 31H14M-14 41H14" stroke="#fffdf8" stroke-width="3.4"/><rect x="-3.5" y="28" width="7" height="6" rx="1.5" fill="${INK}"/><rect x="-3.5" y="38" width="7" height="6" rx="1.5" fill="${INK}"/>`,
   hood: `<path d="M-17 11C-23 -27 23 -27 17 11C15 14 12 14 11 10C16 -15 -16 -15 -11 10C-12 14 -15 14 -17 11Z" fill="#ffc93c" ${O}/>`,
@@ -485,6 +487,7 @@ const booster = `<path d="M-15 -12C-15 -22 15 -22 15 -12L12 44H-12Z" fill="#7a5c
 const GEAR_ART = {
   bike: svg("0 0 64 64", `<g transform="translate(32 41) scale(1.5)">${WEAR.bike.replace(/^<path[^>]*>/, '<path d="M-14 -4L-4 11H4L14 -4" stroke="#1d3557" stroke-width="2" fill="none"/>')}</g>`),
   hockey: svg("0 0 64 64", `<g transform="translate(32 38) scale(1.5)">${WEAR.hockey.replace(/^<path[^>]*>/, '<path d="M-15 9L-4 15H4L15 9" stroke="#1d3557" stroke-width="2" fill="none"/>')}</g>`),
+  ski: svg("0 0 64 64", `<g transform="translate(32 38) scale(1.5)">${WEAR.ski.replace(/^<path[^>]*>/, '<path d="M-14 11L-4 15H4L14 11" stroke="#1d3557" stroke-width="2" fill="none"/>')}</g>`),
   snow: svg("0 0 64 64", mitten(17, 19, -8, 1.05) + mitten(45, 19, 8, 1.05).replace("scale(1.05)", "scale(-1.05 1.05)") + boot(15, 53, undefined, undefined, 0.95) + boot(44, 53, undefined, undefined, 0.95)),
   sun: svg("0 0 64 64", `<g transform="translate(29 34) scale(1.05)">${WEAR.sun}</g>${lotion}`),
   life: svg("0 0 64 64", `<g transform="translate(32 -21) scale(1.65)">${WEAR.life}</g>`),
@@ -524,7 +527,7 @@ const PLAY_ART = {
   sled: on => `<rect width="220" height="140" fill="#d7ebf7"/>${flakes}${fir(198, 74)}<path d="M0 62C60 66 140 104 220 122V140H0Z" fill="#fffdf8"/>` +
     `<g transform="rotate(19 104 100)"><path d="M66 106H138C148 106 150 96 144 91" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M66 94H140V101H66Z" fill="#e05252" ${O}/>` +
     person({ ...KIDS.sled, x: 90, y: 44, arms: [[26, 40], [30, 42]], legs: [[[-3, 46], [26, 46]], [[3, 46], [32, 43]]], shoes: "#8a5a3c",
-      over: `<path d="M-10 18H10" stroke="#ffc93c" stroke-width="7" stroke-linecap="round"/>` + (on ? WEAR.hockey : "") }) + "</g>",
+      over: `<path d="M-10 18H10" stroke="#ffc93c" stroke-width="7" stroke-linecap="round"/>` + (on ? WEAR.ski : "") }) + "</g>",
   snowman: on => scenery("#d7ebf7", "#fffdf8") + flakes + fir(20, 114) + `<g ${O} fill="#fffdf8"><circle cx="152" cy="100" r="25"/><circle cx="152" cy="64" r="17"/></g><path d="M137 48H167M142 48V34H162V48Z" fill="#4a6285" ${O}/><g fill="${INK}"><circle cx="146" cy="60" r="2"/><circle cx="158" cy="60" r="2"/><circle cx="152" cy="92" r="2.5"/><circle cx="152" cy="103" r="2.5"/></g><path d="M152 65L166 68L152 70Z" fill="#ff9f1c" stroke="${INK}" stroke-width="1.5"/><path d="M128 92L114 80M176 92L192 78" stroke="#8a5a3c" stroke-width="4" stroke-linecap="round"/>` +
     person({ ...KIDS.snowman, x: 78, y: 44, arms: [[-22, 40], [28, 28]], over: `<path d="M-14 -10C-12 -27 12 -27 14 -10Z" fill="#e05252" ${O}/><path d="M-15 -9H15" stroke="#fffdf8" stroke-width="6" stroke-linecap="round"/><circle cy="-25" r="5" fill="#fffdf8"/>` + (on ? snowKit([[-22, 40], [28, 28]], LEGS.stand) : "") }),
   beach: on => `<rect width="220" height="140" fill="#bfe9fa"/>${sunny}<path d="M0 78H220V112H0Z" fill="#5fc0dd"/><path d="M0 84Q14 79 28 84T56 84T84 84T112 84T140 84T168 84T196 84T224 84" fill="none" stroke="#fffdf8" stroke-width="2.5"/><path d="M0 104C70 94 150 96 220 104V140H0Z" fill="#f5dca0"/>` +

@@ -485,6 +485,7 @@ let deck = [];       // questions in this round: { type: "feel" | "help", k, ite
 let states = [];     // per question: { solved, lost, tries, missed: [indexes tapped], chosen: index of the right tap }
 let index = 0;       // deck.length means the finish screen
 let hintTimer = null;
+let safeSaid = false; // PHRASES.safe is on every finish screen, and said aloud on the first one of a visit
 let seq = 0;         // changes whenever audio is stopped, so old callbacks do nothing
 // One audio element for every clip: iOS only keeps letting a page play through an element a touch started.
 const player = new Audio();
@@ -955,7 +956,8 @@ function goNext() {
   index++;
   renderQuestion();
   if (index < deck.length) sayPrompt();
-  else playSequence([...finishClips(), "safe"]);
+  else playSequence([...finishClips(), ...(safeSaid ? [] : ["safe"])]);
+  safeSaid = true;
 }
 function goBack() {
   if (index === 0) return;

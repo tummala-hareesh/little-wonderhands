@@ -3,11 +3,11 @@
 // tests always agree on the list).
 //
 // Letter SOUNDS (s-<letter>) are not made by Kokoro: a voice model can't say "mmm" or "buh" on its own.
-// They are byte-for-byte copies of Word Pictures' hand-recorded phonics (SOUND_FROM says which one), so
+// They are Word Pictures' hand-recorded phonics (SOUND_FROM says which one), made as loud as the other clips, so
 // always protect them:
 //   node tools/voices/manifest.js letter-friends
 //   tools/voices/.venv/bin/python tools/voices/make_clips.py letter-friends --force --skip s-
-// If a phonics recording changes, copy it again (content.spec.js fails until the copies match).
+// If a phonics recording changes, copy it again and scale its peak to 29203 (content.spec.js fails until it matches).
 // Z is "zed" (Canada): LETTER_SAY in the game holds the letters whose name is written out for the voices.
 
 /** Globals of apps/letter-friends/index.html that allClips() reads. */

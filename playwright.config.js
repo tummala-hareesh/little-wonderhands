@@ -15,7 +15,7 @@ module.exports = defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     trace: "on-first-retry",
-    reducedMotion: "reduce", // apps disable animations; keeps clicks fast and stable
+    contextOptions: { reducedMotion: "reduce" }, // apps disable animations; keeps clicks fast and stable
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },

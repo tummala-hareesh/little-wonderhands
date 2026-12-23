@@ -71,12 +71,21 @@ test("first-sound pictures: every sound has one, and the word is spelled with it
   for (const l of "ckqxi") expect(C.SOUNDS[l], l).toBeUndefined();
 });
 
-test("letter sounds are the hand recordings from Word Pictures, byte for byte, in both voices", () => {
+const PEAK = 29203; // -1 dBFS, where tools/voices/make_clips.py puts every other clip
+/** The 16-bit samples of a mono .wav: everything in its data chunk. */
+function samples(file) {
+  const b = fs.readFileSync(file), at = b.indexOf("data") + 8;
+  return Array.from({ length: b.readUInt32LE(at - 4) / 2 }, (_, i) => b.readInt16LE(at + i * 2));
+}
+test("letter sounds are the hand recordings from Word Pictures, only louder, in both voices", () => {
   expect(Object.keys(SOUND_FROM).sort()).toEqual(Object.keys(C.SOUNDS).sort());
   for (const dir of ["audio", "audio-m"]) {
     for (const [l, ipa] of Object.entries(SOUND_FROM)) {
-      const copy = fs.readFileSync(path.join(APPS, "letter-friends", dir, `s-${l}.wav`));
-      expect(copy.equals(fs.readFileSync(path.join(APPS, "word-pictures", dir, `ipa-${ipa}.wav`))), `${dir}/s-${l}`).toBe(true);
+      const copy = samples(path.join(APPS, "letter-friends", dir, `s-${l}.wav`)), from = samples(path.join(APPS, "word-pictures", dir, `ipa-${ipa}.wav`));
+      const peak = (a) => a.reduce((m, x) => Math.max(m, Math.abs(x)), 0), gain = PEAK / peak(from);
+      expect(copy.length, `${dir}/s-${l}`).toBe(from.length);
+      expect(peak(copy), `${dir}/s-${l} is as loud as the other clips`).toBe(PEAK);
+      expect(copy.every((x, i) => Math.abs(x - from[i] * gain) <= 1), `${dir}/s-${l} is the same recording`).toBe(true);
     }
   }
 });
