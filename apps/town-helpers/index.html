@@ -170,15 +170,20 @@ main {
   #msg { grid-area: msg; } .buttons { grid-area: buttons; } #choices { grid-area: choices; }
   #choices.map { gap: 16px; }
 }
+/* Other small phones on their side: room for the longest answer under the picture. */
+@media (max-height: 400px) and (min-width: 560px) {
+  :root { --stageh: 31vh; } #stage.short, #stage.mid { --stageh: 30vh; }
+  #prompt { line-height: 1.15; } #msg { font-size: 0.95rem; line-height: 1.15; }
+}
 /* The very smallest phones on their side (568 × 320): smaller words and pictures, buttons as icons. */
 @media (max-height: 340px) and (min-width: 560px) {
   header { padding: 2px 16px; }
-  :root { --stageh: 25vh; --cardw: clamp(72px, min(12vw, 28vh), 110px); }
-  #stage.short, #stage.mid { --stageh: 23vh; }
+  :root { --stageh: 22vh; --cardw: clamp(72px, min(12vw, 28vh), 110px); }
+  #stage.short, #stage.mid { --stageh: 21vh; }
   main { row-gap: 4px; padding-bottom: 4px; }
   #progress { min-height: 12px; } .dot { width: 10px; height: 10px; }
   #prompt { min-height: 32px; padding: 3px 12px; font-size: 0.95rem; line-height: 1.15; border-radius: 18px; }
-  #msg { min-height: 1.15em; font-size: 0.88rem; line-height: 1.15; }
+  #msg { min-height: 1.12em; font-size: 0.82rem; line-height: 1.12; }
   .buttons .lbl { display: none; } .buttons .btn { min-width: 52px; }
 }
 canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }

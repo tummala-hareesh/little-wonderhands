@@ -294,7 +294,7 @@ test("every control a child can reach has a name, and the messages are live", as
 });
 
 // The ◀ ▶ arrows are fixed on screen; nothing a child taps may sit under them, even on small phones.
-for (const [w, h] of [[320, 568], [568, 320], [360, 740], [412, 915], [1280, 720], [740, 360]]) {
+for (const [w, h] of [[320, 568], [568, 320], [360, 740], [412, 915], [1280, 720], [740, 360], [667, 375], [844, 390]]) {
   test(`at ${w}×${h} everything fits: no sideways scroll, nothing under ◀ ▶, targets at least 44 px`, async ({ page, isMobile }) => {
     test.skip(isMobile, "viewport set explicitly; run once");
     await page.setViewportSize({ width: w, height: h });
