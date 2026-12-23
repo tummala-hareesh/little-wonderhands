@@ -140,7 +140,8 @@ main {
   position: relative; width: var(--size); height: var(--size); flex: none; border-radius: 28px;
   background: var(--card); box-shadow: 0 8px 0 rgba(29, 53, 87, 0.15);
 }
-main.build #board, main.make #board { --size: min(100vw - 128px, 340px, 100vh - 406px); }
+main.build #board, main.make #board { --size: min(100vw - 128px, 340px, 100vh - 430px); }
+main.build #msg, main.make #msg { line-height: 1.25; min-height: 2.5em; } /* always room for two lines, so a longer message never moves the picture */
 #board > svg { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 28px; overflow: hidden; }
 #board .body { stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
 #board .lit { fill: none; stroke: #7b2cbf; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
@@ -238,7 +239,9 @@ main.halves #board { --size: min(100vw - 128px, 340px, 100vh - 440px); }
   #choices { gap: 8px; }
   #tray { gap: 4px; }
   .piece { width: 46px; height: 46px; border-radius: 14px; }
-  main.easy .piece, main.make .piece { width: 64px; height: 64px; }
+  main.easy .piece { width: 64px; height: 64px; }
+  main.make .piece { width: 56px; height: 56px; }
+  main.make #tray { flex-wrap: nowrap; }
   .buttons .btn { padding: 4px 12px; }
   .buttons .lbl { display: none; }
 }

@@ -176,6 +176,7 @@ test("Build: a wrong shape goes back with Try again, and two misses show where i
     await drag(page, "triangle", sun);
     await expect(page.locator("#msg")).toHaveText("Try again! Look for a place with the same shape!");
   }
+  expect(await spotOn(page, "sun"), "the longer message doesn't move the picture").toEqual(sun);
   expect((await build(page)).open.length).toBe(6);
   await expect(page.locator(".place.hint")).toHaveAttribute("data-part", "roof");
   await expect(page.locator('.piece[data-shape="triangle"]')).not.toHaveClass(/drag/);
