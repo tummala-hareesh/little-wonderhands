@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop signs and price tags · Coin Buddies</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* One printable page. Sized to fit both Letter and A4 (186 × 250 mm inside 12 mm margins). */
+@page { margin: 12mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #f3eee2; }
+.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #f3eee2; }
+.bar a, .bar button {
+  min-height: 44px; min-width: 44px; padding: 0 18px; border: none; border-radius: 22px; background: #fff; color: #1d3557;
+  font: inherit; font-size: 1rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+  text-decoration: none; cursor: pointer; box-shadow: 0 3px 0 rgba(29, 53, 87, 0.15);
+}
+.bar a:focus-visible, .bar button:focus-visible { outline: 4px solid #1d3557; outline-offset: 3px; }
+.sheet { width: 186mm; height: 250mm; margin: 8px auto 24px; padding: 6mm; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+@media screen { .sheet { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); } }
+@media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; zoom: 1 !important; } }
+h1 { margin: 0; font-size: 26pt; line-height: 1.1; }
+h2 { margin: 0; font-size: 14pt; line-height: 1.2; }
+.sub { margin: 1mm 0 3mm; font-size: 12.5pt; line-height: 1.3; }
+.foot { margin-top: auto; padding-top: 2mm; border-top: 0.4mm solid #999; font-size: 8.5pt; color: #444; display: flex; justify-content: space-between; gap: 4mm; }
+.tip { margin: 2.5mm 0 3mm; padding: 2mm 3mm; border: 0.4mm dashed #111; border-radius: 3mm; font-size: 10.5pt; line-height: 1.35; }
+.fill { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
+.row { display: flex; align-items: center; gap: 5mm; }
+.panel { border: 0.5mm solid #111; border-radius: 3mm; padding: 2.5mm 3.5mm; }
+.panel p, .fill p { margin: 0; font-size: 12.5pt; line-height: 1.3; }
+.cut { display: grid; border: 0.4mm dashed #111; }
+.cut > div { border: 0.4mm dashed #111; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.line { border-bottom: 0.5mm solid #111; display: inline-block; height: 7mm; }
+.ask { display: flex; gap: 3mm; align-items: flex-end; font-size: 13pt; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+.m { fill: none; stroke: #111; stroke-width: .7; stroke-linejoin: round; stroke-linecap: round; }
+.mw { fill: #fff; stroke: #111; stroke-width: .7; stroke-linejoin: round; stroke-linecap: round; }
+.cutl { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: 3 2; }
+.fold { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: .1 1.8; stroke-linecap: round; }
+.thin { fill: none; stroke: #777; stroke-width: .3; }
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Page">
+  <a href="index.html" aria-label="Back to Coin Buddies extras">◀ Back</a>
+  <button type="button" onclick="print()">🖨 Print</button>
+</nav>
+<main class="sheet">
+  <h1>Shop signs and price tags</h1>
+  <p class="sub">Open a shop! Hang the sign, write a number in each box, and stick the tags on your things.</p>
+  <div class="fill"><svg viewBox="0 0 174 178" style="width:174mm;height:178mm" aria-hidden="true"><rect class="cutl" style="" x="0.5" y="0.5" width="173" height="84" rx="3"/><path class="fold" style="stroke-width:0.9" d="M1 42.5H173"/><g transform="rotate(180 87 21.500)"><text x="87" y="32" font-size="28" text-anchor="middle" font-weight="600" >CLOSED</text></g><text x="87" y="73" font-size="30" text-anchor="middle" font-weight="600" >OPEN</text><text x="87" y="82" font-size="5" text-anchor="middle" font-weight="400" >Come in!</text><path class="cutl" style="stroke-width:0.5" d="M0.5 98L10.5 90H56.5V132H10.5L0.5 124Z"/><circle class="mw" cx="7.5" cy="111" r="2.4"/><g transform="translate(13.5 93) scale(0.2 0.2)"><path class="w" d="M50 32C36 22 12 28 14 56C16 80 34 96 50 88C66 96 84 80 86 56C88 28 64 22 50 32Z"/><path class="o" d="M50 32C50 22 52 14 58 8"/><path class="w" d="M56 20C62 8 76 6 84 10C80 22 68 26 56 20Z"/><path class="t" d="M26 50C26 42 30 38 36 36"/></g><rect class="m" style="" x="35.5" y="95" width="18" height="17" rx="2"/><text x="33.5" y="125" font-size="5" text-anchor="middle" font-weight="400" >dollars</text><path class="cutl" style="stroke-width:0.5" d="M59 98L69 90H115V132H69L59 124Z"/><circle class="mw" cx="66" cy="111" r="2.4"/><g transform="translate(72 93) scale(0.2 0.2)"><path class="w" d="M24 34H76V94H24Z"/><path class="w" d="M24 34L32 20H84L76 34Z"/><path class="w" d="M76 34L84 20V82L76 94Z"/><path class="o" d="M56 26L62 6H76"/><circle class="w" cx="50" cy="64" r="16"/><path class="t" d="M50 48V80M34 64H66M39 53L61 75M61 53L39 75"/></g><rect class="m" style="" x="94" y="95" width="18" height="17" rx="2"/><text x="92" y="125" font-size="5" text-anchor="middle" font-weight="400" >dollars</text><path class="cutl" style="stroke-width:0.5" d="M117.5 98L127.5 90H173.5V132H127.5L117.5 124Z"/><circle class="mw" cx="124.5" cy="111" r="2.4"/><g transform="translate(130.5 93) scale(0.2 0.2)"><path class="w" d="M56 4L88 36L50 74L22 30Z"/><path class="t" d="M56 4L50 74M22 30L88 36"/><path class="o" d="M50 74C40 82 62 86 52 97"/><path class="k" d="M40 78L50 82L41 87ZM64 82L54 86L64 92Z"/></g><rect class="m" style="" x="152.5" y="95" width="18" height="17" rx="2"/><text x="150.5" y="125" font-size="5" text-anchor="middle" font-weight="400" >dollars</text><path class="cutl" style="stroke-width:0.5" d="M0.5 143L10.5 135H56.5V177H10.5L0.5 169Z"/><circle class="mw" cx="7.5" cy="156" r="2.4"/><g transform="translate(13.5 138) scale(0.2 0.2)"><path class="w" d="M6 50C10 -4 90 -4 94 50C86 42 76 42 70 50C64 42 56 42 50 50C44 42 36 42 30 50C24 42 14 42 6 50Z"/><path class="t" d="M50 10C40 20 32 34 30 50M50 10C60 20 68 34 70 50M50 4V10"/><path class="o" d="M50 48V84C50 96 34 96 34 84"/></g><rect class="m" style="" x="35.5" y="140" width="18" height="17" rx="2"/><text x="33.5" y="170" font-size="5" text-anchor="middle" font-weight="400" >dollars</text><path class="cutl" style="stroke-width:0.5" d="M59 143L69 135H115V177H69L59 169Z"/><circle class="mw" cx="66" cy="156" r="2.4"/><g transform="translate(72 138) scale(0.2 0.2)"><path class="w" d="M6 74V34C6 26 10 22 18 22H70C78 22 82 28 85 40L88 48C94 50 96 54 96 60V74Z"/><path class="w" d="M58 30H70C74 30 76 34 80 46H58Z"/><path class="w" d="M16 30H32V46H16ZM36 30H52V46H36Z"/><path class="t" d="M55 24V74M60 54H66M88 60H95"/><circle class="w" cx="26" cy="76" r="11"/><circle class="w" cx="76" cy="76" r="11"/><circle class="k" cx="26" cy="76" r="4"/><circle class="k" cx="76" cy="76" r="4"/></g><rect class="m" style="" x="94" y="140" width="18" height="17" rx="2"/><text x="92" y="170" font-size="5" text-anchor="middle" font-weight="400" >dollars</text><path class="cutl" style="stroke-width:0.5" d="M117.5 143L127.5 135H173.5V177H127.5L117.5 169Z"/><circle class="mw" cx="124.5" cy="156" r="2.4"/><text x="141.5" y="150" font-size="4.6" text-anchor="middle" font-weight="400" >Draw it</text><rect class="m" style="" x="152.5" y="140" width="18" height="17" rx="2"/><text x="150.5" y="170" font-size="5" text-anchor="middle" font-weight="400" >dollars</text></svg></div>
+  <div class="tip">Cut on the dashed lines. Fold the sign on the dotted line, so it says OPEN on one side and CLOSED on the other. Use small numbers, 1 to 10, and pretend money. Ask: “Which costs more?” and “I have 5 dollars. What can I buy?”</div>
+  <div class="foot"><span style="display:inline-flex;align-items:center;gap:1.5mm"><svg viewBox="14 16 172 154" style="width:7mm;height:6mm" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>Little Wonderhands · Coin Buddies · free to print</span><span>Also a paperback: <i>Little Wonderhands Market Builders</i></span></div>
+</main>
+<script>
+// On a phone the page is shown smaller; printing always uses the real size.
+const sheet = document.querySelector(".sheet");
+function fit() { sheet.style.zoom = ""; sheet.style.zoom = String(Math.min(1, (innerWidth - 16) / sheet.offsetWidth)); }
+addEventListener("resize", fit); addEventListener("beforeprint", () => { sheet.style.zoom = ""; }); addEventListener("afterprint", fit);
+fit();
+</script>
+</body>
+</html>

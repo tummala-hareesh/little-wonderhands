@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big shadow, small shadow · Test It Lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* One printable page. Sized to fit both Letter and A4 (186 × 250 mm inside 12 mm margins). */
+@page { margin: 12mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #f3eee2; }
+.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #f3eee2; }
+.bar a, .bar button {
+  min-height: 44px; min-width: 44px; padding: 0 18px; border: none; border-radius: 22px; background: #fff; color: #1d3557;
+  font: inherit; font-size: 1rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+  text-decoration: none; cursor: pointer; box-shadow: 0 3px 0 rgba(29, 53, 87, 0.15);
+}
+.bar a:focus-visible, .bar button:focus-visible { outline: 4px solid #1d3557; outline-offset: 3px; }
+.sheet { width: 186mm; height: 250mm; margin: 8px auto 24px; padding: 6mm; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+@media screen { .sheet { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); } }
+@media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; zoom: 1 !important; } }
+h1 { margin: 0; font-size: 26pt; line-height: 1.1; }
+h2 { margin: 0; font-size: 14pt; line-height: 1.2; }
+.sub { margin: 1mm 0 3mm; font-size: 12.5pt; line-height: 1.3; }
+.foot { margin-top: auto; padding-top: 2mm; border-top: 0.4mm solid #999; font-size: 8.5pt; color: #444; display: flex; justify-content: space-between; gap: 4mm; }
+.tip { margin: 2.5mm 0 3mm; padding: 2mm 3mm; border: 0.4mm dashed #111; border-radius: 3mm; font-size: 10.5pt; line-height: 1.35; }
+.fill { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
+.row { display: flex; align-items: center; gap: 5mm; }
+.panel { border: 0.5mm solid #111; border-radius: 3mm; padding: 2.5mm 3.5mm; }
+.panel p, .fill p { margin: 0; font-size: 12.5pt; line-height: 1.3; }
+.cut { display: grid; border: 0.4mm dashed #111; }
+.cut > div { border: 0.4mm dashed #111; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.line { border-bottom: 0.5mm solid #111; display: inline-block; height: 7mm; }
+.ask { display: flex; gap: 3mm; align-items: flex-end; font-size: 13pt; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+.m { fill: none; stroke: #111; stroke-width: .7; stroke-linejoin: round; stroke-linecap: round; }
+.mw { fill: #fff; stroke: #111; stroke-width: .7; stroke-linejoin: round; stroke-linecap: round; }
+.cutl { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: 3 2; }
+.fold { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: .1 1.8; stroke-linecap: round; }
+.thin { fill: none; stroke: #777; stroke-width: .3; }
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Page">
+  <a href="index.html" aria-label="Back to Test It Lab extras">◀ Back</a>
+  <button type="button" onclick="print()">🖨 Print</button>
+</nav>
+<main class="sheet">
+  <h1>Big shadow, small shadow</h1>
+  <p class="sub">Shine a flashlight on a picture. Can you make its shadow grow?</p>
+  <div class="fill"><svg viewBox="0 0 174 178" style="width:174mm;height:178mm" aria-hidden="true"><rect class="cutl" style="" x="0.5" y="0.5" width="60" height="56" rx="0"/><g transform="translate(9.5 8.5) scale(0.42 0.42)"><path class="w" d="M42 22Q32 2 38 -4Q48 -2 48 20Z"/><path class="w" d="M30 26Q18 8 22 0Q34 2 40 22Z"/><path class="k" d="M24 6Q22 2 23 0Q28 1 31 5ZM38 1Q37 -3 38 -4Q43 -3 45 2Z"/><path class="w" d="M46 40Q90 28 94 66Q96 88 80 90H34Q28 90 32 82L46 76Z"/><path class="w" d="M60 90Q50 62 72 58Q90 60 86 90Z"/><circle class="w" cx="95" cy="72" r="7"/><path class="w" d="M14 44Q14 24 34 22Q52 24 52 42Q50 60 34 60Q18 60 14 44Z"/><circle class="k" cx="30" cy="38" r="3.4"/><path class="k" d="M12 43Q15 40 18 43L15 47Z"/><path class="t" d="M15 47Q18 52 24 50M22 46L6 50M22 49L8 56"/></g><rect class="cutl" style="" x="62.5" y="0.5" width="60" height="56" rx="0"/><g transform="translate(71.5 8.5) scale(0.42 0.42)"><path class="w" d="M34 52Q28 88 58 88Q90 88 96 54Q84 64 70 58Q56 50 50 50Z"/><circle class="w" cx="36" cy="32" r="20"/><path class="w" d="M18 30Q6 28 2 36Q8 44 20 40Z"/><circle class="k" cx="32" cy="27" r="3.4"/><path class="t" d="M54 66Q66 80 82 68"/><path class="o" style="stroke-width:2.6" d="M54 88V96H46M66 88V96H58"/></g><rect class="cutl" style="" x="0.5" y="58.5" width="60" height="56" rx="0"/><g transform="translate(9.5 66.5) scale(0.42 0.42)"><path class="w" d="M50 42C40 8 8 8 10 34C11 48 30 54 50 50C70 54 89 48 90 34C92 8 60 8 50 42Z"/><path class="w" d="M50 50C32 50 16 60 22 78C30 94 48 80 50 56C52 80 70 94 78 78C84 60 68 50 50 50Z"/><ellipse class="k" cx="50" cy="52" rx="4" ry="22"/><path class="o" style="stroke-width:2" d="M49 32Q44 18 38 16M51 32Q56 18 62 16"/><circle class="t" cx="28" cy="32" r="7"/><circle class="t" cx="72" cy="32" r="7"/><circle class="t" cx="35" cy="71" r="5"/><circle class="t" cx="65" cy="71" r="5"/></g><rect class="cutl" style="" x="62.5" y="58.5" width="60" height="56" rx="0"/><g transform="translate(71.5 66.5) scale(0.42 0.42)"><path class="w" d="M20 68C14 68 10 76 14 84H28L30 72ZM58 72L60 84H74C76 76 72 70 66 68Z"/><path class="w" d="M72 60C76 44 80 38 88 38C98 40 98 56 90 58C84 60 82 66 76 70Z"/><path class="w" d="M8 68C10 28 72 28 76 68Z"/><path class="t" d="M30 68L26 52L42 42L58 52L54 68M42 42V34M26 52L14 50M58 52L70 50"/><circle class="k" cx="89" cy="46" r="3"/><circle class="k" cx="89" cy="46" r="3"/><path class="t" d="M87 53Q91 54 94 51"/></g><rect class="m" style="" x="127" y="0.5" width="46.5" height="114" rx="3"/><text x="150" y="10" font-size="5.6" text-anchor="middle" font-weight="600" >Guess first!</text><text x="150" y="20" font-size="4.4" text-anchor="middle" font-weight="400" >Move the picture</text><text x="150" y="25.5" font-size="4.4" text-anchor="middle" font-weight="400" >close to the light.</text><rect class="m" style="" x="134" y="30" width="7" height="7" rx="1"/><text x="145" y="35.8" font-size="5" text-anchor="start" font-weight="400" >bigger</text><rect class="m" style="" x="134" y="41" width="7" height="7" rx="1"/><text x="145" y="46.8" font-size="5" text-anchor="start" font-weight="400" >smaller</text><rect class="m" style="" x="134" y="52" width="7" height="7" rx="1"/><text x="145" y="57.8" font-size="5" text-anchor="start" font-weight="400" >the same</text><text x="150" y="72" font-size="5" text-anchor="middle" font-weight="600" >Now test it.</text><text x="150" y="78.25" font-size="5" text-anchor="middle" font-weight="600" >What did you</text><text x="150" y="84.5" font-size="5" text-anchor="middle" font-weight="600" >find out?</text><path class="m" style="stroke-width:0.4" d="M132 100H168M132 110H168"/><rect class="m" style="" x="0.5" y="119" width="173" height="58" rx="3"/><g transform="translate(8 140)"><path class="mw" style="stroke-width:1.2" d="M0 2H20L28 -3V19L20 14H0Z"/></g><path class="fold" style="stroke-width:1" d="M38 140L166 123M38 156L166 174"/><text x="22" y="164" font-size="4.8" text-anchor="middle" font-weight="600" >light</text><g transform="translate(62 140) scale(0.16 0.16)"><path class="w" d="M34 52Q28 88 58 88Q90 88 96 54Q84 64 70 58Q56 50 50 50Z"/><circle class="w" cx="36" cy="32" r="20"/><path class="w" d="M18 30Q6 28 2 36Q8 44 20 40Z"/><circle class="k" cx="32" cy="27" r="3.4"/><path class="t" d="M54 66Q66 80 82 68"/><path class="o" style="stroke-width:2.6" d="M54 88V96H46M66 88V96H58"/></g><text x="70" y="169" font-size="4.8" text-anchor="middle" font-weight="600" >picture</text><path class="m" style="stroke-width:1.6" d="M166 121V175"/><g transform="translate(126 126) scale(0.38 0.38)"><path class="w" style="fill:#111" d="M34 52Q28 88 58 88Q90 88 96 54Q84 64 70 58Q56 50 50 50Z"/><circle class="w" style="fill:#111" cx="36" cy="32" r="20"/><path class="w" style="fill:#111" d="M18 30Q6 28 2 36Q8 44 20 40Z"/><circle class="k" cx="32" cy="27" r="3.4"/><path class="t" style="display:none" d="M54 66Q66 80 82 68"/><path class="o" style="stroke-width:2.6" d="M54 88V96H46M66 88V96H58"/></g><text x="112" y="125.5" font-size="4.6" text-anchor="middle" font-weight="600" >shadow on the wall</text></svg></div>
+  <div class="tip">Glue the pictures to a cereal box, cut them out, and tape each one to the end of a wooden spoon. Make the room dark. Try close to the light, then far from it. (Close to the light makes a big shadow!) Never shine a light into anyone’s eyes, and never look at the sun.</div>
+  <div class="foot"><span style="display:inline-flex;align-items:center;gap:1.5mm"><svg viewBox="14 16 172 154" style="width:7mm;height:6mm" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>Little Wonderhands · Test It Lab · free to print</span><span>Also a paperback: <i>Little Wonderhands Lab Builders</i></span></div>
+</main>
+<script>
+// On a phone the page is shown smaller; printing always uses the real size.
+const sheet = document.querySelector(".sheet");
+function fit() { sheet.style.zoom = ""; sheet.style.zoom = String(Math.min(1, (innerWidth - 16) / sheet.offsetWidth)); }
+addEventListener("resize", fit); addEventListener("beforeprint", () => { sheet.style.zoom = ""; }); addEventListener("afterprint", fit);
+fit();
+</script>
+</body>
+</html>

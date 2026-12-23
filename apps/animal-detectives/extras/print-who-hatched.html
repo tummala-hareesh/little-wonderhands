@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who hatched? · Animal Detectives</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* One printable page. Sized to fit both Letter and A4 (186 × 250 mm inside 12 mm margins). */
+@page { margin: 12mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #f3eee2; }
+.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #f3eee2; }
+.bar a, .bar button {
+  min-height: 44px; min-width: 44px; padding: 0 18px; border: none; border-radius: 22px; background: #fff; color: #1d3557;
+  font: inherit; font-size: 1rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+  text-decoration: none; cursor: pointer; box-shadow: 0 3px 0 rgba(29, 53, 87, 0.15);
+}
+.bar a:focus-visible, .bar button:focus-visible { outline: 4px solid #1d3557; outline-offset: 3px; }
+.sheet { width: 186mm; height: 250mm; margin: 8px auto 24px; padding: 6mm; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+@media screen { .sheet { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); } }
+@media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; zoom: 1 !important; } }
+h1 { margin: 0; font-size: 26pt; line-height: 1.1; }
+h2 { margin: 0; font-size: 14pt; line-height: 1.2; }
+.sub { margin: 1mm 0 3mm; font-size: 12.5pt; line-height: 1.3; }
+.foot { margin-top: auto; padding-top: 2mm; border-top: 0.4mm solid #999; font-size: 8.5pt; color: #444; display: flex; justify-content: space-between; gap: 4mm; }
+.tip { margin: 2.5mm 0 3mm; padding: 2mm 3mm; border: 0.4mm dashed #111; border-radius: 3mm; font-size: 10.5pt; line-height: 1.35; }
+.fill { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
+.row { display: flex; align-items: center; gap: 5mm; }
+.panel { border: 0.5mm solid #111; border-radius: 3mm; padding: 2.5mm 3.5mm; }
+.panel p, .fill p { margin: 0; font-size: 12.5pt; line-height: 1.3; }
+.cut { display: grid; border: 0.4mm dashed #111; }
+.cut > div { border: 0.4mm dashed #111; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.line { border-bottom: 0.5mm solid #111; display: inline-block; height: 7mm; }
+.ask { display: flex; gap: 3mm; align-items: flex-end; font-size: 13pt; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+.m { fill: none; stroke: #111; stroke-width: .7; stroke-linejoin: round; stroke-linecap: round; }
+.mw { fill: #fff; stroke: #111; stroke-width: .7; stroke-linejoin: round; stroke-linecap: round; }
+.cutl { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: 3 2; }
+.fold { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: .1 1.8; stroke-linecap: round; }
+.thin { fill: none; stroke: #777; stroke-width: .3; }
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Page">
+  <a href="index.html" aria-label="Back to Animal Detectives extras">◀ Back</a>
+  <button type="button" onclick="print()">🖨 Print</button>
+</nav>
+<main class="sheet">
+  <h1>Who hatched?</h1>
+  <p class="sub">All of these animals hatch from eggs. Read the clue, guess, then open the door!</p>
+  <div class="fill"><svg viewBox="0 0 174 178" style="width:174mm;height:178mm" aria-hidden="true"><rect class="cutl" x=".5" y=".5" width="173" height="177"/><g transform="translate(2 5) scale(.27)"><path class="w" d="M50 6C70 6 86 42 86 64C86 84 70 96 50 96C30 96 14 84 14 64C14 42 30 6 50 6Z"/><path class="o" d="M16 58L28 48L38 60L50 48L62 60L72 48L84 58"/></g><text x="15.6" y="27" font-size="9" text-anchor="middle" font-weight="600" >?</text><text x="43" y="14.2" font-size="4.7" text-anchor="middle" font-weight="400" >I have a</text><text x="43" y="20.075" font-size="4.7" text-anchor="middle" font-weight="400" >shell on my</text><text x="43" y="25.95" font-size="4.7" text-anchor="middle" font-weight="400" >back.</text><g transform="translate(74 4) scale(0.25 0.25)"><path class="w" d="M20 68C14 68 10 76 14 84H28L30 72ZM58 72L60 84H74C76 76 72 70 66 68Z"/><path class="w" d="M72 60C76 44 80 38 88 38C98 40 98 56 90 58C84 60 82 66 76 70Z"/><path class="w" d="M8 68C10 28 72 28 76 68Z"/><path class="t" d="M30 68L26 52L42 42L58 52L54 68M42 42V34M26 52L14 50M58 52L70 50"/><circle class="k" cx="89" cy="46" r="3"/><circle class="k" cx="89" cy="46" r="3"/><path class="t" d="M87 53Q91 54 94 51"/></g><text x="86.5" y="34" font-size="4" text-anchor="middle" font-weight="600" >Turtle: a reptile</text><path class="thin" d="M1 36.5H115"/><g transform="translate(2 40) scale(.27)"><path class="w" d="M50 6C70 6 86 42 86 64C86 84 70 96 50 96C30 96 14 84 14 64C14 42 30 6 50 6Z"/><path class="o" d="M16 58L28 48L38 60L50 48L62 60L72 48L84 58"/></g><text x="15.6" y="62" font-size="9" text-anchor="middle" font-weight="600" >?</text><text x="43" y="55" font-size="4.7" text-anchor="middle" font-weight="400" >I say quack.</text><g transform="translate(74 39) scale(0.25 0.25)"><path class="w" d="M34 52Q28 88 58 88Q90 88 96 54Q84 64 70 58Q56 50 50 50Z"/><circle class="w" cx="36" cy="32" r="20"/><path class="w" d="M18 30Q6 28 2 36Q8 44 20 40Z"/><circle class="k" cx="32" cy="27" r="3.4"/><path class="t" d="M54 66Q66 80 82 68"/><path class="o" style="stroke-width:2.6" d="M54 88V96H46M66 88V96H58"/></g><text x="86.5" y="69" font-size="4" text-anchor="middle" font-weight="600" >Duck: a bird</text><path class="thin" d="M1 71.5H115"/><g transform="translate(2 75) scale(.27)"><path class="w" d="M50 6C70 6 86 42 86 64C86 84 70 96 50 96C30 96 14 84 14 64C14 42 30 6 50 6Z"/><path class="o" d="M16 58L28 48L38 60L50 48L62 60L72 48L84 58"/></g><text x="15.6" y="97" font-size="9" text-anchor="middle" font-weight="600" >?</text><text x="43" y="84.2" font-size="4.7" text-anchor="middle" font-weight="400" >I hop. First</text><text x="43" y="90.075" font-size="4.7" text-anchor="middle" font-weight="400" >I was a</text><text x="43" y="95.95" font-size="4.7" text-anchor="middle" font-weight="400" >tadpole!</text><g transform="translate(74 74) scale(0.25 0.25)"><path class="w" d="M20 74Q4 70 8 84Q14 92 30 88M80 74Q96 70 92 84Q86 92 70 88"/><path class="w" d="M22 58Q22 90 50 90Q78 90 78 58Z"/><circle class="w" cx="30" cy="24" r="14"/><circle class="w" cx="70" cy="24" r="14"/><path class="w" d="M12 46C12 28 30 24 50 24C70 24 88 28 88 46C88 64 70 70 50 70C30 70 12 64 12 46Z"/><circle class="k" cx="30" cy="22" r="6"/><circle class="k" cx="70" cy="22" r="6"/><path class="o" d="M24 48Q50 66 76 48"/><path class="t" d="M46 40V41M54 40V41"/></g><text x="86.5" y="104" font-size="4" text-anchor="middle" font-weight="600" >Frog: an amphibian</text><path class="thin" d="M1 106.5H115"/><g transform="translate(2 110) scale(.27)"><path class="w" d="M50 6C70 6 86 42 86 64C86 84 70 96 50 96C30 96 14 84 14 64C14 42 30 6 50 6Z"/><path class="o" d="M16 58L28 48L38 60L50 48L62 60L72 48L84 58"/></g><text x="15.6" y="132" font-size="9" text-anchor="middle" font-weight="600" >?</text><text x="43" y="122.1" font-size="4.7" text-anchor="middle" font-weight="400" >I have fins</text><text x="43" y="127.975" font-size="4.7" text-anchor="middle" font-weight="400" >and gills.</text><g transform="translate(74 109) scale(0.25 0.25)"><path class="w" d="M66 50L94 26C90 42 90 58 94 74Z"/><path class="w" d="M6 50C22 20 56 20 74 50C56 80 22 80 6 50Z"/><circle class="k" cx="24" cy="46" r="3.4"/><circle class="k" cx="24" cy="46" r="3.4"/><path class="t" d="M36 34C44 44 44 56 36 66M50 42q6 8 0 16M60 44q5 6 0 12"/><path class="t" d="M10 54q6 4 10 1"/></g><text x="86.5" y="139" font-size="4" text-anchor="middle" font-weight="600" >Fish: a fish!</text><path class="thin" d="M1 141.5H115"/><g transform="translate(2 145) scale(.27)"><path class="w" d="M50 6C70 6 86 42 86 64C86 84 70 96 50 96C30 96 14 84 14 64C14 42 30 6 50 6Z"/><path class="o" d="M16 58L28 48L38 60L50 48L62 60L72 48L84 58"/></g><text x="15.6" y="167" font-size="9" text-anchor="middle" font-weight="600" >?</text><text x="43" y="154.2" font-size="4.7" text-anchor="middle" font-weight="400" >I have 6</text><text x="43" y="160.075" font-size="4.7" text-anchor="middle" font-weight="400" >legs and</text><text x="43" y="165.95" font-size="4.7" text-anchor="middle" font-weight="400" >spots.</text><g transform="translate(74 144) scale(0.25 0.25)"><path class="o" d="M34 40L14 28M30 56H8M34 72L16 86M66 40L86 28M70 56H92M66 72L84 86M44 20L34 6M56 20L66 6"/><ellipse class="w" cx="50" cy="60" rx="26" ry="32"/><path class="w" d="M32 36C32 14 68 14 68 36C60 42 40 42 32 36Z"/><path class="o" d="M50 40V92"/><circle class="k" cx="38" cy="54" r="5"/><circle class="k" cx="62" cy="54" r="5"/><circle class="k" cx="38" cy="74" r="5"/><circle class="k" cx="62" cy="74" r="5"/><circle class="k" cx="42" cy="29" r="3"/><circle class="k" cx="58" cy="29" r="3"/></g><text x="86.5" y="174" font-size="4" text-anchor="middle" font-weight="600" >Ladybug: an insect</text><path class="thin" d="M58.5 1V177"/><path class="fold" style="stroke-width:.9" d="M116.5 1V177"/><g transform="translate(122 89) rotate(-90)"><text x="0" y="0" font-size="4.6" text-anchor="middle" font-weight="400" >fold this side over, like a door</text></g><text x="149" y="40" font-size="7" text-anchor="middle" font-weight="400" >Close the</text><text x="149" y="48.75" font-size="7" text-anchor="middle" font-weight="400" >door.</text><text x="149" y="72" font-size="4.8" text-anchor="middle" font-weight="400" >Read a clue.</text><text x="149" y="78" font-size="4.8" text-anchor="middle" font-weight="400" >Guess who hatched!</text><text x="149" y="98" font-size="7" text-anchor="middle" font-weight="400" >Open it,</text><text x="149" y="106.75" font-size="7" text-anchor="middle" font-weight="400" >and look.</text><g transform="translate(133 120) scale(0.32 0.32)"><path class="w" d="M50 8C70 8 84 42 84 62C84 82 68 94 50 94C32 94 16 82 16 62C16 42 30 8 50 8Z"/><path class="t" d="M28 50Q32 30 42 20"/></g><text x="149" y="166" font-size="4.8" text-anchor="middle" font-weight="600" >My own egg</text></svg></div>
+  <div class="tip">Cut out the big card and fold the right side over the answers. Birds, fish, frogs, turtles and insects all begin in eggs, but not all eggs look alike: frog eggs are like jelly. On the empty egg, draw what you think is inside. Ask: “Did you hatch from an egg?”</div>
+  <div class="foot"><span style="display:inline-flex;align-items:center;gap:1.5mm"><svg viewBox="14 16 172 154" style="width:7mm;height:6mm" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>Little Wonderhands · Animal Detectives · free to print</span><span>Also a paperback: <i>Little Wonderhands Detective Builders</i></span></div>
+</main>
+<script>
+// On a phone the page is shown smaller; printing always uses the real size.
+const sheet = document.querySelector(".sheet");
+function fit() { sheet.style.zoom = ""; sheet.style.zoom = String(Math.min(1, (innerWidth - 16) / sheet.offsetWidth)); }
+addEventListener("resize", fit); addEventListener("beforeprint", () => { sheet.style.zoom = ""; }); addEventListener("afterprint", fit);
+fit();
+</script>
+</body>
+</html>

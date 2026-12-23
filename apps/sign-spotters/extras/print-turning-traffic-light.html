@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A traffic light that turns · Sign Spotters</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* One printable page. Sized to fit both Letter and A4 (186 × 250 mm inside 12 mm margins). */
+@page { margin: 12mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #f3eee2; }
+.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #f3eee2; }
+.bar a, .bar button {
+  min-height: 44px; min-width: 44px; padding: 0 18px; border: none; border-radius: 22px; background: #fff; color: #1d3557;
+  font: inherit; font-size: 1rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+  text-decoration: none; cursor: pointer; box-shadow: 0 3px 0 rgba(29, 53, 87, 0.15);
+}
+.bar a:focus-visible, .bar button:focus-visible { outline: 4px solid #1d3557; outline-offset: 3px; }
+.sheet { width: 186mm; height: 250mm; margin: 8px auto 24px; padding: 6mm; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+@media screen { .sheet { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); } }
+@media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; zoom: 1 !important; } }
+h1 { margin: 0; font-size: 26pt; line-height: 1.1; }
+h2 { margin: 0; font-size: 14pt; line-height: 1.2; }
+.sub { margin: 1mm 0 3mm; font-size: 12.5pt; line-height: 1.3; }
+.foot { margin-top: auto; padding-top: 2mm; border-top: 0.4mm solid #999; font-size: 8.5pt; color: #444; display: flex; justify-content: space-between; gap: 4mm; }
+.tip { margin: 2.5mm 0 3mm; padding: 2mm 3mm; border: 0.4mm dashed #111; border-radius: 3mm; font-size: 10.5pt; line-height: 1.35; }
+.fill { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
+.row { display: flex; align-items: center; gap: 5mm; }
+.panel { border: 0.5mm solid #111; border-radius: 3mm; padding: 2.5mm 3.5mm; }
+.panel p, .fill p { margin: 0; font-size: 12.5pt; line-height: 1.3; }
+.cut { display: grid; border: 0.4mm dashed #111; }
+.cut > div { border: 0.4mm dashed #111; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.line { border-bottom: 0.5mm solid #111; display: inline-block; height: 7mm; }
+.ask { display: flex; gap: 3mm; align-items: flex-end; font-size: 13pt; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+.m { fill: none; stroke: #111; stroke-width: .7; stroke-linejoin: round; stroke-linecap: round; }
+.mw { fill: #fff; stroke: #111; stroke-width: .7; stroke-linejoin: round; stroke-linecap: round; }
+.cutl { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: 3 2; }
+.fold { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: .1 1.8; stroke-linecap: round; }
+.thin { fill: none; stroke: #777; stroke-width: .3; }
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Page">
+  <a href="index.html" aria-label="Back to Sign Spotters extras">◀ Back</a>
+  <button type="button" onclick="print()">🖨 Print</button>
+</nav>
+<main class="sheet">
+  <h1>A traffic light that turns</h1>
+  <p class="sub">Colour one light on each side: red, yellow, green. Fold it, glue it, and stand it up!</p>
+  <div class="fill"><svg viewBox="0 0 174 172" style="width:174mm;height:172mm" aria-hidden="true"><rect class="mw" style="stroke-dasharray:.1 1.8" x="6" y="2" width="50" height="168"/><rect class="mw" style="stroke-width:1.6" x="14" y="9" width="34" height="112" rx="9"/><path class="m" style="stroke-width:1" d="M45.2 28.0L47.0 28.0"/><path class="m" style="stroke-width:1" d="M43.3 35.1L44.9 36.0"/><path class="m" style="stroke-width:1" d="M38.1 40.3L39.0 41.9"/><path class="m" style="stroke-width:1" d="M31.0 42.2L31.0 44.0"/><path class="m" style="stroke-width:1" d="M23.9 40.3L23.0 41.9"/><path class="m" style="stroke-width:1" d="M18.7 35.1L17.1 36.0"/><path class="m" style="stroke-width:1" d="M16.8 28.0L15.0 28.0"/><path class="m" style="stroke-width:1" d="M18.7 20.9L17.1 20.0"/><path class="m" style="stroke-width:1" d="M23.9 15.7L23.0 14.1"/><path class="m" style="stroke-width:1" d="M31.0 13.8L31.0 12.0"/><path class="m" style="stroke-width:1" d="M38.1 15.7L39.0 14.1"/><path class="m" style="stroke-width:1" d="M43.3 20.9L44.9 20.0"/><circle class="mw" style="stroke-width:1.4" cx="31" cy="28" r="12"/><text x="31" y="29.6" font-size="5" text-anchor="middle" font-weight="600" >Red</text><circle cx="31" cy="65" r="12" fill="#bbb" stroke="#111" stroke-width=".7"/><circle cx="31" cy="102" r="12" fill="#bbb" stroke="#111" stroke-width=".7"/><text x="31" y="136" font-size="8" text-anchor="middle" font-weight="600" >Stop!</text><text x="31" y="144" font-size="4.4" text-anchor="middle" font-weight="400" >Still as an owl</text><g transform="translate(23 149) scale(0.17 0.17)"><path class="w" d="M20 40Q12 88 50 94Q88 88 80 40Z"/><path class="w" d="M20 12Q30 20 50 20Q70 20 80 12Q88 34 80 50Q66 62 50 58Q34 62 20 50Q12 34 20 12Z"/><circle class="w" cx="35" cy="37" r="12"/><circle class="w" cx="65" cy="37" r="12"/><circle class="k" cx="35" cy="37" r="5.5"/><circle class="k" cx="65" cy="37" r="5.5"/><path class="k" d="M45 44H55L50 55Z"/><path class="t" d="M38 66Q42 72 46 66M54 66Q58 72 62 66M46 75Q50 81 54 75M36 80Q40 85 44 80M56 80Q60 85 64 80M22 56Q22 76 32 84M78 56Q78 76 68 84"/></g><rect class="mw" style="stroke-dasharray:.1 1.8" x="56" y="2" width="50" height="168"/><rect class="mw" style="stroke-width:1.6" x="64" y="9" width="34" height="112" rx="9"/><circle cx="81" cy="28" r="12" fill="#bbb" stroke="#111" stroke-width=".7"/><path class="m" style="stroke-width:1" d="M95.2 65.0L97.0 65.0"/><path class="m" style="stroke-width:1" d="M93.3 72.1L94.9 73.0"/><path class="m" style="stroke-width:1" d="M88.1 77.3L89.0 78.9"/><path class="m" style="stroke-width:1" d="M81.0 79.2L81.0 81.0"/><path class="m" style="stroke-width:1" d="M73.9 77.3L73.0 78.9"/><path class="m" style="stroke-width:1" d="M68.7 72.1L67.1 73.0"/><path class="m" style="stroke-width:1" d="M66.8 65.0L65.0 65.0"/><path class="m" style="stroke-width:1" d="M68.7 57.9L67.1 57.0"/><path class="m" style="stroke-width:1" d="M73.9 52.7L73.0 51.1"/><path class="m" style="stroke-width:1" d="M81.0 50.8L81.0 49.0"/><path class="m" style="stroke-width:1" d="M88.1 52.7L89.0 51.1"/><path class="m" style="stroke-width:1" d="M93.3 57.9L94.9 57.0"/><circle class="mw" style="stroke-width:1.4" cx="81" cy="65" r="12"/><text x="81" y="66.6" font-size="5" text-anchor="middle" font-weight="600" >Yellow</text><circle cx="81" cy="102" r="12" fill="#bbb" stroke="#111" stroke-width=".7"/><text x="81" y="136" font-size="8" text-anchor="middle" font-weight="600" >Slow down!</text><text x="81" y="144" font-size="4.4" text-anchor="middle" font-weight="400" >Slow as a turtle</text><g transform="translate(73 149) scale(0.17 0.17)"><path class="w" d="M20 68C14 68 10 76 14 84H28L30 72ZM58 72L60 84H74C76 76 72 70 66 68Z"/><path class="w" d="M72 60C76 44 80 38 88 38C98 40 98 56 90 58C84 60 82 66 76 70Z"/><path class="w" d="M8 68C10 28 72 28 76 68Z"/><path class="t" d="M30 68L26 52L42 42L58 52L54 68M42 42V34M26 52L14 50M58 52L70 50"/><circle class="k" cx="89" cy="46" r="3"/><circle class="k" cx="89" cy="46" r="3"/><path class="t" d="M87 53Q91 54 94 51"/></g><rect class="mw" style="stroke-dasharray:.1 1.8" x="106" y="2" width="50" height="168"/><rect class="mw" style="stroke-width:1.6" x="114" y="9" width="34" height="112" rx="9"/><circle cx="131" cy="28" r="12" fill="#bbb" stroke="#111" stroke-width=".7"/><circle cx="131" cy="65" r="12" fill="#bbb" stroke="#111" stroke-width=".7"/><path class="m" style="stroke-width:1" d="M145.2 102.0L147.0 102.0"/><path class="m" style="stroke-width:1" d="M143.3 109.1L144.9 110.0"/><path class="m" style="stroke-width:1" d="M138.1 114.3L139.0 115.9"/><path class="m" style="stroke-width:1" d="M131.0 116.2L131.0 118.0"/><path class="m" style="stroke-width:1" d="M123.9 114.3L123.0 115.9"/><path class="m" style="stroke-width:1" d="M118.7 109.1L117.1 110.0"/><path class="m" style="stroke-width:1" d="M116.8 102.0L115.0 102.0"/><path class="m" style="stroke-width:1" d="M118.7 94.9L117.1 94.0"/><path class="m" style="stroke-width:1" d="M123.9 89.7L123.0 88.1"/><path class="m" style="stroke-width:1" d="M131.0 87.8L131.0 86.0"/><path class="m" style="stroke-width:1" d="M138.1 89.7L139.0 88.1"/><path class="m" style="stroke-width:1" d="M143.3 94.9L144.9 94.0"/><circle class="mw" style="stroke-width:1.4" cx="131" cy="102" r="12"/><text x="131" y="103.6" font-size="5" text-anchor="middle" font-weight="600" >Green</text><text x="131" y="136" font-size="8" text-anchor="middle" font-weight="600" >Go!</text><text x="131" y="144" font-size="4.4" text-anchor="middle" font-weight="400" >Hop like a hare</text><g transform="translate(123 149) scale(0.17 0.17)"><path class="w" d="M42 22Q32 2 38 -4Q48 -2 48 20Z"/><path class="w" d="M30 26Q18 8 22 0Q34 2 40 22Z"/><path class="k" d="M24 6Q22 2 23 0Q28 1 31 5ZM38 1Q37 -3 38 -4Q43 -3 45 2Z"/><path class="w" d="M46 40Q90 28 94 66Q96 88 80 90H34Q28 90 32 82L46 76Z"/><path class="w" d="M60 90Q50 62 72 58Q90 60 86 90Z"/><circle class="w" cx="95" cy="72" r="7"/><path class="w" d="M14 44Q14 24 34 22Q52 24 52 42Q50 60 34 60Q18 60 14 44Z"/><circle class="k" cx="30" cy="38" r="3.4"/><path class="k" d="M12 43Q15 40 18 43L15 47Z"/><path class="t" d="M15 47Q18 52 24 50M22 46L6 50M22 49L8 56"/></g><path class="cutl" d="M6 2H156L168 8V164L156 170H6Z"/><g transform="translate(163.6 86) rotate(-90)"><text x="0" y="0" font-size="5" text-anchor="middle" font-weight="400" >glue here</text></g></svg></div>
+  <div class="tip">A grown-up cuts around the dashed line. Fold on the dotted lines and glue the tab inside, so it makes a tall triangle. One player turns the light. Everyone else does what it says! Then trade places. On a real street, always hold a grown-up’s hand.</div>
+  <div class="foot"><span style="display:inline-flex;align-items:center;gap:1.5mm"><svg viewBox="14 16 172 154" style="width:7mm;height:6mm" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>Little Wonderhands · Sign Spotters · free to print</span><span>Also a paperback: <i>Little Wonderhands Sign Builders</i></span></div>
+</main>
+<script>
+// On a phone the page is shown smaller; printing always uses the real size.
+const sheet = document.querySelector(".sheet");
+function fit() { sheet.style.zoom = ""; sheet.style.zoom = String(Math.min(1, (innerWidth - 16) / sheet.offsetWidth)); }
+addEventListener("resize", fit); addEventListener("beforeprint", () => { sheet.style.zoom = ""; }); addEventListener("afterprint", fit);
+fit();
+</script>
+</body>
+</html>
