@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Wonderhands Dance Builders · book interior</title>
+<!--
+TEACHING DESIGN · Dance Builders (goes with Move Makers)
+
+Big idea     A dance is moves you choose, put in order. You can read one, write one, and give it to someone else.
+
+What children usually get wrong
+  1. They think dancing means going fast and wild; slow, small and still are dancing too.
+  2. They think a freeze is just stopping. It is a shape you make and hold.
+  3. They mix up loud with fast, and quiet with slow.
+  4. They think a dance disappears when it is over. It can be drawn, kept and danced again.
+
+The arc
+  Body      pages 4–11   Someone holds the book up, and everyone moves to what the page shows.
+  Objects   pages 12–15  Hands, knees and a clean sock make beats and lines in the air.
+  Pictures  pages 16–21  Dance maps from above, then dance signs: read one, finish one, write one.
+  Symbols   pages 22–31  The child's own signs, a story to move to, a show with a programme.
+
+The one original mechanic
+  THE BOOK IS THE CONDUCTOR. It is not on the table: someone stands up and holds it high, and the readers are across the
+  room. The pages are signs big enough to see from the other wall, and turning a page is what changes the dance. The conductor
+  can point from LOUD to quiet and back (8–9), slide a finger along the road from slow to fast (10–11), and spring a FREEZE.
+  Every opening shows the same move standing and sitting. Then the job changes hands: the child draws two signs (22–23),
+  holds the book up, and the grown-ups have to dance.
+
+Practice behind it (ideas, unless a source is named)
+  Playing music, dancing and safe spaces to play are among the ideas for active families of the Canadian Paediatric Society:
+  https://caringforkids.cps.ca/active-kids/physical_activity_for_your_preschooler
+  Worked example (18), then half-finished (19), then alone (20). Remember page with no peeking (28).
+  Many right answers on every page. One strip of grown-up words on every spread.
+  Ontario Kindergarten 2026 (linked to, not "covers"): C17.1, C18.1, C18.2, C18.3, D24.1, D24.3, D25.1, D25.4.
+
+Care        Clear floor, a grown-up there, nothing to jump off, no spinning, no breath-holding, no running with the book.
+            Every move works standing or sitting. Nobody is scored; wobbling is fine.
+Paper       Nothing in this book is cut or folded.
+-->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Print-on-demand interior: 8.5 × 11 in, black ink, no bleed. Not part of the website (tools/build-site.sh
+   doesn't publish books/). Make the PDF and the low-res previews with: node tools/book.js move-makers
+   Margins: KDP asks for ≥ 0.375 in inside (24–150 pages) and ≥ 0.25 in outside; these are wider on purpose. */
+@page { size: 8.5in 11in; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #ddd; }
+.page {
+  width: 8.5in; height: 11in; overflow: hidden; position: relative; background: #fff;
+  padding: 0.55in 0.5in 0.75in 0.75in; display: flex; flex-direction: column;
+  break-after: page; filter: grayscale(1);
+}
+.page.even { padding-left: 0.5in; padding-right: 0.75in; }  /* left-hand page: the spine is on the right */
+@media screen { .page { margin: 0.25in auto; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); } }
+@media print { body { background: #fff; } .page { margin: 0; } }
+.num { position: absolute; bottom: 0.4in; font-size: 10pt; color: #444; }
+.page:not(.even) .num { right: 0.5in; }
+.page.even .num { left: 0.5in; }
+
+h1 { font-size: 40pt; margin: 0 0 0.1in; line-height: 1.05; }
+h2 { font-size: 29pt; margin: 0 0 0.06in; line-height: 1.1; }
+h3 { font-size: 16pt; margin: 0 0 0.04in; line-height: 1.2; }
+p { font-size: 14pt; line-height: 1.35; margin: 0 0 0.1in; }
+.lead { font-size: 17pt; }
+.fill { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; min-height: 0; }
+.row { display: flex; align-items: center; gap: 0.2in; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+/* Line art: o = outline, w = outline filled white (covers what is behind), t = thin, d = dashed, k = black */
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+.line { border-bottom: 1.5pt solid #111; display: inline-block; height: 0.3in; min-width: 1.5in; }
+.ask { display: flex; gap: 0.12in; align-items: flex-end; font-size: 15pt; margin: 0.06in 0; }
+.box { border: 1.5pt solid #111; border-radius: 0.15in; padding: 0.1in 0.14in; }
+.drawbox { border: 1.5pt dashed #111; border-radius: 0.15in; padding: 0.08in 0.12in; font-size: 12pt; color: #333; }
+.grid { display: grid; gap: 0.14in; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1.2pt solid #111; padding: 0.05in 0.1in; font-size: 13pt; text-align: left; }
+/* The grown-up's words: one strip on every spread. */
+.gu { margin-top: auto; border-top: 1.5pt solid #111; padding-top: 0.07in; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.14in; }
+.gu p { margin: 0; font-size: 10pt; line-height: 1.28; }
+.gu b { display: block; font-size: 10.5pt; }
+.big { font-size: 17pt; line-height: 1.4; margin-bottom: 0.15in; }
+.sign { font-size: 74pt; font-weight: 700; line-height: 1; margin: 0; text-align: center; }
+.cell { border: 1.5pt solid #111; border-radius: 0.15in; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; text-align: center; }
+.cell p { margin: 0; line-height: 1.2; }
+.under { position: absolute; left: 0; top: 0; }
+/* Peek mode (?peek=N): one page, tiny, stamped PREVIEW: what tools/book.js photographs. */
+body.peek { background: #fff; }
+body.peek .page { display: none; margin: 0; box-shadow: none; }
+body.peek .page.shown { display: flex; transform: scale(var(--peek, 0.25)); transform-origin: 0 0; }
+body.peek .page.shown::after {
+  content: "PREVIEW"; position: absolute; top: 45%; left: -10%; right: -10%; text-align: center;
+  font-size: 110pt; font-weight: 700; color: rgba(0, 0, 0, 0.16); transform: rotate(-35deg); letter-spacing: 8pt;
+}
+</style>
+</head>
+<body>
+<div id="book"></div>
+<script>
+/* ---------- content (the moves, friends and words match the game) ---------- */
+const BOOK = {
+  title: "Dance Builders",
+  series: "Little Wonderhands",
+  app: "Move Makers",
+  subtitle: "Hold the book up high and everybody dances: 32 pages of moving, freezing and writing dances for <span style=\"white-space:nowrap\">ages 3–6</span>",
+  site: "tummala-hareesh.github.io/little-wonderhands",
+  // Interior pages shown as low-quality previews in the grown-ups extras page (apps/move-makers/extras/).
+  peeks: [3, 8, 18, 24],
+};
+
+/* ---------- drawing (sizes are hundredths of an inch: art(700, 300, …) prints 7 × 3 in) ---------- */
+// The Little Wonderhands logo (one colour: the book's interior is black ink).
+const LOGO = '<defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/>';
+const INK = "#111", W = "#fff", G = "#d2d2d2";
+let K = 1;   // line weight: big pictures want thinner lines
+const at = (x, y, s, inner, rot = 0) => `<g transform="translate(${x} ${y})${rot ? ` rotate(${rot})` : ""} scale(${s})">${inner}</g>`;
+const flip = (x, y, s, inner) => `<g transform="translate(${x} ${y}) scale(${-s} ${s})">${inner}</g>`;
+const T = (x, y, text, size = 16, anchor = "middle", weight = 600) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" font-weight="${weight}">${text}</text>`;
+const times = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+const n1 = v => Math.round(v * 100) / 100;
+const pen = (w = 2.5) => `stroke="${INK}" stroke-width="${n1(w * K)}" stroke-linejoin="round" stroke-linecap="round"`;
+const shape = (d, fill = W, w) => `<path d="${d}" fill="${fill}" ${pen(w)}/>`;
+const line = (d, w = 3) => `<path d="${d}" fill="none" ${pen(w)}/>`;
+const dash = (d, w = 2, gap = "5 5") => `<path d="${d}" fill="none" ${pen(w)} stroke-dasharray="${gap}"/>`;
+const ball = (x, y, r, fill = W, w) => `<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${fill}" ${pen(w)}/>`;
+const dot = (x, y, r) => `<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${INK}"/>`;
+const oval = (x, y, rx, ry, fill = W, w = 2.5) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${w ? pen(w) : ""}/>`;
+const rect = (x, y, w, h, r = 0, fill = W, sw = 2.5, more = "") => `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" rx="${r}" fill="${fill}" ${sw ? pen(sw) : ""} ${more}/>`;
+const svg = (inner, size, box = "0 0 200 200") => `<svg viewBox="${box}" style="width:${size};height:${size}" aria-hidden="true">${inner}</svg>`;
+const art = (w, h, inner) => `<svg viewBox="0 0 ${w} ${h}" style="width:${w / 100}in;height:${h / 100}in" aria-hidden="true">${inner}</svg>`;
+const blank = (w = "1.6in") => `<span class="line" style="min-width:${w}"></span>`;
+const drawbox = (text, h, more = "") => `<div class="drawbox" style="height:${h};${more}">${text}</div>`;
+// The strip of words for the grown-up.
+const grownUp = (say, notice, tricky, easy) => `<div class="gu"><p><b>Say</b>${say}</p><p><b>Notice</b>${notice}</p>` +
+  `<p><b>If it’s tricky</b>${tricky}</p><p><b>If it’s easy</b>${easy}</p></div>`;
+function titlePage(pic) {
+  return `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:0.16in">
+  ${svg(LOGO, "1.3in", "14 16 172 154")}
+  <p class="lead" style="letter-spacing:2pt;margin:0">${BOOK.series.toUpperCase()}</p>
+  <h1 style="font-size:54pt">${BOOK.title}</h1>
+  <p class="lead" style="max-width:6in">${BOOK.subtitle}</p>
+  ${pic}
+  <p style="margin-top:0.2in">This book belongs to: ${blank("3in")}</p></div>`;
+}
+// Draw a figure at a scale, with the line about the same thickness whatever the scale.
+function put(x, y, s, f, w = 1, rot = 0) { const k = K; K = Math.min(1.15, 1.1 * w / s); const g = at(x, y, s, f(), rot); K = k; return g; }
+const pages = [];
+const add = (html, opts = {}) => pages.push({ html, ...opts });
+
+/* ---------- the dancers (the game's own moves and friends, in black line) ---------- */
+// A pose is joint angles in degrees. Arms a / legs l (or aL aR lL lR): [upper, lower], 0 = straight down, 90 = out to
+// the side, 180 = up. Every move has poses to stand and to sit. A figure stands on y = 154, with x = 0 in the middle.
+const GROUND = 154;
+const MOVES = [
+  { k: "stomp", who: "bear", call: "Stomp!", say: "Stomp like a bear!", show: 1,
+    how: "Stomp your feet, or sit and pat your knees!",
+    stand: [{ a: [30, 10], rest: 1 }, { lL: [72, -72], aL: [40, 20], aR: [75, 40], lean: 5 }, { a: [30, 10], rest: 1 }, { lR: [72, -72], aR: [40, 20], aL: [75, 40], lean: -5 }],
+    sit: [{ a: [8, -14], rest: 1 }, { aL: [48, 62], aR: [8, -14] }, { a: [8, -14], rest: 1 }, { aR: [48, 62], aL: [8, -14] }] },
+  { k: "flap", who: "goose", call: "Flap!", say: "Flap like a goose!", show: 0,
+    how: "Flap your arms, standing or sitting!",
+    stand: [{ a: [118, 14] }, { a: [48, -12], l: [16, -32] }],
+    sit: [{ a: [118, 14] }, { a: [48, -12] }] },
+  { k: "balance", who: "heron", call: "Balance!", say: "Balance like a heron!", show: 0,
+    how: "Stand on one foot, or sit with your arms out wide. Wobbling is fine!",
+    stand: [{ lL: [56, -118], a: [82, 6] }, { lL: [56, -118], a: [86, 6], lean: 2 }, { lL: [56, -118], a: [82, 6] }, { a: [50, 0], rest: 1 },
+      { lR: [56, -118], a: [82, 6] }, { lR: [56, -118], a: [86, 6], lean: -2 }, { lR: [56, -118], a: [82, 6] }, { a: [50, 0], rest: 1 }],
+    sit: [{ a: [88, 0], lean: -7 }, { a: [88, 0], lean: -8 }, { a: [88, 0], lean: -7 }, { a: [88, 0], rest: 1 },
+      { a: [88, 0], lean: 7 }, { a: [88, 0], lean: 8 }, { a: [88, 0], lean: 7 }, { a: [88, 0], rest: 1 }] },
+  { k: "stretch", who: "tree", call: "Stretch!", say: "Stretch up like a tree!", show: 2,
+    how: "Reach up high, standing or sitting!",
+    stand: [{ a: [28, -20], l: [38, -76] }, { a: [92, 24], l: [18, -36] }, { a: [138, 30], toe: 1 }, { a: [142, 30], toe: 1 }],
+    sit: [{ a: [28, -20] }, { a: [92, 24] }, { a: [138, 30] }, { a: [142, 30] }] },
+  { k: "tiptoe", who: "cat", call: "Tiptoe!", say: "Tiptoe like a cat!", show: 0,
+    how: "Walk on your toes, or sit and tiptoe your fingers!",
+    stand: [{ toe: 1, lL: [34, -62], aL: [26, -98], aR: [40, -120], lean: 3 }, { toe: 1, lR: [34, -62], aR: [26, -98], aL: [40, -120], lean: -3 }],
+    sit: [{ aL: [14, -30], aR: [30, -78] }, { aR: [14, -30], aL: [30, -78] }] },
+  { k: "waddle", who: "beaver", call: "Waddle!", say: "Waddle like a beaver!", show: 0,
+    how: "Rock from side to side, standing or sitting!",
+    stand: [{ lean: -12, lR: [30, -26], a: [38, 14] }, { lean: 12, lL: [30, -26], a: [38, 14] }],
+    sit: [{ lean: -14, a: [38, 14] }, { lean: 14, a: [38, 14] }] },
+  { k: "curl", who: "fox", call: "Curl up!", say: "Curl up small like a fox!", show: 2,
+    how: "Get low and small, or hug yourself in your seat!",
+    stand: [{ a: [40, 10], rest: 1 }, { l: [36, -72], a: [32, -96], tuck: 4 }, { l: [58, -116], a: [26, -128], tuck: 10, head: 10 }, { l: [58, -116], a: [26, -128], tuck: 10, head: 10 }],
+    sit: [{ a: [40, 10], rest: 1 }, { a: [32, -96], tuck: 4 }, { a: [26, -128], tuck: 10, head: 10 }, { a: [26, -128], tuck: 10, head: 10 }] },
+];
+const EXTRA_MOVES = {
+  groove: { step: 1, show: 0, stand: [{ a: [112, 40], lean: 6, lL: [18, -30] }, { a: [44, 70], lean: -6, lR: [18, -30] }, { aL: [150, 10], aR: [50, 60], lean: 4 }, { aR: [150, 10], aL: [50, 60], lean: -4 }],
+    sit: [{ a: [112, 40], lean: 6 }, { a: [44, 70], lean: -6 }, { aL: [150, 10], aR: [50, 60], lean: 4 }, { aR: [150, 10], aL: [50, 60], lean: -4 }] },
+  wiggle: { step: 0.5, show: 0, stand: [{ aL: [62, 88], aR: [78, 56] }, { aL: [78, 56], aR: [62, 88] }], sit: [{ aL: [62, 88], aR: [78, 56] }, { aL: [78, 56], aR: [62, 88] }] },
+  room: { step: 1, show: 0, stand: [{ a: [90, 0] }], sit: [{ a: [90, 0] }] },
+  breathe: { step: 2, show: 0, stand: [{ a: [105, 20] }, { a: [18, 0] }], sit: [{ a: [105, 20] }, { a: [18, 0] }] },
+  bow: { step: 1, show: 0, stand: [{ a: [24, -112], tuck: 9, l: [10, -20] }], sit: [{ a: [24, -112], tuck: 9 }] },
+};
+const KIDS = [
+  { hair: "curls", hairC: INK, legs: W, seat: "wheel" }, { hair: "hijab", hairC: G, legs: W, seat: "chair" },
+  { hair: "bob", hairC: G, legs: W, seat: "wheel", glasses: true }, { hair: "patka", hairC: G, legs: W, seat: "chair" }, { hair: "tails", hairC: INK, legs: W, seat: "wheel" },
+];
+const eye = (x, y, r = 2.2) => dot(x, y, r);
+const smile = (y, w = 5) => line(`M${-w} ${y}Q0 ${y + w} ${w} ${y}`, 2);
+const ANIMALS = {
+  bear: () => ({ arm: W, leg: W, aw: 15, lw: 17, sw: 18, hw: 11, th: 44, ul: 16, ll: 16, ua: 21, la: 19,
+    body: `<path d="M-20 -42C-30 -20 -28 6 0 6C28 6 30 -20 20 -42Z" fill="${W}" ${pen()}/><ellipse cx="0" cy="-16" rx="15" ry="18" fill="${W}" ${pen(1.2)}/>`,
+    head: `<circle cx="-16" cy="-35" r="8" fill="${W}" ${pen()}/><circle cx="16" cy="-35" r="8" fill="${W}" ${pen()}/><circle cx="0" cy="-19" r="22" fill="${W}" ${pen()}/><ellipse cx="0" cy="-12" rx="11" ry="9" fill="${W}" ${pen(1.2)}/><ellipse cx="0" cy="-16" rx="4.5" ry="3.2" fill="${INK}"/>${eye(-8, -24)}${eye(8, -24)}${smile(-10, 5)}` }),
+  goose: () => ({ wing: G, arm: G, leg: G, aw: 8, lw: 6, sw: 17, hw: 8, th: 36, ul: 14, ll: 14, ua: 24, la: 24, web: true,
+    body: `<path d="M-17 -36C-28 -16 -24 8 0 8C24 8 28 -16 17 -36Z" fill="${W}" ${pen()}/><path d="M-13 -30C-19 -14 -15 4 0 4C15 4 19 -14 13 -30Z" fill="${W}" ${pen(1.2)}/>`,
+    head: `<path d="M-7 4L-6 -24H6L7 4Z" fill="${INK}" ${pen()}/><circle cx="0" cy="-30" r="13" fill="${INK}" ${pen()}/><path d="M-12 -28C-10 -17 10 -17 12 -28C7 -23 -7 -23 -12 -28Z" fill="${W}"/><path d="M-5 -29H5L0 -20Z" fill="${G}" ${pen()}/><circle cx="-6" cy="-33" r="2.6" fill="${W}"/><circle cx="6" cy="-33" r="2.6" fill="${W}"/>${eye(-6, -33, 1.6)}${eye(6, -33, 1.6)}` }),
+  heron: () => ({ wing: W, arm: W, leg: G, aw: 8, lw: 4.5, sw: 13, hw: 6, th: 32, ul: 27, ll: 27, ua: 22, la: 22, web: true,
+    body: `<path d="M-13 -32C-22 -12 -17 8 0 10C17 8 22 -12 13 -32Z" fill="${W}" ${pen()}/><path d="M-5 -32L-3 -8M0 -32V-6M5 -32L3 -8" stroke="${INK}" stroke-width="${n1(2.5 * K)}" stroke-linecap="round"/>`,
+    head: `<path d="M-5 4C-10 -8 8 -12 -1 -26H7C14 -10 0 -8 5 4Z" fill="${W}" ${pen()}/><path d="M9 -34L36 -28L9 -26Z" fill="${W}" ${pen()}/><ellipse cx="3" cy="-31" rx="11" ry="8.5" fill="${W}" ${pen()}/><path d="M8 -37C0 -41 -10 -38 -24 -29C-12 -32 -4 -33 4 -34Z" fill="${INK}"/>${eye(6, -31)}` }),
+  tree: () => ({ branch: W, arm: W, leg: W, aw: 8, lw: 15, sw: 11, hw: 7, th: 40, ul: 14, ll: 14, ua: 20, la: 20,
+    body: `<path d="M-12 -42C-10 -20 -15 0 -15 6H15C15 0 10 -20 12 -42Z" fill="${W}" ${pen()}/><path d="M-4 -26C-6 -14 -4 -8 -6 0M5 -30C4 -20 7 -10 5 -2" stroke="${INK}" stroke-width="${n1(2 * K)}" fill="none" stroke-linecap="round"/>`,
+    head: `<g fill="${W}" ${pen()}><circle cx="-19" cy="-13" r="13"/><circle cx="19" cy="-13" r="13"/><circle cx="-13" cy="-31" r="14"/><circle cx="13" cy="-31" r="14"/><circle cx="0" cy="-41" r="12"/></g><circle cx="0" cy="-20" r="21" fill="${W}"/><circle cx="0" cy="-17" r="13" fill="${W}" ${pen(1.2)}/>${eye(-5, -19)}${eye(5, -19)}${smile(-13, 4.5)}` }),
+  cat: () => ({ arm: W, leg: W, aw: 10, lw: 10, sw: 13, hw: 7, th: 38, ul: 18, ll: 18, ua: 18, la: 17,
+    body: `<path d="M8 0C34 6 38 -14 30 -30" fill="none" stroke="${INK}" stroke-width="${n1(6.5 + 4.4 * K)}" stroke-linecap="round"/><path d="M8 0C34 6 38 -14 30 -30" fill="none" stroke="${W}" stroke-width="6.5" stroke-linecap="round"/><path d="M-13 -38C-18 -18 -18 5 0 5C18 5 18 -18 13 -38Z" fill="${W}" ${pen()}/><path d="M-7 -34C-10 -16 -9 1 0 1C9 1 10 -16 7 -34Z" fill="${W}" ${pen(1.2)}/>`,
+    head: `<path d="M-18 -22L-17 -44L-4 -34ZM18 -22L17 -44L4 -34Z" fill="${W}" ${pen()}/><circle cx="0" cy="-19" r="18" fill="${W}" ${pen()}/><path d="M-5 -36L-3 -28M5 -36L3 -28M0 -37V-29" stroke="${INK}" stroke-width="${n1(2.5 * K)}" stroke-linecap="round"/><path d="M-3 -16H3L0 -12Z" fill="${INK}"/>${smile(-11, 4)}${eye(-7, -21)}${eye(7, -21)}<path d="M-12 -14L-26 -17M-12 -11L-25 -9M12 -14L26 -17M12 -11L25 -9" stroke="${INK}" stroke-width="${n1(1.4 * K)}" stroke-linecap="round"/>` }),
+  beaver: () => ({ arm: W, leg: G, aw: 11, lw: 11, sw: 16, hw: 10, th: 40, ul: 11, ll: 11, ua: 17, la: 15, web: true,
+    body: `<g transform="translate(24 -2) rotate(62)"><ellipse cx="0" cy="-14" rx="11" ry="22" fill="${G}" ${pen()}/><path d="M-9 -20L9 -8M-10 -8L7 4M-6 -30L10 -20M9 -20L-9 -8M10 -8L-7 4M6 -30L-10 -20" stroke="${INK}" stroke-width="${n1(1.6 * K)}"/></g><path d="M-16 -40C-28 -16 -26 7 0 7C26 7 28 -16 16 -40Z" fill="${W}" ${pen()}/><ellipse cx="0" cy="-13" rx="14" ry="16" fill="${W}" ${pen(1.2)}/>`,
+    head: `<circle cx="-14" cy="-33" r="5.5" fill="${W}" ${pen()}/><circle cx="14" cy="-33" r="5.5" fill="${W}" ${pen()}/><path d="M-19 -18C-19 -36 19 -36 19 -18C19 -4 -19 -4 -19 -18Z" fill="${W}" ${pen()}/><ellipse cx="0" cy="-13" rx="12" ry="7.5" fill="${W}" ${pen(1.2)}/><path d="M-4 -9H4V0H-4ZM0 -9V0" fill="${W}" stroke="${INK}" stroke-width="${n1(1.8 * K)}"/><ellipse cx="0" cy="-18" rx="5" ry="3.4" fill="${INK}"/>${eye(-9, -24)}${eye(9, -24)}` }),
+  fox: () => ({ arm: G, leg: G, aw: 9, lw: 9, sw: 13, hw: 7, th: 37, ul: 17, ll: 17, ua: 18, la: 16,
+    body: `<path d="M6 2C30 12 46 -4 34 -28C32 -14 18 -12 8 -10Z" fill="${W}" ${pen()}/><path d="M34 -28C41 -16 38 -8 32 -4C27 -8 30 -20 34 -28Z" fill="${W}"/><path d="M-13 -37C-18 -18 -17 5 0 5C17 5 18 -18 13 -37Z" fill="${W}" ${pen()}/><path d="M-8 -36C-10 -20 -6 -8 0 -6C6 -8 10 -20 8 -36Z" fill="${W}"/>`,
+    head: `<path d="M-19 -22L-20 -46L-4 -34ZM19 -22L20 -46L4 -34Z" fill="${W}" ${pen()}/><path d="M-20 -26C-14 -38 14 -38 20 -26C18 -12 6 -4 0 -2C-6 -4 -18 -12 -20 -26Z" fill="${W}" ${pen()}/><path d="M-18 -20C-10 -22 -4 -16 0 -10C4 -16 10 -22 18 -20C15 -11 5 -4 0 -3C-5 -4 -15 -11 -18 -20Z" fill="${W}"/><circle cx="0" cy="-6" r="3.4" fill="${INK}"/>${eye(-8, -24)}${eye(8, -24)}` }),
+};
+function kidLook(kid) {
+  const h = kid.hairC, face = `<circle cx="0" cy="-19" r="17" fill="${W}" ${pen()}/>`;
+  const front = {
+    curls: `<g fill="${h}"><circle cx="-13" cy="-31" r="7"/><circle cx="-5" cy="-36" r="7.5"/><circle cx="5" cy="-36" r="7.5"/><circle cx="13" cy="-31" r="7"/><circle cx="-17" cy="-23" r="5"/><circle cx="17" cy="-23" r="5"/></g>`,
+    bob: `<path d="M-18 -10C-22 -44 22 -44 18 -10C15 -16 15 -22 13 -26C4 -24 -6 -26 -11 -29C-14 -24 -14 -16 -18 -10Z" fill="${h}" ${pen()}/>`,
+    tails: `<path d="M-17 -20C-18 -42 18 -42 17 -20C12 -26 6 -30 0 -30C-6 -30 -12 -26 -17 -20Z" fill="${h}" ${pen()}/>`,
+    patka: `<circle cx="0" cy="-39" r="6.5" fill="${h}" ${pen()}/><path d="M-18 -18C-20 -43 20 -43 18 -18C12 -27 4 -30 0 -30C-4 -30 -12 -27 -18 -18Z" fill="${h}" ${pen()}/><path d="M-5 -41Q0 -37 5 -41" fill="none" stroke="${INK}" stroke-width="${n1(1.8 * K)}" stroke-linecap="round"/>`,
+    hijab: "",
+  }[kid.hair];
+  const back = kid.hair === "tails" ? `<g fill="${h}" ${pen()}><ellipse cx="-22" cy="-18" rx="6" ry="11"/><ellipse cx="22" cy="-18" rx="6" ry="11"/></g>` : "";
+  const f = `${eye(-6, -19)}${eye(6, -19)}${smile(-13, 5)}`
+    + (kid.glasses ? `<g fill="none" stroke="${INK}" stroke-width="${n1(1.8 * K)}"><circle cx="-6.5" cy="-19" r="5"/><circle cx="6.5" cy="-19" r="5"/><path d="M-1.5 -19H1.5"/></g>` : "");
+  const head = kid.hair === "hijab"
+    ? `<path d="M-14 8C-24 -6 -22 -40 0 -40C22 -40 24 -6 14 8C6 13 -6 13 -14 8Z" fill="${h}" ${pen()}/><ellipse cx="0" cy="-19" rx="12.5" ry="13.5" fill="${W}" ${pen(1.4)}/>${f}`
+    : back + face + front + f;
+  return { kid: true, sleeve: W, arm: W, leg: kid.legs, aw: 9, lw: 11, sw: 12, hw: 6.5, th: 34, ul: 19, ll: 19, ua: 18, la: 18, shoe: G,
+    body: `<path d="M-13 -35C-16 -20 -14 -4 -13 4H13C14 -4 16 -20 13 -35C6 -38 -6 -38 -13 -35Z" fill="${W}" ${pen()}/>`, head };
+}
+const SEATS = {
+  chair: () => ({ back: `<path d="M-19 -46V-88H19V-46" fill="${W}" ${pen()}/><path d="M-19 -46V0M19 -46V0" stroke="${INK}" stroke-width="${n1(7 * K)}" stroke-linecap="round"/><path d="M-19 -46V-1M19 -46V-1" stroke="${W}" stroke-width="${n1(3.5 * K)}" stroke-linecap="round"/><rect x="-22" y="-47" width="44" height="8" rx="3" fill="${W}" ${pen()}/>`, front: "" }),
+  wheel: () => ({ back: `<path d="M-19 -46V-84H19V-46" fill="${G}" ${pen()}/><path d="M-19 -84H-26M19 -84H26" stroke="${INK}" stroke-width="${n1(5 * K)}" stroke-linecap="round"/><rect x="-22" y="-47" width="44" height="8" rx="3" fill="${G}" ${pen()}/><path d="M-13 -40V-8M13 -40V-8" stroke="${INK}" stroke-width="${n1(3 * K)}"/>`,
+    front: `<g fill="none"><ellipse cx="-27" cy="-26" rx="5.5" ry="26" stroke="${INK}" stroke-width="${n1(5 * K)}"/><ellipse cx="27" cy="-26" rx="5.5" ry="26" stroke="${INK}" stroke-width="${n1(5 * K)}"/><ellipse cx="-27" cy="-26" rx="5" ry="25" stroke="${W}" stroke-width="${n1(1.6 * K)}"/><ellipse cx="27" cy="-26" rx="5" ry="25" stroke="${W}" stroke-width="${n1(1.6 * K)}"/></g><path d="M-16 -3H16" stroke="${INK}" stroke-width="${n1(5 * K)}" stroke-linecap="round"/>` }),
+};
+
+function fullPose(p = {}) {
+  const a = p.a || [14, 4], l = p.l || [6, -6];
+  return { aL: p.aL || a, aR: p.aR || a, lL: p.lL || l, lR: p.lR || l, lean: p.lean || 0, head: p.head || 0, toe: p.toe || 0, tuck: p.tuck || 0 };
+}
+// figure(look, pose, seat): the game's dancer(), as text.
+function figure(look, pose, seat) {
+  const p = fullPose(pose), rad = Math.PI / 180, xy = (...q) => q.map(v => v.map(n1).join(",")).join(" "), o = {};
+  const reach = s => look.ul * Math.cos(p["l" + s][0] * rad) + look.ll * Math.cos((p["l" + s][0] + p["l" + s][1]) * rad);
+  const hipY = seat ? GROUND - 50 : GROUND - 4 - p.toe * 6 - Math.max(reach("L"), reach("R")), lean = p.lean * rad;
+  const turn = (x, y) => [x * Math.cos(lean) - y * Math.sin(lean), hipY + x * Math.sin(lean) + y * Math.cos(lean)];
+  const limb = (pts, c, w) => `<polyline points="${pts}" fill="none" stroke="${INK}" stroke-width="${n1(w + 4.4 * K)}" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  for (const [s, d] of [["L", -1], ["R", 1]]) {
+    const [h, k] = p["l" + s], hip = [d * look.hw, hipY - 2];
+    const knee = seat ? [d * 10, hipY + 9] : [hip[0] + d * look.ul * Math.sin(h * rad), hipY + look.ul * Math.cos(h * rad)];
+    const ankle = seat ? [d * 10, GROUND - 8] : [knee[0] + d * look.ll * Math.sin((h + k) * rad), knee[1] + look.ll * Math.cos((h + k) * rad)];
+    o["l" + s] = limb(xy(hip, knee, ankle), look.leg, look.lw) + `<g transform="translate(${n1(ankle[0] + d * 3)} ${n1(ankle[1] + 1 + p.toe * 2)}) rotate(${d * p.toe * 48})">${look.web ? shape("M-8 3L-4 -3H4L8 3Z", look.leg) : oval(0, 0, 9, 5, look.shoe || look.leg)}</g>`;
+    const [a, b] = p["a" + s], sh = [d * look.sw, 5 - look.th], el = [sh[0] + d * look.ua * Math.sin(a * rad), sh[1] + look.ua * Math.cos(a * rad)];
+    const ha = [el[0] + d * look.la * Math.sin((a + b) * rad), el[1] + look.la * Math.cos((a + b) * rad)], S = turn(...sh), E = turn(...el), H = turn(...ha);
+    const drop = (pt, l, q = 0) => [pt[0] - d * q, pt[1] + l];
+    o["a" + s] = look.wing ? shape(`M${xy(drop(S, -4))} L${xy(drop(E, -5))} L${xy(H)} L${xy(drop(H, 9, 3))} L${xy(drop(H, 7, 9))} L${xy(drop(E, 19))} L${xy(drop(E, 15, 8))} L${xy(drop(S, 20))}Z`, look.wing)
+      : limb(xy(S, E, H), look.arm, look.aw) + (look.sleeve ? line(`M${n1(E[0] + (H[0] - E[0]) * .12 - (H[1] - E[1]) * .26)} ${n1(E[1] + (H[1] - E[1]) * .12 + (H[0] - E[0]) * .26)}L${n1(E[0] + (H[0] - E[0]) * .12 + (H[1] - E[1]) * .26)} ${n1(E[1] + (H[1] - E[1]) * .12 - (H[0] - E[0]) * .26)}`, 1.6) : "")
+      + (look.branch ? at(H[0], H[1], 1, ball(-6, 2, 8) + ball(6, 2, 8) + ball(0, -7, 8) + `<circle r="6" fill="${W}"/>`) : "");
+  }
+  const neck = turn(0, -look.th + p.tuck), legs = o.lL + o.lR;
+  const body = `<g transform="translate(0 ${n1(hipY)}) rotate(${p.lean})">${look.body}</g>`;
+  return (seat ? at(0, GROUND, 1, SEATS[seat]().back) + body + legs : legs + body) +
+    `<g transform="translate(${n1(neck[0])} ${n1(neck[1])}) rotate(${n1(p.lean / 2 + p.head)})">${look.head}</g>` + o.aL + o.aR + (seat ? at(0, GROUND, 1, SEATS[seat]().front) : "");
+}
+const move = k => MOVES.find(m => m.k === k);
+// The pose that shows a move best (n = another one of its poses).
+const animalDoing = (k, n) => { const m = move(k); return figure(ANIMALS[m.who](), m.stand[n ?? m.show]); };
+const kidDoing = (i, k, sit, n) => { const m = move(k) || EXTRA_MOVES[k], h = sit ? "sit" : "stand"; return figure(kidLook(KIDS[i]), m[h][(n ?? m.show) % m[h].length], sit && KIDS[i].seat); };
+const kidPose = (i, pose, sit) => figure(kidLook(KIDS[i]), pose, sit && KIDS[i].seat);
+const hipOf = (look, pose, seat) => { const p = fullPose(pose), r = Math.PI / 180, reach = s => look.ul * Math.cos(p["l" + s][0] * r) + look.ll * Math.cos((p["l" + s][0] + p["l" + s][1]) * r); return seat ? GROUND - 50 : GROUND - 4 - p.toe * 6 - Math.max(reach("L"), reach("R")); };
+
+/* ---------- pages ---------- */
+// A figure standing on (x, y).
+const fig = (x, y, s, f, w = 1) => put(x, y - 157 * s, s, f, w);
+// Someone holding the book up high.
+const conductor = (x, y, s, i, sit) => fig(x, y, s, () => kidPose(i, { a: [160, 8] }, sit), 1.1) + put(x, y - (sit ? 116 : 122) * s, s, () => shape("M-24 -28Q-12 -32 0 -27Q12 -32 24 -28V6Q12 2 0 7Q-12 2 -24 6Z") + line("M0 -27V7", 1.8) + ball(-12, -12, 4, G, 1.6) + line("M7 -16H18M7 -9H18", 1.8), 1.1);
+const cells = (cols, list, more = "") => `<div class="grid" style="grid-template-columns:repeat(${cols},1fr);flex:1;min-height:0;${more}">${list.map((c) => `<div class="cell">${c}</div>`).join("")}</div>`;
+// Dance signs (the same as on the Write a dance print).
+const SIGNS = {
+  stomp: () => ball(0, 0, 6, INK), stretch: () => line("M0 9V-9M-6 -3L0 -9.5L6 -3", 3.4),
+  tiptoe: () => [-9, -3, 3, 9].map((x, i) => dot(x, i % 2 ? -2.5 : 2.5, 2)).join(""), freeze: () => line("M-7 -7L7 7M7 -7L-7 7", 3.4),
+  flap: () => line("M-12 3Q-6 -9 0 3Q6 -9 12 3", 3.4), curl: () => line("M1 0a2 2 0 0 1 2 2a4 4 0 0 1 -8 0a6.5 6.5 0 0 1 13 0a9 9 0 0 1 -9 9", 3),
+};
+const sign = (x, y, k, s = 3.4) => at(x, y, s, SIGNS[k]());
+const signBox = (n, k, size = 150, pic = "") => art(size, size, put(0, 0, 1, () => rect(3, 3, size - 6, size - 6, 14)) + T(16, 28, n, 18, "start", 400) + (k ? sign(size / 2, size / 2 + 4, k, size / 44) : "") + pic);
+const KEY = [["stomp", "stomp"], ["stretch", "stretch up"], ["flap", "flap"], ["tiptoe", "tiptoe"], ["curl", "curl up"], ["freeze", "freeze"]];
+const keyStrip = `<div class="box row" style="justify-content:space-between;width:100%">${KEY.map(([k, n]) => `<div style="text-align:center">${art(100, 64, sign(50, 32, k, 2.6))}<b style="font-size:13pt">${n}</b></div>`).join("")}</div>`;
+const flake = (x, y, s, w = 1.3) => put(x, y, s, () => line([0, 60, 120].map((d) => { const a = d * Math.PI / 180, p = (r, q) => `${n1(r * Math.cos(a) - q * Math.sin(a))} ${n1(r * Math.sin(a) + q * Math.cos(a))}`; return `M${p(-30, 0)}L${p(30, 0)}` + [-1, 1].map((m) => `M${p(m * 28, 8)}L${p(m * 18, 0)}L${p(m * 28, -8)}`).join(""); }).join(""), 4), w);
+
+// 1 · title
+add(titlePage(art(660, 330, fig(120, 320, 1.65, () => kidDoing(0, "groove", false, 0), 1.2) + conductor(330, 322, 1.55, 1, false) + fig(540, 320, 1.65, () => kidDoing(2, "flap", true), 1.2))), { bare: true });
+
+// 2 · grown-ups
+add(`<h2>For the one who holds the book first</h2>
+  <p class="big">This book goes with <b>${BOOK.app}</b>, a free, voice-narrated game in the Little Wonderhands playroom (${BOOK.site}).</p>
+  <p class="big"><b>How it works.</b> This book is a conductor. Stand up, or sit up tall, and hold the page out so that dancers across the room can see it.
+  They do what the page shows. When you turn the page, the dance changes. Then your child takes the book, and you dance.</p>
+  <p class="big"><b>Music.</b> Any music you like, or your own humming and clapping. Silence works too.</p>
+  <p class="big"><b>Standing or sitting.</b> Every move works both ways, and the pictures show both. Bodies are different, so shapes will be too. That’s the good part.</p>
+  <p class="big"><b>No scores.</b> There is no best dancer here. Say what you see: “You made a very slow arm!” Wobbling is part of balancing.</p>
+  <p class="big"><b>Safety.</b> Dance on a clear, dry floor, away from stairs and hot things, in bare feet or grippy shoes. A grown-up stays close.
+  Keep feet near the floor: no jumping off things. Whoever holds the book stays in one place. Rest and drink water when you want to.</p>
+  <p style="margin-top:auto;font-size:11pt;color:#444">Playing music, dancing and safe spaces to play are among the ideas for active families in <i>How much physical activity for your preschooler?</i>,
+  Caring for Kids, Canadian Paediatric Society (caringforkids.cps.ca). The pages, signs and story here are our own.<br>
+  ${BOOK.series} ${BOOK.title}. Text and drawings © 2026 Little Wonderhands. The game is free, with no accounts, no ads and no tracking.</p>`);
+
+// 3 · the conductor
+add(`<h2>This book is the conductor!</h2><p class="lead">Someone holds it up high. Everybody else dances.</p>
+  <div class="fill">${art(700, 400, put(0, 0, 1, () => line("M10 386H690", 3)) + conductor(120, 384, 1.9, 3, false) + fig(370, 384, 1.7, () => kidDoing(4, "flap", false), 1.2) + fig(580, 384, 1.7, () => kidDoing(2, "stretch", true), 1.2) + put(0, 0, 1, () => dash("M190 150Q240 128 290 158", 2.4, "2 8")))}
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);width:100%">
+    ${[["1 · Make some room", "Stretch out your arms. Is there space all around you?", art(200, 150, fig(100, 146, 0.9, () => kidDoing(0, "room", false)))],
+      ["2 · Look at the page", "What does it show? Do it standing or sitting.", art(200, 150, put(100, 72, 1, () => shape("M-84 0Q0 -84 84 0Q0 84 -84 0Z") + ball(0, 0, 32) + dot(0, 0, 15)))],
+      ["3 · New page, new dance", "Watch for the turn!", art(200, 150, put(100, 116, 1, () => shape("M-80 -70Q-40 -84 0 -68V14Q-40 -2 -80 12Z") + shape("M0 -68Q40 -84 80 -70V12Q40 -2 0 14Z") + shape("M0 -68Q14 -108 58 -104V-26Q18 -26 0 14Z", G)))]]
+      .map(([t, p, pic]) => `<div class="cell" style="height:3.05in;padding:0.08in">${pic}<h3>${t}</h3><p>${p}</p></div>`).join("")}</div>
+  <p class="lead" style="margin:0;text-align:center">Ready? Say: <b>“Conductor, turn the page!”</b></p></div>`);
+
+// 4–5 · stretch
+add(`<p class="sign">Stretch!</p><div class="fill">${art(700, 700, fig(350, 694, 4.35, () => kidDoing(3, "stretch", false), 1.9))}</div>
+  ${grownUp("Nothing! Hold the book up and wait. The page does the talking.", "Fingers, tummies, toes: how many parts can stretch?", "Copy each other first. Then look at the page.", "“Can you stretch to the side? Can only one finger stretch?”")}`);
+add(`<p class="sign">Stretch!</p><div class="fill">${art(700, 700, fig(350, 694, 4.35, () => kidDoing(4, "stretch", true), 1.9))}</div>
+  <p class="lead" style="margin:0;text-align:center">Up, up, up like a tree. Then melt, all the way down.</p>`);
+
+// 6–7 · freeze
+add(`<p class="sign" style="font-size:96pt">Freeze!</p><div class="fill">${art(720, 640, flake(360, 320, 8.6, 2.4) + flake(76, 84, 2) + flake(646, 96, 1.6) + flake(644, 556, 2.1) + flake(70, 550, 1.6))}</div>
+  ${grownUp("Dance on page 5. Then flip to this one when nobody expects it!", "A freeze isn’t just stopping. It’s a shape, held still, while you keep breathing.", "Freeze only the hands. Then the hands and the face.", "Freeze high. Next time, freeze low.")}`);
+const POSES = [[{ a: [88, 0], l: [26, -8] }, 0, 1], [{ lean: 12, aL: [118, 10], aR: [52, 6], lL: [20, -6], lR: [4, -4] }, 3, 4], [{ aL: [70, 96], aR: [66, -84], lL: [40, -70], lR: [8, -8] }, 4, 0]];
+add(`<p class="lead" style="margin:0 0 0.08in">Pick a shape and be a statue. Can you think of one more?</p>
+  ${cells(2, POSES.map(([p, a, b]) => [art(300, 265, fig(150, 260, 1.95, () => kidPose(a, p, false), 1.2)), art(300, 265, fig(150, 260, 1.95, () => kidPose(b, { ...p, l: undefined, lL: undefined, lR: undefined }, true), 1.2))]).flat())}
+  <p class="lead" style="margin:0.1in 0 0;text-align:center">Still as snow… and shake it out!</p>`);
+
+// 8–9 · loud and quiet
+add(`<p class="sign" style="font-size:112pt">LOUD</p><div class="fill">${art(700, 640, fig(330, 616, 4.15, () => animalDoing("stomp"), 2.2) + put(0, 0, 1, () => line("M70 150Q30 220 70 290M36 120Q-16 220 36 320M630 150Q670 220 630 290M664 120Q710 220 664 320", 7)))}</div>
+  ${grownUp("Open flat, hold both pages up, and point: LOUD… quiet… LOUD!", "Loud isn’t the same as fast. Try LOUD and slow, like a giant.", "Stay on one page until everybody has it. Then switch.", "Point in a pattern: LOUD, LOUD, quiet. LOUD, LOUD, quiet.")}`);
+add(`<div class="fill"><p style="font-size:30pt;font-weight:600;margin:0">quiet</p>${art(260, 260, fig(130, 250, 1.55, () => animalDoing("tiptoe"), 0.9))}
+  <p class="lead" style="margin:0;text-align:center">Tiptoe, tiptoe. So softly that you can hear the page turn.<br>Sitting? Tiptoe your fingers on your knees.</p></div>`);
+
+// 10–11 · the road from slow to fast
+const wavy = (x0, x1, y, amp, waves) => { let d = `M${x0} ${y}`, x = x0; for (const w of waves) { const h = Math.min(w, x1 - x) / 2; d += `Q${n1(x + h / 2)} ${y - amp} ${n1(x + h)} ${y}T${n1(x + 2 * h)} ${y}`; x += 2 * h; } return d; };
+const road = (d) => `<path d="${d}" fill="none" stroke="#111" stroke-width="44" stroke-linecap="butt" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="37" stroke-linecap="butt" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#111" stroke-width="3" stroke-dasharray="1 13" stroke-linecap="round"/>`;
+const roadPage = (inner) => `<svg class="under" viewBox="0 0 850 1100" style="width:8.5in;height:11in" aria-hidden="true">${inner}</svg>`;
+const turtle = () => ball(80, 40, 9, G) + `<path d="M28 50V59M40 52V59M56 52V59M66 50V59" stroke="#111" stroke-width="10" stroke-linecap="round"/><path d="M28 50V58M40 52V58M56 52V58M66 50V58" stroke="${G}" stroke-width="6" stroke-linecap="round"/>` + shape("M18 51C18 28 32 17 47 17C62 17 76 28 76 51Z") + line("M38 24L47 33L57 24M47 33V49M47 33L28 38M47 33L68 38", 2) + dot(83, 38, 2) + line("M80 44Q84 46 87 43", 1.8);
+const hare = () => `<path d="M36 48L24 60M44 52L36 63M62 47L78 55M66 44L84 49" stroke="#111" stroke-width="6.4" stroke-linecap="round"/>` + shape("M66 27C58 14 50 9 46 12C44 17 52 26 61 32Z") + shape("M72 26C68 11 62 5 57 8C56 14 61 24 67 30Z") + `<g transform="rotate(-12 50 42)">${oval(50, 42, 20, 12)}</g>` + ball(74, 34, 11) + `<path d="M36 48L24 60M44 52L36 63M62 47L78 55M66 44L84 49" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>` + ball(30, 43, 5.5, G, 2) + dot(78, 32, 2.2) + line("M4 26H22M2 38H16M6 50H18", 2.4);
+add(`${roadPage(put(0, 0, 1, () => road(wavy(60, 850, 640, 190, [420, 370]))) + put(60, 250, 3.2, turtle, 1.6))}
+  <h2>Slow…</h2><p class="lead">The conductor slides a finger along the road. Dance as fast as the finger goes!</p>
+  <div style="margin-top:auto">${grownUp("Slide so slowly that it’s funny. Stop in the middle. Go back!", "Slow is harder than fast. It takes strong muscles.", "Dance with just your arms, or just your head.", "Hum the speed: long, low hums, then quick ones.")}</div>`);
+add(`${roadPage(put(0, 0, 1, () => road(wavy(0, 790, 640, 190, [230, 170, 130, 100, 84, 76]))) + put(440, 230, 3.4, hare, 1.6))}
+  <h2>…and fast!</h2><p class="lead" style="max-width:4in">The bumps get closer and closer. So do your moves!</p>
+  <p class="lead" style="margin:auto 0 0;text-align:center">Fast can be small. Try fast <b>fingers</b>, on feet that stay still.</p>`);
+
+// 12 · body band
+const beat = (row, label) => `<div class="box row" style="justify-content:space-between;width:100%;padding:0.08in 0.2in"><b style="font-size:16pt;width:1.35in">${label}</b>${row.map((v) => art(100, 100, v ? put(50, 50, 1, () => ball(0, 0, v === 2 ? 42 : 15, v === 2 ? W : INK, v === 2 ? 5 : 1)) : put(50, 50, 1, () => line("M-14 0H14", 2)))).join("")}</div>`;
+add(`<h2>The body band</h2><p class="lead">Your hands are a band! Read along the row. <b>Big circle:</b> loud. <b>Little dot:</b> quiet. <b>Line:</b> shh, nothing.</p>
+  <div class="fill">${beat([2, 1, 1, 2], "Clap")}${beat([1, 1, 2, 0], "Pat your knees")}${beat([2, 0, 2, 0], "Stomp, or tap")}
+  <div style="width:100%"><h3>Your own beat</h3><div class="box row" style="justify-content:space-between;padding:0.08in 0.2in">${times(5, () => art(100, 100, put(50, 50, 1, () => dash("M-42 0A42 42 0 1 1 42 0A42 42 0 1 1 -42 0", 2))))}</div></div></div>
+  ${grownUp("Point to each shape, like following words. That is reading!", "Can they keep the silent beat? Waiting is a big skill.", "Do one row, four times, slowly.", "One person does Clap while another does Pat your knees.")}`);
+// 13 · listen
+add(`<h2>Listen… then move</h2><p class="lead">Sit very still. What can you hear? Draw four sounds. Then dance each one.</p>
+  ${cells(2, ["a loud one", "a quiet one", "a high one", "a low one"].map((t) => `<b style="font-size:16pt;margin-bottom:auto;padding-top:0.08in">${t}</b>`), "margin:0.05in 0 0.12in")}
+  <p class="lead" style="margin:0;text-align:center">What would a dripping tap dance like?</p>`);
+
+// 14 · sock dancing
+const line2 = (d) => `<path d="${d}" fill="none" stroke="#111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>`;
+const sock = (x, y, s, r) => put(x, y, s, () => shape("M0 0H22V34Q22 42 34 48Q46 54 40 64Q30 72 14 62Q0 54 0 40Z") + line("M0 9H22", 2), 1, r);
+add(`<h2>Dance with a sock</h2><p class="lead">Hold a clean sock. Paint these lines in the air. First trace them here with a finger.</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr;flex:1;margin:0.04in 0 0.1in">${[["Hello, wave!", "M30 90C60 10 90 10 120 90S180 170 210 90S260 30 290 70"], ["Round the moon", "M160 20A70 70 0 1 0 230 92A70 70 0 0 0 172 21"], ["Up the stairs", "M30 160H90V115H150V70H210V28H285"], ["Falling leaf", "M60 24C250 10 270 60 160 74S70 130 170 124S240 150 200 172"]]
+    .map(([t, d]) => `<div class="cell">${art(320, 190, line2(d))}<b style="font-size:16pt">${t}</b></div>`).join("")}</div>
+  <div class="row" style="justify-content:center;gap:0.4in;margin-bottom:0.08in">${art(520, 190, fig(120, 188, 1.12, () => kidPose(0, { aL: [40, 20], aR: [140, 20], lean: -4 }, false)) + sock(145, 86, 1.1, -82) + fig(380, 188, 1.12, () => kidPose(4, { aL: [130, 20], aR: [30, 10], lean: 4 }, true)) + sock(350, 62, 1.1, 82))}</div>
+  ${grownUp("“Can your sock whisper? Can it shout?”", "Watch the eyes follow the hand: that’s aiming practice.", "Hold the sock together, with both your hands on it.", "Two people, two socks, the same line at the same time.")}`);
+// 15 · dance like…
+const LIKE = [["a feather", put(100, 84, 1.4, () => shape("M-34 26C-46 -2 -22 -26 -14 -28L-12 -20L-4 -34C10 -44 34 -52 54 -50C54 -32 44 -14 34 -4L25 -7L28 3C16 16 2 26 -10 29L-14 21L-19 31Q-28 32 -34 26Z") + line("M-58 48Q-20 14 40 -40", 2.6) + line("M-20 14L-26 -4M-6 2L-10 -16M10 -12L8 -30M-14 10L4 14M2 -4L20 -2M18 -18L36 -18", 1.4))],
+  ["a big rock", put(100, 84, 1.6, () => shape("M-54 34L-48 -4L-22 -32L18 -34L46 -10L54 34Z", G) + line("M-22 -32L-10 -8L-26 10M18 -34L12 -14M46 -10L24 4", 2))],
+  ["wobbly jelly", put(100, 84, 1.6, () => shape("M-34 28L-26 -18Q-14 -30 -6 -20Q2 -32 12 -20Q22 -28 28 -16L36 28Z") + oval(0, 32, 54, 8) + line("M-48 -8q-8 8 0 16M50 -8q8 8 0 16M-6 6q6 6 12 0", 2) + dot(-10, -2, 2.2) + dot(10, -2, 2.2))],
+  ["sticky honey", put(100, 80, 1.6, () => shape("M-32 -20H32V26Q32 38 20 38H-20Q-32 38 -32 26Z") + rect(-36, -32, 72, 12, 4) + shape("M-32 -20H32V-4Q24 -8 22 6Q18 14 14 4Q8 -10 0 -2Q-6 10 -12 0Q-20 -10 -32 -2Z", G, 2))],
+  ["a kite", put(100, 74, 1.5, () => shape("M0 -46L30 -10L0 34L-30 -10Z") + line("M0 -46V34M-30 -10H30", 2) + line("M0 34q14 8 4 16t6 14", 2.4) + shape("M4 48l-10 -5v10zM4 48l10 -5v10z", G, 1.6))],
+  ["a sleepy snail", put(96, 92, 1.5, () => shape("M-46 26Q-20 14 34 14Q38 -8 52 -8Q62 -4 56 12Q50 28 34 28H-46Z") + line("M46 -8L42 -22M54 -8L58 -22", 2.4) + ball(-2, -6, 25) + line("M-2 -6a4 4 0 0 1 4 4a8 8 0 0 1 -16 0a13 13 0 0 1 26 0a18 18 0 0 1 -14 17", 2.2) + line("M46 2q3 3 6 0", 1.6))]];
+add(`<h2>Dance like…</h2><p class="lead">Is it light or heavy? Stiff or floppy? Show it with your whole body.</p>
+  ${cells(2, LIKE.map(([t, pic]) => `${art(200, 170, pic)}<b style="font-size:18pt">${t}</b>`), "margin:0.04in 0 0.12in")}
+  <p class="lead" style="margin:0;text-align:center">Don’t say which one! Can the others guess?</p>`);
+
+// 16–17 · a dance seen from above
+const planFrame = (inner, w = 720, h = 560) => art(w, h, put(0, 0, 1, () => rect(5, 5, w - 10, h - 10, 6, W, 6)) + inner);
+const chairPlan = (x, y, r) => put(x, y, 1, () => rect(-24, -24, 48, 48, 8, W, 2) + rect(-28, -30, 56, 12, 5, G, 2), 1, r);
+const WALK = "M90 490C90 380 190 400 210 300S130 130 270 110S430 250 400 340S500 500 620 420S640 200 560 130";
+add(`<h2>A map of a dance</h2><p class="lead">A bird on the ceiling sees this! Follow the path with a finger. Do each sign when you meet it.</p>
+  <div class="fill">${planFrame(put(0, 0, 1, () => dash(WALK, 5, "3 14")) + chairPlan(330, 500, 180) + chairPlan(660, 60, 45) + put(90, 490, 1, () => ball(0, 0, 30, INK)) + `<text x="90" y="499" font-size="24" font-weight="700" text-anchor="middle" style="fill:#fff">go</text>` +
+    [[212, 290, "stomp"], [270, 110, "stretch"], [398, 345, "tiptoe"], [620, 420, "flap"], [560, 130, "freeze"]].map(([x, y, k]) => put(x, y, 1, () => ball(0, 0, 42)) + sign(x, y, k, 2.25)).join(""))}
+  <div class="row" style="justify-content:space-between;width:100%">${KEY.map(([k, n]) => `<div style="text-align:center">${art(100, 58, sign(50, 29, k, 2.4))}<b style="font-size:13pt">${n}</b></div>`).join("")}</div></div>
+  ${grownUp("“Where are you on the map now?”", "Moving a real body along a drawn path links the page to the room.", "Walk or roll the path first, with no signs.", "Dance the map backwards, from freeze to go.")}`);
+add(`<h2>My dance map</h2><p class="lead">This is your room from above. Draw the big things. Draw a path around them, and put signs on it.</p>
+  <div class="fill">${planFrame("", 720, 690)}</div><p class="lead" style="margin:0;text-align:center">Now dance it! Did you have to change the path?</p>`);
+
+// 18 · read a dance
+add(`<h2>Read a dance</h2><p class="lead">Dancers can write a dance down. Each sign is one move.</p>
+  <div class="fill"><div class="grid" style="grid-template-columns:repeat(4,1fr);width:100%">${[["stomp", 0, false], ["stretch", 1, true], ["curl", 4, false], ["freeze", 2, true]].map(([k, i, sit], n) => `<div style="display:flex;flex-direction:column;align-items:center;gap:0.1in">${signBox(n + 1, k, 170)}${art(170, 230, fig(85, 226, 1.28, () => (k === "freeze" ? kidPose(i, { a: [88, 0] }, sit) : kidDoing(i, k, sit))))}</div>`).join("")}</div>
+  <p class="lead" style="margin:0;text-align:center">Point and dance. Now do it again, and don’t stop in between!</p>${keyStrip}</div>
+  ${grownUp("Point to a box and say nothing. Move to the next one when they’re ready.", "Reading from left to right, one sign for one move: that’s how books work too.", "Cover boxes 3 and 4 with your hand. Learn two first.", "Read it from 4 back to 1. Is it a new dance?")}`);
+// 19 · finish it
+add(`<h2>Finish the dance</h2><p class="lead">Some signs are missing. Look at the dancers, and draw the signs.</p>
+  <div class="fill"><div class="grid" style="grid-template-columns:repeat(4,1fr);width:100%">${[["flap", 1, true, true], ["stomp", 4, false, false], ["flap", 3, false, true], ["tiptoe", 0, false, false]].map(([k, i, sit, show], n) => `<div style="display:flex;flex-direction:column;align-items:center;gap:0.1in">${signBox(n + 1, show ? k : "", 170)}${art(170, 230, fig(85, 226, 1.28, () => kidDoing(i, k, sit)))}</div>`).join("")}</div>
+  <h3 style="align-self:flex-start;margin:0">And this one? You choose the end!</h3>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr);width:100%">${["curl", "stretch", "", ""].map((k, i) => signBox(i + 1, k, 170)).join("")}</div>${keyStrip}</div>`);
+
+// 20 · my dance
+add(`<h2>My dance</h2><p class="lead">Write your own dance. Use the signs, or make up new ones!</p>
+  <div class="ask">It is called ${blank("5in")}</div>
+  <div class="fill"><div class="grid" style="grid-template-columns:repeat(4,1fr);width:100%;gap:0.12in">${times(8, (i) => signBox(i + 1, "", 172))}</div>
+  <div class="box row" style="width:100%;gap:0.3in">${art(150, 170, fig(75, 168, 1.05, () => kidDoing(1, "bow", false)))}<div><h3>Every dance needs an end</h3><p style="margin:0">Will you bow, freeze, melt or wave? Draw it here:</p></div></div>${keyStrip}</div>
+  ${grownUp("“Show me the first box.” Dance what is written, even when it’s odd.", "A new sign, made up by your child, is the best thing on this page.", "Fill in four boxes. Say “again!” for the rest.", "“Could Grandpa read this without you there?”")}`);
+// 21 · change one thing
+add(`<h2>Same dance, new way</h2><p class="lead">Do your dance from page 20 again, but change <b>one</b> thing. Colour the ones you tried.</p>
+  ${cells(2, [["tiny", art(280, 170, fig(140, 160, 0.5, () => kidDoing(0, "groove", false, 0)))], ["ENORMOUS", art(280, 170, fig(140, 236, 1.5, () => kidDoing(0, "groove", false, 0), 1.3))],
+    ["slow, like honey", art(280, 170, put(50, 10, 1.75, turtle))], ["sitting down", art(280, 170, fig(140, 166, 1.05, () => kidDoing(2, "groove", true, 2)))],
+    ["with a friend", art(280, 170, fig(84, 166, 1.05, () => kidPose(4, { aL: [40, 20], aR: [96, 0] }, false)) + fig(194, 166, 1.05, () => kidPose(3, { aL: [96, 0], aR: [40, 20] }, false)))], ["my idea:", art(280, 170, "")]].map(([t, pic]) => `${pic}<b style="font-size:18pt">${t}</b>`), "margin:0.04in 0 0.12in")}
+  <p class="lead" style="margin:0;text-align:center">Which way felt best? Is it still the same dance?</p>`);
+
+// 22–23 · my signs
+const frame = (h) => art(720, h, put(0, 0, 1, () => rect(8, 8, 704, h - 16, 34, W, 7) + rect(24, 24, 672, h - 48, 24, "none", 2)));
+add(`<h2>Now you are the conductor!</h2><p class="lead">Make a huge sign for a move. Draw it big, so dancers can see it from far away.</p>
+  <div class="fill">${frame(700)}</div>
+  ${grownUp("Hand over the book. Dance exactly what the sign says to you.", "Did you read it a different way from what they meant? Laugh, and ask for a clue.", "Your child makes the shape, and you draw around it.", "Turn the book upside down. Is it a new move?")}`);
+add(`<p class="lead">And one more sign. Is it a move, a freeze, or a surprise?</p><div class="fill">${frame(800)}</div>
+  <p class="lead" style="margin:0;text-align:center">Hold the book up. Point. Then turn back to page 6. Surprise!</p>`);
+
+// 24–25 · a story to move to
+const storyRow = (pic, text, rev) => `<div class="box row" style="gap:0.2in;flex:1;min-height:0${rev ? ";flex-direction:row-reverse" : ""}">${pic}<p class="lead" style="margin:0;flex:1">${text}</p></div>`;
+const ani = (k) => art(200, 158, fig(100, 155, 1.02, () => animalDoing(k), 1.05));
+add(`<h2>The pond that couldn’t sleep</h2><p>Somebody reads. Everybody else does the moves, standing or sitting.</p>
+  <div style="flex:1;display:flex;flex-direction:column;gap:0.12in;margin-bottom:0.1in">
+  ${storyRow(ani("balance"), "The moon was up, and the pond was almost asleep. Heron stood on one foot, and <b>balanced</b>. Wobble… wobble… still.")}
+  ${storyRow(ani("flap"), "“I’m not tired!” said Goose. Goose <b>flapped</b> big, slow wings. Flap. Flap. Flap.", true)}
+  ${storyRow(ani("stomp"), "“What’s that noise?” said Bear. Bear came to see: <b>stomp</b>, <b>stomp</b>, <b>STOMP!</b>")}
+  ${storyRow(ani("waddle"), "“Shh!” said Beaver, and <b>waddled</b> out of the lodge, side to side, side to side.", true)}</div>
+  ${grownUp("Read slowly. Stop after every move, and join in yourself.", "Where does the story get louder? Where does it get softer? Dances do that too.", "Do only the bold words together, with no story.", "Your child tells the story, and you do the moves.")}`);
+add(`<div style="flex:1;display:flex;flex-direction:column;gap:0.12in;margin-bottom:0.1in">
+  ${storyRow(ani("tiptoe"), "Along came Cat, on quiet toes. <b>Tiptoe</b>, <b>tiptoe</b>. “Come and see,” whispered Cat. “Come and see the tree.”", true)}
+  ${storyRow(ani("stretch"), "The old tree gave a yawn. It <b>stretched</b> its branches up, up to the moon, and let them float down, down, down.")}
+  ${storyRow(ani("curl"), "And there, under the leaves, was Fox. Fox was <b>curled up</b> small, fast asleep.", true)}
+  <div class="box" style="display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;flex:1.15;text-align:center"><p class="lead" style="margin:0">Nobody said a word. One by one they sat down, and curled up too. Even Goose.<br><b>Can you be the whole pond, asleep?</b></p>
+  ${art(600, 130, put(0, 0, 1, () => line("M20 118H580", 3)) + ["bear", "beaver", "cat", "goose"].map((k, i) => fig(100 + i * 134, 118, 0.78, () => figure(ANIMALS[k](), { l: [58, -116], a: [26, -128], tuck: 10, head: 10 }))).join(""))}</div></div>`);
+
+// 26 · mirror
+add(`<h2>Be my mirror</h2><p class="lead">Face each other. One person moves, very slowly. The other one is the mirror.</p>
+  <div class="fill">${art(700, 470, put(0, 0, 1, () => rect(348, 4, 4, 460, 2, INK, 0)) + fig(175, 462, 2.7, () => kidPose(0, { aL: [36, 10], aR: [128, 14], lean: 5, lL: [18, -14], lR: [6, -6] }, false), 1.4) + fig(525, 462, 2.7, () => kidPose(4, { aR: [36, 10], aL: [128, 14], lean: -5, lR: [18, -14], lL: [6, -6] }, true), 1.4))}
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);width:100%">${["Only your hands", "Only your face", "Everything!"].map((t, i) => `<div class="cell" style="height:0.9in"><p class="lead"><b>${i + 1}. ${t}</b></p></div>`).join("")}</div>
+  <p class="lead" style="margin:0;text-align:center">Trade jobs. Is it easier to lead, or to follow?</p></div>
+  ${grownUp("“Slower. Even slower. I want to stay with you.”", "Good leaders look back: “Can my mirror keep up?”", "Sit across from each other, and use one hand each.", "Can the others tell who is leading?")}`);
+// 27 · the dancing crayon
+add(`<h2>The dancing crayon</h2><p class="lead">Play a song you love. Put a crayon on the paper, and let it dance until the music ends.</p>
+  ${drawbox("", "6.6in", "margin:0.05in 0 0.12in")}
+  <div class="ask">The song was ${blank("5.1in")}</div>
+  <p class="lead" style="margin:0.08in 0 0">Show me the loud part. Show me the soft part. Now try a different song on another paper. Do they look the same?</p>`);
+
+// 28 · remember
+add(`<h2>Remember? No peeking!</h2><p class="lead">Don’t turn back. What did your body keep?</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr;flex:1;margin-bottom:0.12in">
+  <div class="box"><h3>1 · What does this sign say?</h3>${art(300, 250, sign(150, 125, "stretch", 9))}<p style="margin:0">Show me with your body.</p></div>
+  <div class="box"><h3>2 · What does this one say?</h3>${art(300, 250, sign(150, 125, "tiptoe", 9))}<p style="margin:0">Do it so nobody can hear.</p></div>
+  <div class="box"><h3>3 · Who couldn’t sleep?</h3><p style="margin:0">Tell the story of the pond. Who was asleep under the tree?</p>${art(300, 170, put(150, 80, 4.6, () => shape("M4 -14A14 14 0 1 0 14 6A11 11 0 1 1 4 -14Z")))}</div>
+  <div class="box"><h3>4 · My favourite move</h3><p style="margin:0">Draw the sign for it. Then do it!</p></div></div>
+  ${grownUp("“Let your body remember. Start moving, and see what comes.”", "Trying to remember first is what helps, whether it all comes back or not.", "Start the move for them, and stop halfway.", "Your child makes up a question for you.")}`);
+// 29 · wobble lab
+add(`<h2>The wobble lab</h2><p class="lead">Stand on one foot, or sit tall with your arms out wide. Wobbling is fine! Which way feels steadier?</p>
+  <div class="fill"><div class="grid" style="grid-template-columns:1fr 1fr;width:100%">${[["Look at one spot", "that doesn’t move.", art(300, 250, fig(190, 244, 1.5, () => kidDoing(2, "balance", false)) + put(44, 84, 1, () => ball(0, 0, 13, INK) + dash("M24 0H112", 2, "2 9")))],
+    ["Look all around", "up, down and sideways.", art(300, 250, fig(150, 244, 1.5, () => kidDoing(2, "balance", false)) + put(150, 24, 1, () => line("M-60 6Q-40 -14 -16 -8M-52 -14L-61 6L-40 8M60 6Q40 -14 16 -8M52 -14L61 6L40 8", 3)))],
+    ["Arms out wide", "like a heron.", art(300, 250, fig(150, 244, 1.5, () => kidDoing(3, "balance", true)))], ["Arms in close", "like a sleepy fox.", art(300, 250, fig(150, 244, 1.5, () => kidPose(3, { a: [26, -128], lean: 7 }, true)))]]
+    .map(([t, p, pic]) => `<div class="cell" style="height:3.35in">${pic}<div><h3 style="margin:0">${t}</h3><p>${p}</p></div></div>`).join("")}</div>
+  <p class="lead" style="margin:0;text-align:center">Circle the one that felt steadiest. What about your friend?</p></div>`);
+
+// 30 · the show
+add(`<h2>Tonight: a show!</h2><p class="lead">Every show needs a poster. Finish this one, and stand it up by the stage.</p>
+  <div class="fill">${art(720, 640, put(0, 0, 1, () => rect(8, 8, 704, 624, 20, W, 6) + shape("M11 11H709V70Q666 110 622 70Q578 110 535 70Q491 110 447 70Q404 110 360 70Q316 110 273 70Q229 110 185 70Q142 110 98 70Q54 110 11 70Z", G, 3)) + T(360, 160, "Little Wonderhands presents", 24, "middle", 400) + put(0, 0, 1, () => line("M110 236H610", 3)) + T(360, 266, "(the name of the dance)", 17, "middle", 400) +
+    fig(110, 606, 1.75, () => kidDoing(4, "groove", false, 0), 1.2) + fig(610, 606, 1.75, () => kidDoing(2, "flap", true), 1.2) + put(0, 0, 1, () => rect(206, 296, 308, 300, 14, W, 2.4) + "") + T(360, 326, "Draw the star dancers", 18, "middle", 400))}
+  <div class="ask" style="margin:0">Where? ${blank("2.3in")} When? ${blank("2.3in")}</div></div>
+  ${grownUp("“And now, for the first time ever…” Announce it properly.", "Big show or two teddies on a sofa: having someone watch changes how we dance.", "Dance together, side by side, so nobody is alone up there.", "Add lights, a ticket, and a quiet bit before the end.")}`);
+// 31 · the audience
+add(`<h2>The audience’s job</h2><p class="lead">Watching is a job too! When the dance ends, clap or wave your hands. Then say what you saw.</p>
+  <div class="fill" style="align-items:stretch">
+  <div class="ask">I saw you ${blank("5.5in")}</div>
+  <div class="row" style="justify-content:space-between"><b style="font-size:16pt">It looked…</b>${["soft", "strong", "funny", "slow", "surprising"].map((t) => `<span class="box" style="font-size:16pt;padding:0.08in 0.16in">${t}</span>`).join("")}</div>
+  ${drawbox("The part I remember most", "3.5in")}
+  <div class="ask">It made me think of ${blank("4.6in")}</div>
+  <div class="ask">Dancer, how did <b>&nbsp;you&nbsp;</b> feel? ${blank("3.9in")}</div></div>
+  <p class="lead" style="margin:0.05in 0 0;text-align:center">Then change places. The audience dances!</p>`);
+
+// 32 · rest
+add(`<h2>And rest</h2><p class="lead">Put the book down. Sit, or lie on your back. Let your arms go heavy. Let your legs go heavy. Breathe in and out, nice and easy.</p>
+  <div class="fill">${art(700, 380, put(0, 0, 1, () => line("M20 366H680", 3)) + fig(150, 366, 2.05, () => kidDoing(1, "bow", false), 1.3) + fig(350, 366, 2.05, () => kidDoing(2, "bow", true), 1.3) + fig(550, 366, 2.05, () => animalDoing("curl"), 1.3))}
+  <p class="lead" style="margin:0;text-align:center"><b>Take a bow, everybody.</b> The conductor can take one too.</p>
+  <div class="box" style="width:100%"><div class="ask" style="margin:0.02in 0">Conductor: ${blank("1.9in")} Dancers: ${blank("2.4in")}</div></div></div>
+  <p style="margin:0.1in 0 0;font-size:10.5pt;color:#333"><b>For grown-ups.</b> Page 19: box 2 is stomp and box 4 is tiptoe; the second dance can end any way at all. Page 28: stretch up; tiptoe; Goose couldn’t sleep, and Fox was asleep under the tree.
+  Page 29: most people wobble less with their eyes on one still spot, but every body is different, so believe what you find. Everything else in this book has as many answers as there are dancers.</p>`);
+
+/* ---------- lay out ---------- */
+document.getElementById("book").innerHTML = pages.map((p, i) => {
+  const n = i + 1;
+  return `<section class="page${n % 2 ? "" : " even"}" data-n="${n}">${p.html}${p.bare ? "" : `<span class="num">${n}</span>`}</section>`;
+}).join("");
+
+const peek = Number(new URLSearchParams(location.search).get("peek"));
+if (peek) {
+  document.body.classList.add("peek");
+  document.querySelector(`.page[data-n="${peek}"]`).classList.add("shown");
+}
+</script>
+</body>
+</html>

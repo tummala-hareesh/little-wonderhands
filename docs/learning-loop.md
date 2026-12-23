@@ -28,9 +28,7 @@ Accounts, tracking, ads, scores to beat, prices, affiliate links, and anything t
 ## 📍 Where we are
 
 - ✅ Every game has the spark.
-- ✅ Eleven games have prints, ideas and things to build.
-- ⏳ Ten games are waiting for theirs: Sorting Bears, Coin Buddies, Letter Friends, Story Steps, Feeling Friends, Move Makers,
-  Nature Keepers, Test It Lab, Healthy Heroes and Town Helpers.
+- ✅ All 21 games have prints, a book, things to do together and things to build.
 
 ## 💭 Ideas not built yet
 

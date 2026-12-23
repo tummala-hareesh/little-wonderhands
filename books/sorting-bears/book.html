@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Wonderhands Sorting Builders · book interior</title>
+<!--
+TEACHING DESIGN · Sorting Builders (goes with Sorting Bears)
+
+Big idea     Sorting is choosing a rule. A graph is a sorted pile you can read at a glance, and it answers a question
+             somebody really asked.
+
+What children usually get wrong
+  1. They think a thing has one right group. Really the rule decides: the same bears make new groups with a new rule.
+  2. They drift: they start with colour and finish with "because I like it".
+  3. They judge a graph by how long the row looks, not by how many are in it (page 15).
+  4. They think "might" means "will", or that a thing they want to happen is more likely.
+
+The arc
+  Body      pages 4–5    One nose, two ears; everybody who has socks on, hop to this side.
+  Objects   pages 6–14   Socks, treasures, bears with hats, secret rules, a tidy graph from a messy pile.
+  Pictures  pages 15–27  Reading and making graphs; will, might and won't.
+  Symbols   pages 28–31  Remember, ask a question of your own, read a graph about yourself.
+
+The one original mechanic
+  THREE BEARS IN THE CORNER WANT TO KNOW. At the bottom of every activity page three bears ask "How was that page?"
+  (easy, just right, tricky) and the child colours one bear. Nobody marks anything: it is real information about a
+  real person, collected over weeks. On page 16 the child counts the corners so far into a graph, guesses the second
+  half, and on page 30 makes the second graph and compares. So the book itself is one long, honest survey, and the
+  person it is about is the child. Tricky is a fine answer, and a tricky page is a good one to try again.
+
+Practice behind it (ideas, unless a source is named)
+  Sorting by different features, asking what sorted things have in common, asking people a question and showing the
+  answers in a simple graph: Stanford's Data at a Glance, https://preschoolmath.stanford.edu/toolkit/data-at-a-glance/
+  One child sorts by a secret rule and another works it out: a harder version of Stanford's Speed Sorting,
+  https://preschoolmath.stanford.edu/resource/speed-sorting-2/
+  Remember page with no peeking (28). One strip of grown-up words on every spread.
+  Ontario Kindergarten 2026 (linked to, not "covers"): A8.1, A8.2, A8.3, A8.4.
+
+Paper      Nothing in this book is cut or folded.
+-->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Print-on-demand interior: 8.5 × 11 in, black ink, no bleed. Not part of the website (tools/build-site.sh
+   doesn't publish books/). Make the PDF and the low-res previews with: node tools/book.js sorting-bears
+   Margins: KDP asks for ≥ 0.375 in inside (24–150 pages) and ≥ 0.25 in outside; these are wider on purpose. */
+@page { size: 8.5in 11in; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #ddd; }
+.page {
+  width: 8.5in; height: 11in; overflow: hidden; position: relative; background: #fff;
+  padding: 0.55in 0.5in 0.75in 0.75in; display: flex; flex-direction: column;
+  break-after: page; filter: grayscale(1);
+}
+.page.even { padding-left: 0.5in; padding-right: 0.75in; }  /* left-hand page: the spine is on the right */
+@media screen { .page { margin: 0.25in auto; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); } }
+@media print { body { background: #fff; } .page { margin: 0; } }
+.num { position: absolute; bottom: 0.4in; font-size: 10pt; color: #444; }
+.page:not(.even) .num { right: 0.5in; }
+.page.even .num { left: 0.5in; }
+
+h1 { font-size: 40pt; margin: 0 0 0.1in; line-height: 1.05; }
+h2 { font-size: 29pt; margin: 0 0 0.06in; line-height: 1.1; }
+h3 { font-size: 16pt; margin: 0 0 0.04in; line-height: 1.2; }
+p { font-size: 14pt; line-height: 1.35; margin: 0 0 0.1in; }
+.lead { font-size: 17pt; }
+.fill { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; min-height: 0; }
+.row { display: flex; align-items: center; gap: 0.2in; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+/* Line art: o = outline, w = outline filled white (covers what is behind), t = thin, d = dashed, k = black */
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+.line { border-bottom: 1.5pt solid #111; display: inline-block; height: 0.3in; min-width: 1.5in; }
+.ask { display: flex; gap: 0.12in; align-items: flex-end; font-size: 15pt; margin: 0.06in 0; }
+.box { border: 1.5pt solid #111; border-radius: 0.15in; padding: 0.1in 0.14in; }
+.drawbox { border: 1.5pt dashed #111; border-radius: 0.15in; padding: 0.08in 0.12in; font-size: 12pt; color: #333; }
+.grid { display: grid; gap: 0.14in; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1.2pt solid #111; padding: 0.05in 0.1in; font-size: 13pt; text-align: left; }
+/* The grown-up's words: one strip on every spread. */
+.gu { margin-top: auto; border-top: 1.5pt solid #111; padding-top: 0.07in; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.14in; }
+.gu p { margin: 0; font-size: 10pt; line-height: 1.28; }
+.gu b { display: block; font-size: 10.5pt; }
+/* The three bears in the corner of every activity page. */
+.vote { position: absolute; bottom: 0.2in; left: 0; right: 0; display: flex; gap: 0.22in; justify-content: center; align-items: center; font-size: 10.5pt; }
+.vote span { display: inline-flex; align-items: center; gap: 0.06in; }
+.den { border: 1.5pt solid #111; border-radius: 1.6in 1.6in 0.1in 0.1in; padding: 0.35in 0.2in 0.12in; text-align: center; display: flex; flex-direction: column; }
+/* Peek mode (?peek=N): one page, tiny, stamped PREVIEW: what tools/book.js photographs. */
+body.peek { background: #fff; }
+body.peek .page { display: none; margin: 0; box-shadow: none; }
+body.peek .page.shown { display: flex; transform: scale(var(--peek, 0.25)); transform-origin: 0 0; }
+body.peek .page.shown::after {
+  content: "PREVIEW"; position: absolute; top: 45%; left: -10%; right: -10%; text-align: center;
+  font-size: 110pt; font-weight: 700; color: rgba(0, 0, 0, 0.16); transform: rotate(-35deg); letter-spacing: 8pt;
+}
+</style>
+</head>
+<body>
+<div id="book"></div>
+<script>
+/* ---------- content (the words match the game: sort, graph, most, fewest, will, might, won't) ---------- */
+const BOOK = {
+  title: "Sorting Builders",
+  series: "Little Wonderhands",
+  app: "Sorting Bears",
+  subtitle: "Sort it, graph it, guess it! Three nosy bears ask how every page went, and you make their graph: 32 pages for <span style=\"white-space:nowrap\">ages 3–6</span>",
+  site: "tummala-hareesh.github.io/little-wonderhands",
+  // Interior pages shown as low-quality previews in the grown-ups extras page (apps/sorting-bears/extras/).
+  peeks: [3, 9, 15, 27],
+};
+
+/* ---------- drawing: black line art, each small picture in a 100 × 100 box ---------- */
+const at = (x, y, s, inner, rot = 0) => `<g transform="translate(${+x.toFixed(2)} ${+y.toFixed(2)})${rot ? ` rotate(${rot})` : ""} scale(${s})">${inner}</g>`;
+const T = (x, y, text, size = 16, anchor = "middle", weight = 600) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" font-weight="${weight}">${text}</text>`;
+const times = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+const E = (x, y, rx, ry = rx, c = "w") => `<ellipse class="${c}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
+const P = (d, c = "w", more = "") => `<path class="${c}" d="${d}"${more}/>`;
+const R = (x, y, w, h, r = 0, c = "w") => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
+let clips = 0;
+/** A pattern drawn only inside a shape: stripes, dots, hearts or plain. */
+const PATTERN = {
+  plain: () => "",
+  stripes: () => times(9, (i) => P(`M-10 ${8 + i * 13}H130`, "o", ' style="stroke-width:5"')),
+  dots: () => times(8, (r) => times(8, (c) => E(8 + c * 18 + (r % 2) * 9, 6 + r * 14, 3.6, 3.6, "k"))),
+  hearts: () => times(6, (r) => times(6, (c) => P(`M${10 + c * 22 + (r % 2) * 11} ${20 + r * 18}l-6 -6a3.6 3.6 0 0 1 6 -5a3.6 3.6 0 0 1 6 5Z`, "k"))),
+};
+const filled = (d, pattern, dx = 0, dy = 0) => { const id = "c" + ++clips;
+  return P(d) + (pattern === "plain" ? "" : `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(${dx} ${dy})">${PATTERN[pattern]()}</g></g>`) + P(d, "o"); };
+const EYES = (x1, x2, y, r = 3.6) => E(x1, y, r, r, "k") + E(x2, y, r, r, "k");
+
+/** A friendly bear, 120 × 186 (from y = -14). */
+const bear = ({ tummy = "plain", hat = false, scarf = false, arms = "down", eyes = "open", mouth = "smile", bow = false } = {}) => {
+  const arm = arms === "up" ? "M36 100C20 96 4 82 8 70C12 58 26 64 34 74L44 90Z" : "M36 92C18 100 6 120 12 132C18 142 30 136 40 118Z";
+  const flip = (g) => `<g transform="translate(120 0) scale(-1 1)">${g}</g>`;
+  return P(arm) + flip(P(arms === "wave" ? "M36 100C20 96 4 82 8 70C12 58 26 64 34 74L44 90Z" : arm)) +
+    P("M28 150C16 150 12 168 24 172H50C56 162 50 150 42 148Z") + flip(P("M28 150C16 150 12 168 24 172H50C56 162 50 150 42 148Z")) +
+    E(60, 122, 35, 39) + filled("M60 97C80 97 84 114 84 126C84 144 74 152 60 152C46 152 36 144 36 126C36 114 40 97 60 97Z", tummy, 0, 94) +
+    E(33, 24, 13) + E(87, 24, 13) + E(33, 24, 6, 6, "t") + E(87, 24, 6, 6, "t") + E(60, 50, 37, 34) + E(60, 62, 16, 12) +
+    (eyes === "shut" ? P("M40 46Q46 51 52 46M68 46Q74 51 80 46", "o") : EYES(46, 74, 45, 4)) + P("M54 56H66L60 62Z", "k") +
+    P(mouth === "o" ? "M60 62V64M56 68a4 3.500 0 1 0 8 0a4 3.500 0 1 0 -8 0" : "M60 62V66M52 67Q56 72 60 67Q64 72 68 67", "t") +
+    (hat ? P("M28 28C28 -4 92 -4 92 28Z") + P("M44 26C44 10 50 5 60 4M76 26C76 10 70 5 60 4", "t") + R(22, 24, 76, 13, 6) + times(8, (i) => P(`M${31 + i * 8.300} 25V36`, "t")) + E(60, 0, 8.5) : "") +
+    (bow ? P("M60 16C48 2 36 4 38 16C36 28 48 30 60 16C72 30 84 28 82 16C84 4 72 2 60 16Z") + E(60, 16, 6) : "") +
+    (scarf ? P("M30 78C44 90 76 90 90 78L94 90C78 104 42 104 26 90Z") + P("M72 95L94 92L98 128H78Z") + P("M80 122V134M87 122V134M94 122V134", "o") + P("M44 88L42 100M58 90V103M75 107L95 104", "t") : "");
+};
+const bearFace = (o = {}) => { const h = { ...o };
+  return E(20, 24, 13) + E(80, 24, 13) + E(20, 24, 6, 6, "t") + E(80, 24, 6, 6, "t") + E(50, 52, 40, 38) + E(50, 65, 17, 13) + (h.eyes === "shut" ? P("M28 47Q34 52 40 47M60 47Q66 52 72 47", "o") : EYES(35, 65, 46, 4)) + P("M44 58H56L50 64Z", "k") +
+    P(h.mouth === "flat" ? "M50 64V68M43 71H57" : h.mouth === "huh" ? "M50 64V67M43 72Q47 68 50 71T57 71" : "M50 64V68M42 69Q46 74 50 69Q54 74 58 69", "t") +
+    (h.hat ? P("M17 26C17 -6 83 -6 83 26Z") + R(11, 21, 78, 13, 6) + times(8, (i) => P(`M${20 + i * 8.5} 22V33`, "t")) + E(50, -2, 8) : "") + (h.bow ? P("M50 16C38 2 26 4 28 16C26 28 38 30 50 16C62 30 74 28 72 16C74 4 62 2 50 16Z") + E(50, 16, 6) : ""); };
+
+const PIC = {
+  apple: P("M50 32C38 20 14 26 16 54C18 80 36 94 50 86C64 94 82 80 84 54C86 26 62 20 50 32Z") + P("M50 32C50 22 52 16 56 10", "o") + P("M56 20C64 8 78 10 80 14C76 24 64 26 56 20Z") + P("M26 50C26 42 30 38 36 36", "t"),
+  strawberry: P("M50 94C28 82 12 54 18 36C26 24 40 26 50 30C60 26 74 24 82 36C88 54 72 82 50 94Z") + [[32, 46], [50, 44], [68, 46], [40, 60], [60, 60], [50, 76], [34, 66], [66, 66]].map(([x, y]) => E(x, y, 1.8, 3, "k")).join("") + P("M50 30L30 34L36 22L24 14L42 14L50 4L58 14L76 14L64 22L70 34Z"),
+  tomato: P("M50 26C22 18 8 38 10 58C12 82 32 92 50 92C68 92 88 82 90 58C92 38 78 18 50 26Z") + P("M50 30L30 38L38 26L26 16L43 19L50 6L57 19L74 16L62 26L70 38Z") + P("M20 56C20 48 24 42 28 40", "t"),
+  banana: P("M20 14C22 50 44 74 84 72C90 72 92 80 86 84C46 100 8 66 10 18C10 12 20 10 20 14Z") + P("M10 18H20M84 72L88 82", "o") + P("M15 26C20 58 46 82 80 78", "t"),
+  lemon: P("M10 52C12 46 18 46 22 40C36 18 64 18 78 40C82 46 88 46 90 52C88 58 82 58 78 64C64 86 36 86 22 64C18 58 12 58 10 52Z") + [[40, 40], [56, 38], [48, 54], [64, 54], [36, 58], [54, 68]].map(([x, y]) => E(x, y, 1.6, 1.6, "k")).join(""),
+  broccoli: P("M40 56C42 74 40 84 36 94H64C60 84 58 74 60 56Z") + P("M24 64C8 64 4 46 16 38C12 22 30 14 38 20C46 6 66 8 68 20C82 16 92 28 86 40C98 50 88 66 76 62C70 70 58 68 54 62C46 70 32 70 24 64Z") + P("M28 40q6 -8 12 0M52 30q6 -8 12 0M46 50q6 -8 12 0M68 48q5 -7 10 0M42 72L48 62M58 72L52 62", "t"),
+  cucumber: P("M14 40C20 20 34 14 46 26L84 62C96 74 88 92 72 86C48 80 22 66 14 40Z") + P("M26 38l6 6M40 46l6 6M36 60l6 5M56 58l6 6M54 74l6 4M72 74l5 5", "t") + P("M22 24C18 18 16 14 18 8", "o"),
+  ladybug: P("M20 46L6 38M16 60H2M20 74L8 84M80 46L94 38M84 60H98M80 74L92 84M42 18L34 6M58 18L66 6", "o") + P("M28 36C28 8 72 8 72 36Z", "k") + E(41, 24, 4) + E(59, 24, 4) + P("M50 32C78 28 90 48 84 68C78 90 62 94 50 94C38 94 22 90 16 68C10 48 22 28 50 32Z") + P("M50 32V94", "o") + [[34, 48, 6], [66, 48, 6], [30, 68, 6], [70, 68, 6], [41, 82, 4.5], [59, 82, 4.5]].map((a) => E(a[0], a[1], a[2], a[2], "k")).join(""),
+  chick: P("M42 88V97M42 97H32M42 97H50M58 88V97M58 97H48M58 97H68", "o") + P("M18 56C8 52 6 44 8 38C18 44 28 44 38 42C34 22 48 10 62 12C78 14 84 28 80 40C90 60 80 90 50 90C28 90 16 74 18 56Z") + P("M80 28L96 33L81 39Z") + E(66, 28, 3.6, 3.6, "k") + P("M30 60C36 52 54 52 60 62C54 74 38 76 30 60Z") + P("M56 12C54 6 58 4 60 2M62 12C64 6 66 6 68 4", "o"),
+  frog: E(24, 78, 16, 12) + E(76, 78, 16, 12) + P("M14 56C14 34 32 26 50 26C68 26 86 34 86 56C86 78 68 86 50 86C32 86 14 78 14 56Z") + E(28, 26, 14) + E(72, 26, 14) + EYES(29, 71, 26, 6) + P("M24 56Q50 78 76 56", "o") + EYES(45, 55, 44, 1.6) + P("M22 90H40M60 90H78", "o"),
+  turtle: P("M22 66L18 86H34L38 68Z") + P("M58 68L60 86H76L72 66Z") + P("M76 60C78 46 82 34 90 36C100 38 98 54 88 58L80 68Z") + E(90, 45, 2.8, 2.8, "k") + P("M93 52Q95 53 97 50", "t") + P("M16 66L4 72L18 72Z") + P("M12 68C12 32 34 20 48 20C64 20 82 32 82 68Z") + P("M38 34H58L64 50L56 64H40L32 50ZM38 34L30 26M58 34L66 26M64 50H80M32 50H15", "t"),
+  dog: E(50, 54, 33, 36) + P("M26 26C10 20 2 34 6 54C8 68 20 70 24 58C26 48 24 40 32 30Z") + P("M74 26C90 20 98 34 94 54C92 68 80 70 76 58C74 48 76 40 68 30Z") + E(50, 68, 19, 15) + EYES(38, 62, 46, 4.2) + P("M42 58H58C58 66 42 66 42 58Z", "k") + P("M50 64V70M40 71Q45 77 50 70Q55 77 60 71", "t") + P("M45 76V84C45 90 55 90 55 84V76"),
+  cat: P("M16 44L14 8L38 22H62L86 8L84 44C92 72 74 90 50 90C26 90 8 72 16 44Z") + P("M21 28L20 18L30 24M79 28L80 18L70 24", "t") + EYES(34, 66, 48, 4.2) + P("M45 58H55L50 64Z", "k") + P("M50 64V68M40 69Q45 75 50 68Q55 75 60 69", "t") + P("M4 58L24 62M4 72L24 69M96 58L76 62M96 72L76 69M44 22V32M50 22V34M56 22V32", "t"),
+  fish: P("M70 50L94 28C90 44 90 56 94 72Z") + P("M6 50C20 22 54 20 76 50C54 80 20 78 6 50Z") + E(24, 44, 3.6, 3.6, "k") + P("M36 32Q46 50 36 68", "o") + P("M50 42q6 6 0 12M60 42q6 6 0 12M14 58Q20 60 22 57M80 44L88 40M80 56L88 60", "t") + P("M42 28C46 14 58 16 62 34Z"),
+  car: P("M4 72C4 54 10 52 24 48L36 28H66L80 48C94 50 96 56 96 72Z") + P("M31 48L40 34H49V48ZM54 48V34H63L72 48Z", "t") + E(26, 73, 12) + E(75, 73, 12) + E(26, 73, 4, 4, "t") + E(75, 73, 4, 4, "t") + P("M52 54V68M57 56H62", "t"),
+  bus: R(6, 20, 88, 56, 9) + R(13, 28, 15, 18, 2, "t") + R(33, 28, 15, 18, 2, "t") + R(53, 28, 15, 18, 2, "t") + R(74, 28, 14, 42, 2, "t") + P("M6 54H72", "o") + E(27, 77, 11) + E(68, 77, 11) + E(27, 77, 4, 4, "t") + E(68, 77, 4, 4, "t"),
+  bike: E(22, 66, 19) + E(78, 66, 19) + P("M22 66L38 38H66L50 66ZM38 38L50 66M66 38L78 66M38 38L35 30M28 30H42M66 38L62 24H74", "o") + E(50, 66, 5) + P("M50 66L56 76M52 77H60", "o"),
+  plane: P("M40 46L22 14H34L62 46ZM40 58L26 90H38L62 58Z") + P("M10 52L4 30H14L24 44H72C88 44 96 50 96 53C96 58 86 62 72 62H22C14 62 10 58 10 52Z") + times(4, (i) => E(36 + i * 10, 52, 2.6, 2.6, "t")) + P("M80 46L82 53L93 53", "t"),
+  train: P("M10 18H40V34H62V22H58V12H78V22H74V34C88 34 92 44 92 58V72H10Z") + R(16, 25, 17, 18, 2, "t") + P("M10 52H92M50 34V52", "t") + P("M88 72L98 82H84Z") + E(24, 78, 10) + E(48, 78, 10) + E(72, 78, 10) + P("M24 78H72", "o") + P("M66 8C62 0 74 -2 76 4C84 0 88 8 82 10", "t"),
+  boat: P("M46 6V64", "o") + P("M42 12V58H10C24 48 36 32 42 12Z") + P("M52 18C66 28 76 42 80 58H52Z") + P("M6 66H94C90 82 82 88 74 88H26C18 88 10 82 6 66Z") + P("M14 74H86", "t") + P("M0 96q8 -8 16 0t16 0t16 0t16 0t16 0t16 0", "t"),
+  star: P("M50 8L62 37L94 40L70 61L77 92L50 75L23 92L30 61L6 40L38 37Z"),
+  sunflower: P("M50 60V98M50 84C38 74 30 78 26 82C34 90 44 90 50 84M50 90C60 78 70 80 74 84C68 94 58 94 50 90", "o") + times(12, (i) => `<g transform="rotate(${i * 30} 50 38)">${P("M50 26C42 18 44 8 50 3C56 8 58 18 50 26Z")}</g>`) + E(50, 38, 14) + P("M42 32L58 44M40 40L52 48M48 28L60 37M58 32L42 44M60 40L48 48M52 28L40 37", "t"),
+  clover: P("M50 52C52 72 56 84 64 96", "o") + times(4, (i) => `<g transform="rotate(${i * 90} 50 46)">${P("M50 46C34 38 26 24 36 16C42 11 48 14 50 20C52 14 58 11 64 16C74 24 66 38 50 46Z")}${P("M50 40V28", "t")}</g>`),
+  ball: E(50, 50, 42) + P("M50 34L65 45L59 63H41L35 45ZM50 34V9M65 45L89 35M59 63L74 84M41 63L26 84M35 45L11 35", "o"),
+  teddy: P("M22 64C10 60 6 74 14 80L30 78ZM78 64C90 60 94 74 86 80L70 78Z") + E(34, 90, 12, 8) + E(66, 90, 12, 8) + E(50, 74, 23, 20) + E(50, 76, 12, 11, "t") + E(29, 16, 9) + E(71, 16, 9) + E(50, 34, 26, 24) + E(50, 42, 11, 8) + EYES(40, 60, 31, 3) + P("M46 38H54L50 42Z", "k") + P("M44 45Q50 50 56 45", "t"),
+  kite: P("M52 4L82 38L46 74L22 30Z") + P("M52 4L46 74M22 30L82 38", "t") + P("M46 74C34 82 60 88 44 98", "o") + P("M34 80L48 90V78L36 90Z"),
+  sticker: P("M50 6L60 20L77 16L79 33L95 41L86 56L93 72L76 77L70 93L54 86L39 95L30 80L13 79L15 62L3 50L16 39L14 22L31 21L38 6Z") + EYES(38, 62, 44, 4) + P("M32 58Q50 76 68 58", "o"),
+  cupcake: P("M22 52H78L70 92H30Z") + P("M34 54L38 91M46 54L47 91M58 54L55 91M68 54L63 91", "t") + P("M18 54C6 48 14 34 26 36C24 22 40 18 46 22C54 12 74 18 72 32C88 32 94 50 82 54Z") + E(52, 14, 8) + P("M52 6C54 2 58 1 62 2", "o") + P("M30 46l6 -3M46 34l6 3M62 44l6 -3M46 47l5 1", "o"),
+  crayon: `<g transform="rotate(45 50 50)">${P("M40 6L44 -8H56L60 6Z") + R(36, 6, 28, 88, 3) + P("M36 20H64M36 80H64", "o") + P("M36 26H64M36 74H64M44 60C52 56 44 48 52 44S44 34 54 34", "t")}</g>`,
+  balloon: P("M50 4C74 4 84 24 80 42C76 58 62 68 50 70C38 68 24 58 20 42C16 24 26 4 50 4Z") + P("M50 70L43 78H57Z") + P("M50 78C40 86 60 90 48 99", "o") + P("M32 32C32 22 38 16 44 15", "t"),
+  book: P("M18 12C18 8 22 6 26 6H82V82H26C20 82 18 86 18 88Z") + P("M18 88C18 82 22 82 26 82H82V94H26C20 94 18 92 18 88Z") + P("M30 6V82", "t") + P("M56 24L60 34L71 35L63 42L65 53L56 47L47 53L49 42L41 35L52 34Z", "t") + P("M28 88H80", "t"),
+  cookie: E(50, 50, 40) + [[36, 34], [60, 30], [70, 52], [46, 54], [30, 60], [58, 72]].map(([x, y]) => E(x, y, 5, 5, "k")).join(""),
+  clock: P("M28 84L20 95M72 84L80 95", "o") + E(24, 20, 12) + E(76, 20, 12) + E(50, 54, 38) + E(50, 54, 30, 30, "t") + P("M50 54V34M50 54L64 62", "o") + times(4, (i) => { const a = i * Math.PI / 2; return E(50 + 25 * Math.cos(a), 54 + 25 * Math.sin(a), 2, 2, "k"); }),
+  honey: P("M20 34C8 50 8 84 26 92H74C92 84 92 50 80 34Z") + R(16, 20, 68, 15, 6) + P("M26 35C26 48 34 48 34 40S44 38 44 50S54 54 54 42S62 38 64 46S74 46 74 35", "o") + T(50, 78, "honey", 19),
+  berries: E(34, 40, 19) + E(66, 42, 19) + E(50, 68, 19) + [[34, 36], [66, 38], [50, 64]].map(([x, y]) => P(`M${x} ${y - 6}l2 4l5 0l-4 3l2 5l-5 -3l-5 3l2 -5l-4 -3l5 0Z`, "k")).join("") + P("M44 24C50 14 60 8 70 10C68 20 58 26 48 24Z"),
+  bread: P("M22 90V48C6 44 6 16 30 14H70C94 16 94 44 78 48V90Z") + P("M30 82V42C16 38 18 22 32 22H68C82 22 84 38 70 42V82Z", "t"),
+  cloud: P("M24 80A21 21 0 0 1 22 40A29 29 0 0 1 74 34A23 23 0 0 1 80 80Z"),
+  drum: P("M10 32V74C10 92 90 92 90 74V32Z") + E(50, 32, 40, 14) + P("M10 46L28 88L44 46L58 90L74 46L88 82", "t") + P("M34 28L12 6M62 26L90 6", "o") + E(36, 29, 4) + E(60, 28, 4),
+  moose: P("M36 26C20 30 4 20 6 4C12 6 14 10 16 14C16 6 20 2 24 0C26 6 26 10 27 14C30 8 34 8 38 8C38 16 40 20 42 24ZM64 26C80 30 96 20 94 4C88 6 86 10 84 14C84 6 80 2 76 0C74 6 74 10 73 14C70 8 66 8 62 8C62 16 60 20 58 24Z") + P("M34 36L16 32C16 42 24 48 34 46ZM66 36L84 32C84 42 76 48 66 46Z") + P("M34 34C36 22 64 22 66 34C68 48 68 54 72 68C78 92 62 98 50 98C38 98 22 92 28 68C32 54 32 48 34 34Z") + EYES(42, 58, 42, 3.4) + E(40, 76, 3.500, 5, "k") + E(60, 76, 3.500, 5, "k") + P("M40 88Q50 93 60 88", "o"),
+};
+/** Clothes with a pattern. */
+const WEAR = {
+  sock: (p) => filled("M36 8H66V46C66 54 72 58 80 62C94 70 92 92 72 92C54 92 36 82 36 62Z", p) + P("M34 6H68V20H34Z") + P("M41 7V19M48 7V19M55 7V19M62 7V19", "t"),
+  shirt: (p) => filled("M34 10C40 20 60 20 66 10L96 28L86 50L74 43V92H26V43L14 50L4 28Z", p) + P("M34 10C40 24 60 24 66 10", "o"),
+  pants: (p) => filled("M27 8H73L82 94H57L50 42L43 94H18Z", p) + P("M26 6H74V18H26Z"),
+  mitten: (p) => filled("M30 76V38C30 10 70 10 70 38V48C76 38 92 40 90 54C88 66 74 70 70 80Z", p) + R(26, 76, 48, 16, 5) + P("M34 77V91M42 77V91M50 77V91M58 77V91M66 77V91", "t"),
+  hat: (p) => filled("M16 66C16 14 84 14 84 66Z", p) + R(10, 62, 80, 20, 9) + times(8, (i) => P(`M${19 + i * 9} 63V81`, "t")) + E(50, 18, 10),
+};
+
+/* ---------- pretend coins: value, size and a simple bird, as in the game ---------- */
+const COINS = { nickel: { v: 5, mm: 21.2 }, dime: { v: 10, mm: 18 }, quarter: { v: 25, mm: 23.9 }, loonie: { v: 100, mm: 26.5 }, toonie: { v: 200, mm: 28 } };
+const money = (c) => c >= 100 ? `$${c / 100}` : `${c}¢`;
+/** r = the toonie's radius; the others keep their real size next to it. blank = a ring to fill in. */
+const coin = (k, x, y, r, o = {}) => { const c = COINS[k], s = (o.same ? 1 : c.mm / 28) * r / 50, label = o.label ?? money(c.v);
+  const ngon = (q, cls) => `<polygon class="${cls}" points="${times(11, (i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 11; return `${(q * Math.cos(a)).toFixed(1)},${(q * Math.sin(a)).toFixed(1)} `; }).trim()}"/>`;
+  const sw = `style="stroke-width:${(Math.min(3, 1.1 / s)).toFixed(2)}"`, thin = `style="stroke-width:${(Math.min(1.8, 0.6 / s)).toFixed(2)}"`;
+  const body = k === "loonie" ? ngon(48, "w").replace("/>", ` ${sw}/>`) + ngon(40, "t").replace("/>", ` ${thin}/>`) + P("M-17 -17q8-7 20-3l6-5q6-1 7 3l-4 3q-4 9-17 8q-9-1-12-6z", "k")
+    : E(0, 0, 48).replace("/>", ` ${sw}/>`) + E(0, 0, k === "toonie" ? 32 : 40, k === "toonie" ? 32 : 40, "t").replace("/>", ` ${k === "toonie" ? sw : thin}/>`) + (k === "toonie" ? times(24, (i) => { const a = i * Math.PI / 12; return P(`M${(37 * Math.cos(a)).toFixed(1)} ${(37 * Math.sin(a)).toFixed(1)}L${(43 * Math.cos(a)).toFixed(1)} ${(43 * Math.sin(a)).toFixed(1)}`, "t", " " + thin); }) : "");
+  return `<g transform="translate(${+x.toFixed(2)} ${+y.toFixed(2)}) scale(${s.toFixed(4)})">${body}${T(0, k === "loonie" ? 26 : 11, label, label.length > 2 ? 29 : 33, "middle", 700)}</g>`; };
+
+/** A child or a grown-up, 120 × 200. hair: short, curls, braids, scarf (a hijab), bun, bald. arms: down, up, wave. */
+const person = ({ hair = "short", arms = "down", top = "plain", glasses = false, beard = false, apron = false, legs = "pants" } = {}) => {
+  const flip = (g) => `<g transform="translate(120 0) scale(-1 1)">${g}</g>`;
+  const dn = P("M40 92C28 96 22 112 18 134L29 138C33 122 38 114 44 110Z") + E(23, 141, 7.5), up = P("M42 94C28 88 18 74 12 58L22 53C30 66 38 74 48 80Z") + E(15, 50, 7.5);
+  const back = { braids: P("M26 40C14 60 16 84 14 96C20 104 28 100 28 92C32 74 34 60 34 50ZM94 40C106 60 104 84 106 96C100 104 92 100 92 92C88 74 86 60 86 50Z") + P("M15 88L28 90M105 88L92 90M17 72L30 70M103 72L90 70", "t"),
+    curls: [[30, 34], [90, 34], [27, 52], [93, 52], [40, 20], [80, 20], [60, 14], [34, 68], [86, 68]].map(([x, y]) => E(x, y, 15)).join(""), scarf: P("M60 4C24 4 20 44 26 70C26 88 18 100 24 106C44 116 76 116 96 106C102 100 94 88 94 70C100 44 96 4 60 4Z"), bun: E(60, 4, 13) }[hair] || "";
+  const front = { short: P("M31 46C26 10 94 10 89 46C84 34 74 30 66 30C56 34 40 32 31 46Z"), braids: P("M30 48C26 12 94 12 90 48C84 34 72 30 60 26C48 30 36 34 30 48Z") + P("M60 16V26", "t"), bun: P("M30 48C26 12 94 12 90 48C80 32 40 32 30 48Z"),
+    curls: [[40, 27], [54, 22], [68, 22], [81, 28]].map(([x, y]) => E(x, y, 9)).join(""), scarf: "" }[hair] || "";
+  return back + (legs === "skirt" ? P("M46 160V182M74 160V182", "o") : P("M42 138H78L82 182H64L60 154L56 182H38Z")) + P("M36 182H56V192H30C30 186 32 182 36 182ZM84 182H64V192H90C90 186 88 182 84 182Z") +
+    (arms === "down" ? dn : up) + flip(arms === "up" ? up : dn) + (hair === "scarf" ? "" : P("M52 76H68V92H52Z")) + filled(legs === "skirt" ? "M40 88C48 84 72 84 80 88L92 164H28Z" : "M40 88C48 84 72 84 80 88L82 144H38Z", top, 0, 82) +
+    (apron ? P("M46 100H74V116H80V150H40V116H46Z") + P("M46 100L52 86M74 100L68 86M50 128H70", "t") : "") + E(60, 48, 30, 32) + (hair === "scarf" ? "" : E(29, 52, 5, 6, "t") + E(91, 52, 5, 6, "t")) + front +
+    (hair === "scarf" ? P("M30 48C28 16 92 16 90 48C84 30 36 30 30 48Z") + P("M34 66C44 88 76 88 86 66C92 84 84 96 60 98C36 96 28 84 34 66Z") : "") +
+    EYES(49, 71, 48, 3.2) + (glasses ? E(49, 48, 9, 9, "t") + E(71, 48, 9, 9, "t") + P("M58 47H62", "t") : "") + P("M59 54Q56 59 61 59", "t") + (beard ? P("M34 58C36 88 84 88 86 58C78 66 70 62 60 63C50 62 42 66 34 58Z") + P("M52 69Q60 75 68 69", "o") : P("M50 65Q60 74 70 65", "o")); };
+/* Will it happen? The game's own pictures as line art, 200 × 130 each. */
+const SCENE = {
+  morning: `<path d="M62 24A24 24 0 1 0 74 66A20 20 0 1 1 62 24Z" fill="#fff" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="26" r="3" fill="#fff" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="84" cy="22" r="2.5" fill="#fff" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="74" r="2.5" fill="#fff" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M130 92L123 101M170 92L177 101" fill="#111" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="131" cy="38" r="10" fill="#fff" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="169" cy="38" r="10" fill="#fff" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="150" cy="66" r="31" fill="#fff" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="150" cy="66" r="23" fill="#fff" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M150 66L141 78M150 66V49" fill="#111" stroke="#111" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M188 58L194 54M188 74L194 78" fill="#111" stroke="#111" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 104H200" fill="none" stroke="#111" stroke-width="2"/><path d="M76 84H98M91 76L100 84L91 92" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  melt: `<path d="M46 130C44 112 52 100 70 98H126C140 98 150 106 148 118L144 130Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 98C60 92 62 82 72 84L90 96" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 50L104 40L128 50V80L104 92L78 80Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 50L104 60L128 50M104 60V92" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 96q-8 12 0 14q8-2 0-14ZM40 92q-7 11 0 13q7-2 0-13Z" fill="#fff" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  drop: `<path d="M0 112H200" fill="none" stroke="#111" stroke-width="2"/><path d="M200 8H150C136 8 126 16 128 26L150 36C166 42 184 40 200 38Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M130 24L112 30M142 32L122 42" fill="#111" stroke="#111" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M130 24L112 30M142 32L122 42" fill="#111" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(20 96 74)"><ellipse cx="96" cy="58" rx="11" ry="15" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 73V104" fill="#111" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 74V103" fill="#111" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M60 40V62M46 54V74M126 60V78" fill="#111" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  wet: `<path d="M0 84q12-9 25 0t25 0t25 0t25 0t25 0t25 0t25 0t25 0V130H0Z" fill="#fff" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 44L58 22M120 44L142 22" fill="#111" stroke="#111" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 44L58 22M120 44L142 22" fill="#111" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 74L84 90M110 74L116 90" fill="#111" stroke="#111" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 74L84 90M110 74L116 90" fill="#111" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="82" y="42" width="36" height="34" rx="10" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="100" cy="26" r="17" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M83 24C82 4 118 4 117 24C108 16 94 16 83 24Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="94" cy="27" r="2.5" fill="#111" stroke="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="106" cy="27" r="2.5" fill="#111" stroke="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M94 33Q100 39 106 33" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 108q12-8 24 0t24 0M130 112q12-8 24 0t24 0" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  six: `<path d="M62 44L100 26L138 44L100 62Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 44L100 62V108L62 90Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M138 44L100 62V108L138 90Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="100" cy="44" rx="6" ry="4" fill="#111" stroke="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="72" cy="62" r="4" fill="#111" stroke="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="90" cy="92" r="4" fill="#111" stroke="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="112" cy="68" r="4" fill="#111" stroke="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="119" cy="76" r="4" fill="#111" stroke="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="126" cy="84" r="4" fill="#111" stroke="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 32Q26 48 38 66M160 66Q174 84 160 102" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 118H158" fill="#111" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  basket: `<path d="M0 114H200" fill="none" stroke="#111" stroke-width="2"/><path d="M44 76Q84 2 142 48" stroke-dasharray="2 10" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M116 66H182L172 116H126Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M120 82H178M123 99H175M140 66L143 116M158 66L155 116" fill="#111" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="88" r="18" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 80Q38 90 54 80" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+  cloud: `<circle cx="150" cy="38" r="22" fill="#fff" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 92A21 21 0 0 1 50 50A32 32 0 0 1 110 44A25 25 0 0 1 136 92Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 116H200" fill="none" stroke="#111" stroke-width="2"/>`,
+  fish: `<path d="M0 112H200" fill="none" stroke="#111" stroke-width="2"/><rect x="18" y="26" width="164" height="78" rx="12" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="30" y="38" width="28" height="26" rx="4" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="64" y="38" width="28" height="26" rx="4" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="104" y="36" width="68" height="44" rx="6" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M118 58L106 48V70Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="136" cy="59" rx="21" ry="13" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="56" cy="106" r="13" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="146" cy="106" r="13" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="146" cy="55" r="3" fill="#111" stroke="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M164 78L158 56" fill="#111" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 84H182" fill="#111" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+  elephant: `<path d="M148 58C152 84 178 82 178 60" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 58C152 84 178 82 178 60" fill="none" stroke="#111" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 58C152 84 178 82 178 60" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 116V58C50 28 80 18 108 22C140 16 162 34 160 60C158 78 146 80 134 78V116H116V94H76V116Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M112 30C92 34 92 70 114 70C126 66 128 36 112 30Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 52Q36 60 38 78" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="138" cy="44" r="4" fill="#111" stroke="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 88H40V112Q24 124 8 112Z" fill="#fff" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 95H40" stroke-dasharray="4 3" fill="#111" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+  cat: `<path d="M0 112H200" fill="none" stroke="#111" stroke-width="2"/><path d="M66 118C62 88 78 78 100 78C122 78 138 88 134 118Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 22L78 38H122L130 22L134 56C132 78 68 78 66 56Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 90L64 82V112L100 120L136 112V82Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 90V120" fill="#111" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M74 94L92 98M74 102L92 106M126 94L108 98M126 102L108 106" fill="#111" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M94 62Q100 68 106 62M52 54L66 57M52 64L66 62M148 54L134 57M148 64L134 62" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="86" cy="50" r="4" fill="#111" stroke="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="114" cy="50" r="4" fill="#111" stroke="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 56H104L100 61Z" fill="#fff" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  tree: `<path d="M0 108H200" fill="none" stroke="#111" stroke-width="2"/><path d="M84 70H112V96L128 110H140V118H120L100 100L82 118H60V110H72L84 96Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 74A24 24 0 0 1 62 32A34 34 0 0 1 122 22A28 28 0 0 1 134 72Q100 84 66 74Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="90" cy="48" r="4" fill="#111" stroke="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="110" cy="48" r="4" fill="#111" stroke="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 58Q100 66 108 58" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 62H52M26 78H48M34 94H56" fill="#111" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+};
+
+/* ---------- page helpers (sizes are hundredths of an inch: art(700, 300, …) prints 7 × 3 in) ---------- */
+// The Little Wonderhands logo (one colour: the book's interior is black ink).
+const LOGO = '<defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/>';
+const art = (w, h, inner) => `<svg viewBox="0 0 ${w} ${h}" style="width:${w / 100}in;height:${h / 100}in" aria-hidden="true">${inner}</svg>`;
+const pic = (inner, s = 0.8) => `<svg viewBox="0 0 100 100" style="width:${s}in;height:${s}in" aria-hidden="true">${inner}</svg>`;
+const blank = (w = "1.6in") => `<span class="line" style="min-width:${w}"></span>`;
+const drawbox = (text, h, more = "") => `<div class="drawbox" style="height:${h};${more}">${text}</div>`;
+const tick = art(34, 34, R(3, 3, 28, 28, 6, "o"));
+// The strip of words for the grown-up.
+const grownUp = (say, notice, tricky, easy) => `<div class="gu"><p><b>Say</b>${say}</p><p><b>Notice</b>${notice}</p>` +
+  `<p><b>If it’s tricky</b>${tricky}</p><p><b>If it’s easy</b>${easy}</p></div>`;
+function titlePage(pic) {
+  return `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:0.16in">
+  <svg viewBox="14 16 172 154" style="width:1.3in;height:1.3in" aria-hidden="true">${LOGO}</svg>
+  <p class="lead" style="letter-spacing:2pt;margin:0">${BOOK.series.toUpperCase()}</p>
+  <h1 style="font-size:54pt">${BOOK.title}</h1>
+  <p class="lead" style="max-width:6in">${BOOK.subtitle}</p>
+  ${pic}
+  <p style="margin-top:0.2in">This book belongs to: ${blank("3in")}</p></div>`;
+}
+const pages = [];
+const add = (html, opts = {}) => pages.push({ html, ...opts });
+
+/* ---------- the three bears: How was that page? ---------- */
+const VOTES = [["Easy", { hat: 1 }], ["Just right", { bow: 1 }], ["Tricky", { mouth: "huh" }]];
+const corner = (n) => n < 4 || n > 29 || n === 16 ? "" : `<div class="vote"><b>How was that page?</b>${VOTES.map(([t, o]) => `<span><svg viewBox="-2 -12 104 106" style="width:0.42in;height:0.43in" aria-hidden="true">${bearFace(o)}</svg>${t}</span>`).join("")}</div>`;
+const voteGraph = (rows) => art(700, rows * 40 + 116, VOTES.map(([t, o], c) => times(rows, (r) => R(150 + c * 170, 4 + r * 40, 150, 40)) + at(196 + c * 170, rows * 40 + 20, 0.56, bearFace(o)) + T(225 + c * 170, rows * 40 + 100, t, 20)).join("") + P(`M120 ${rows * 40 + 4}H680`, "o"));
+const six = [["1", { hat: 1, tummy: "stripes" }], ["2", { scarf: 1, tummy: "dots" }], ["3", { hat: 1, tummy: "hearts" }], ["4", { scarf: 1, tummy: "stripes" }], ["5", { hat: 1, tummy: "dots" }], ["6", { scarf: 1, tummy: "hearts" }]];
+const sixBears = art(720, 230, six.map(([n, o], i) => at(4 + i * 120, 24, 0.94, bear(o)) + T(60 + i * 120, 222, n, 24)).join(""));
+const dens = (names, h = "2.4in") => `<div class="grid" style="grid-template-columns:repeat(${names.length},1fr);width:100%">${names.map((n) => `<div class="den" style="height:${h}"><b style="font-size:17pt">${n}</b><p style="margin:auto 0 0;font-size:11pt;color:#333">write the numbers here</p></div>`).join("")}</div>`;
+const choose = (list) => `<div class="row" style="gap:0.3in;font-size:15pt;flex-wrap:wrap;justify-content:center">${list.map((t) => `<span class="row" style="gap:0.08in">${tick}${t}</span>`).join("")}</div>`;
+/** A picture graph: cols = [picture, how many], from the bottom up. */
+const graph = (cols, rows, u = 56, labels = true) => art(cols.length * (u + 14) + 8, rows * u + (labels ? 70 : 10), cols.map(([p, n], c) => { const x = 4 + c * (u + 14); return R(x, 4, u + 14, rows * u, 0, "t") + times(n, (r) => at(x + 7 + u * 0.06, 4 + (rows - 1 - r) * u + u * 0.06, u * 0.0088, p)) + (labels ? at(x + 7 + u * 0.1, rows * u + 12, u * 0.008, p) : ""); }).join("") + P(`M0 ${rows * u + 4}H${cols.length * (u + 14) + 8}`, "o"));
+
+/* ---------- pages ---------- */
+// 1 · title
+add(titlePage(art(560, 260, at(20, 60, 1.05, bear({ hat: 1, tummy: "stripes", arms: "wave" })) + at(212, 22, 1.25, bear({ scarf: 1, tummy: "dots", arms: "up" })) + at(414, 60, 1.05, bear({ tummy: "hearts" })))), { bare: true });
+// 2 · grown-ups
+add(`<h2>For grown-ups</h2>
+  <p>This book goes with <b>${BOOK.app}</b>, a free, voice-narrated game in the Little Wonderhands playroom (${BOOK.site}).</p>
+  <p><b>The big idea.</b> To sort, you choose a rule. Change the rule and the very same things make new groups. A graph is a sorted pile you can read with one look, and it answers a question somebody wanted to ask.</p>
+  <p><b>The three nosy bears.</b> At the bottom of each activity page three bears ask, “How was that page?” Your child colours one: <b>easy</b>, <b>just right</b> or <b>tricky</b>. On pages 16 and 30 those colours become graphs. Please let your child choose, even if you’d choose another bear. It’s their answer, and it’s real data about a real person.</p>
+  <p><b>Any rule is a good rule</b> if it can be said out loud and stays the same. “Things Grandma would like” is a wonderful rule. Ask “Why does it go there?” and listen.</p>
+  <p><b>Will, might, won’t.</b> Children often mix up “might” with “I hope so”. Pages 22 to 26 let them try things and see.</p>
+  <p><b>What you need.</b> Crayons, clean socks, shoes, a bag and things from around the house. Nothing in this book is cut.</p>
+  <p><b>Ages 3–4:</b> sort real things, colour, talk; you write. <b>Ages 5–6:</b> count, compare, make up rules and questions.</p>
+  <p><b>Safety.</b> Sort things too big to fit through a toilet-paper roll, and keep bags of any plastic out of reach: use a cloth bag or a pillowcase.</p>
+  <p style="margin-top:auto;font-size:10.5pt;color:#444"><b>Where the ideas come from.</b> Stanford’s <i>Data at a Glance</i> (preschoolmath.stanford.edu) suggests sorting things such as laundry by different features, asking what the sorted things have in common, and showing answers in simple graphs. The secret rule is a harder version of its <i>Speed Sorting</i>. The three nosy bears are our own idea.<br>
+  ${BOOK.series} ${BOOK.title}. Text and drawings © 2026 Little Wonderhands. The game is free, with no accounts, no ads and no tracking.</p>`);
+// 3 · three nosy bears
+add(`<h2>Three nosy bears</h2><p class="lead">These bears want to know <b>everything</b>. After each page they ask, “How was that?” Colour the bear that fits.</p>
+  <div class="fill">${art(710, 330, VOTES.map(([t, o], i) => at(16 + i * 240, 78, 1.28, bear({ hat: o.hat, bow: o.bow, arms: i === 1 ? "up" : i ? "down" : "wave", mouth: i === 2 ? "o" : "smile", tummy: ["stripes", "dots", "hearts"][i] })) + R(20 + i * 240, 4, 148, 44, 20) + T(94 + i * 240, 35, t, 25)).join(""))}
+  <div class="box" style="width:100%"><p style="margin:0"><b>Easy:</b> I knew it already. &nbsp; <b>Just right:</b> I had to think. &nbsp; <b>Tricky:</b> I needed help. All three are good answers!</p></div>
+  <div class="row" style="width:100%;gap:0.25in"><p class="lead" style="margin:0;flex:1"><b>Guess now:</b> which bear will get the most colouring?</p>${choose(["Easy", "Just right", "Tricky"])}</div>
+  <p style="margin:0">We’ll count the bears on page 16, and again on page 30.</p></div>
+  ${grownUp("“There’s no best bear. Which one tells the truth?”", "Some children always pick the one with the hat. Give it time.", "Point to the bears yourself first: “That page was tricky for me!”", "“How could we find out if you were right?”")}`);
+// 4–5 · body
+add(`<h2>One of me, two of me</h2><p>You can sort <b>you</b>! Colour what you have <b>one</b> of in red. Colour what you have <b>two</b> of in blue.</p>
+  <div class="row" style="flex:1;align-items:stretch;gap:0.25in;margin-bottom:0.1in"><div style="flex:1;display:flex;align-items:center;justify-content:center">${art(330, 560, at(-6, 44, 2.6, person({ hair: "short", arms: "wave" })))}</div>
+  <div style="flex:1;display:flex;flex-direction:column;gap:0.12in">${[["I have one…", "nose"], ["I have two…", "ears"], ["I have lots…", "hairs"]].map(([t, e]) => drawbox(`<b style="font-size:16pt;color:#111">${t}</b><br>${e}, and`, "auto", "flex:1")).join("")}</div></div>
+  ${grownUp("“Touch it, say it, colour it. One or two?”", "“Lots” is a real group too. Hair and freckles are hard to count!", "Do it on a teddy first.", "“What do you have five of? Ten of?”")}`);
+add(`<h2>Hop to your side</h2><p>Put a scarf on the floor. One side is <b>yes</b>, the other is <b>no</b>. Read one out. Everybody hops, and toys can play too!</p>
+  <div class="fill"><div class="grid" style="grid-template-columns:1fr 1fr;width:100%">${[["sock", "I have socks on."], ["banana", "I like bananas."], ["hat", "I have a hat on."], ["dog", "I’m good at barking."], ["bed", "I got up before you."], ["star", "I can stand on one leg."]].map(([k, t]) => `<div class="box row" style="gap:0.15in">${k === "sock" || k === "hat" ? pic(WEAR[k]("stripes"), 0.62) : k === "bed" ? pic(PIC.clock, 0.62) : pic(PIC[k], 0.62)}<b style="font-size:15pt">${t}</b></div>`).join("")}</div>
+  <p class="lead" style="margin:0">Pick one. Draw who stood where.</p>
+  <div class="row" style="width:100%;gap:0.2in;align-items:stretch">${drawbox("<b style=\"font-size:16pt;color:#111\">Yes</b>", "3in", "flex:1")}${drawbox("<b style=\"font-size:16pt;color:#111\">No</b>", "3in", "flex:1")}</div></div>`);
+// 6 · socks, 7 · treasures
+add(`<h2>Sock mountain</h2><p class="lead">Tip out the clean socks. Find the pairs!</p>
+  <div class="row" style="flex:1;gap:0.2in"><div style="flex:1.1;display:flex;justify-content:center">${art(380, 520, at(-70, 10, 5, WEAR.sock("plain")))}</div><div style="flex:1;display:flex;flex-direction:column;justify-content:space-evenly;height:100%">
+  <div class="ask">I found ${blank("0.8in")} pairs.</div><div class="ask">Lonely socks: ${blank("0.8in")}</div>
+  <div class="box"><p style="margin:0">Now sort the pairs <b>your</b> way. By colour? By whose foot? By how long?</p></div>
+  <div class="ask">My rule was ${blank("1.7in")}</div><p class="lead" style="margin:0">Make this sock look like the <b>funniest</b> one you found.</p></div></div>
+  ${grownUp("“How do you know these two belong together?”", "Matching is the first kind of sorting. Lonely socks are a group too!", "Start with six socks: three pairs.", "“Whose pile is biggest? Can you tell without counting?”")}`);
+add(`<h2>My treasure tray</h2><p>Find 8 things <b>bigger than your hand</b>. A cup, a spoon, a shoe… Make two groups on the floor.</p>
+  <div class="row" style="flex:1;align-items:stretch;gap:0.2in">${[1, 2].map((n) => drawbox(`<b style="font-size:16pt;color:#111">Group ${n}</b>`, "100%", "flex:1")).join("")}</div>
+  <div class="ask" style="font-size:19pt;margin-top:0.18in"><b>My rule:</b> ${blank("5in")}</div>
+  <p class="lead" style="margin:0.1in 0 0">Now push them all back together. Can you sort them a <b>new</b> way?</p>`);
+// 8–9 · same bears, new rule
+add(`<h2>Six bears came to stay</h2><p class="lead">Sort them by what they <b>wear</b>. Who goes in which den?</p>
+  <div class="fill">${sixBears}${dens(["Hats", "Scarves"])}
+  <div class="row" style="gap:0.4in"><span class="ask">Hats: ${blank("0.7in")} bears</span><span class="ask">Scarves: ${blank("0.7in")} bears</span></div></div>
+  ${grownUp("“What are you looking at to decide?” Hats and scarves, nothing else.", "Sticking to one rule all the way through is the hard part.", "Cover the tummies with your hand.", "“Who lives with Bear 1? Remember that for the next page!”")}`);
+add(`<h2>Same bears, new rule!</h2><p class="lead">Oh! Now they want to sort by <b>tummy</b>.</p>
+  <div class="fill">${sixBears}${dens(["Stripes", "Dots", "Hearts"])}
+  <div class="box" style="width:100%"><p class="lead" style="margin:0">On the last page Bear 1 lived with Bear 3 and Bear 5.<br>Now Bear 1 lives with Bear ${blank("0.6in")}.</p></div>
+  <p class="lead" style="margin:0;text-align:center">Did Bear 1 change? Or did the <b>rule</b> change?</p></div>`);
+// 10–11 · secret rules
+const denBox = (t, items, s = 0.84) => `<div class="den" style="flex:1;height:2.55in;padding-top:0.2in"><b style="font-size:17pt">${t}</b><div style="display:flex;max-width:2.1in;flex-wrap:wrap;gap:0.05in 0.18in;justify-content:center;align-items:center;margin:auto">${items.map((p) => pic(p, s)).join("")}</div></div>`;
+const rule = (yes, no, visitors) => `<div style="width:100%"><div class="row" style="align-items:stretch">${denBox("Come in!", yes)}${denBox("Not today", no)}</div>
+  <div class="row" style="margin-top:0.12in;justify-content:space-between"><div class="row" style="gap:0.12in"><b style="font-size:14pt">Who can come in? Circle.</b>${visitors.map((p) => pic(p, 0.6)).join("")}</div><div class="ask" style="margin:0">The rule: ${blank("1.7in")}</div></div></div>`;
+add(`<h2>What’s my rule?</h2><p>A bear guards each den. He has a secret rule. Can you work it out?</p>
+  <div class="fill">${rule([PIC.car, PIC.bus, PIC.bike, PIC.train], [PIC.boat, PIC.kite, WEAR.sock("dots"), PIC.star], [PIC.lemon, PIC.car])}
+  ${rule([PIC.cat, PIC.frog, PIC.chick, PIC.turtle], [PIC.apple, PIC.clock, PIC.boat, PIC.sunflower], [PIC.dog, PIC.drum])}</div>
+  ${grownUp("“Try it: would a spoon get in? How do you know?”", "Guessing “cars!” is close. What do a car, a bus and a bike all have?", "Look at the “Come in!” den only, and say what’s the same.", "“Is there more than one rule that works?” Often, yes!")}`);
+add(`<h2>You are the guard</h2><p>Think of a secret rule. Draw things that can come in, and things that can’t. Then ask somebody to guess!</p>
+  <div class="row" style="flex:1;align-items:stretch">${["Come in!", "Not today"].map((t) => `<div class="den" style="flex:1"><b style="font-size:19pt">${t}</b></div>`).join("")}</div>
+  <div class="row" style="margin-top:0.2in;gap:0.2in">${art(120, 178, at(4, 16, 0.86, bear({ hat: 1, tummy: "stripes" })))}<div style="flex:1"><div class="ask" style="font-size:17pt"><b>Psst! My rule is</b> ${blank("3in")}</div><p style="margin:0.05in 0 0">Cover this line with your hand while they guess.</p><div class="ask">They needed ${blank("0.7in")} guesses.</div></div></div>`);
+// 12 · strings, 13 · who snuck in
+add(`<h2>Follow the string</h2><p class="lead">Each thing is on its way to a basket. Follow its string with a crayon. Who needs a <b>new</b> basket?</p>
+  <div class="fill">${art(710, 560, [["M80 116C80 200 250 190 250 280S440 340 440 440", "k"], ["M264 116C264 210 90 200 90 300S96 380 96 440", ""], ["M448 116C448 210 640 220 600 300S268 340 268 440", ""], ["M630 116C630 200 390 200 430 290S620 360 620 440", "k"]].map(([d]) => P(d, "o", ' style="stroke:#fff;stroke-width:16"') + P(d, "o")).join("") +
+    [PIC.apple, WEAR.mitten("stripes"), PIC.dog, PIC.bus].map((p, i) => at(30 + i * 184, 6, 1.04, p)).join("") + ["Clothes", "Things that go", "Food", "Animals"].map((t, i) => { const x = 14 + i * 175; return P(`M${x} 440H${x + 156}L${x + 140} 540H${x + 16}Z`) + P(`M${x + 6} 474H${x + 150}M${x + 12} 508H${x + 144}`, "t") + R(x + 8, 450, 140, 34, 8) + T(x + 78, 474, t, t.length > 9 ? 17 : 21); }).join(""))}
+  <div class="ask" style="font-size:17pt">These two should swap: ${blank("1.6in")} and ${blank("1.6in")}</div></div>
+  ${grownUp("“Slow finger! Where does the string go when it crosses?”", "The strings mixed two up. Can your child say <i>why</i> it’s not their home?", "Use a different crayon for each string.", "“What else could live in the clothes basket?”")}`);
+add(`<h2>Who snuck in?</h2><p>Somebody on each shelf doesn’t fit the rule. Circle it. Then tell why!</p>
+  <div class="fill" style="align-items:stretch">${[["Food", ["apple", "bread", "ball", "lemon", "broccoli"]], ["Things that go", ["plane", "train", "boat", "cat", "bike"]], ["Animals", ["frog", "fish", "ladybug", "chick", "book"]], ["Round", ["cookie", "kite", "ball", "clock", "tomato"]]].map(([t, l]) => `<div><b style="font-size:16pt">${t}</b><div class="row" style="gap:0.36in;justify-content:center">${l.map((k) => pic(PIC[k], 1)).join("")}</div><div style="border-top:4pt solid #111;margin-top:0.05in"></div></div>`).join("")}
+  <p class="lead" style="margin:0">Make up a rule where the ball and the lemon <b>do</b> go together!</p></div>`);
+// 14 · mess to graph, 15 · the long row trick
+const messy = [["apple", 20, 20], ["banana", 130, 60], ["berries", 250, 14], ["apple", 360, 70], ["berries", 480, 10], ["apple", 590, 60], ["apple", 76, 130], ["berries", 196, 150], ["apple", 306, 160], ["berries", 420, 146], ["banana", 520, 140], ["apple", 620, 160]];
+add(`<h2>From mess to graph</h2><p class="lead">Which snack is there most of? It’s hard to see in a mess!</p>
+  <div class="fill">${art(710, 250, R(3, 3, 704, 244, 20) + messy.map(([k, x, y], i) => at(x, y, 0.74, PIC[k], (i % 3 - 1) * 8)).join(""))}
+  <p style="margin:0">Colour one box for each. Start at the bottom. Cross the snack out when you’ve counted it.</p>
+  <div class="row" style="gap:0.3in">${art(360, 366, [PIC.apple, PIC.berries, PIC.banana].map((p, c) => times(6, (r) => R(6 + c * 120, 4 + r * 46, 104, 46)) + at(24 + c * 120, 290, 0.7, p)).join("") + P("M0 280H358", "o"))}<div><p class="lead"><b>Now look!</b></p><p class="lead">Which has the most?</p><p class="lead">Which has the fewest?</p><p class="lead">Which was easier to read: the mess or the graph?</p></div></div></div>
+  ${grownUp("“I can’t tell from the mess. Can you?”", "Crossing out as you count is a real scientist’s trick.", "Use real spoons and cups in rows on the floor.", "“How many more apples than bananas?”")}`);
+add(`<h2>The long row trick</h2><p class="lead">Which row has <b>more</b>? Look first. Then count.</p>
+  <div class="fill">${art(710, 250, R(3, 3, 704, 244, 20) + times(4, (i) => at(20 + i * 178, 16, 1.3, PIC.bus)) + times(6, (i) => at(20 + i * 62, 172, 0.56, PIC.ladybug)))}
+  <div class="row" style="gap:0.5in"><span class="ask">Buses: ${blank("0.8in")}</span><span class="ask">Ladybugs: ${blank("0.8in")}</span></div>
+  <p class="lead" style="margin:0;text-align:center">The bus row is <b>longer</b>. But is it <b>more</b>? Hmm!<br>Put them in same-size boxes:</p>
+  ${art(710, 200, [[PIC.bus, 4], [PIC.ladybug, 6]].map(([p, n], r) => times(7, (i) => R(110 + i * 84, 6 + r * 94, 84, 84, 0, "t")) + at(12, 12 + r * 94, 0.74, p) + times(n, (i) => at(118 + i * 84, 14 + r * 94, 0.68, p))).join("") + P("M110 2V194", "o"))}
+  <p class="lead" style="margin:0"><b>That’s the trick:</b> same-size boxes, everybody starts at the line.</p></div>`);
+// 16 · half-time, 17 · what does it say
+add(`<h2>Half-time! Count the bears</h2><p>Go back to pages 4 to 15. Look in the corners. Colour one box here for each bear you coloured there.</p>
+  <div class="fill">${voteGraph(12)}</div>
+  ${grownUp("“You made this! It’s a graph about you.”", "Go page by page together: you turn, your child colours a box.", "Say it like a song: page 4… just right! Page 5… easy!", "“How many boxes should there be altogether? Why?”")}`);
+add(`<h2>What does my graph say?</h2>
+  <div class="fill" style="align-items:stretch"><div class="box"><div class="ask">The bear with the <b>most</b> is ${blank("2.6in")}</div><div class="ask">The bear with the <b>fewest</b> is ${blank("2.6in")}</div><div class="ask">On page 3 I guessed ${blank("2.6in")}</div></div>
+  <div class="row" style="gap:0.2in;align-items:stretch">${drawbox("<b style=\"font-size:15pt;color:#111\">A page I’d like to try again</b>", "3.2in", "flex:1")}${drawbox("<b style=\"font-size:15pt;color:#111\">My favourite page so far</b>", "3.2in", "flex:1")}</div>
+  <div class="box"><p class="lead" style="margin:0 0 0.1in"><b>New guess!</b> For the rest of the book, which bear will win?</p>${choose(["Easy", "Just right", "Tricky"])}</div>
+  <p class="lead" style="margin:0;text-align:center">It <b>might</b> change. You’ll find out on page 30!</p></div>`);
+// 18 · read, 19 · which graph
+add(`<h2>The picnic votes</h2><p>The bears voted for a picnic snack. Read their graph!</p>
+  <div class="row" style="flex:1;gap:0.35in">${graph([[PIC.honey, 5], [PIC.berries, 3], [PIC.bread, 3], [PIC.banana, 1]], 6, 74)}<div style="flex:1;display:flex;flex-direction:column;justify-content:space-evenly;height:88%">${["Which got the <b>most</b> votes?", "Which got the <b>fewest</b>?", "Which two got the <b>same</b>?", "How many bears voted?"].map((q) => `<div><p class="lead" style="margin:0">${q}</p>${blank("2.7in")}</div>`).join("")}</div></div>
+  ${grownUp("“Show me with your finger how you know.”", "Pointing at the tallest is reading a graph. Counting comes later.", "Ask only “most” and “fewest” today.", "“If two more bears vote for bananas, what happens?”")}`);
+add(`<h2>Which graph fits the story?</h2><div class="box"><p class="lead" style="margin:0">At the park there were <b>more bikes than cars</b>.<br>There were <b>the same number</b> of buses and cars.</p></div>
+  <div class="fill"><div class="row" style="gap:0.35in;align-items:flex-end">${[[2, 4, 3], [4, 2, 2], [2, 4, 2]].map(([c, b, u], i) => `<div style="text-align:center">${graph([[PIC.car, c], [PIC.bike, b], [PIC.bus, u]], 5, 54)}<div class="row" style="justify-content:center;margin-top:0.1in">${tick}<b style="font-size:17pt">Graph ${"ABC"[i]}</b></div></div>`).join("")}</div>
+  <div class="row" style="width:100%">${drawbox("<b style=\"font-size:15pt;color:#111\">Tell a story for one of the other graphs. Draw it!</b>", "2.9in", "flex:1")}</div></div>`);
+// 20 · window watch, 21 · shoes
+add(`<h2>Window watch</h2><p>Sit by a window for five minutes. Each time you see one, colour the next box. Or tell your grown-up, “Dog!”</p>
+  <div class="row" style="margin-bottom:0.1in"><b style="font-size:15pt">I think I’ll see the most</b> ${blank("2.6in")}</div>
+  <div class="fill" style="justify-content:space-around">${[["car", PIC.car], ["person", person({ hair: "curls" })], ["dog", PIC.dog], ["bird", PIC.chick], ["bus", PIC.bus]].map(([n, p]) => `<div class="row" style="gap:0.12in">${n === "person" ? `<svg viewBox="-35 -8 190 206" style="width:0.8in;height:0.86in" aria-hidden="true">${p}</svg>` : pic(p, 0.8)}<b style="width:0.75in;font-size:14pt">${n}</b>${art(500, 78, times(8, (i) => R(3 + i * 61, 4, 61, 70)))}</div>`).join("")}</div>
+  ${grownUp("“Nothing came by? Zero is an answer too!”", "This graph goes sideways. Graphs can go up or across.", "Watch for one thing only. Your grown-up marks.", "“Would it be the same at night? In the snow?”")}`);
+add(`<h2>A graph made of shoes</h2><p>Make a graph on the floor with <b>real shoes</b>!</p>
+  <div class="fill">${art(710, 290, P("M60 10V280", "o") + T(34, 60, "boots", 18) + T(34, 150, "shoes", 18) + T(34, 240, "other", 18) + times(3, (r) => times(6, (i) => R(62 + i * 104, 14 + r * 90, 104, 84, 0, "t"))).replace(/class="t"/g, 'class="d"') + [[0, 2], [1, 4], [2, 1]].map(([r, n]) => times(n, (i) => at(74 + i * 104, 18 + r * 90, 0.78, r === 0 ? P("M30 8H60V52C76 56 88 64 88 82H30Z") + P("M30 20H60M30 74H88", "t") : r === 1 ? P("M8 44C24 52 34 48 42 36L62 54C74 62 92 62 92 82H8Z") + P("M46 46L38 56M54 52L46 62", "t") + P("M8 84H92", "o") : P("M34 10C52 0 70 14 68 36C66 52 72 62 68 80C64 96 40 96 36 80C32 62 20 26 34 10Z") + P("M48 22L30 48M48 22L68 48", "o")))).join(""))}
+  <div class="box" style="width:100%;font-size:14pt;line-height:1.5"><b>1.</b> Make a start line with a scarf. <b>2.</b> Every shoe starts at the line. <b>3.</b> Leave the same space for each one. <b>4.</b> Step back and look. Which row is the longest?</div>
+  ${drawbox("<b style=\"font-size:15pt;color:#111\">Draw your shoe graph.</b>", "2.9in", "width:100%")}</div>`);
+// 22–23 · will, might, won't
+const FACE3 = [["Will", {}], ["Might", { mouth: "huh" }], ["Won’t", { mouth: "flat" }]];
+add(`<h2>Will it, might it, won’t it?</h2><p class="lead">Do it with your head! <b>Nod</b> for will. <b>Shrug</b> for might. <b>Shake</b> for won’t.</p>
+  <div class="fill">${art(710, 210, FACE3.map(([t, o], i) => at(56 + i * 240, 26, 1.3, bearFace(o), i === 1 ? -8 : 0) + T(120 + i * 240, 194, t, 28) + (i === 0 ? P("M214 50V126M202 64L214 50L226 64M202 112L214 126L226 112", "o") : i === 1 ? T(456, 80, "?", 46) : P("M508 30H570M520 20L508 30L520 40M558 20L570 30L558 40", "o"))).join(""))}
+  <div style="width:100%;font-size:15pt;line-height:1.62">${["You will fall asleep on the ceiling.", "After night, morning will come.", "You’ll toss a ball at a basket and it will go in.", "You let go of a spoon. It will fall down.", "A cat will read you a bedtime story.", "Tomorrow, there will be clouds in the sky.", "You jump in a pool. You will get wet.", "A tree will walk to the park."].map((t, i) => `<b>${i + 1}.</b> ${t}<br>`).join("")}</div></div>
+  ${grownUp("Read one out in a serious voice. Even the silly ones!", "“It might” is a brave answer. It means “I can’t be sure.”", "Play only will and won’t first. Add might tomorrow.", "“Make one up for me!”")}`);
+add(`<h2>Sort the pictures</h2><p>Under each picture, circle the bear that fits: <b>will</b>, <b>might</b> or <b>won’t</b>.</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr;flex:1;align-content:space-evenly">${[["melt", "The ice in your warm hand will melt."], ["six", "The number cube will land on six."], ["fish", "A fish will drive the bus."], ["basket", "The ball will go in the basket."], ["elephant", "An elephant will fit in your pocket."], ["drop", "The spoon will fall down."]].map(([k, t]) => `<div style="text-align:center"><svg viewBox="0 0 200 130" style="width:2.7in;height:1.755in;border:1pt solid #111;border-radius:0.1in;margin:0 auto" aria-hidden="true">${SCENE[k]}</svg><p style="margin:0.04in 0;font-size:12.5pt">${t}</p><div class="row" style="justify-content:center;gap:0.16in;font-size:12pt">${FACE3.map(([n, o]) => `<span class="row" style="gap:0.04in">${pic(bearFace(o), 0.36)}${n}</span>`).join("")}</div></div>`).join("")}</div>`);
+// 24–25 · the sock bag
+const bag = (list, t) => `<div style="text-align:center">${art(220, 270, P("M40 60C10 110 6 250 40 260H180C214 250 210 110 180 60Z") + P("M40 60C70 76 150 76 180 60C190 40 182 22 176 14C140 26 80 26 44 14C38 22 30 40 40 60Z") + P("M36 60Q110 84 184 60", "o") + list.map((p, i) => at(34 + (i % 2) * 76, 84 + (i / 2 | 0) * 84, 0.78, WEAR.sock(p))).join(""))}<b style="font-size:17pt">${t}</b><div style="margin-top:0.1in;text-align:left;font-size:14pt;line-height:1.9">${["It will", "It might", "It won’t"].map((q) => `<span class="row" style="gap:0.08in">${tick}${q}</span>`).join("")}</div></div>`;
+add(`<h2>The sock bag</h2><p class="lead">Shut your eyes. Pull out one sock. Will it have <b>stripes</b>?</p>
+  <div class="fill"><div class="row" style="gap:0.22in;align-items:flex-start">${bag(["stripes", "stripes", "stripes", "stripes"], "Bag A")}${bag(["stripes", "dots", "dots", "stripes"], "Bag B")}${bag(["dots", "dots", "dots", "dots"], "Bag C")}</div>
+  <p class="lead" style="margin:0;text-align:center">You really want stripes. Which bag would you choose? Why?</p></div>
+  ${grownUp("“Does wishing hard change what’s in the bag?”", "A sock can surprise you in only one of these bags.", "Make the bags for real, with two kinds of socks.", "“How could we make Bag B <i>nearly</i> always stripes?”")}`);
+add(`<h2>Ten pulls</h2><p>Put <b>3 socks of one kind</b> and <b>1 of another</b> in a bag. No peeking! Pull one out, colour a box, put it <b>back</b>, shake. Do it 10 times.</p>
+  <div class="row" style="margin:0.05in 0"><b style="font-size:15pt">I think I’ll pull out more of</b> ${blank("2.4in")}</div>
+  <div class="fill">${["Lots of these in the bag (3)", "Only one of these (1)"].map((t) => `<div style="width:100%"><b style="font-size:15pt">${t}</b><div class="row" style="gap:0.12in">${art(112, 112, R(3, 3, 106, 106, 14).replace('class="w"', 'class="d"'))}${art(604, 112, times(10, (i) => R(3 + i * 59.8, 22, 59.8, 74)))}</div></div>`).join("")}
+  <p style="margin:0">(Draw each sock in its dashed box.)</p>
+  <div class="box" style="width:100%"><p class="lead" style="margin:0">Did the lonely sock come out at all? It <b>might</b>, every single time. Try ten more. Is the graph the same?</p></div></div>`);
+// 26 · my own, 27 · silly street
+add(`<h2>My will, might and won’t</h2><p class="lead">Think about <b>tomorrow</b>. Draw one of each.</p>
+  <div class="row" style="flex:1;align-items:stretch;gap:0.16in;margin-bottom:0.12in">${["will", "might", "won’t"].map((t, i) => `<div style="flex:1;display:flex;flex-direction:column;gap:0.08in"><div class="row" style="justify-content:center;gap:0.1in">${pic(bearFace(FACE3[i][1]), 0.6)}<b style="font-size:17pt">It ${t}</b></div>${drawbox("", "auto", "flex:1")}</div>`).join("")}</div>
+  ${grownUp("“How sure are you? Really, really sure?”", "“Won’t” often turns into the silliest drawing. Lovely!", "You draw “will” together: breakfast is a good one.", "Look again tomorrow night. Did the might happen?")}`);
+const street = P("M4 560H706", "o") + P("M4 690H706", "o") + P("M30 625H110M170 625H250M310 625H390M450 625H530M590 625H670", "o") +
+  // house with a cat reading at the window
+  P("M40 230L160 130L280 230Z") + P("M58 230H262V560H58Z") + R(84, 262, 152, 112, 4) + `<g transform="translate(76 254) scale(0.84)"><svg x="0" y="0" width="200" height="140" viewBox="0 0 200 140">${SCENE.cat.replace(/<path d="M0 [\d.]+H200"[^>]*\/>/, "")}</svg></g>` + P("M84 262H236V374H84Z", "o") + R(76, 374, 168, 12, 5) + P("M126 560V430C126 410 194 410 194 430V560Z") + E(182, 498, 4, 4, "k") +
+  // walking tree
+  `<g transform="translate(262 310) scale(1.96)">${SCENE.tree.replace(/<path d="M0 [\d.]+H200"[^>]*\/>/, "")}</g>` +
+  // a boat sailing on a cloud
+  at(470, 60, 2, PIC.cloud) + at(500, 22, 1.1, PIC.boat.replace(/<path class="t" d="M0 96[^>]*>/, "")) +
+  // sun in a woolly hat
+  E(352, 104, 44) + times(8, (i) => { const a = (i * 40 - 30 + (i > 5 ? 20 : 0)) * Math.PI / 180; return i * 40 - 30 > 200 ? "" : P(`M${(352 + 54 * Math.cos(a)).toFixed(1)} ${(104 + 54 * Math.sin(a)).toFixed(1)}L${(352 + 72 * Math.cos(a)).toFixed(1)} ${(104 + 72 * Math.sin(a)).toFixed(1)}`, "o"); }) + EYES(338, 366, 100, 4) + P("M336 114Q352 130 368 114", "o") + at(302, 4, 1, WEAR.hat("stripes")) +
+  // fish driving a bus
+  `<g transform="translate(250 536) scale(1.24)">${SCENE.fish.replace(/<path d="M0 [\d.]+H200"[^>]*\/>/, "")}</g>` +
+  // everyday things
+  at(596, 380, 0.94, person({ hair: "braids", arms: "wave", top: "dots" })) + at(548, 512, 0.46, PIC.ball) + at(66, 566, 1.1, PIC.bike) + at(560, 600, 0.9, PIC.car);
+add(`<h2>Silly Street</h2><p class="lead" style="margin:0">Find <b>5 things</b> that <b>won’t</b> happen on a real street. Circle them!</p>
+  <div class="fill">${art(710, 706, street)}</div><p class="lead" style="margin:0">Now draw one more silly thing.</p>`);
+// 28 · remember, 29 · my question
+add(`<h2>Remember? No peeking!</h2><p>Don’t turn back. See what your brain kept.</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr;flex:1;margin-bottom:0.12in">
+  <div class="box"><h3>1 · Same bears, new groups</h3><p style="margin:0">Six bears were sorted by hats and scarves. Then their groups changed. What was the new rule?</p></div>
+  <div class="box"><h3>2 · The trick</h3><p style="margin:0">A row of 4 buses looks longer than 6 ladybugs. How do you make it fair?</p></div>
+  <div class="box"><h3>3 · Say a “might”</h3><p style="margin:0">Tell something that <b>might</b> happen today, but nobody can be sure.</p></div>
+  <div class="box"><h3>4 · Find a rule</h3><p style="margin:0">What’s the same about these?</p><div class="row" style="justify-content:center;margin-top:0.25in">${pic(PIC.fish, 0.8)}${pic(PIC.boat, 0.8)}${pic(PIC.frog, 0.8)}</div></div></div>
+  ${grownUp("“Tell me anything you remember.” Then look back together.", "Trying to remember first is the useful part, right or not.", "Do it with real socks and shoes.", "Your child asks <i>you</i> the four questions.")}`);
+add(`<h2>I want to know…</h2><p>Now it’s <b>your</b> question. Ask 8 people, or toys, or people on the phone!</p>
+  <div class="box"><p style="margin:0">Ideas: Which is better, snow or sand? Have you ever ridden a horse? What’s your favourite soup?</p></div>
+  <div class="ask" style="margin-top:0.14in">My question: ${blank("5.3in")}</div><div class="ask">I think most will say ${blank("4.4in")}</div>
+  <div class="fill">${art(700, 480, times(3, (c) => times(8, (r) => R(40 + c * 215, 6 + r * 46, 190, 46)) + R(40 + c * 215, 386, 190, 86, 12).replace('class="w"', 'class="d"')).replace(/undefined/g, "") + P("M14 374H686", "o"))}</div>
+  <div class="ask">My graph says ${blank("5in")}</div>`);
+// 30–31 · the second bear graph
+add(`<h2>Count the bears again</h2><p>Look in the corners of pages 17 to 29. Colour one box for each bear.</p>
+  <div class="fill">${voteGraph(13)}</div>
+  ${grownUp("“What do you notice?” Then wait. Let the silence work.", "More “tricky” in the second half? The pages got harder. That’s growing.", "Compare just one bear on both graphs.", "“How many bears did you colour in the whole book?”")}`);
+add(`<h2>A graph about me</h2><p class="lead">Flip between page 16 and page 30.</p>
+  <div class="fill" style="align-items:stretch"><table>${`<tr><th></th><th>First half</th><th>Second half</th><th>Both</th></tr>` + VOTES.map(([t, o]) => `<tr style="height:0.8in"><td><span class="row" style="gap:0.12in">${pic(bearFace(o), 0.6)}<b style="font-size:16pt">${t}</b></span></td><td></td><td></td><td></td></tr>`).join("")}</table>
+  <div class="box"><div class="ask">Something that changed: ${blank("4.2in")}</div><div class="ask">My guess on page 17 was ${blank("3.8in")}</div></div>
+  <div class="row" style="gap:0.2in;align-items:stretch">${drawbox("<b style=\"font-size:15pt;color:#111\">A tricky page I can do now</b>", "2.6in", "flex:1")}${drawbox("<b style=\"font-size:15pt;color:#111\">What I’ll sort next</b>", "2.6in", "flex:1")}</div></div>`);
+// 32 · goodbye
+add(`<div class="fill">${art(640, 210, six.slice(0, 5).map(([, o], i) => at(4 + i * 128, 20, 1, bear({ ...o, arms: ["wave", "up", "down", "up", "wave"][i] }))).join(""))}<h1 style="text-align:center;margin:0">Sorting Builder!</h1>
+  <p class="lead" style="margin:0;text-align:center;font-size:20pt">${blank("4in")}</p>
+  <p class="lead" style="margin:0;text-align:center;max-width:5.8in">made up rules, made graphs, and answered three very nosy bears honestly.</p>
+  <p class="lead" style="margin:0">Date: ${blank("2in")}</p>
+  <div class="box" style="max-width:6in"><p style="margin:0;text-align:center">My best rule was ${blank("3.6in")}</p></div></div>
+  <p style="margin:0;font-size:10.5pt;color:#333"><b>For grown-ups.</b> Page 8: hats 1, 3, 5; scarves 2, 4, 6. Page 9: stripes 1, 4; dots 2, 5; hearts 3, 6. Page 10: things with wheels (the car); animals (the dog). Page 12: the dog and the bus.
+  Page 13: ball, cat, book, kite. Page 14: 6 apples, 4 berries, 2 bananas. Page 15: 4 buses, 6 ladybugs. Page 18: honey; banana; berries and toast; 12. Page 19: graph C. Page 23: will, might, won’t, might, won’t, will.
+  Page 24: A will, B might, C won’t. Page 27: a cat reading, a fish driving, a tree walking, a boat on a cloud, the sun in a hat. Page 28: they are all at home in the water (or your child’s own good rule).</p>`);
+
+/* ---------- lay out ---------- */
+document.getElementById("book").innerHTML = pages.map((p, i) => {
+  const n = i + 1;
+  return `<section class="page${n % 2 ? "" : " even"}" data-n="${n}">${p.html}${p.bare ? "" : `<span class="num">${n}</span>` + corner(n)}</section>`;
+}).join("");
+
+const peek = Number(new URLSearchParams(location.search).get("peek"));
+if (peek) {
+  document.body.classList.add("peek");
+  document.querySelector(`.page[data-n="${peek}"]`).classList.add("shown");
+}
+</script>
+</body>
+</html>

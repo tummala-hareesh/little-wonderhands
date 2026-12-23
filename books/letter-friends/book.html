@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Wonderhands Letter Builders · book interior</title>
+<!--
+TEACHING DESIGN · Letter Builders (goes with Letter Friends)
+
+Big idea     A letter is a shape with a name, a sound and a right way up. Turn a cup and it is still a cup. Turn a b
+             and it is a q.
+
+What children usually get wrong
+  1. They see b, d, p and q as one thing, because every other thing they know stays itself when it turns around.
+  2. They copy what a letter looks like when it is finished, starting anywhere, so it is slow and falls apart.
+  3. They sing the alphabet but can't pick a letter out of it.
+  4. They mix a letter's name ("bee") with its sound ("b").
+
+The arc
+  Body      pages 3–5    Be a letter with your arms; then the most important letter: the first one in your own name.
+  Objects   pages 6–9    Letters built from sticks and curves, in families that start the same way.
+  Pictures  pages 10–21  Turning the book, matching, sounds, a hidden letter.
+  Symbols   pages 22–32  Letters out in the world, an ABC the child draws, and writing that says something to someone.
+
+The one original mechanic
+  THE BOOK TURNS UPSIDE DOWN, ON PURPOSE. On pages 10 to 13 the child turns the whole book and watches n become u,
+  M become W and b become q, while the cup stays a cup. Page 13 is one maze printed once that is two mazes: the right way
+  up, Bear follows b; turn the book, and the q's have become b's, and Bear has a new path. The thing that usually trips
+  children up becomes the trick they can show their friends.
+
+Practice behind it (ideas, not evidence claims)
+  Learn letters through the child's own name; teach strokes in families; say the sound, not only the name; a few letters
+  at a time; the ABC pages are for coming back to all year.
+  Stroke order as in the game (after "Printing Like a Pro!", Sunny Hill Health Centre, BC Children's Hospital).
+  Ontario Kindergarten 2026 (linked to, not "covers"): A2.1, A2.2, A2.4, A4.1.
+
+Paper      Nothing in this book is cut.
+-->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Print-on-demand interior: 8.5 × 11 in, black ink, no bleed. Not part of the website (tools/build-site.sh
+   doesn't publish books/). Make the PDF and the low-res previews with: node tools/book.js letter-friends
+   Margins: KDP asks for ≥ 0.375 in inside (24–150 pages) and ≥ 0.25 in outside; these are wider on purpose. */
+@page { size: 8.5in 11in; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #ddd; }
+.page {
+  width: 8.5in; height: 11in; overflow: hidden; position: relative; background: #fff;
+  padding: 0.55in 0.5in 0.75in 0.75in; display: flex; flex-direction: column;
+  break-after: page; filter: grayscale(1);
+}
+.page.even { padding-left: 0.5in; padding-right: 0.75in; }  /* left-hand page: the spine is on the right */
+@media screen { .page { margin: 0.25in auto; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); } }
+@media print { body { background: #fff; } .page { margin: 0; } }
+.num { position: absolute; bottom: 0.4in; font-size: 10pt; color: #444; }
+.page:not(.even) .num { right: 0.5in; }
+.page.even .num { left: 0.5in; }
+
+h1 { font-size: 40pt; margin: 0 0 0.1in; line-height: 1.05; }
+h2 { font-size: 29pt; margin: 0 0 0.06in; line-height: 1.1; }
+h3 { font-size: 16pt; margin: 0 0 0.04in; line-height: 1.2; }
+p { font-size: 14pt; line-height: 1.35; margin: 0 0 0.1in; }
+.lead { font-size: 17pt; }
+.fill { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; min-height: 0; }
+.row { display: flex; align-items: center; gap: 0.2in; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+/* Line art: o = outline, w = outline filled white (covers what is behind), t = thin, d = dashed, k = black */
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+.line { border-bottom: 1.5pt solid #111; display: inline-block; height: 0.3in; min-width: 1.5in; }
+.ask { display: flex; gap: 0.12in; align-items: flex-end; font-size: 15pt; margin: 0.06in 0; }
+.box { border: 1.5pt solid #111; border-radius: 0.15in; padding: 0.1in 0.14in; }
+.drawbox { border: 1.5pt dashed #111; border-radius: 0.15in; padding: 0.08in 0.12in; font-size: 12pt; color: #333; }
+.grid { display: grid; gap: 0.14in; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1.2pt solid #111; padding: 0.05in 0.1in; font-size: 13pt; text-align: left; }
+/* The grown-up's words: one strip on every spread. */
+.gu { margin-top: auto; border-top: 1.5pt solid #111; padding-top: 0.07in; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.14in; }
+.gu p { margin: 0; font-size: 10pt; line-height: 1.28; }
+.gu b { display: block; font-size: 10.5pt; }
+/* Peek mode (?peek=N): one page, tiny, stamped PREVIEW: what tools/book.js photographs. */
+body.peek { background: #fff; }
+body.peek .page { display: none; margin: 0; box-shadow: none; }
+body.peek .page.shown { display: flex; transform: scale(var(--peek, 0.25)); transform-origin: 0 0; }
+body.peek .page.shown::after {
+  content: "PREVIEW"; position: absolute; top: 45%; left: -10%; right: -10%; text-align: center;
+  font-size: 110pt; font-weight: 700; color: rgba(0, 0, 0, 0.16); transform: rotate(-35deg); letter-spacing: 8pt;
+}
+</style>
+</head>
+<body>
+<div id="book"></div>
+<script>
+/* ---------- content (words and pictures match the game) ---------- */
+const BOOK = {
+  title: "Letter Builders",
+  series: "Little Wonderhands",
+  app: "Letter Friends",
+  subtitle: "Turn the book, crack the b and d trick, and draw your very own ABC: 32 pages for <span style=\"white-space:nowrap\">ages 4–6</span>",
+  site: "tummala-hareesh.github.io/little-wonderhands",
+  // Interior pages shown as low-quality previews in the grown-ups extras page (apps/letter-friends/extras/).
+  peeks: [8, 10, 13, 20],
+};
+
+/* ---------- drawing (sizes are hundredths of an inch: art(700, 300, …) prints 7 × 3 in) ---------- */
+// The Little Wonderhands logo (one colour: the book's interior is black ink).
+const LOGO = '<defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/>';
+const svg = (inner, size, box = "0 0 200 200") => `<svg viewBox="${box}" style="width:${size};height:${size}" aria-hidden="true">${inner}</svg>`;
+const art = (w, h, inner) => `<svg viewBox="0 0 ${w} ${h}" style="width:${w / 100}in;height:${h / 100}in" aria-hidden="true">${inner}</svg>`;
+const at = (x, y, s, inner, rot = 0) => `<g transform="translate(${x} ${y}) scale(${s})${rot ? ` rotate(${rot})` : ""}">${inner}</g>`;
+const T = (x, y, text, size = 16, anchor = "middle", weight = 600) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" font-weight="${weight}">${text}</text>`;
+const times = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+const blank = (w = "1.6in") => `<span class="line" style="min-width:${w}"></span>`;
+const drawbox = (text, h, more = "") => `<div class="drawbox" style="height:${h};${more}">${text}</div>`;
+// The strip of words for the grown-up.
+const grownUp = (say, notice, tricky, easy) => `<div class="gu"><p><b>Say</b>${say}</p><p><b>Notice</b>${notice}</p>` +
+  `<p><b>If it’s tricky</b>${tricky}</p><p><b>If it’s easy</b>${easy}</p></div>`;
+function titlePage(pic) {
+  return `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:0.16in">
+  ${svg(LOGO, "1.3in", "14 16 172 154")}
+  <p class="lead" style="letter-spacing:2pt;margin:0">${BOOK.series.toUpperCase()}</p>
+  <h1 style="font-size:54pt">${BOOK.title}</h1>
+  <p class="lead" style="max-width:6in">${BOOK.subtitle}</p>
+  ${pic}
+  <p style="margin-top:0.2in">This book belongs to: ${blank("3in")}</p></div>`;
+}
+const pages = [];
+const add = (html, opts = {}) => pages.push({ html, ...opts });
+
+/* ---------- letters and pictures (the letters are the game's own strokes) ---------- */
+const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
+// Letters whose name the voices need written out. Z is "zed" in Canada.
+// How each printed letter is made: strokes in order, each drawn in the direction a pencil goes. Lines: top 10,
+// middle 50, bottom 90, and tails go down to 130. A stroke of (almost) no length is a dot to tap.
+// The order and directions follow "Printing Like a Pro!" (Sunny Hill Health Centre, BC Children's Hospital),
+// Upper Case and Lower Case Level 1/Kindergarten sheets: start at the top, C and O go around to the left.
+const STROKES = {
+  A: ["M50 10L18 90", "M50 10L82 90", "M30 60H70"],
+  B: ["M26 10V90", "M26 10H48A20 20 0 0 1 48 50H26H52A20 20 0 0 1 52 90H26"],
+  C: ["M79 26A36 40 0 1 0 79 74"],
+  D: ["M24 10V90", "M24 10H40A40 40 0 0 1 40 90H24"],
+  E: ["M28 10V90", "M28 10H74", "M28 50H66", "M28 90H74"],
+  F: ["M28 10V90", "M28 10H74", "M28 50H66"],
+  G: ["M79 26A36 40 0 1 0 86 54H58"],
+  H: ["M22 10V90", "M78 10V90", "M22 50H78"],
+  I: ["M50 10V90", "M30 10H70", "M30 90H70"],
+  J: ["M60 10V68A20 22 0 0 1 20 68", "M40 10H80"],
+  K: ["M26 10V90", "M74 10L26 54L76 90"],
+  L: ["M30 10V90H74"],
+  M: ["M18 10V90", "M18 10L50 70L82 10V90"],
+  N: ["M22 10V90", "M22 10L78 90V10"],
+  O: ["M80.4 26A38 40 0 0 0 19.6 74A38 40 0 0 0 80.4 26"],
+  P: ["M28 10V90", "M28 10H50A22 22 0 0 1 50 54H28"],
+  Q: ["M80.4 26A38 40 0 0 0 19.6 74A38 40 0 0 0 80.4 26", "M58 64L82 90"],
+  R: ["M28 10V90", "M28 10H50A21 21 0 0 1 50 52H28L74 90"],
+  S: ["M74 25C66 6 28 6 28 30C28 52 76 46 76 70C76 96 32 96 24 75"],
+  T: ["M50 10V90", "M18 10H82"],
+  U: ["M22 10V62A28 28 0 0 0 78 62V10"],
+  V: ["M18 10L50 90L82 10"],
+  W: ["M10 10L30 90L50 30L70 90L90 10"],
+  X: ["M22 10L78 90", "M78 10L22 90"],
+  Y: ["M20 10L50 50", "M80 10L50 50V90"],
+  Z: ["M22 10H78L22 90H78"],
+  a: ["M66 61.3A20 20 0 1 0 68 70V50V90"],
+  b: ["M32 10V90V70A20 20 0 1 1 34 78.7"],
+  c: ["M66 58A20 20 0 1 0 66 82"],
+  d: ["M66 61.3A20 20 0 1 0 68 70V10V90"],
+  e: ["M30 70H70A20 20 0 1 0 64 84.3"],
+  f: ["M68 22A12 12 0 0 0 44 22V90", "M30 50H60"],
+  g: ["M66 61.3A20 20 0 1 0 68 70V50V112A19 18 0 0 1 30 112"],
+  h: ["M32 10V90V70A19 20 0 0 1 70 70V90"],
+  i: ["M50 50V90", "M50 30V30.1"],
+  j: ["M58 50V112A17 18 0 0 1 24 112", "M58 30V30.1"],
+  k: ["M34 10V90", "M66 50L34 72L68 90"],
+  l: ["M50 10V90"],
+  m: ["M18 50V90V66A16 16 0 0 1 50 66V90V66A16 16 0 0 1 82 66V90"],
+  n: ["M32 50V90V70A19 20 0 0 1 70 70V90"],
+  o: ["M66 58A20 20 0 0 0 34 82A20 20 0 0 0 66 58"],
+  p: ["M32 50V130V70A20 20 0 1 1 34 78.7"],
+  q: ["M66 61.3A20 20 0 1 0 68 70V50V130L80 120"],
+  r: ["M38 50V90V68C40 54 52 47 64 53"],
+  s: ["M66 58C60 46 34 47 34 60C34 73 68 66 68 79C68 94 38 94 32 82"],
+  t: ["M50 10V90", "M34 50H66"],
+  u: ["M31 50V70A19 20 0 0 0 69 70V50V90"],
+  v: ["M30 50L50 90L70 50"],
+  w: ["M16 50L33 90L50 54L67 90L84 50"],
+  x: ["M32 50L68 90", "M68 50L32 90"],
+  y: ["M30 50L50 90", "M70 50L30 130"],
+  z: ["M32 50H68L32 90H68"],
+};
+
+const eyes = (x1, y1, x2, y2 = y1, r = 3.4) => `<circle class="k" cx="${x1}" cy="${y1}" r="${r}"/><circle class="k" cx="${x2}" cy="${y2}" r="${r}"/>`;
+// One picture for each letter, 100 × 100. The words are the game's; c, i, k, q and x are for paper only.
+const ABC = {
+  apple: `<path class="w" d="M50 32C36 22 12 28 14 56C16 80 34 96 50 88C66 96 84 80 86 56C88 28 64 22 50 32Z"/><path class="o" d="M50 32C50 22 52 14 58 8"/><path class="w" d="M56 20C62 8 76 6 84 10C80 22 68 26 56 20Z"/><path class="t" d="M26 50C26 42 30 38 36 36"/>`,
+  bear: `<circle class="w" cx="22" cy="26" r="13"/><circle class="w" cx="78" cy="26" r="13"/><circle class="t" cx="22" cy="26" r="6"/><circle class="t" cx="78" cy="26" r="6"/><ellipse class="w" cx="50" cy="54" rx="38" ry="36"/><ellipse class="w" cx="50" cy="68" rx="17" ry="14"/><ellipse class="k" cx="50" cy="61" rx="6" ry="4.500"/><path class="t" d="M50 65V71C46 77 40 75 39 72M50 71C54 77 60 75 61 72"/>${eyes(34, 48, 66)}`,
+  cat: `<path class="w" d="M16 44L14 10L38 24H62L86 10L84 44C92 74 72 92 50 92C28 92 8 74 16 44Z"/>${eyes(34, 50, 66, 50, 4)}<path class="k" d="M45 62H55L50 68Z"/><path class="t" d="M50 68V72C46 78 40 77 38 73M50 72C54 78 60 77 62 73M30 64L6 58M30 68L6 72M70 64L94 58M70 68L94 72"/>`,
+  dog: `<path class="w" d="M24 24C24 8 76 8 76 24C84 56 78 92 50 92C22 92 16 56 24 24Z"/><path class="w" d="M26 18C8 14 2 44 10 62C22 64 28 44 28 24Z"/><path class="w" d="M74 18C92 14 98 44 90 62C78 64 72 44 72 24Z"/>${eyes(38, 42, 62)}<ellipse class="k" cx="50" cy="60" rx="8" ry="6"/><path class="t" d="M50 66V72C45 79 38 77 36 72M50 72C55 79 62 77 64 72"/><path class="w" d="M44 76H56V84C56 91 44 91 44 84Z"/>`,
+  elephant: `<path class="w" d="M34 26C10 6 -2 34 8 58C16 74 30 66 34 56Z"/><path class="w" d="M66 26C90 6 102 34 92 58C84 74 70 66 66 56Z"/><path class="w" d="M30 34C32 10 68 10 70 34C74 52 66 58 61 62C60 78 62 84 72 82C76 82 78 88 74 91C58 98 42 88 40 62C34 58 26 52 30 34Z"/>${eyes(40, 40, 60)}<path class="t" d="M43 68H58M44 76H59M49 84L61 80"/>`,
+  fish: `<path class="w" d="M66 50L94 26C90 42 90 58 94 74Z"/><path class="w" d="M6 50C22 20 56 20 74 50C56 80 22 80 6 50Z"/>${eyes(24, 46, 24)}<path class="t" d="M36 34C44 44 44 56 36 66M50 42q6 8 0 16M60 44q5 6 0 12"/><path class="t" d="M10 54q6 4 10 1"/>`,
+  goat: `<path class="w" d="M36 24C32 6 20 2 12 8C22 10 26 18 28 30Z"/><path class="w" d="M64 24C68 6 80 2 88 8C78 10 74 18 72 30Z"/><path class="w" d="M30 34C14 30 6 38 4 48C16 52 26 48 32 42Z"/><path class="w" d="M70 34C86 30 94 38 96 48C84 52 74 48 68 42Z"/><path class="w" d="M30 28C34 18 66 18 70 28C74 48 66 60 64 70C60 82 40 82 36 70C34 60 26 48 30 28Z"/><path class="w" d="M42 78L50 98L58 78Z"/>${eyes(40, 42, 60)}<path class="t" d="M45 62L47 64M55 62L53 64M42 72Q50 77 58 72"/>`,
+  horse: `<path class="w" d="M34 24L30 4L46 16H54L70 4L66 24C74 44 68 58 66 70C70 96 30 96 34 70C32 58 26 44 34 24Z"/><path class="w" d="M40 14C44 6 56 6 60 14L56 36L50 26L44 38Z"/>${eyes(38, 42, 62)}<path class="t" d="M36 68C44 62 56 62 64 68M44 76V79M56 76V79M42 86Q50 90 58 86"/>`,
+  insect: `<path class="o" d="M34 40L14 28M30 56H8M34 72L16 86M66 40L86 28M70 56H92M66 72L84 86M44 20L34 6M56 20L66 6"/><ellipse class="w" cx="50" cy="60" rx="26" ry="32"/><path class="w" d="M32 36C32 14 68 14 68 36C60 42 40 42 32 36Z"/><path class="o" d="M50 40V92"/><circle class="k" cx="38" cy="54" r="5"/><circle class="k" cx="62" cy="54" r="5"/><circle class="k" cx="38" cy="74" r="5"/><circle class="k" cx="62" cy="74" r="5"/>${eyes(42, 29, 58, 29, 3)}`,
+  juice: `<path class="w" d="M24 34H76V94H24Z"/><path class="w" d="M24 34L32 20H84L76 34Z"/><path class="w" d="M76 34L84 20V82L76 94Z"/><path class="o" d="M56 26L62 6H76"/><circle class="w" cx="50" cy="64" r="16"/><path class="t" d="M50 48V80M34 64H66M39 53L61 75M61 53L39 75"/>`,
+  kite: `<path class="w" d="M56 4L88 36L50 74L22 30Z"/><path class="t" d="M56 4L50 74M22 30L88 36"/><path class="o" d="M50 74C40 82 62 86 52 97"/><path class="k" d="M40 78L50 82L41 87ZM64 82L54 86L64 92Z"/>`,
+  lion: `<path class="w" d="M50 4L61 13L75 9L79 23L93 28L88 42L97 54L86 63L86 78L71 80L62 92L50 85L38 92L29 80L14 78L14 63L3 54L12 42L7 28L21 23L25 9L39 13Z"/><circle class="w" cx="50" cy="50" r="28"/>${eyes(40, 46, 60)}<path class="k" d="M44 55H56L50 62Z"/><path class="t" d="M50 62V65C46 70 41 69 39 66M50 65C54 70 59 69 61 66M36 58L24 56M36 61L25 64M64 58L76 56M64 61L75 64"/>`,
+  moon: `<path class="w" d="M62 6C34 8 16 28 16 52C16 78 38 96 64 92C46 84 38 68 38 50C38 32 46 16 62 6Z"/><circle class="k" cx="28" cy="48" r="3"/><path class="t" d="M24 62Q28 68 35 65"/><path class="k" d="M74 26L77 33L84 34L79 39L80 46L74 42L68 46L69 39L64 34L71 33ZM82 62L84 67L89 68L85 71L86 76L82 73L78 76L79 71L75 68L80 67Z"/>`,
+  nose: `<path class="o" d="M42 6C42 34 26 50 22 66C18 84 34 92 44 82C48 88 56 88 60 82"/><path class="o" d="M60 82C74 90 84 76 74 64"/><path class="k" d="M32 78C32 72 40 72 42 77C40 82 34 82 32 78ZM58 78C60 72 68 72 68 78C66 82 60 82 58 78Z"/>`,
+  octopus: `<path class="w" d="M24 52C8 58 2 72 8 84C14 90 20 84 16 78C16 70 24 68 30 66ZM76 52C92 58 98 72 92 84C86 90 80 84 84 78C84 70 76 68 70 66Z"/><path class="w" d="M30 62C22 74 20 88 28 95C35 98 38 91 33 87C33 80 40 74 44 68ZM70 62C78 74 80 88 72 95C65 98 62 91 67 87C67 80 60 74 56 68Z"/><path class="w" d="M42 64C40 80 42 92 48 96L50 80L52 96C58 92 60 80 58 64Z"/><path class="w" d="M20 40C18 -6 82 -6 80 40C80 56 72 70 50 70C28 70 20 56 20 40Z"/>${eyes(38, 40, 62, 40, 4.5)}<path class="t" d="M40 54Q50 62 60 54"/>`,
+  pig: `<path class="w" d="M20 34L12 8L40 18ZM80 34L88 8L60 18Z"/><circle class="w" cx="50" cy="54" r="38"/>${eyes(34, 44, 66)}<ellipse class="w" cx="50" cy="62" rx="17" ry="12"/><ellipse class="k" cx="44" cy="62" rx="3" ry="4.500"/><ellipse class="k" cx="56" cy="62" rx="3" ry="4.500"/><path class="t" d="M38 80Q50 88 62 80"/>`,
+  quilt: `<rect class="w" x="10" y="10" width="80" height="80" rx="5"/><path class="o" d="M36.700 10V90M63.300 10V90M10 36.700H90M10 63.300H90"/><path class="k" d="M10 10H36L10 36ZM64 10H90L64 36ZM37 37H63L37 63ZM10 64H36L10 90ZM64 64H90L64 90Z"/><circle class="t" cx="50" cy="23" r="7"/><circle class="t" cx="23" cy="50" r="7"/><circle class="t" cx="77" cy="50" r="7"/><circle class="t" cx="50" cy="77" r="7"/>`,
+  rainbow: `<path class="w" d="M4 76A46 46 0 0 1 96 76H78A28 28 0 0 0 22 76Z"/><path class="t" d="M10 76A40 40 0 0 1 90 76M16 76A34 34 0 0 1 84 76"/><path class="w" d="M6 86C-2 78 6 68 14 72C18 64 30 66 30 74C38 76 36 86 30 86ZM70 86C62 78 70 68 78 72C82 64 94 66 94 74C102 76 100 86 94 86Z"/>`,
+  sun: `<path class="o" d="M50 4V16M50 84V96M4 50H16M84 50H96M17 17L26 26M74 74L83 83M83 17L74 26M26 74L17 83"/><circle class="w" cx="50" cy="50" r="26"/>${eyes(42, 46, 58)}<path class="t" d="M40 56Q50 66 60 56"/>`,
+  turtle: `<path class="w" d="M20 68C14 68 10 76 14 84H28L30 72ZM58 72L60 84H74C76 76 72 70 66 68Z"/><path class="w" d="M72 60C76 44 80 38 88 38C98 40 98 56 90 58C84 60 82 66 76 70Z"/><path class="w" d="M8 68C10 28 72 28 76 68Z"/><path class="t" d="M30 68L26 52L42 42L58 52L54 68M42 42V34M26 52L14 50M58 52L70 50"/>${eyes(89, 46, 89, 46, 3)}<path class="t" d="M87 53Q91 54 94 51"/>`,
+  umbrella: `<path class="w" d="M6 50C10 -4 90 -4 94 50C86 42 76 42 70 50C64 42 56 42 50 50C44 42 36 42 30 50C24 42 14 42 6 50Z"/><path class="t" d="M50 10C40 20 32 34 30 50M50 10C60 20 68 34 70 50M50 4V10"/><path class="o" d="M50 48V84C50 96 34 96 34 84"/>`,
+  van: `<path class="w" d="M6 74V34C6 26 10 22 18 22H70C78 22 82 28 85 40L88 48C94 50 96 54 96 60V74Z"/><path class="w" d="M58 30H70C74 30 76 34 80 46H58Z"/><path class="w" d="M16 30H32V46H16ZM36 30H52V46H36Z"/><path class="t" d="M55 24V74M60 54H66M88 60H95"/><circle class="w" cx="26" cy="76" r="11"/><circle class="w" cx="76" cy="76" r="11"/><circle class="k" cx="26" cy="76" r="4"/><circle class="k" cx="76" cy="76" r="4"/>`,
+  watermelon: `<path class="w" d="M4 32H96C94 66 74 88 50 88C26 88 6 66 4 32Z"/><path class="t" d="M14 32C16 60 32 78 50 78C68 78 84 60 86 32"/><path class="k" d="M34 44q4 6 0 9q-4 -3 0 -9M50 42q4 6 0 9q-4 -3 0 -9M66 44q4 6 0 9q-4 -3 0 -9M42 58q4 6 0 9q-4 -3 0 -9M58 58q4 6 0 9q-4 -3 0 -9"/>`,
+  box: `<path class="w" d="M14 42H86V92H14Z"/><path class="w" d="M14 42L2 56L18 62L30 42ZM86 42L98 56L82 62L70 42Z"/><path class="w" d="M14 42L30 26H70L86 42Z"/><path class="t" d="M50 42V92"/>`,
+  yoyo: `<path class="o" d="M52 40C56 20 44 16 50 4"/><circle class="w" cx="50" cy="64" r="30"/><circle class="t" cx="50" cy="64" r="21"/><path class="k" d="M50 50L54 60L65 60L56 67L60 78L50 71L40 78L44 67L35 60L46 60Z"/>`,
+  zebra: `<path class="w" d="M34 24L28 4L46 16H54L72 4L66 24C74 44 68 58 66 70C70 96 30 96 34 70C32 58 26 44 34 24Z"/><path class="k" d="M46 14H54L52 36L50 30L48 36ZM32 30L43 34L31 38ZM68 30L57 34L69 38ZM31 48L42 51L33 56ZM69 48L58 51L67 56ZM35 63L45 63L35 68ZM65 63L55 63L65 68Z"/>${eyes(39, 43, 61, 43, 3.2)}<path class="k" d="M36 78C40 70 60 70 64 78C66 94 34 94 36 78Z"/><path d="M45 79V82M55 79V82M43 87Q50 90 57 87" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>`,
+};
+const WORD = { a: "apple", b: "bear", c: "cat", d: "dog", e: "elephant", f: "fish", g: "goat", h: "horse", i: "insect", j: "juice", k: "kite", l: "lion", m: "moon", n: "nose", o: "octopus", p: "pig", q: "quilt", r: "rainbow", s: "sun", t: "turtle", u: "umbrella", v: "van", w: "watermelon", x: "box", y: "yoyo", z: "zebra" };
+const SAY = { yoyo: "yo-yo" };
+// A letter drawn as a pencil makes it. Its box is 100 wide; the lines are at 10 (top), 50 (middle), 90 (bottom).
+const ink = (ch, w = 10, more = "") => STROKES[ch].map((d) => `<path d="${d}" fill="none" stroke="#111" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`).join("");
+const hollow = (ch, w = 16) => ink(ch, w) + STROKES[ch].map((d) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="${w - 4}" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+const startOf = (d) => d.match(/M([\d.]+) ([\d.]+)/).slice(1).map(Number);
+// To trace: dotted strokes, with a numbered dot where each one starts.
+const trace = (ch, w = 4, r = 6) => { const seen = []; return ink(ch, w, `stroke-dasharray="0.1 ${w * 2}"`) + STROKES[ch].map((d, i) => { let [x, y] = startOf(d); while (seen.some(([a, b]) => Math.hypot(a - x, b - y) < r * 1.9)) x += r * 1.9; seen.push([x, y]); return `<circle class="k" cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${y + r * 0.55}" font-size="${r * 1.6}" font-weight="700" text-anchor="middle" style="fill:#fff">${i + 1}</text>`; }).join(""); };
+const rules = (x1, x2, low = true) => `<path class="t" d="M${x1} 10H${x2}M${x1} 90H${x2}"/><path class="t" style="stroke-dasharray:4 5" d="M${x1} 50H${x2}"/>`;
+// A letter friend: round, with its letter on its tummy (as in the game). 120 × 168.
+const friend = (ch) => `<g stroke-width="3"><ellipse class="w" cx="40" cy="159" rx="15" ry="7"/><ellipse class="w" cx="80" cy="159" rx="15" ry="7"/><path class="w" d="M60 6C24 6 8 40 8 88C8 136 24 156 60 156C96 156 112 136 112 88C112 40 96 6 60 6Z"/></g>${eyes(45, 30, 75, 30, 5)}<path class="t" d="M48 41Q60 51 72 41"/><g transform="translate(24 54) scale(.72)">${ink(ch, 11)}</g>`;
+const BODY = {
+  "T": "<path d=\"M-7 -34Q-6 -17 -5 -4\" fill=\"none\" stroke=\"#111\" stroke-width=\"12.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-7 -34Q-6 -17 -5 -4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"9.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"-3\" cy=\"-2\" rx=\"8\" ry=\"4.5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M7 -34Q6 -17 5 -4\" fill=\"none\" stroke=\"#111\" stroke-width=\"12.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M7 -34Q6 -17 5 -4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"9.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"7\" cy=\"-2\" rx=\"8\" ry=\"4.5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-15 -62q0 -8 9 -8h12q9 0 9 8l3 32q-18 6 -36 0z\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\" /><path d=\"M-15 -62Q-33.5 -59 -44 -62\" fill=\"none\" stroke=\"#111\" stroke-width=\"11.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-15 -62Q-33.5 -59 -44 -62\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"-44\" cy=\"-62\" rx=\"5.4\" ry=\"5.4\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M15 -62Q33.5 -59 44 -62\" fill=\"none\" stroke=\"#111\" stroke-width=\"11.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M15 -62Q33.5 -59 44 -62\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"44\" cy=\"-62\" rx=\"5.4\" ry=\"5.4\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><g transform=\"translate(0 -88) rotate(0) scale(1.14)\"><ellipse cx=\"-17\" cy=\"-13\" rx=\"10\" ry=\"10\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><ellipse cx=\"17\" cy=\"-13\" rx=\"10\" ry=\"10\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><ellipse cx=\"0\" cy=\"0\" rx=\"19\" ry=\"19\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><ellipse cx=\"-19\" cy=\"1\" rx=\"3.6\" ry=\"3.6\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><ellipse cx=\"19\" cy=\"1\" rx=\"3.6\" ry=\"3.6\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-18.5 -5q2 -15 18.5 -15t18.5 15q-6 -8 -18.5 -8t-18.5 8z\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\" /><path d=\"M-10 -1q3 -4 6 0M4 -1q3 -4 6 0\" fill=\"none\" stroke=\"#111\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-7 5q7 3 14 0q-2 9 -7 9t-7 -9z\" fill=\"#111\" /><path d=\"M-3.5 12q3.5 -3 7 0q-3.5 3 -7 0z\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\" /></g>",
+  "Y": "<path d=\"M-7 -34Q-6 -17 -5 -4\" fill=\"none\" stroke=\"#111\" stroke-width=\"12.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-7 -34Q-6 -17 -5 -4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"9.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"-3\" cy=\"-2\" rx=\"8\" ry=\"4.5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M7 -34Q6 -17 5 -4\" fill=\"none\" stroke=\"#111\" stroke-width=\"12.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M7 -34Q6 -17 5 -4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"9.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"7\" cy=\"-2\" rx=\"8\" ry=\"4.5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-15 -62q0 -8 9 -8h12q9 0 9 8l3 32q-18 6 -36 0z\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\" /><path d=\"M-15 -62Q-29.5 -81 -36 -106\" fill=\"none\" stroke=\"#111\" stroke-width=\"11.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-15 -62Q-29.5 -81 -36 -106\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"-36\" cy=\"-106\" rx=\"5.4\" ry=\"5.4\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M15 -62Q29.5 -81 36 -106\" fill=\"none\" stroke=\"#111\" stroke-width=\"11.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M15 -62Q29.5 -81 36 -106\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"36\" cy=\"-106\" rx=\"5.4\" ry=\"5.4\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><g transform=\"translate(0 -88) rotate(0) scale(1.14)\"><ellipse cx=\"0\" cy=\"0\" rx=\"19\" ry=\"19\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><ellipse cx=\"-19\" cy=\"1\" rx=\"3.6\" ry=\"3.6\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><ellipse cx=\"19\" cy=\"1\" rx=\"3.6\" ry=\"3.6\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-20 2q-2 -23 20 -23t20 23q-1 -8 -4 -9q-16 3 -32 0q-3 1 -4 9z\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\" /><path d=\"M19 -4q5 2 3 7\" fill=\"none\" stroke=\"#111\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-10 -1q3 -4 6 0M4 -1q3 -4 6 0\" fill=\"none\" stroke=\"#111\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-7 5q7 3 14 0q-2 9 -7 9t-7 -9z\" fill=\"#111\" /><path d=\"M-3.5 12q3.5 -3 7 0q-3.5 3 -7 0z\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\" /></g>",
+  "X": "<path d=\"M-7 -34Q-16.5 -17 -26 -4\" fill=\"none\" stroke=\"#111\" stroke-width=\"12.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-7 -34Q-16.5 -17 -26 -4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"9.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"-24\" cy=\"-2\" rx=\"8\" ry=\"4.5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M7 -34Q16.5 -17 26 -4\" fill=\"none\" stroke=\"#111\" stroke-width=\"12.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M7 -34Q16.5 -17 26 -4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"9.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"28\" cy=\"-2\" rx=\"8\" ry=\"4.5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-15 -62q0 -8 9 -8h12q9 0 9 8l3 32q-18 6 -36 0z\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\" /><path d=\"M-15 -62Q-30.5 -80 -38 -104\" fill=\"none\" stroke=\"#111\" stroke-width=\"11.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-15 -62Q-30.5 -80 -38 -104\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"-38\" cy=\"-104\" rx=\"5.4\" ry=\"5.4\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M15 -62Q30.5 -80 38 -104\" fill=\"none\" stroke=\"#111\" stroke-width=\"11.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M15 -62Q30.5 -80 38 -104\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"38\" cy=\"-104\" rx=\"5.4\" ry=\"5.4\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><g transform=\"translate(0 -88) rotate(0) scale(1.14)\"><ellipse cx=\"0\" cy=\"0\" rx=\"19\" ry=\"19\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><ellipse cx=\"-19\" cy=\"1\" rx=\"3.6\" ry=\"3.6\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><ellipse cx=\"19\" cy=\"1\" rx=\"3.6\" ry=\"3.6\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><ellipse cx=\"-16\" cy=\"-9\" rx=\"6.5\" ry=\"6.5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><ellipse cx=\"-10\" cy=\"-16\" rx=\"6.5\" ry=\"6.5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><ellipse cx=\"0\" cy=\"-19\" rx=\"6.5\" ry=\"6.5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><ellipse cx=\"10\" cy=\"-16\" rx=\"6.5\" ry=\"6.5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><ellipse cx=\"16\" cy=\"-9\" rx=\"6.5\" ry=\"6.5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-10 -1q3 -4 6 0M4 -1q3 -4 6 0\" fill=\"none\" stroke=\"#111\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-7 5q7 3 14 0q-2 9 -7 9t-7 -9z\" fill=\"#111\" /><path d=\"M-3.5 12q3.5 -3 7 0q-3.5 3 -7 0z\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\" /></g>",
+  "I": "<path d=\"M-7 -34Q-6 -17 -5 -4\" fill=\"none\" stroke=\"#111\" stroke-width=\"12.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-7 -34Q-6 -17 -5 -4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"9.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"-3\" cy=\"-2\" rx=\"8\" ry=\"4.5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M7 -34Q6 -17 5 -4\" fill=\"none\" stroke=\"#111\" stroke-width=\"12.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M7 -34Q6 -17 5 -4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"9.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"7\" cy=\"-2\" rx=\"8\" ry=\"4.5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-15 -62q0 -8 9 -8h12q9 0 9 8l3 32q-18 6 -36 0z\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\" /><path d=\"M-15 -62Q-19 -45 -15 -34\" fill=\"none\" stroke=\"#111\" stroke-width=\"11.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-15 -62Q-19 -45 -15 -34\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"-15\" cy=\"-34\" rx=\"5.4\" ry=\"5.4\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M15 -62Q19 -45 15 -34\" fill=\"none\" stroke=\"#111\" stroke-width=\"11.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M15 -62Q19 -45 15 -34\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"15\" cy=\"-34\" rx=\"5.4\" ry=\"5.4\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><g transform=\"translate(0 -88) rotate(0) scale(1.14)\"><ellipse cx=\"0\" cy=\"0\" rx=\"19\" ry=\"19\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><ellipse cx=\"-19\" cy=\"1\" rx=\"3.6\" ry=\"3.6\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><ellipse cx=\"19\" cy=\"1\" rx=\"3.6\" ry=\"3.6\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-19 -4q-1 -17 19 -17t19 17q-4 -8 -11 -9q-12 1 -18 0q-6 2 -9 9z\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\" /><path d=\"M-10 -1q3 -4 6 0M4 -1q3 -4 6 0\" fill=\"none\" stroke=\"#111\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-7 5q7 3 14 0q-2 9 -7 9t-7 -9z\" fill=\"#111\" /><path d=\"M-3.5 12q3.5 -3 7 0q-3.5 3 -7 0z\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\" /></g>",
+  "A": "<path d=\"M-7 -34Q-14.5 -17 -22 -4\" fill=\"none\" stroke=\"#111\" stroke-width=\"12.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-7 -34Q-14.5 -17 -22 -4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"9.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"-20\" cy=\"-2\" rx=\"8\" ry=\"4.5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M7 -34Q14.5 -17 22 -4\" fill=\"none\" stroke=\"#111\" stroke-width=\"12.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M7 -34Q14.5 -17 22 -4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"9.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"24\" cy=\"-2\" rx=\"8\" ry=\"4.5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-15 -62q0 -8 9 -8h12q9 0 9 8l3 32q-18 6 -36 0z\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\" /><path d=\"M-15 -62Q-24.5 -45 -26 -34\" fill=\"none\" stroke=\"#111\" stroke-width=\"11.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-15 -62Q-24.5 -45 -26 -34\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"-26\" cy=\"-34\" rx=\"5.4\" ry=\"5.4\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M15 -62Q24.5 -45 26 -34\" fill=\"none\" stroke=\"#111\" stroke-width=\"11.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M15 -62Q24.5 -45 26 -34\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"26\" cy=\"-34\" rx=\"5.4\" ry=\"5.4\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><g transform=\"translate(0 -88) rotate(0) scale(1.14)\"><path d=\"M-23 0q0 -24 23 -24t23 24q0 14 6 24q-29 10 -58 0q6 -10 6 -24z\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\" /><ellipse cx=\"0\" cy=\"1\" rx=\"16\" ry=\"17\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-10 -1q3 -4 6 0M4 -1q3 -4 6 0\" fill=\"none\" stroke=\"#111\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-7 5q7 3 14 0q-2 9 -7 9t-7 -9z\" fill=\"#111\" /><path d=\"M-3.5 12q3.5 -3 7 0q-3.5 3 -7 0z\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linejoin=\"round\" /></g>"
+};
+const word = (l) => SAY[WORD[l]] || WORD[l];
+const pict = (k, w) => `<svg viewBox="-3 -3 106 106" style="width:${w}in;height:${w}in" aria-hidden="true">${ABC[k]}</svg>`;
+// A row to trace: the letter n times, then room to try alone.
+const traceRow = (ch, n = 4, w = 7.1) => { const W = 640, deep = /[gjpqy]/.test(ch) ? 134 : 100; return `<svg viewBox="0 0 ${W} ${deep}" style="width:${w}in;height:${(w * deep) / W}in" aria-hidden="true">${rules(2, W - 2)}${at(8, 0, 1, ink(ch, 10))}${times(n - 1, (i) => at(112 + i * 104, 0, 1, trace(ch, 5, 7)))}</svg>`; };
+const said = (html, more = "") => `<p class="lead" style="margin:0.05in 0 0;${more}">${html}</p>`;
+const upsideDown = (html) => `<div style="transform:rotate(180deg)">${html}</div>`;
+
+/* ---------- pages ---------- */
+add(titlePage('<svg viewBox="0 0 560 176" style="width:5.4in;height:1.7in" aria-hidden="true">' + ["b", "A", "z", "m"].map((l, i) => at(10 + i * 142, 4, 1, friend(l))).join("") + '</svg>'), { bare: true });
+add('<h2>This book likes to turn</h2><p class="lead">Hold a cup. Turn it over. Is it still a cup? <b>Yes!</b></p><p class="lead">But letters are funny. Turn a letter, and it can become a <b>new</b> letter. You will see!</p><div class="fill" style="flex-direction:row;justify-content:space-evenly">' + art(300, 330, at(30, 30, 2.4, '<path class="w" d="M10 20H72V78Q72 92 58 92H24Q10 92 10 78Z"/><path class="o" d="M72 34H84Q94 34 94 48Q94 64 72 66"/>') + T(150, 300, "always a cup", 24)) + art(300, 330, at(30, 10, 2.4, ink("n", 13)) + T(150, 300, "n… or not?", 24)) + '</div><div class="box"><h3>For the grown-up</h3><p>Start with your child’s own name: pages 4 and 5. After that, go in any order, a page or two at a time. Come back to “My own ABC” (pages 24 to 28) all year long.</p><p style="margin:0">Letters have a <b>name</b> and a <b>sound</b>. Say sounds short and clean: “mmm”, not “muh”. In Canada, Z is “zed”. Wobbly letters and backwards letters are part of learning.</p></div>');
+// 3
+add('<h2>Be a letter</h2><p class="lead">Stand up, or use just your arms. Can you make these? Say the letter’s name, nice and loud!</p><div class="grid" style="flex:1;grid-template-columns:repeat(3,1fr);margin:0.05in 0 0.12in">' + Object.entries(BODY).map(([l, g]) => '<div class="box" style="display:flex;flex-direction:column;align-items:center;justify-content:space-between"><svg viewBox="-52 -122 104 128" style="width:2in;height:2.46in" aria-hidden="true">' + g + '</svg>' + art(80, 80, at(5, 2, 0.75, ink(l, 13))) + '</div>').join("") + '<div class="drawbox">My own body letter</div></div>' + grownUp("“Which letter are you? Hold it… hold it…”", "Can your child feel which letters are straight and which are open?", "Stand behind and move their arms gently.", "Lie on the floor and make an L or a C together."));
+// 4 5 name
+add('<h2>The best word in the world</h2><p class="lead">It’s your <b>name</b>! A grown-up writes it on the first line. You trace it with your finger, then write it your way.</p><div class="fill" style="justify-content:space-around">' + [0, 1, 2].map(() => art(710, 180, '<path class="o" d="M4 24H706M4 146H706"/><path class="t" style="stroke-dasharray:8 9" d="M4 85H706"/>')).join("") + '</div><div class="ask">My name has ' + blank("0.8in") + ' letters.</div><div class="ask">The first one is a big ' + blank("0.8in") + '</div>' + grownUp("“This word is you.” Print it: big letter first, then little ones.", "Does your child spot this letter on signs and boxes? Celebrate it.", "Only the first letter. That’s plenty.", "Add a last name, or a brother’s, sister’s or friend’s."));
+add('<h2>My letter friend</h2><p class="lead">Write your first letter on its tummy, as big as you can. Then give it hair, a hat, arms… What does it like to eat?</p><div class="fill">' + art(560, 700, '<g transform="translate(60 0) scale(3.65)"><ellipse class="w" style="stroke-width:1.5" cx="40" cy="172" rx="16" ry="8"/><ellipse class="w" style="stroke-width:1.5" cx="80" cy="172" rx="16" ry="8"/><path class="w" style="stroke-width:1.5" d="M60 6C24 6 8 40 8 92C8 146 24 170 60 170C96 170 112 146 112 92C112 40 96 6 60 6Z"/>' + eyes(45, 30, 75, 30, 5) + '<path class="t" d="M48 41Q60 51 72 41"/></g>') + '</div><div class="ask">Its name is ' + blank("2.2in") + ' It likes ' + blank("2.2in") + '</div>');
+// 6–9 families
+const family = (title, text, letters, gu) => add('<h2>' + title + '</h2><p class="lead">' + text + '</p><div class="fill">' + letters.map((l) => traceRow(l)).join("") + '</div>' + gu);
+family("The straight family", "Down first, then across. No bends at all!", [..."LTIEFH"], grownUp("“Start at the top. Doooown. Then across.”", "Starting at the top matters more than a neat finish.", "Build it with two craft sticks first.", "“Which other letters have no bends?”"));
+family("The slanty family", "These ones lean, like a slide. Whee!", [..."VWMNKZ"], grownUp("“Slide down… and slide up!”", "Slants are the hardest lines for small hands. Bumpy is fine.", "Draw slides in the air with a whole arm.", "A, X and Y are slanty too. Try them at the bottom of the page."));
+family("The round family", "Start like a c: up, over and around to the left.", [..."COGQS"], grownUp("“Start at 2 o’clock and go backwards, like opening your mouth: C!”", "Which way does the pencil go round? To the left is the way that helps later.", "Drive a toy car around a big O.", "“Find something round that starts with one of these.”"));
+family("Straight, then a bump", "Go down first. Jump back to the top. Then make the bump!", [..."BDPR"], grownUp("“Tall line down, jump up, round we go.”", "Lifting the pencil and jumping back up is a real skill.", "You draw the tall line; your child adds the bump.", "J and U go down and bend at the bottom. Try them too."));
+// 10 turn
+add('<h2>Turn the book!</h2><p class="lead">Say what you see. Then turn the whole book upside down, and say it again.</p><div class="grid" style="flex:1;grid-template-columns:1fr 1fr;margin:0.1in 0">' + ['<path class="w" d="M12 22H70V72Q70 84 58 84H24Q12 84 12 72Z"/><path class="o" d="M70 34H82Q92 34 92 46Q92 60 70 62"/>', "n", "M", "d", "o", "b"].map((x) => '<div class="box" style="display:flex;align-items:center;justify-content:center;padding:0">' + (x.length > 1 ? art(230, 230, at(16, 25, 1.9, x)) : art(230, 230, at(115 - 50 * 1.5, 115 - (x === "b" || x === "d" || x === "M" ? 50 : 70) * 1.5, 1.5, ink(x, 13)))) + '</div>').join("") + '</div><p class="lead" style="text-align:center;margin-bottom:0.08in">Which two never change?</p>' + upsideDown('<p class="lead" style="text-align:center;margin-bottom:0.1in">You turned the book! What are they called <b>now</b>?</p>'));
+// 11 four
+add('<h2>One shape, four letters</h2><p class="lead">It’s the same shape every time! Which way is it facing? Draw a line from each letter to its picture.</p><div class="fill">' + art(700, 560, [["b", 20], ["d", 190], ["p", 360], ["q", 530]].map(([l, x]) => at(x, l === "b" || l === "d" ? 0 : -52, 1.35, ink(l, 13)) + '<circle class="k" cx="' + (x + 67) + '" cy="182" r="7"/>').join("") + [["dog", 20], ["quilt", 190], ["bear", 360], ["pig", 530]].map(([k, x]) => '<circle class="k" cx="' + (x + 67) + '" cy="356" r="7"/>' + at(x + 5, 380, 1.25, ABC[k]) + T(x + 67, 540, k, 24)).join("")) + '</div>' + grownUp("“Same shape. What’s different?” Up or down, left or right.", "Mixing these up is very common at this age. It gets easier.", "Just b and d today.", "“Turn your d into a p without lifting the book.” (Walk around it!)"));
+// 12 bed
+add('<h2>Your hands know</h2><p class="lead">Make two fists, thumbs up. Put them together. Look: a <b>bed</b>! Left hand is b. Right hand is d.</p><div class="fill">' + art(700, 330, '<path class="w" d="M150 40V280H180V210H520V280H550V40H520V150H180V40Z"/><path class="w" d="M180 150C190 110 270 110 280 150Z"/><path class="w" d="M300 150C360 118 460 118 520 150V210H180V150Z"/><circle class="w" cx="230" cy="112" r="34"/>' + eyes(219, 108, 241, 108, 4) + '<path class="t" d="M218 122Q230 132 242 122"/>') + art(700, 170, at(120, 2, 1.6, trace("b", 5, 6)) + at(280, 2, 1.6, trace("e", 5, 6)) + at(420, 2, 1.6, trace("d", 5, 6))) + '</div><p class="lead">Now try: write b and d in the air, with your fists beside your pencil.</p>' + drawbox("My b’s and d’s", "1.7in", "margin-bottom:0.1in") + grownUp("“b… e… d. Where’s the pillow?”", "Palms face the child, thumbs point up, knuckles touch.", "Keep a little drawing of the bed where your child writes.", "“Which hand is b? Eyes shut!”"));
+// 13 the maze that is two mazes
+const TURN_MAZE = ["bbbpbbbd","pdbdbpbp","pdbbbpbb","pdpdppdb",".pdpppd.","qppppddp","qqqqdddd","ppdqdqqq","dppqqqdq"];   // b's make one path; turned upside down, the q's make another
+const HONEY = '<path class="w" d="M16 34H84C94 50 94 76 80 94H20C6 76 6 50 16 34Z"/><path class="w" d="M12 20H88V36H12Z"/><path class="w" d="M12 36H88C86 48 76 40 70 48C66 60 56 58 54 48C46 42 40 56 32 48C26 42 14 48 12 36Z"/>';
+const mazeEnds = (turned) => '<div style="display:flex;align-items:center;gap:0.14in;height:1.02in">' + pict("bear", 0.95) + '<div style="flex:1"><h2 style="font-size:23pt;margin:0">' + (turned ? "Now follow the b again!" : "Bear follows the b") + '</h2><p style="margin:0">' + (turned ? "It’s the same page, but it’s a brand new path." : "Start under Bear. Step only on <b>b</b> to reach the honey. Then turn the book!") + '</p></div></div>';
+add(mazeEnds(false) + '<div class="fill">' + art(636, 716, TURN_MAZE.map((row, y) => [...row].map((c, x) => '<rect class="t" x="' + (3 + x * 78.7) + '" y="' + (4 + y * 78.7) + '" width="78.7" height="78.7"/>' + (c === "." ? "" : at(3 + (x + 0.5) * 78.7 - 50 * 0.56, 4 + (y + 0.5) * 78.7 - 70 * 0.56, 0.56, c === "q" ? ink("q", 11).replace("L80 120", "") : ink(c, 11)))).join("")).join("") + at(560, 4 + 4 * 78.7 + 6, 0.62, HONEY) + '<g transform="rotate(180 318 358)">' + at(560, 4 + 4 * 78.7 + 6, 0.62, HONEY) + '</g>') + '</div>' + upsideDown(mazeEnds(true)));
+// 14 15 little letters
+const small = (title, text, rows, gu) => add('<h2>' + title + '</h2><p class="lead">' + text + '</p><div class="fill">' + rows.map((r) => { const W = r.length * 122, w = 7.1; return '<svg viewBox="0 0 ' + W + ' 134" style="width:' + w + 'in;height:' + (w * 134) / W + 'in" aria-hidden="true">' + rules(2, W - 2) + [...r].map((l, i) => at(11 + i * 122, 0, 1, trace(l, 5, 7))).join("") + '</svg>'; }).join("") + '</div>' + gu);
+small("Little letters that start round", "Every one of these starts like a c. Once you can make a c, you can make them all!", ["cccc", "oaoa", "dgdg", "qdqa"], grownUp("“Start like a c, then…” Say it every time.", "This start is what keeps d from turning into b.", "Trace over one letter many times, in rainbow colours.", "Hide a c in a drawing, then find it."));
+small("Little letters that bounce", "Down, back up, and over the hill. Boing!", ["nmnm", "hrhr", "bpbp", "ujuj"], grownUp("“Down, up, over!”", "The pencil stays on the paper for the bounce.", "Bounce a finger on a table edge: down, up, over.", "Which ones have a tail under the line?"));
+// 16 17 match
+const pairs = (left, right) => art(710, 640, left.map((l, i) => at(20, 8 + i * 128, 1, ink(l, 10)) + '<circle class="k" cx="160" cy="' + (62 + i * 128) + '" r="7"/>').join("") + right.map((l, i) => at(590, (/[gjpqy]/.test(l) ? -10 : 4) + i * 128, 0.95, ink(l, 10)) + '<circle class="k" cx="556" cy="' + (62 + i * 128) + '" r="7"/>').join(""));
+add('<h2>Big and little, same name</h2><p class="lead">These ones look alike. Draw a line from each big letter to its little one.</p><div class="fill">' + pairs([..."CWKPJ"], [..."pjcwk"]) + '</div>' + grownUp("“Same name, smaller shirt.”", "Easy pairs first is on purpose: it builds the idea.", "Say each name together before drawing.", "“Which other letters look the same, big and little?”"));
+add('<h2>Big and little in disguise</h2><p class="lead">Same name, but they look different! Take your time.</p><div class="fill">' + pairs([..."AGRQE"], [..."rgeaq"]) + '</div>' + grownUp("“They don’t look like family, do they? But they’ve got the same name.”", "Which pair does your child already know from a name?", "Look for them on the ABC picture wall print.", "Write a friend’s name big, then little."));
+// 18 19 20 sounds
+const sounds = [["s", ["sun", "bear", "apple"]], ["m", ["fish", "dog", "moon"]], ["f", ["lion", "fish", "goat"]], ["b", ["bear", "sun", "nose"]]];
+add('<h2>What starts with this sound?</h2><p class="lead">Say the <b>sound</b>, then the three words. Circle the one that starts that way.</p><div class="fill">' + sounds.map(([l, ks]) => '<div class="row" style="gap:0.45in"><div class="box" style="padding:0.04in 0.1in">' + art(110, 118, at(8, 6, 0.95, ink(l, 11))) + '</div>' + ks.map((k) => pict(k, 1.35)).join("") + '</div>').join("") + '</div>' + grownUp("“Sssss… sun. Sssss… bear?” Stretch the sound.", "The sound, not the name: “mmm”, not “em”.", "Offer only two pictures. Cover one.", "“What else starts with mmm? Look around the room.”"));
+add('<h2>My sound collection</h2><p class="lead">What sound does <b>your</b> letter make? Look around. Draw things that start with that sound.</p><div class="row" style="align-items:flex-start;margin-bottom:0.1in">' + drawbox("My letter", "1.6in", "width:1.6in") + '<p class="lead" style="margin:0;flex:1">Sneaky ones: <b>C</b>, <b>G</b> and all the vowels (A, E, I, O, U) can make more than one sound. If your word begins with the letter, or with the sound, it’s in!</p></div><div class="grid" style="flex:1;grid-template-columns:1fr 1fr;margin-bottom:0.12in">' + times(4, () => drawbox("", "100%")) + '</div>' + grownUp("“Listen to the very first bit of the word.”", "“Phone” for F? What good ears! Say yes: it does start with that sound.", "Give a clue: “It’s in the kitchen. It starts with…”", "Collect words that <i>end</i> with your sound."));
+add('<h2>Two boats</h2><p class="lead">One boat is for <b>sss</b>. One boat is for <b>mmm</b>. Draw a line from each thing to its boat. Then draw one more for each!</p><div class="fill">' + art(710, 620, [["s", 20], ["m", 390]].map(([l, x]) => '<path class="w" d="M' + x + ' 470H' + (x + 300) + 'C' + (x + 290) + ' 540 ' + (x + 250) + ' 575 ' + (x + 210) + ' 575H' + (x + 90) + 'C' + (x + 50) + ' 575 ' + (x + 10) + ' 540 ' + x + ' 470Z"/><path class="o" d="M' + (x + 150) + ' 470V270"/><path class="w" d="M' + (x + 162) + ' 280V440H' + (x + 280) + 'Z"/>' + at(x + 40, 318, 1.05, ink(l, 13)) ).join("") + '<path class="t" d="M4 588q22 -16 44 0t44 0t44 0t44 0t44 0t44 0t44 0t44 0t44 0t44 0t44 0t44 0t44 0t44 0t44 0t44 0"/>' + [["moon", ABC.moon], ["sun", ABC.sun], ["sock", '<path class="w" d="M34 6H66V50C66 58 70 62 80 68C94 78 86 94 72 94C56 94 34 78 34 62Z"/><path class="t" d="M34 18H66M34 26H66M36 70Q44 62 52 74"/>'], ["mitten", '<path class="w" d="M30 30C30 8 68 8 68 30V48C78 34 94 42 86 56L68 78H30Z"/><path class="w" d="M26 76H72V94H26Z"/><path class="t" d="M36 78V92M46 78V92M56 78V92M65 78V92"/>'], ["mouse", '<circle class="w" cx="24" cy="30" r="19"/><circle class="w" cx="76" cy="30" r="19"/><circle class="t" cx="24" cy="30" r="10"/><circle class="t" cx="76" cy="30" r="10"/><ellipse class="w" cx="50" cy="60" rx="32" ry="30"/>' + eyes(39, 54, 61) + '<circle class="k" cx="50" cy="66" r="5"/><path class="t" d="M42 74Q50 82 58 74M30 66L10 62M30 71L12 76M70 66L90 62M70 71L88 76"/>']].map(([n, g], i) => at(14 + i * 142, 10, 1.1, g) + T(69 + i * 142, 146, n, 21)).join("")) + '</div>' + grownUp("“Mmmmmitten. Which boat?”", "Lips closed for mmm, teeth together for sss. Look in a mirror!", "Do the sorting with real things and two bowls.", "“What would sail on <i>your</i> letter’s boat?”"));
+// 21 hidden letter
+const HIDE = ["..........", "..######..", "..##...##.", "..##...##.", "..######..", "..##.##...", "..##..##..", "..##...##.", ".........."];
+let hr = 5; const hrnd = () => (hr = (hr * 1103515245 + 12345) % 2147483648) / 2147483648;
+add('<h2>The secret letter</h2><p class="lead">Colour every box that has an <b>a</b> in it. Leave the others alone. Who is hiding?</p><div class="fill">' + art(706, 640, HIDE.map((row, y) => [...row].map((c, x) => '<rect class="t" x="' + (3 + x * 70) + '" y="' + (3 + y * 70) + '" width="70" height="70"/>' + at(3 + x * 70 + 11, 3 + y * 70 + (c === "#" ? 3 : 2), 0.48, ink(c === "#" ? "a" : "oces"[Math.floor(hrnd() * 4)], 10))).join("")).join("")) + '</div><div class="ask">The secret letter is a big ' + blank("0.9in") + '</div>' + grownUp("“Is that one an a? How can you tell?”", "Little a has a straight back. That’s what makes it different from o and c.", "Do one row at a time. Cover the rest with paper.", "Make a secret letter for someone else on squared paper."));
+// 22 hunt
+add('<h2>Letters are everywhere</h2><p class="lead">Go and look! Write down one letter you find in each place.</p><div class="grid" style="flex:1;grid-template-columns:1fr 1fr;margin-bottom:0.12in">' + [["in the kitchen", '<rect class="w" x="22" y="4" width="56" height="92" rx="5"/><path class="o" d="M22 38H78M32 16V28M32 48V66"/>'], ["on a street sign", '<path class="o" d="M50 40V98"/><rect class="w" x="6" y="12" width="88" height="30" rx="4"/><path class="t" d="M16 27H84"/>'], ["on a book", '<path class="w" d="M50 22C40 12 22 12 8 18V82C22 76 40 76 50 86C60 76 78 76 92 82V18C78 12 60 12 50 22Z"/><path class="o" d="M50 22V86"/>'], ["on something you wear", '<path class="w" d="M34 10L6 26L16 46L26 40V92H74V40L84 46L94 26L66 10C60 22 40 22 34 10Z"/>'], ["at a store or library", '<path class="w" d="M12 40V94H88V40"/><path class="w" d="M6 40L14 10H86L94 40Z"/><path class="t" d="M28 10L24 40M50 10V40M72 10L76 40"/><rect class="t" x="58" y="54" width="18" height="40"/><rect class="t" x="22" y="54" width="26" height="22"/>'], ["somewhere surprising!", '<path class="o" style="stroke-width:9" d="M32 32C32 6 70 8 68 34C67 50 50 50 50 68"/><circle class="k" cx="50" cy="88" r="7"/>']].map(([t, g]) => '<div class="box" style="display:flex;align-items:center;gap:0.15in"><div style="text-align:center;flex:1">' + art(110, 110, at(5, 5, 1, g)) .replace("<svg", '<svg class="mid"') + '<p style="margin:0.04in 0 0">' + t + '</p></div>' + drawbox("", "1.5in", "width:1.5in") + '</div>').join("") + '</div>' + grownUp("“I see an S! Can you see one?”", "Letters on signs are often big ones. In books they’re mostly little.", "Look only for the first letter of your child’s name.", "Count how many times you see the letter e on one box."));
+add('<h2>Make a sign</h2><p class="lead">Signs tell people things. What should <b>your</b> sign say? Stop? Shh? Sam’s room?</p>' + '<div class="fill">' + art(700, 640, '<path class="w" d="M325 400H375V636H325Z"/><rect class="w" x="20" y="10" width="660" height="400" rx="34"/><rect class="t" x="42" y="32" width="616" height="356" rx="22"/><path class="t" d="M200 636C230 600 290 610 325 620M375 620C420 600 470 610 500 636"/>') + '</div>' + grownUp("“Who will read it? What do they need to know?”", "“ZTP” for “stop” is real spelling: your child is listening for sounds.", "Write their words on scrap paper to copy.", "Copy it on card and hang it up for real."));
+// 24–28 ABC
+const rowsOf = ["abcde", "fghij", "klmno", "pqrst", "uvwxyz"];
+rowsOf.forEach((r, i) => add('<h2>My own ABC' + (i ? '' : '') + '</h2>' + (i ? '' : '<p class="lead">Trace both letters. Then draw something that starts with it. No rush: this book can wait!</p>') + '<div class="grid" style="flex:1;grid-template-columns:1fr 1fr;margin:0.08in 0">' + [...r].map((l) => '<div class="drawbox" style="padding:0.05in">' + art(150, 100, at(0, 2, 0.72, trace(l.toUpperCase(), 5, 7)) + at(72, 2, 0.72, trace(l, 5, 7))) + (l === "x" ? '<span>x can be at the end: bo<b>x</b>, fo<b>x</b></span>' : '') + '</div>').join("") + (r.length % 2 ? '<div class="box" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">' + pict(WORD[r[i % 5]], 1.5) + '<p style="margin:0.08in 0 0">Stuck? ' + r[i % 5].toUpperCase() + ' is for ' + word(r[i % 5]) + '.</p></div>' : '') + '</div>'));
+// 29 names
+add('<h2>The people I love</h2><p class="lead">Draw them. Write the first letter of each name in the little box. A big one, because names are important!</p><div class="grid" style="flex:1;grid-template-columns:1fr 1fr;margin-bottom:0.12in">' + times(4, () => '<div class="drawbox" style="position:relative"><div style="position:absolute;right:0.1in;bottom:0.1in;width:0.95in;height:0.95in;border:1.5pt solid #111;border-radius:0.1in;background:#fff"></div></div>') + '</div>' + grownUp("“Whose name starts like yours?”", "Pets and faraway people count too.", "You say the sound: “Nnn… Nana.”", "Put the names in ABC order."));
+// 30 silly sentences
+add('<h2>Silly sound sentences</h2><p class="lead">Say each one fast. Now faster! Which sound do you hear again and again?</p><div class="fill" style="align-items:stretch">' + [["bear", "<b>B</b>ig <b>B</b>ear <b>b</b>akes <b>b</b>read."], ["goat", "<b>G</b>us the <b>g</b>oat <b>g</b>ot <b>g</b>reen <b>g</b>rapes."], ["pig", "<b>P</b>ink <b>P</b>ig <b>p</b>ainted a <b>p</b>izza."]].map(([k, t]) => '<div class="row" style="gap:0.3in">' + pict(k, 1.35) + '<p class="lead" style="font-size:22pt;margin:0">' + t + '</p></div>').join("") + '</div><div class="box" style="margin-bottom:0.12in"><h3>Your turn! Use your own letter.</h3><div class="ask" style="margin:0.22in 0 0.1in"><span class="line" style="flex:1"></span></div><div class="ask" style="margin:0.22in 0 0.1in"><span class="line" style="flex:1"></span></div></div>' + grownUp("“Tell me, and I’ll write it. Then underline your letter.”", "Is your child playing with sounds in the bath too? That’s the good stuff.", "Two words are enough: “Silly Sam.”", "Make one with a sound that hides at the end."));
+// 31 letter to someone
+add('<h2>Write to somebody</h2><p class="lead">This is what letters are <b>for</b>. Who would love some mail?</p><div class="box" style="flex:1;display:flex;flex-direction:column;margin:0.05in 0 0.1in;padding:0.2in"><div class="ask">Dear ' + blank("4in") + ',</div>' + times(3, () => '<div class="ask" style="margin:0.16in 0"><span class="line" style="flex:1"></span></div>') + '<div class="drawbox" style="flex:1;margin:0.1in 0">A picture for you</div><div class="ask" style="justify-content:flex-end">Love, ' + blank("3in") + '</div></div>' + grownUp("“What do you want them to know?”", "One real word in a row of squiggles is a letter. Send it!", "Your child signs; you write the rest.", "Take a photo or copy it, and really mail it."));
+// 32
+add('<h2>You turned into a letter builder</h2><p class="lead">Colour a star for each thing you can do now.</p><div class="fill" style="align-items:stretch">' + ["I can find the first letter of my name.", "I can make a letter with my body.", "I start my letters at the top.", "I know the b and d trick. Look: a bed!", "I can hear the first sound in a word.", "I wrote to somebody."].map((t) => '<div class="row" style="gap:0.25in">' + art(62, 62, '<path class="w" d="M31 4L39 22L58 24L44 37L48 56L31 46L14 56L18 37L4 24L23 22Z"/>') + '<p class="lead" style="margin:0">' + t + '</p></div>').join("") + '</div><div class="row" style="justify-content:center;gap:0.3in;margin:0.1in 0">' + ["a", "Z", "g"].map((l) => '<svg viewBox="0 0 120 168" style="width:1.2in;height:1.68in" aria-hidden="true">' + friend(l) + '</svg>').join("") + '</div><p style="margin:0.1in 0 0.1in;font-size:10.5pt;color:#333"><b>For checking.</b> Page 10: the cup and the o stay the same; n turns into u, M into W, d into p, b into q. Page 13: both ways up, follow the b’s and Bear gets to the honey. Page 18: sun, moon, fish, bear. Page 20: sun and sock; moon, mitten and mouse. Page 21: a big R.</p>');
+
+/* ---------- lay out ---------- */
+document.getElementById("book").innerHTML = pages.map((p, i) => {
+  const n = i + 1;
+  return `<section class="page${n % 2 ? "" : " even"}" data-n="${n}">${p.html}${p.bare ? "" : `<span class="num">${n}</span>`}</section>`;
+}).join("");
+
+const peek = Number(new URLSearchParams(location.search).get("peek"));
+if (peek) {
+  document.body.classList.add("peek");
+  document.querySelector(`.page[data-n="${peek}"]`).classList.add("shown");
+}
+</script>
+</body>
+</html>

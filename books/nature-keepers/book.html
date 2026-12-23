@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Wonderhands Nature Builders · book interior</title>
+<!--
+TEACHING DESIGN · Nature Builders (goes with Nature Keepers)
+
+Big idea     Living things grow, need food or water, and make more living things. Every one of them needs a home that
+             fits, and people can look after that home.
+
+What children usually get wrong
+  1. "It moves, so it's alive": robots and cars are living, trees and seeds are not.
+  2. "I can't see it, so it's gone": in winter the turtle has "left", under the soil there is "nothing".
+  3. Any animal could live anywhere, as long as it is nice there.
+  4. Looking after nature means picking it up and bringing it home.
+
+The arc
+  Body      page 3        I am living: I grow, I eat and drink, I breathe.
+  Objects   pages 4–9     Frog and Robot, a hunt at home, and an onion that really grows in a glass.
+  Pictures  pages 10–27   One pond through its troubles and seasons, then five homes across Canada.
+  Symbols   pages 28–32   The child's own plan, sound map and invented home.
+
+The one original mechanic
+  THE WINDOW PAGES. Three leaves (7/8, 17/18, 23/24) are printed on both sides so the backs line up with the fronts.
+  The front looks empty: bare soil, an icy pond, a snowy forest. Hold the leaf up to a bright window and what is hidden
+  shows through: roots and seeds, a resting turtle, a chipmunk asleep with its snacks. The child guesses, looks, then
+  turns the page to check. It answers "gone, or only hidden?", which a flat worksheet can't.
+  The backs are drawn mirrored on purpose (function hidden), and both boxes sit at the same height: keep it so.
+
+Practice behind it (ideas, not evidence claims)
+  Guess before looking (7, 17, 19, 23). Remember page with no peeking (28). More than one right answer on 6, 13, 19, 31.
+  One strip of grown-up words on every spread.
+  Ontario Kindergarten 2026 (linked to, not "covers"): B13.2, D23.1, D23.2, D23.3.
+
+Facts checked  Turtles rest at the bottom of ponds in winter, and chipmunks nap in burrows with stored food: Ontario Parks blog.
+  Red-winged blackbird females weave the nest among cattails: Ducks Unlimited Canada fact sheet.
+Paper        Nothing in this book is cut.
+-->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Print-on-demand interior: 8.5 × 11 in, black ink, no bleed. Not part of the website (tools/build-site.sh
+   doesn't publish books/). Make the PDF and the low-res previews with: node tools/book.js nature-keepers
+   Margins: KDP asks for ≥ 0.375 in inside (24–150 pages) and ≥ 0.25 in outside; these are wider on purpose. */
+@page { size: 8.5in 11in; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #ddd; }
+.page {
+  width: 8.5in; height: 11in; overflow: hidden; position: relative; background: #fff;
+  padding: 0.55in 0.5in 0.75in 0.75in; display: flex; flex-direction: column;
+  break-after: page; filter: grayscale(1);
+}
+.page.even { padding-left: 0.5in; padding-right: 0.75in; }  /* left-hand page: the spine is on the right */
+@media screen { .page { margin: 0.25in auto; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); } }
+@media print { body { background: #fff; } .page { margin: 0; } }
+.num { position: absolute; bottom: 0.4in; font-size: 10pt; color: #444; }
+.page:not(.even) .num { right: 0.5in; }
+.page.even .num { left: 0.5in; }
+
+h1 { font-size: 40pt; margin: 0 0 0.1in; line-height: 1.05; }
+h2 { font-size: 29pt; margin: 0 0 0.06in; line-height: 1.1; }
+h3 { font-size: 16pt; margin: 0 0 0.04in; line-height: 1.2; }
+p { font-size: 14pt; line-height: 1.35; margin: 0 0 0.1in; }
+.lead { font-size: 17pt; }
+.fill { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; min-height: 0; }
+.row { display: flex; align-items: center; gap: 0.2in; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+/* Line art: o = outline, w = outline filled white (covers what is behind), t = thin, d = dashed, k = black */
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+.line { border-bottom: 1.5pt solid #111; display: inline-block; height: 0.3in; min-width: 1.5in; }
+.ask { display: flex; gap: 0.12in; align-items: flex-end; font-size: 15pt; margin: 0.06in 0; }
+.box { border: 1.5pt solid #111; border-radius: 0.15in; padding: 0.1in 0.14in; }
+.drawbox { border: 1.5pt dashed #111; border-radius: 0.15in; padding: 0.08in 0.12in; font-size: 12pt; color: #333; }
+.grid { display: grid; gap: 0.14in; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1.2pt solid #111; padding: 0.05in 0.1in; font-size: 13pt; text-align: left; }
+.f { fill: none; stroke: #111; stroke-width: 2; stroke-dasharray: 0.1 6; stroke-linecap: round; }
+.o, .w, .t, .d, .f { vector-effect: non-scaling-stroke; }
+.abs { position: absolute; left: 0.75in; }
+.page.even .abs { left: 0.5in; }
+/* The grown-up's words: one strip on every spread. */
+.gu { margin-top: auto; border-top: 1.5pt solid #111; padding-top: 0.07in; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.14in; }
+.gu p { margin: 0; font-size: 10pt; line-height: 1.28; }
+.gu b { display: block; font-size: 10.5pt; }
+/* Peek mode (?peek=N): one page, tiny, stamped PREVIEW: what tools/book.js photographs. */
+body.peek { background: #fff; }
+body.peek .page { display: none; margin: 0; box-shadow: none; }
+body.peek .page.shown { display: flex; transform: scale(var(--peek, 0.25)); transform-origin: 0 0; }
+body.peek .page.shown::after {
+  content: "PREVIEW"; position: absolute; top: 45%; left: -10%; right: -10%; text-align: center;
+  font-size: 110pt; font-weight: 700; color: rgba(0, 0, 0, 0.16); transform: rotate(-35deg); letter-spacing: 8pt;
+}
+</style>
+</head>
+<body>
+<div id="book"></div>
+<script>
+/* ---------- content (the animals, places and words match the game) ---------- */
+const BOOK = {
+  title: "Nature Builders",
+  series: "Little Wonderhands",
+  app: "Nature Keepers",
+  subtitle: "Look after a pond, find who is hiding on the secret window pages, and meet five wild homes: 32 pages for <span style=\"white-space:nowrap\">ages 4–6</span>",
+  site: "tummala-hareesh.github.io/little-wonderhands",
+  // Interior pages shown as low-quality previews in the grown-ups extras page (apps/nature-keepers/extras/).
+  peeks: [4, 10, 17, 18],
+};
+
+// The Little Wonderhands logo (one colour: the book's interior is black ink).
+const LOGO = '<defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/>';
+const svg = (inner, size, box = "0 0 200 200") => `<svg viewBox="${box}" style="width:${size};height:${size}" aria-hidden="true">${inner}</svg>`;
+const art = (w, h, inner) => `<svg viewBox="0 0 ${w} ${h}" style="width:${w / 100}in;height:${h / 100}in" aria-hidden="true">${inner}</svg>`;
+const blank = (w = "1.6in") => `<span class="line" style="min-width:${w}"></span>`;
+const drawbox = (text, h, more = "") => `<div class="drawbox" style="height:${h};${more}">${text}</div>`;
+// The strip of words for the grown-up.
+const grownUp = (say, notice, tricky, easy) => `<div class="gu"><p><b>Say</b>${say}</p><p><b>Notice</b>${notice}</p>` +
+  `<p><b>If it’s tricky</b>${tricky}</p><p><b>If it’s easy</b>${easy}</p></div>`;
+function titlePage(pic) {
+  return `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:0.16in">
+  ${svg(LOGO, "1.3in", "14 16 172 154")}
+  <p class="lead" style="letter-spacing:2pt;margin:0">${BOOK.series.toUpperCase()}</p>
+  <h1 style="font-size:54pt">${BOOK.title}</h1>
+  <p class="lead" style="max-width:6in">${BOOK.subtitle}</p>
+  ${pic}
+  <p style="margin-top:0.2in">This book belongs to: ${blank("3in")}</p></div>`;
+}
+const pages = [];
+const add = (html, opts = {}) => pages.push({ html, ...opts });
+
+/* ---------- drawing kit: black line art; each picture is a 100 × 100 box ---------- */
+const w = (d) => `<path class="w" d="${d}"/>`, o = (d) => `<path class="o" d="${d}"/>`, t = (d) => `<path class="t" d="${d}"/>`, k = (d) => `<path class="k" d="${d}"/>`, dash = (d) => `<path class="d" d="${d}"/>`;
+const ci = (x, y, r, c = "w") => `<circle class="${c}" cx="${x}" cy="${y}" r="${r}"/>`;
+const el = (x, y, rx, ry, c = "w", rot = 0) => `<ellipse class="${c}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ""}/>`;
+const re = (x, y, W, H, r = 0, c = "w") => `<rect class="${c}" x="${x}" y="${y}" width="${W}" height="${H}" rx="${r}"/>`;
+const at = (x, y, s, inner, rot = 0, flip = false) => `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})${rot ? ` rotate(${rot})` : ""}">${inner}</g>`;
+/** A picture by name, s wide, with its top left corner at (x, y); flip = facing the other way. */
+const pic = (name, x, y, s, flip = false) => flip ? at(x + s, y, s / 100, ART[name], 0, true) : at(x, y, s / 100, ART[name]);
+const T = (x, y, text, size = 16, anchor = "middle", weight = 600) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" font-weight="${weight}">${text}</text>`;
+const times = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+/** A child, front view, 100 × 100. hair: short | curly | long | puffs | scarf | cap; arms: down | up | wave | hold; coat = lab coat. */
+const HAIR = {
+  short: [``, `M31 25C30 8 42 3 51 3C62 3 71 10 69 26C62 22 60 16 58 13C50 19 40 19 31 25Z`],
+  curly: [``, `M30 28C23 24 25 15 31 14C31 6 41 2 46 5C52 -1 62 3 64 8C72 8 76 18 70 22C74 26 72 30 69 30C68 22 64 17 58 17C48 19 38 16 33 22Z`],
+  long: [w(`M30 20C30 4 70 4 70 20L74 52C66 56 34 56 26 52Z`), `M31 26C30 8 42 4 50 4C60 4 70 9 69 26C62 23 54 18 50 11C46 18 38 23 31 26Z`],
+  puffs: [ci(26, 11, 10.5) + ci(74, 11, 10.5) + t(`M20 9q5 -4 8 1 M26 15q5 0 6 -5 M68 10q4 -5 9 -1 M72 16q5 1 7 -4`), `M31 24C30 8 42 5 50 5C59 5 70 8 69 24C62 16 56 14 50 14C44 14 38 16 31 24Z`],
+};
+function child({ hair = "short", arms = "down", coat = false, mouth = "smile", dress = false } = {}) {
+  const [back, front] = HAIR[hair] || HAIR.short;
+  const legs = w(`M38 74H49V94H38Z M51 74H62V94H51Z`) + w(`M48 94C40 91 32 93 32 98H49V94Z M52 94C60 91 68 93 68 98H51V94Z`);
+  const A = { down: [w(`M34 48C28 52 25 62 24 70L31 72C33 64 35 60 38 58Z`) + ci(27, 74, 4.6), w(`M66 48C72 52 75 62 76 70L69 72C67 64 65 60 62 58Z`) + ci(73, 74, 4.6)],
+    up: [w(`M36 58C28 54 22 44 18 34L25 31C29 40 34 46 40 49Z`) + ci(20, 29, 4.6), w(`M64 58C72 54 78 44 82 34L75 31C71 40 66 46 60 49Z`) + ci(80, 29, 4.6)],
+    hold: [w(`M34 48C28 54 28 62 32 66L42 68L43 61L37 59Z`) + ci(45, 65, 4.6), w(`M66 48C72 54 72 62 68 66L58 68L57 61L63 59Z`) + ci(55, 65, 4.6)] };
+  const [l] = arms === "wave" ? A.down : A[arms], r = (arms === "wave" ? A.up : A[arms])[1];
+  const body = coat ? w(`M37 46H63C67 52 67 72 69 82H31C33 72 33 52 37 46Z`) + t(`M50 52V82 M43 46L50 56L57 46 M37 68H45V75H37Z M55 68H63 M63 68V75H55V68`) + ci(53, 62, .9, "k") : dress ? w(`M38 46H62L70 78H30Z`) + t(`M32 71H68`) : w(`M37 46H63C66 54 65 66 64 76H36C35 66 34 54 37 46Z`) + t(`M36 58H64 M36 64H64`);
+  const m = { smile: t(`M43 33C46 38 54 38 57 33`), oh: el(50, 35, 3, 3.6, "w"), think: t(`M45 35H54`) }[mouth];
+  return back + legs + (arms === "hold" ? body + l + r : l + r + body) + ci(50, 25, 20) + el(30, 27, 2.6, 4) + el(70, 27, 2.6, 4) + `<path class="${hair === "long" || hair === "short" ? "k" : "w"}" d="${front}"/>` + ci(43, 26, 1.9, "k") + ci(57, 26, 1.9, "k") + m;
+}
+const ART = {
+  frog: w(`M28 60C10 58 6 78 16 88H40Z M72 60C90 58 94 78 84 88H60Z`) + w(`M30 48C24 66 28 86 38 90H62C72 86 76 66 70 48Z`) + w(`M40 72V88C34 88 30 92 30 95H47C49 88 48 80 47 73 M60 72V88C66 88 70 92 70 95H53C51 88 52 80 53 73`) + w(`M8 95C8 88 18 86 26 90L28 95Z M92 95C92 88 82 86 74 90L72 95Z`) + w(`M18 38C18 20 34 16 50 16C66 16 82 20 82 38C82 52 66 58 50 58C34 58 18 52 18 38Z`) + ci(32, 17, 11) + ci(68, 17, 11) + ci(33, 17, 4.6, "k") + ci(67, 17, 4.6, "k") + t(`M25 40C34 51 66 51 75 40 M46 30V31 M54 30V31`),
+  turtle: w(`M22 70L15 86H31L36 72Z M62 72L66 86H81L78 68Z M10 64L0 70L12 71Z`) + w(`M72 60C76 46 80 32 90 30C103 29 107 44 98 50C91 54 90 62 84 70Z`) + t(`M81 65C85 56 88 52 99 46 M77 60C81 50 84 45 90 41 M94 46q4 0 7 -4`) + ci(95, 38, 2.2, "k") + w(`M10 64C10 36 28 22 46 22C64 22 80 38 80 64Z`) + w(`M8 64H82C86 68 83 74 78 74H13C7 74 5 68 8 64Z`) + t(`M32 64L28 44L40 25 M60 64L64 44L52 25 M28 44H64 M14 48L28 44 M64 44L77 48 M20 64V74 M34 64V74 M47 64V74 M60 64V74 M72 65V74`),
+  duck: w(`M6 54C16 58 26 54 36 50C46 46 56 48 60 42C52 32 54 12 70 12C84 12 88 24 84 32C82 40 88 46 88 58C88 74 74 82 54 82C28 82 12 72 6 54Z`) + w(`M84 22C92 22 99 25 98 29C96 33 88 33 83 33Z`) + ci(74, 24, 2.6, "k") + t(`M59 42C66 47 76 46 83 42 M28 58C38 74 58 72 68 56C54 60 42 58 28 58Z M38 62C46 67 54 66 60 62`),
+  drake: w(`M6 54C16 58 26 54 36 50C46 46 56 48 60 42C52 32 54 12 70 12C84 12 88 24 84 32C82 40 88 46 88 58C88 74 74 82 54 82C28 82 12 72 6 54Z`) + k(`M59 41C52 32 54 12 70 12C84 12 88 24 84 32C83 36 83 38 84 40C76 44 66 45 59 41Z`) + w(`M84 22C92 22 99 25 98 29C96 33 88 33 83 33Z`) + `<circle cx="74" cy="24" r="2.8" fill="#fff"/>` + t(`M58 46C66 51 77 50 85 45 M28 58C38 74 58 72 68 56C54 60 42 58 28 58Z`),
+  fish: w(`M66 50L94 30C90 44 90 56 94 70Z M40 30C46 16 60 16 64 34Z M42 70C46 80 54 80 56 68Z`) + w(`M6 50C16 30 34 24 48 28C62 32 70 44 74 50C70 56 62 68 48 72C34 76 16 70 6 50Z`) + ci(22, 46, 3, "k") + t(`M34 34C40 44 40 56 34 66 M46 42q5 5 0 10 M56 44q5 5 0 10 M50 56q5 4 0 8 M8 52C14 54 16 56 18 58`),
+  chipmunk: w(`M30 80C6 84 2 56 14 42C18 34 14 28 10 24C24 20 32 34 26 48C22 58 26 64 34 66Z`) + w(`M30 88C22 70 32 50 48 46C64 44 72 58 68 74C67 84 62 90 54 90H34Z`) + w(`M50 26C52 16 64 14 74 20C86 24 94 34 92 40C88 48 74 50 62 48C50 46 46 36 50 26Z`) + w(`M54 24C48 16 52 10 58 12C62 14 62 18 61 21Z`) + ci(74, 30, 2.8, "k") + ci(92, 37, 2.6, "k") + t(`M60 26C68 24 78 26 86 32 M60 36C68 36 76 36 84 36 M82 43C78 44 76 43 74 41`) + `<path d="M34 78C34 66 40 56 50 52" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>` + t(`M40 82C40 70 46 62 54 57 M20 72C10 66 14 50 20 42`) + w(`M66 58C74 58 80 58 82 62C82 66 74 68 66 68Z`) + w(`M78 52C86 50 92 56 90 64C86 70 78 68 76 62C75 58 75 54 78 52Z`) + t(`M75 57C80 54 86 54 91 58 M83 51V47`) + w(`M40 90C40 82 58 82 62 90Z`),
+  crab: o(`M26 62L8 58L4 68 M26 69L10 72L8 82 M30 75L18 84L18 92 M74 62L92 58L96 68 M74 69L90 72L92 82 M70 75L82 84L82 92`) + o(`M28 54C18 50 14 42 16 34 M72 54C82 50 86 42 84 34`) + w(`M18 36C6 32 4 16 14 8C12 16 16 20 20 20C22 16 26 12 26 6C34 14 32 32 18 36Z M82 36C94 32 96 16 86 8C88 16 84 20 80 20C78 16 74 12 74 6C66 14 68 32 82 36Z`) + o(`M42 48V36 M58 48V36`) + w(`M20 62C22 48 36 44 50 44C64 44 78 48 80 62C78 76 64 82 50 82C36 82 22 76 20 62Z`) + ci(42, 33, 5) + ci(58, 33, 5) + ci(42, 33, 2, "k") + ci(58, 33, 2, "k") + t(`M42 68C46 73 54 73 58 68 M32 56V57 M68 56V57 M37 52V53 M63 52V53`),
+  muskox: w(`M22 74V92H31V74Z M38 76V94H47V76Z M58 76V94H67V76Z`) + w(`M8 54C6 34 20 26 34 26C44 16 64 18 72 28L80 44C82 60 80 74 76 82L70 76L64 86L56 78L48 86L40 78L32 86L25 78L16 82C10 76 8 64 8 54Z`) + t(`M20 40C16 52 16 62 18 72 M30 36C26 50 27 62 29 74 M41 34C38 48 39 62 41 74 M52 36C50 48 51 60 53 72 M61 44C60 54 61 64 63 74`) + w(`M64 46C64 40 70 36 79 36C88 36 94 40 94 46C94 60 90 76 79 76C68 76 64 60 64 46Z`) + w(`M79 34C68 32 60 36 57 46C54 56 56 64 62 62C60 56 62 50 67 47C71 45 76 45 79 44C82 45 87 45 91 47C96 50 98 56 96 62C102 64 104 56 101 46C98 36 90 32 79 34Z`) + t(`M79 34V44`) + ci(72, 54, 2.2, "k") + ci(86, 54, 2.2, "k") + el(79, 68, 8, 5) + ci(76, 67, 1.3, "k") + ci(82, 67, 1.3, "k"),
+  fox: w(`M34 74C20 88 0 84 2 68C3 58 10 60 14 54C24 50 36 56 38 66Z`) + t(`M8 74C12 72 14 70 15 66`) + w(`M30 90C26 72 34 52 54 50C72 50 80 64 78 90Z`) + w(`M42 90V76 M42 90C36 88 32 90 32 94H50V74 M66 90C74 88 76 90 76 94H58V74`) + w(`M40 26L40 4L58 16Z M84 26L84 4L66 16Z`) + w(`M36 28C42 14 82 14 88 28C90 42 74 54 62 60C50 54 34 42 36 28Z`) + ci(52, 31, 2.8, "k") + ci(72, 31, 2.8, "k") + el(62, 51, 4.6, 3.6, "k") + t(`M45 14V20 M79 14V20 M37 34C46 36 54 44 58 52 M87 34C78 36 70 44 66 52`),
+  beaver: w(`M30 72C14 70 0 76 2 86C4 94 22 94 38 86Z`) + t(`M8 78L20 92 M16 74L30 89 M6 88L18 74 M16 92L30 74`) + w(`M28 90C22 66 34 48 52 48C70 48 80 64 76 90Z`) + ci(38, 16, 6) + ci(70, 16, 6) + w(`M30 34C30 18 42 12 54 12C66 12 78 18 78 34C78 48 68 56 54 56C40 56 30 48 30 34Z`) + ci(45, 29, 2.6, "k") + ci(63, 29, 2.6, "k") + el(54, 37, 6, 4.4, "k") + re(49, 46, 5, 8, 1) + re(54, 46, 5, 8, 1) + t(`M42 43C47 48 61 48 66 43`) + w(`M34 62C36 72 44 74 48 70 M72 62C70 72 62 74 58 70`) + w(`M28 94C28 86 44 86 48 94Z M58 94C62 86 78 86 78 94Z`),
+  bird: o(`M44 78V92H38 M44 92H50 M56 78V92H50 M56 92H62`) + w(`M4 66L24 52L30 64Z`) + w(`M18 60C22 34 38 22 58 22C76 22 86 34 86 48C86 68 70 80 50 80C34 80 20 74 18 60Z`) + w(`M85 40L99 46L85 52Z`) + ci(72, 40, 3, "k") + t(`M28 58C40 50 54 52 60 60C52 72 36 72 28 58Z M36 60q6 4 14 2 M62 72C70 68 76 62 78 56`),
+  blackbird: o(`M50 80V93 M60 78V93`) + k(`M8 74L34 54L42 66Z`) + k(`M24 62C32 34 44 30 62 30C84 30 86 44 84 52C82 70 68 82 50 82C34 82 22 76 24 62Z`) + `<path d="M34 50C48 46 54 50 58 56C48 64 40 62 34 60Z" fill="#fff"/><path d="M34 62C42 66 50 66 57 61" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="73" cy="42" r="3" fill="#fff"/>` + w(`M83 42L98 47L83 53Z`),
+  butterfly: w(`M48 46C36 14 8 10 8 28C8 42 22 50 46 52Z M52 46C64 14 92 10 92 28C92 42 78 50 54 52Z M47 54C24 52 14 64 20 76C28 90 44 80 48 58Z M53 54C76 52 86 64 80 76C72 90 56 80 52 58Z`) + ci(24, 30, 6) + ci(76, 30, 6) + ci(32, 70, 4.6) + ci(68, 70, 4.6) + el(50, 54, 3.4, 20, "k") + o(`M49 35C46 24 42 20 38 19 M51 35C54 24 58 20 62 19`),
+  dog: w(`M24 58C12 54 8 40 14 34C18 40 22 44 32 46Z`) + w(`M28 72L26 94H35L40 72Z M62 72L64 94H73L74 66Z`) + w(`M24 50C36 44 54 46 64 44L78 50C80 64 76 76 66 76H34C22 74 20 58 24 50Z`) + w(`M40 72V94H49L50 74Z M54 74L54 94H62L64 72Z`) + w(`M58 26C60 12 78 10 86 20C92 22 100 28 99 36C97 44 86 44 80 46C68 54 56 44 58 26Z`) + w(`M62 16C50 16 46 34 54 44C62 42 66 28 68 20Z`) + ci(80, 25, 2.4, "k") + el(97, 30, 3.4, 3, "k") + t(`M94 38C88 40 84 38 82 36 M62 46C68 52 76 52 81 46`),
+  tree: w(`M42 62H58V96H42Z`) + w(`M50 4C62 4 70 11 71 19C83 20 90 32 85 44C82 58 66 67 50 67C34 67 18 58 15 44C10 32 17 20 29 19C30 11 38 4 50 4Z`) + t(`M32 30q5 -7 10 0 M56 24q5 -7 10 0 M42 48q5 -7 10 0 M66 45q5 -7 10 0 M25 48q4 -6 8 0`),
+  spruce: w(`M44 80H56V97H44Z`) + w(`M50 2L68 28H60L78 54H68L88 82H12L32 54H22L40 28H32Z`) + t(`M44 34L50 28L56 34 M38 60L46 52 M62 60L54 52 M34 74L42 66 M66 74L58 66`),
+  child: child({ hair: "curly", arms: "wave" }),
+  ball: ci(50, 50, 38) + k(`M50 34L65 45L59 62H41L35 45Z`) + t(`M50 34V13 M65 45L85 38 M59 62L72 80 M41 62L28 80 M35 45L15 38`) + k(`M42 13H58L50 20Z M85 34L89 50L82 42Z M15 34L11 50L18 42Z M74 79L62 86L68 76Z M26 79L38 86L32 76Z`),
+  teddy: ci(28, 16, 10) + ci(72, 16, 10) + ci(28, 16, 4.5) + ci(72, 16, 4.5) + el(24, 60, 10, 15, "w", 28) + el(76, 60, 10, 15, "w", -28) + el(50, 68, 25, 25) + el(50, 71, 15, 15, "t") + ci(29, 88, 11) + ci(71, 88, 11) + ci(29, 88, 5, "t") + ci(71, 88, 5, "t") + el(50, 30, 27, 23) + el(50, 38, 11, 8.5) + el(50, 34, 4, 3, "k") + t(`M50 37V41C47 44 44 43 43 41 M50 41C53 44 56 43 57 41`) + ci(39, 26, 2.6, "k") + ci(61, 26, 2.6, "k"),
+  robot: o(`M50 12V4 M22 58L12 72 M78 58L88 72`) + ci(50, 4, 3.6, "k") + w(`M34 82H46V95H30V88Z M54 82H66V88L70 95H54Z`) + re(26, 12, 48, 34, 5) + re(24, 50, 52, 34, 5) + ci(39, 26, 5) + ci(61, 26, 5) + ci(39, 26, 2, "k") + ci(61, 26, 2, "k") + re(38, 36, 24, 6, 1) + t(`M46 36V42 M54 36V42`) + re(33, 57, 18, 12, 2) + ci(62, 60, 3) + ci(62, 70, 3) + t(`M34 77H52`) + ci(11, 74, 5) + ci(89, 74, 5),
+  lily: w(`M4 60C4 48 26 42 50 42C74 42 96 48 96 60C96 70 74 78 50 78C40 78 30 76 24 74L48 60L12 68C6 66 4 64 4 60Z`) + t(`M50 60L70 48 M52 62L78 68 M46 58L36 48`),
+  log: w(`M10 44H84C94 44 98 52 98 60C98 68 94 76 84 76H10Z`) + el(12, 60, 9, 16) + el(12, 60, 4.4, 8, "t") + t(`M34 52H62 M46 60H80 M30 68H56 M70 52H84`),
+  apple: w(`M50 30C36 20 14 26 14 52C14 76 32 92 42 90C47 89 53 89 58 90C68 92 86 76 86 52C86 26 64 20 50 30Z`) + o(`M50 31C49 22 51 14 56 8`) + w(`M55 18C62 8 74 8 80 12C76 22 64 26 55 18Z`) + t(`M24 46C25 40 28 37 32 35`),
+  flower: `<path d="M50 88V42" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 88V42" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path class="w" d="M50 74q-20-2-24-18q20 0 24 18M50 66q18-2 22-16q-18 0-22 16"/><path class="w" d="M14 88q36-14 72 0v8H14z"/><ellipse class="w" cx="50" cy="16" rx="10" ry="13" transform="rotate(0 50 30)"/><ellipse class="w" cx="50" cy="16" rx="10" ry="13" transform="rotate(72 50 30)"/><ellipse class="w" cx="50" cy="16" rx="10" ry="13" transform="rotate(144 50 30)"/><ellipse class="w" cx="50" cy="16" rx="10" ry="13" transform="rotate(216 50 30)"/><ellipse class="w" cx="50" cy="16" rx="10" ry="13" transform="rotate(288 50 30)"/><circle class="w" cx="50" cy="30" r="9"/>`,
+  seed: `<path class="w" d="M8 66h84v28H8z"/><path class="w" d="M50 26c20 8 24 34 0 52c-24-18-20-44 0-52z"/><path class="t" d="M50 36v30M42 44q-3 12 2 22M58 44q3 12-2 22"/>`,
+  rock: `<path class="w" d="M12 80L22 46L44 28L70 34L90 62L86 80Z"/><path class="t" d="M22 46L46 52L70 34M46 52L52 80"/>`,
+  boot: `<path class="w" d="M34 14H64V58Q88 62 88 84H34Z"/><path class="w" d="M34 14H64V26H34Z"/><path class="w" d="M30 80H92V90H30Z"/>`,
+  bucket: `<path class="o" d="M20 36Q50-8 80 36"/><path class="w" d="M18 36H82L72 90H28Z"/><ellipse class="w" cx="50" cy="36" rx="32" ry="8"/>`,
+  seastar: `<path class="w" d="M50 8L61 38L94 40L68 60L78 92L50 73L22 92L32 60L6 40L39 38Z"/><circle class="w t" cx="50" cy="26" r="3"/><circle class="w t" cx="50" cy="44" r="3"/><circle class="w t" cx="74" cy="46" r="3"/><circle class="w t" cx="62" cy="58" r="3"/><circle class="w t" cx="68" cy="78" r="3"/><circle class="w t" cx="50" cy="60" r="3"/><circle class="w t" cx="32" cy="78" r="3"/><circle class="w t" cx="38" cy="58" r="3"/><circle class="w t" cx="26" cy="46" r="3"/>`,
+  water: `<path class="w" d="M4 46q12-12 24 0t24 0t24 0t20 0V92H4z"/><path class="t" d="M12 64q10-8 20 0t20 0t20 0t16 0M12 78q10-8 20 0t20 0t20 0t16 0"/><path class="w" d="M50 6q14 18 0 26q-14-8 0-26z"/>`,
+  cattail: `<path d="M32 94V40M52 94V22M72 94V46" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 94V40M52 94V22M72 94V46" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 94q-4-34-26-50M62 94q4-34 24-56" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 94q-4-34-26-50M62 94q4-34 24-56" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect class="w t" x="26" y="28" width="12" height="30" rx="6"/><rect class="w t" x="46" y="10" width="12" height="30" rx="6"/><rect class="w t" x="66" y="34" width="12" height="30" rx="6"/>`,
+  swing: `<path d="M22 16H78M22 16L8 92M22 16L32 92M78 16L68 92M78 16L92 92" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 16H78M22 16L8 92M22 16L32 92M78 16L68 92M78 16L92 92" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path class="o" d="M42 16V64M58 16V64"/><rect class="w" x="36" y="62" width="28" height="8" rx="3"/>`,
+};
+/* ---------- places and things to look after ---------- */
+const cloud = (x, y, s = 1) => at(x, y, s, w(`M4 14C-3 12 -2 3 6 4C8 -4 20 -5 23 2C30 -2 38 4 35 10C39 14 35 18 30 17H8C5 17 4 16 4 14Z`));
+const sun = (x, y, r = 7) => ci(x, y, r) + t(times(8, (i) => { const a = i * Math.PI / 4 + .2, p = (q) => `${(x + Math.cos(a) * q).toFixed(1)} ${(y + Math.sin(a) * q).toFixed(1)}`; return `M${p(r * 1.35)}L${p(r * 1.8)}`; }));
+const ripples = (list) => t(list.map(([x, y, n = 2]) => `M${x} ${y}` + times(n, () => "q3 -3 6 0t6 0")).join(" "));
+const reeds = (x, y, s, n = 3) => at(x, y, s, times(n, (i) => o(`M${i * 11} 0V${-34 - (i % 2) * 12}`) + `<rect class="k" x="${i * 11 - 3}" y="${-50 - (i % 2) * 12}" width="6" height="17" rx="3"/>`) + o(`M-4 0C-5 -18 -10 -26 -15 -30 M${n * 11 - 5} 0C${n * 11 - 4} -18 ${n * 11 + 1} -26 ${n * 11 + 6} -32`));
+const LITTER = {
+  can: w(`M34 20H66L70 28V80L66 88H34L30 80V28Z`) + t(`M30 28H70 M30 80H70 M34 20L30 28`) + el(50, 23, 7, 2.6, "t") + w(`M30 42H70V66H30Z`) + t(`M38 54q6 -8 12 0t12 0`),
+  bag: w(`M24 16L32 20L40 15L50 20L60 15L68 20L76 16L80 86L70 82L60 87L50 82L40 87L30 82L20 86Z`) + t(`M24 24H76 M22 78H78`) + el(50, 50, 15, 13, "t") + t(`M42 47L58 53`),
+  cup: w(`M28 30H72L65 90H35Z`) + w(`M24 22H76V31H24Z`) + o(`M52 22L60 2L70 4`) + t(`M30 48H70 M33 72H67`),
+};
+Object.assign(ART, LITTER, {
+  nest: w(`M10 60C12 86 30 92 50 92C70 92 88 86 90 60Z`) + el(36, 54, 10, 13) + el(64, 54, 10, 13) + el(50, 50, 10, 13) + w(`M8 58C24 68 76 68 92 58L88 70C70 78 30 78 12 70Z`) + t(`M20 74L36 84 M34 78L26 88 M48 78L60 88 M66 78L54 90 M78 74L68 86 M16 66L30 70 M84 66L68 70`),
+  sprout: w(`M20 78C32 70 68 70 80 78L84 94H16Z`) + o(`M50 74V40`) + w(`M50 48C30 48 24 34 24 24C42 24 50 34 50 48Z M50 44C52 26 64 18 78 18C78 34 66 44 50 44Z`) + t(`M50 48L34 32 M50 44L68 26`),
+  can2: w(`M26 40H70V88H26Z`) + w(`M70 78L92 44L97 48L74 88Z M88 40L100 50L97 54L85 44Z`) + `<path d="M28 44C2 36 4 84 26 76" fill="none" stroke="#111" stroke-width="6"/><path d="M28 44C2 36 4 84 26 76" fill="none" stroke="#fff" stroke-width="2.5"/>` + el(48, 40, 22, 5) + t(`M34 60q7 -7 14 0t14 0`),
+});
+/** The five places, each 160 × 100, cut to its frame. */
+const PLACE = {
+  forest: () => sun(140, 16, 6) + o(`M0 70C40 60 110 62 160 68`) + pic("spruce", 0, 12, 56) + pic("spruce", 118, 8, 58) + pic("spruce", 34, 26, 44) + pic("spruce", 92, 24, 46) + pic("tree", 54, 6, 82) + t(`M14 88q4 -9 0 -14 M14 88q8 -6 12 -4 M14 88q-8 -6 -12 -3 M134 90q4 -9 0 -14 M134 90q8 -6 12 -4 M134 90q-8 -6 -12 -3`) + pic("log", 98, 70, 30),
+  pond: () => sun(20, 16, 6) + cloud(88, 14, .8) + o(`M0 46C50 38 110 40 160 45`) + pic("tree", 112, 2, 48) + w(`M14 74C14 54 50 50 86 50C126 50 150 60 150 74C150 90 120 97 82 97C40 97 14 90 14 74Z`) + ripples([[48, 64], [92, 90], [60, 86, 1]]) + pic("lily", 104, 58, 26) + pic("lily", 76, 68, 22) + reeds(18, 78, .95),
+  park: () => cloud(62, 8, .7) + re(8, 16, 26, 44) + re(34, 28, 24, 32) + re(108, 10, 24, 50) + re(132, 24, 22, 36) + times(3, (r) => times(2, (c) => re(13 + c * 9, 21 + r * 12, 6, 7, 0, "t") + re(112 + c * 9, 16 + r * 12, 6, 7, 0, "t"))) + times(2, (r) => times(2, (c) => re(38 + c * 9, 33 + r * 11, 6, 7, 0, "t") + re(135 + c * 9, 29 + r * 11, 6, 7, 0, "t"))) + w(`M-4 60C50 54 110 54 164 60V104H-4Z`) + pic("tree", 2, 30, 50) + pic("swing", 58, 40, 50) + t(`M108 84C120 74 140 72 162 72 M92 104C94 96 100 90 108 84`) + w(`M112 82H146V86H112Z M112 72H146V76H112Z`) + o(`M117 72V94 M141 72V94`),
+  shore: () => sun(24, 18, 8) + cloud(96, 10, .8) + o(`M0 38H160`) + ripples([[20, 47, 3], [84, 46, 3], [50, 54, 2], [118, 55, 2]]) + o(`M0 66q10 -7 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0`) + w(`M112 92L118 64L134 56L150 60L164 78V104H112Z`) + t(`M118 64L134 72L150 60 M134 72L136 94`) + pic("seastar", 18, 72, 22) + w(`M62 88C62 78 82 78 82 88Z`) + t(`M72 80V88 M67 82L69 88 M77 82L75 88`) + t(`M46 78V79 M54 92V93 M92 76V77 M98 90V91 M8 80V81 M44 90V91`),
+  tundra: () => o(`M0 48L24 22L42 40L70 12L100 44L122 26L142 42L160 34`) + w(`M24 22L32 30L25 34L18 30Z M70 12L80 23L70 28L60 23Z M122 26L129 32L122 36L115 32Z`) + o(`M0 54C50 48 110 50 160 54`) + t(`M12 66C24 60 40 60 50 66 M86 62C100 57 124 57 136 63 M54 88C70 82 92 82 104 88`) + [[20, 82], [36, 90], [70, 72], [116, 78], [134, 90], [150, 74]].map(([x, y]) => t(`M${x} ${y}V${y - 7} M${x} ${y}L${x - 5} ${y - 4} M${x} ${y}L${x + 5} ${y - 4}`) + ci(x, y - 9, 2.6)).join("") + t(`M104 12q8 -5 14 0t14 0 M116 18q8 -5 14 0`),
+};
+let clipN = 0;
+/** A place in a frame, W wide (its height is 5/8 of that). extra is drawn on top, in the 160 × 100 box. */
+const place = (name, x, y, W, extra = "", r = 5) => { const id = `cp${++clipN}`; return at(x, y, W / 160, `<clipPath id="${id}"><rect width="160" height="100" rx="${r}"/></clipPath><rect width="160" height="100" rx="${r}" fill="#fff"/><g clip-path="url(#${id})">${PLACE[name]()}${extra}</g>` + re(0, 0, 160, 100, r, "o")); };
+
+/* ---------- things this book draws often (sizes are hundredths of an inch) ---------- */
+const tickbox = (x, y, s = 34) => re(x, y, s, s, 6, "o");
+const label = (x, y, text, size = 17) => T(x, y, text, size, "middle", 400);
+/** The back of a window page: drawn as it should look from the front, then mirrored so it lines up through the paper. */
+const hidden = (inner) => `<g transform="translate(725 0) scale(-1 1)">${inner}</g>`;
+const windowBox = (inner) => `<div class="abs" style="top:2.15in">${art(725, 600, `<clipPath id="wb${pages.length}"><rect width="725" height="600" rx="14"/></clipPath><g clip-path="url(#wb${pages.length})">${inner}</g>` + re(1.5, 1.5, 722, 597, 14, "o"))}</div><div style="height:6.15in;flex:none"></div>`;
+const guessBox = (line) => `<div class="abs" style="top:8.35in;width:7.25in"><p class="lead" style="margin:0 0 0.1in">${line}</p>${drawbox("Or draw your guess here.", "1.25in")}</div>`;
+const snow = (list) => t(list.map(([x, y]) => `M${x - 7} ${y}H${x + 7} M${x} ${y - 7}V${y + 7} M${x - 5} ${y - 5}L${x + 5} ${y + 5} M${x + 5} ${y - 5}L${x - 5} ${y + 5}`).join(" "));
+const bareTree = (x, y, s) => at(x, y, s, w("M-5 0L-3 -46H3L5 0Z") + o("M0 -44V-86 M0 -58L-20 -78 M0 -66L18 -88 M0 -78L-9 -98 M-12 -70L-28 -72 M10 -78L27 -80 M-18 -76L-20 -92 M16 -86L16 -100"));
+/** The pond of this book, 725 × 640. */
+const pondBase = () => sun(70, 66, 30) + cloud(250, 40, 2.4) + cloud(480, 84, 1.8) + o("M0 236C160 196 520 196 725 230") + pic("tree", 560, 40, 200) + pic("spruce", 150, 100, 124) +
+  w("M30 440C30 320 190 272 370 272C560 272 700 320 700 440C700 556 560 610 370 610C170 610 30 556 30 440Z");
+
+/* ---------- pages ---------- */
+add(titlePage(`<div style="margin:0.1in 0">${art(560, 350, place("pond", 0, 0, 560, pic("drake", 88, 60, 22) + pic("turtle", 54, 74, 20) + pic("frog", 22, 78, 17) + pic("butterfly", 72, 24, 12), 6))}</div>`), { bare: true });
+// 2 · for the grown-up
+add(`<h2>For the grown-up</h2><p>This book is a pond to look after together. A page or two is plenty for one day. There is no need to go in order, but pages 10 to 18 tell one story.</p>
+  <div class="box"><h3>The window pages</h3><p style="margin:0">Pages 7, 17 and 23 hide a secret. Lift that one page up against a bright window, or shine a flashlight behind it. Guess together first: “Gone, or only hiding?”</p></div>
+  <div class="row" style="gap:0.3in;margin:0.18in 0">${art(270, 230, re(20, 8, 230, 200, 6) + o("M135 8V208 M20 108H250") + sun(70, 52, 20) + w("M96 60L196 52L204 186L104 194Z") + `<g opacity=".55">${pic("turtle", 112, 92, 74)}</g>` + w("M212 206C196 200 190 180 196 160C200 150 210 150 210 162L212 170C222 166 236 172 236 186L240 226H216Z"))}
+  <div><h3>A nature keeper’s promise</h3><p style="margin:0 0 0.05in">We look, and we don’t pick.</p><p style="margin:0 0 0.05in">We leave nests, eggs, plants and animals where they are.</p><p style="margin:0 0 0.05in">We watch from far away, with quiet feet.</p><p style="margin:0 0 0.05in">We take our own litter home.</p><p style="margin:0">Near water, we hold a grown-up’s hand.</p></div></div>
+  <div class="box"><h3>Words that help</h3><p style="margin:0 0 0.05in"><b>“How do you know?”</b> is the best question in the book. Then wait. A slow answer is a thinking answer.</p><p style="margin:0">If your child says a robot is living because it moves, say: “It does move! Does it grow?”</p></div>
+  <div class="box" style="margin-top:0.18in"><h3>What’s inside</h3><p style="margin:0 0 0.05in"><b>3–9</b> &nbsp;Living and not living. Something real to grow.</p><p style="margin:0 0 0.05in"><b>10–18</b> &nbsp;One pond, its troubles, and a long winter.</p><p style="margin:0"><b>19–32</b> &nbsp;Five wild homes in Canada, then your child’s own ideas.</p></div>
+  <p style="margin:auto 0 0">You need crayons, a pencil, one green onion and a window. Stay beside your child near any water, even a shallow pond, and near ice. Pick up litter yourself, with gloves; your child can be the litter spotter.</p>`);
+// 3 · I am living
+add(`<h2>I am living!</h2><p>Put a hand on your tummy. Breathe in… and out. Feel it move? Now draw yourself <b>growing</b>.</p>
+  <div class="fill">${art(725, 420, [["When I was a baby", 190], ["Me, now", 270], ["When I am big", 350]].map(([n, h], i) => re(i * 245 + 3, 380 - h, 229, h, 12, "o") + T(i * 245 + 117, 410, n, 19)).join(""))}
+  ${art(725, 190, [["I eat.", "apple"], ["I drink.", "cup"], ["I grow.", "boot"]].map(([n], i) => tickbox(20 + i * 245, 70, 44) + T(80 + i * 245, 102, n, 28, "start")).join("") + label(362, 30, "Is it true? Put a tick!", 20))}</div>
+  ${grownUp("“You are a living thing! What did you have to eat today?”", "Children may say only animals are living, not people. That’s common.", "Look at a baby photo together, or a sleeve that is too short now.", "“What will you be able to do when you’ve grown more?”")}`);
+// 4 · Frog and Robot
+add(`<h2>Frog and Robot</h2><p>They can both move. Are they both <b>living</b>? Ask three questions. Tick for yes.</p>
+  <div class="fill">${art(725, 660, pic("frog", 292, 10, 180) + pic("robot", 520, 0, 190) + T(382, 222, "Frog", 24) + T(615, 222, "Robot", 24) +
+    ["Does it grow?", "Does it need food|and water?", "Can it make more|living things?"].map((q, i) => { const y = 250 + i * 105, L = q.split("|"); return o(`M0 ${y}H725`) + L.map((l, j) => T(6, y + (L.length === 1 ? 62 : 46 + j * 30), l, 24, "start")).join("") + tickbox(352, y + 22, 60) + tickbox(585, y + 22, 60); }).join("") + o("M0 565H725") +
+    T(6, 620, "Three ticks means:", 24, "start") + T(382, 620, "living!", 26) + T(615, 620, "not living", 26))}</div>
+  ${grownUp("“They both hop about. So what’s different?”", "“It moves, so it’s alive” is the most common idea at this age.", "Try it with a real toy: “Shall we give it lunch?”", "“What about a cloud? It moves and gets bigger!” (Not living.)")}`);
+// 5 · which are living?
+add(`<h2>Which ones are living?</h2><p>Circle the living things. There are <b>six</b>. Not sure? Ask Frog’s three questions.</p>
+  <div class="fill">${art(725, 790, [["frog", "a frog"], ["ball", "a ball"], ["tree", "a growing tree"], ["boot", "a rubber boot"], ["butterfly", "a butterfly"], ["teddy", "a teddy bear"], ["bucket", "a bucket"], ["flower", "a growing flower"], ["fish", "a fish"], ["rock", "a rock"], ["child", "a child"], ["robot", "a toy robot"]].map(([p, n], i) => pic(p, (i % 3) * 242 + 56, Math.floor(i / 3) * 198 + 8, 128) + label((i % 3) * 242 + 120, Math.floor(i / 3) * 198 + 168, n, 19)).join(""))}</div>
+  <p class="lead" style="margin:0;text-align:center">A tree stays still, but it is living. Teddy never grows!</p>`);
+// 6 · my home hunt, 2 × 2
+add(`<h2>Hunt in my home</h2><p>Go and look! Find one for each box, and draw it. Two of these are tricky.</p>
+  <div class="fill"><div class="grid" style="grid-template-columns:1fr 1fr;width:100%;gap:0.18in">${["Living, and it <b>moves</b>", "Living, and it <b>stays still</b>", "Not living, but it <b>moves</b>", "Not living, and it <b>stays still</b>"].map((x) => `<div class="drawbox" style="height:3.45in;font-size:15pt;color:#111;border-style:solid">${x}</div>`).join("")}</div></div>
+  ${grownUp("“What could be living, but stay still?”", "Plants are the surprise. A plant grows so slowly that it looks still.", "Start with yourselves for box one. You both count!", "“Is a flame living? It moves and grows.” (No: it never makes seeds or babies.)")}`);
+// 7 / 8 · window page 1: under the soil
+add(`<h2>Window page: the garden</h2><p>Just a bit of soil. Is <b>anything</b> under there? Guess! Then hold this page up to a bright window.</p>
+  ${windowBox(sun(90, 80, 34) + cloud(480, 50, 3) + o("M0 210C200 190 520 196 725 208") + t("M60 232q8 -8 16 0 M160 252q8 -8 16 0 M560 236q8 -8 16 0 M640 262q8 -8 16 0 M430 246q8 -8 16 0") + o("M362 204V166") + w("M362 178C330 178 320 160 320 144C348 144 362 158 362 178Z M362 174C364 150 380 140 402 140C402 162 386 174 362 174Z") + pic("can2", 70, 100, 100) + pic("butterfly", 560, 110, 60))}
+  ${guessBox(`I think there is ${blank("3.6in")} under the soil.`)}`);
+const roots = () => `<g stroke="#111" stroke-width="9" fill="none" stroke-linecap="round"><path d="M362 208C360 290 366 380 360 470 M362 250C330 270 310 300 296 340 M363 290C400 310 420 350 434 390 M362 360C340 380 330 410 326 440 M362 400C384 420 394 440 398 470"/></g>`;
+const bigSeed = (x, y, r) => at(x, y, 1, `<path d="M0 -34C26 -24 30 16 0 34C-30 16 -26 -24 0 -34Z" fill="#fff" stroke="#111" stroke-width="8"/><path d="M0 -14V18" stroke="#111" stroke-width="6" stroke-linecap="round"/>`, r);
+const worm = `<path d="M470 520C500 480 530 560 560 516C586 480 610 540 640 510" fill="none" stroke="#111" stroke-width="26" stroke-linecap="round"/><path d="M470 520C500 480 530 560 560 516C586 480 610 540 640 510" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>`;
+add(`<h2>Look what was hiding!</h2><p>Long roots, drinking water. Three seeds, <b>resting</b>. And a worm! With water, a seed can wake up and grow.</p>
+  ${windowBox(hidden(o("M0 210C200 190 520 196 725 208") + roots() + bigSeed(120, 330, 20) + bigSeed(200, 450, -30) + bigSeed(590, 350, 10) + worm))}
+  ${grownUp("“Were they gone, or only hidden?”", "Seeds puzzle children: they look like small stones, but they can grow.", "Hold the page to the window again and trace the roots with a finger.", "“What woke the first seed up?” (Water.)")}`);
+// 9 · green onion diary
+add(`<h2>Wake up, green onion!</h2><p>Stand the white end of a green onion in a glass, with its roots in a little water. Draw what you see.</p>
+  <div class="fill">${art(725, 640, [["Day 1", 0], ["Day 3", 1], ["Day 5", 2], ["Day 7", 3]].map(([n, i]) => { const x = (i % 2) * 370, y = Math.floor(i / 2) * 325; return re(x + 3, y + 3, 345, 305, 12, "o") + T(x + 60, y + 38, n, 24) + w(`M${x + 122} ${y + 150}L${x + 134} ${y + 284}H${x + 214}L${x + 226} ${y + 150}`) + t(`M${x + 128} ${y + 228}q8 -6 16 0t16 0t16 0t16 0t16 0t10 0`) + (i ? "" : w(`M${x + 164} ${y + 150}V${y + 232}C${x + 156} ${y + 250} ${x + 192} ${y + 250} ${x + 184} ${y + 232}V${y + 150}Z`) + t(`M${x + 168} ${y + 246}q-6 10 -4 22 M${x + 174} ${y + 246}V${y + 270} M${x + 180} ${y + 246}q6 10 4 22`) + t(`M${x + 170} ${y + 160}V${y + 226} M${x + 178} ${y + 160}V${y + 226}`)); }).join(""))}</div>
+  <p class="lead" style="margin:0;text-align:center">Change the water every two days. How do you know it is living?</p>`);
+// 10 / 11 · the pond
+add(`<h2>Our pond</h2><p>This is the pond you will look after. Colour it. Who can you see?</p>
+  <div class="fill">${art(725, 760, at(0, 40, 1, pondBase() + reeds(70, 420, 2.1) + reeds(620, 408, 1.9) + pic("blackbird", 94, 226, 76) + pic("nest", 634, 296, 50) + pic("log", 420, 330, 170) + pic("turtle", 430, 262, 106) + pic("turtle", 512, 280, 84) + pic("lily", 150, 470, 130) + pic("frog", 172, 408, 84) + pic("lily", 470, 520, 110) + pic("frog", 490, 474, 66) + pic("frog", 6, 560, 80) + pic("drake", 220, 296, 96) + pic("duck", 276, 372, 76) + pic("duck", 360, 396, 54) + pic("duck", 292, 454, 54) + pic("fish", 320, 520, 80) + pic("fish", 586, 440, 72) + pic("butterfly", 470, 170, 60) + ripples([[170, 380, 2], [560, 400, 2], [400, 586, 3], [240, 590, 2]])))}</div>`);
+add(`<h2>Who is at the pond?</h2><p>Look at the big picture. Count each one, and write the number.</p>
+  <div class="fill">${art(725, 480, [["turtle", "turtles"], ["frog", "frogs"], ["duck", "ducks"], ["fish", "fish"], ["blackbird", "blackbird"], ["butterfly", "butterfly"]].map(([p, n], i) => { const x = (i % 2) * 370, y = Math.floor(i / 2) * 160; return pic(p, x + 10, y + 10, 110) + T(x + 140, y + 66, n, 24, "start") + re(x + 262, y + 30, 72, 76, 10, "o"); }).join(""))}
+  <div style="width:100%"><p class="lead" style="margin:0 0 0.08in">Every one of them needs this pond. Draw what <b>you</b> would do there.</p>${drawbox("", "1.9in", "border-style:solid")}</div></div>
+  ${grownUp("“What does Turtle do on the log?” (Warms up in the sun.)", "Counting twice, or skipping one, is normal in a busy picture.", "Put a small tick on each one as you count it.", "“Can you find a nest? Who made it?” (Blackbird mothers weave theirs in the cattails.)")}`);
+// 12 · litter
+add(`<h2>Oh no, litter!</h2><p>The wind blew litter into the pond. Circle every piece. There are <b>seven</b>. Then colour the clean water blue.</p>
+  <div class="fill">${art(725, 640, pondBase() + reeds(70, 420, 2.1) + pic("drake", 200, 330, 110) + pic("turtle", 520, 330, 110) + pic("lily", 330, 520, 120) + pic("can", 330, 290, 62) + pic("bag", 120, 440, 74) + pic("cup", 440, 440, 70) + pic("can", 610, 460, 56) + pic("bag", 440, 300, 60) + pic("cup", 230, 500, 62) + pic("bag", 30, 260, 56) + ripples([[330, 400, 2], [560, 540, 2], [180, 420, 1]]))}</div>
+  <p class="lead" style="margin:0 0 0.1in;text-align:center">Hooray! Now ducks and turtles can swim safely.</p>
+  ${grownUp("“Why is litter bad for ducks?” (They can eat it by mistake.)", "Some children feel sad here. Go straight to the helping part.", "Cover half of the picture with your hand and look at one side.", "On your next walk your child spots litter, and you pick it up, with gloves.")}`);
+// 13 · cattails
+add(`<h2>Bring back the cattails</h2><p>Someone cut the cattails down. Blackbirds nest in them, and frogs hide in them. Trace these, then draw more!</p>
+  <div class="fill">${art(725, 700, pic("blackbird", 60, 20, 130) + T(330, 60, "“Where will I", 24, "start") + T(330, 92, "make my nest?”", 24, "start") + t("M318 70L214 84") + w("M0 560C140 536 580 536 725 560V700H0Z") + ripples([[70, 610, 4], [380, 630, 4], [200, 668, 3], [560, 600, 2]]) +
+    [100, 170, 250].map((x, i) => `<path class="d" d="M${x} 570V${300 - i * 24}"/><rect class="d" x="${x - 15}" y="${206 - i * 24}" width="30" height="96" rx="15"/>`).join("") + `<path class="d" d="M84 570C76 460 50 400 24 372 M280 570C290 460 300 410 326 380"/>` + [350, 420, 490, 560, 630].map((x, i) => o(`M${x} 566V${530 - (i % 2) * 14}`)).join("") + pic("frog", 580, 440, 110))}</div>`);
+// 14 · the dam
+add(`<h2>The pond is drying up!</h2><p>The water is running away through the gap. Help Beaver: draw lots of <b>sticks</b> across the gap. Then colour the water all the way up to the dashes.</p>
+  <div class="fill">${art(725, 620, o("M0 170C80 150 160 158 200 176 M525 176C590 156 660 152 725 168") + pic("spruce", 20, 30, 140) + pic("spruce", 610, 20, 150) + w("M0 250C70 250 180 262 230 300L262 620H0Z M725 250C650 250 540 262 494 300L462 620H725Z") + dash("M196 276H530") + t("M250 470H474") + ripples([[270, 500, 5], [280, 540, 4], [276, 580, 5]]) + k("M340 420V452H326L362 488L398 452H384V420Z") + `<g class="sticks">${w("M196 330L330 356L327 370L193 344Z")}${w("M534 316L404 350L408 364L538 330Z")}${w("M206 408L318 396L319 410L207 422Z")}</g>` + pic("beaver", 556, 330, 160) + pic("fish", 316, 530, 74) + t("M40 300q8 -10 16 0 M110 340q8 -10 16 0 M60 420q8 -10 16 0 M130 500q8 -10 16 0 M640 540q8 -10 16 0"))}</div>
+  <p class="lead" style="margin:0 0 0.1in;text-align:center">A dam holds the water back. Now fish and frogs have a home again!</p>
+  ${grownUp("“What will happen to the water when the gap is full?”", "Beaver’s dam is a big idea: one animal changes the home of many.", "Build it: a dam of spoons and cloths in the kitchen sink.", "“Who might not like the new, deeper pond?” (Plants that like dry ground.)")}`);
+// 15 · the leash
+add(`<h2>Dog, meet leash</h2><p>Scared ducks can leave their nests. Draw a leash from the dog to the hand. Go <b>between</b> the ducks, and touch nobody!</p>
+  <div class="fill">${art(725, 780, pic("dog", 20, 590, 170, false) + at(560, 20, 1.5, child({ hair: "long", arms: "down" })) + [[250, 600], [410, 640], [250, 420], [500, 480], [70, 400], [120, 230], [330, 270], [500, 300], [280, 90]].map(([x, y], i) => pic(i % 3 ? "duck" : "drake", x, y, 104, i % 2 === 1) + t(`M${x + 6} ${y + 96}q10 6 20 0t20 0t20 0t20 0`)).join("") + ci(598, 131, 13, "d") + ci(154, 672, 9, "k"))}</div>`);
+// 16 · grow a tree
+add(`<h2>A tree takes a long time</h2><p>These got mixed up! Write 1, 2, 3, 4 to put them in order, from the seed to the tall tree.</p>
+  <div class="fill">${art(725, 430, [["tree", 1.55], ["seed", 1], ["small", 1], ["sprout", 1]].map(([p, s], i) => { const x = i * 183 + 2, y = 330; return re(x, 4, 172, 420, 12, "o") + o(`M${x + 14} ${y - 8}H${x + 158}`) + (p === "small" ? at(x + 46, y - 90, .84, ART.tree) : p === "tree" ? at(x + 4, y - 253, 1.64, `<path class="w" d="M42 62H58V150H42Z"/>` + ART.tree.split("/>").slice(1).join("/>")) : p === "seed" ? at(x + 46, y - 62, .8, w("M50 26c20 8 24 34 0 52c-24 -18 -20 -44 0 -52z") + t("M50 36v30 M42 44q-3 12 2 22 M58 44q3 12 -2 22")) : pic(p, x + 46, y - 84, 82)) + re(x + 58, 348, 56, 62, 8, "o"); }).join(""))}
+  ${art(725, 270, pic("tree", 10, 10, 220) + `<path d="M150 236C240 210 470 210 560 240C470 268 240 266 150 236Z" fill="#ddd"/>` + w("M330 200C330 180 420 172 510 172C610 172 700 184 700 208C700 238 610 250 510 250C410 250 330 232 330 200Z") + pic("fish", 450, 176, 70) + ripples([[380, 200, 2], [580, 214, 3]]) + T(470, 40, "Big trees make shade.", 24) + T(470, 74, "Shade keeps the water", 24) + T(470, 108, "cool for fish.", 24))}</div>
+  ${grownUp("“Which came first? What did it need to get to the next one?”", "Order on paper is hard. Pointing and telling the story counts.", "Only choose the first and the last.", "“How old is the tree near us? Older than you?”")}`);
+// 17 / 18 · window page 2: winter
+add(`<h2>Window page: winter</h2><p>Ice on the pond. Snow all around. Where did everyone go? Guess! Then hold this page up to a bright window.</p>
+  ${windowBox(bareTree(610, 190, 1.7) + o("M0 176C160 150 520 150 725 178") + w("M40 260C40 206 200 190 362 190C540 190 690 206 690 260C690 314 540 332 362 332C190 332 40 314 40 260Z") + t("M150 236L240 258L300 240 M240 258L230 290 M430 230L520 250L590 236 M520 250L540 290 M330 290L400 280") + snow([[60, 60], [150, 110], [240, 50], [340, 104], [430, 44], [500, 120], [680, 60], [90, 150]]) + w("M40 190C60 160 110 150 150 166C180 150 220 160 230 178C170 190 110 200 40 190Z") + dash("M44 300C70 470 200 570 362 570C530 570 660 470 686 300"))}
+  ${guessBox(`I think Turtle is ${blank("4.2in")}`)}`);
+add(`<h2>Turtle is resting</h2><p>Under the ice, at the bottom, Turtle rests until spring. The water there stays warmer than the snow. Fish wait there too.</p>
+  ${windowBox(hidden(w("M40 260C40 206 200 190 362 190C540 190 690 206 690 260C690 314 540 332 362 332C190 332 40 314 40 260Z") + o("M44 300C70 470 200 570 362 570C530 570 660 470 686 300") + `<g class="bold">${pic("turtle", 280, 430, 170)}${pic("fish", 170, 380, 96)}${pic("fish", 500, 360, 90, true)}</g>` + t("M200 520q10 -8 20 0t20 0 M470 530q10 -8 20 0t20 0")))}
+  ${grownUp("“Did Turtle go away, or was Turtle only hidden?”", "Painted turtles really do this. They hardly move all winter.", "Play it: lie still under a blanket until you call “Spring!”", "“Who does fly away?” (Many geese and ducks go south.) Real ice: only with a grown-up who has checked it.")}`);
+// 19 · five homes
+const homes = [["forest", "Forest"], ["pond", "Pond"], ["park", "City park"], ["shore", "Seashore"], ["tundra", "Arctic tundra"]];
+add(`<h2>Where do I live?</h2><p>Draw a line from each animal to its home. One of them has <b>two</b> homes!</p>
+  <div class="fill">${art(725, 790, homes.map(([h, n], i) => place(h, 480, i * 158 + 2, 220) + T(590, i * 158 + 155, n, 17)).join("") + [["fox", "Arctic fox"], ["chipmunk", "Chipmunk"], ["seastar", "Sea star"], ["beaver", "Beaver"]].map(([p, n], i) => pic(p, 20, i * 196 + 12, 134) + T(87, i * 196 + 174, n, 19) + ci(176, i * 196 + 84, 7, "k")).join("") + homes.map((_, i) => ci(462, i * 158 + 70, 7, "k")).join(""))}</div>`);
+// 20 · riddles
+add(`<h2>Who am I?</h2><p>A grown-up reads. You guess! Write the number next to the right animal.</p>
+  <div class="fill" style="align-items:stretch">${[["1", "I have a hard shell. I love to sit on a log in the sun."], ["2", "I have a flat tail and strong teeth. I build dams."], ["3", "I walk sideways, and I have two big claws. I live by salty water."], ["4", "My coat is long and thick. I live where it is cold, with no tall trees."]].map(([n, x]) => `<div class="box row"><b style="font-size:30pt">${n}</b><p class="lead" style="margin:0">${x}</p></div>`).join("")}
+  ${art(725, 250, ["muskox", "turtle", "crab", "beaver"].map((p, i) => pic(p, i * 184 + 18, 0, 136) + re(i * 184 + 58, 166, 60, 66, 8, "o")).join(""))}</div>
+  ${grownUp("“Which word gave it away?”", "Children often guess from one clue. Ask for a second one.", "Act it out: walk sideways like Crab, slap your tail like Beaver.", "“Make up a riddle about yourself. I’ll guess!”")}`);
+// 21 · both have
+add(`<h2>What do both have?</h2><p>Draw a line from each picture to where it belongs. Does it belong in both? Put it in the <b>middle</b>.</p>
+  <div class="fill">${art(725, 760, ci(258, 262, 248, "o") + ci(467, 262, 248, "o") + T(140, 140, "Pond", 28) + T(582, 140, "Seashore", 28) + T(362, 190, "both", 24) + label(120, 290, "fresh water", 18) + label(606, 290, "salty water", 18) + [["crab", "crab"], ["cattail", "cattails"], ["water", "water"], ["seastar", "sea star"], ["beaver", "beaver"]].map(([p, n], i) => pic(p, i * 146 + 18, 570, 106) + T(i * 146 + 71, 712, n, 19) + ci(i * 146 + 71, 552, 6, "k")).join(""))}</div>
+  <p class="lead" style="margin:0;text-align:center">Now add one more of your own. What have you seen by the water?</p>`);
+// 22 · tide pool
+add(`<h2>Look, don’t take!</h2><p>A pool in the rocks, full of sea animals. Find <b>3 crabs</b> and <b>6 sea stars</b>. Colour them, and leave them in their home.</p>
+  <div class="fill">${art(725, 690, w("M20 330C0 200 90 70 230 50C330 10 480 20 570 70C690 110 730 240 706 370C710 520 600 640 440 660C300 690 130 660 70 560C20 500 30 420 20 330Z") + w("M70 330C60 220 140 120 250 104C340 70 470 76 540 120C640 160 672 260 650 370C650 480 560 590 430 604C300 630 170 600 120 520C80 470 80 400 70 330Z") + t("M30 260L76 280 M100 120L136 160 M240 52L252 104 M400 26L392 84 M570 70L544 122 M690 230L650 240 M700 440L640 430 M560 620L520 570 M330 670L336 610 M110 600L150 556") +
+    pic("crab", 150, 200, 110) + pic("crab", 440, 440, 120) + pic("crab", 460, 160, 90) + pic("seastar", 300, 140, 90) + pic("seastar", 120, 380, 80) + pic("seastar", 560, 300, 74) + pic("seastar", 330, 330, 104) + pic("seastar", 260, 500, 72) + pic("seastar", 240, 300, 54) + ripples([[330, 270, 3], [180, 340, 2], [460, 390, 3], [340, 470, 2], [470, 290, 2]]) + o("M200 470C190 440 214 430 204 400 M214 470C222 440 204 430 220 396 M600 420C590 390 612 380 602 350 M430 150C424 130 440 120 434 100"))}</div>
+  ${grownUp("“What do they need that our kitchen doesn’t have?” (Salty, moving water.)", "Wanting to bring one home is natural. “It would miss its home” is the reason that sticks.", "Find the sea stars first. They have five arms.", "“Which one could live in our pond?” (None: pond water isn’t salty.)")}`);
+// 23 / 24 · window page 3: forest in winter
+add(`<h2>Window page: snowy forest</h2><p>So quiet. Nobody here… or is there? Guess! Then hold this page up to a bright window.</p>
+  ${windowBox(pic("spruce", 20, 30, 190) + pic("spruce", 540, 14, 200) + bareTree(400, 214, 2) + w("M0 220C60 196 140 200 200 212C280 196 360 204 420 212C520 196 640 204 725 216V270C500 250 200 256 0 268Z") + snow([[250, 60], [300, 130], [480, 60], [230, 160], [520, 150], [350, 40]]) + w("M286 236C286 226 330 226 330 236C330 246 286 246 286 236Z") + t("M60 330q8 -8 16 0 M150 420q8 -8 16 0 M640 340q8 -8 16 0 M560 470q8 -8 16 0 M80 520q8 -8 16 0 M660 540q8 -8 16 0"))}
+  ${guessBox(`I think someone is ${blank("4in")}`)}`);
+const nut = (x, y) => at(x, y, .3, `<path d="M20 40C20 80 40 92 50 98C60 92 80 80 80 40Z" fill="#fff" stroke="#111" stroke-width="10"/><path d="M12 42C12 14 88 14 88 42Z" fill="#111"/>`);
+add(`<h2>Shhh! Chipmunk is napping</h2><p>Chipmunk sleeps in a burrow, deep down where it is not so cold. Sometimes it wakes up, has a snack, and naps again.</p>
+  ${windowBox(hidden(o("M0 220C60 196 140 200 200 212C280 196 360 204 420 212C520 196 640 204 725 216") + `<path d="M308 238C300 320 250 340 262 420" fill="none" stroke="#111" stroke-width="42" stroke-linecap="round"/><path d="M308 232C300 320 250 340 262 420" fill="none" stroke="#fff" stroke-width="32" stroke-linecap="round"/>` + `<path d="M150 470C150 400 220 380 300 384C400 380 470 410 470 470C470 540 400 566 310 566C210 566 150 540 150 470Z" fill="#fff" stroke="#111" stroke-width="6"/><path d="M262 372V404" stroke="#fff" stroke-width="32"/>` + pic("chipmunk", 220, 420, 134) + nut(350, 512) + nut(382, 512) + nut(412, 500) + nut(366, 484) + nut(396, 480)))}
+  ${grownUp("“How did all those nuts get there?” (It worked all fall.)", "The big idea: hidden isn’t gone. It works for seeds, turtles and chipmunks.", "Look back at pages 8 and 18. Who else was hidden?", "“What would you store for winter?” Draw it next to the nuts.")}`);
+// 25 · geese
+const goose1 = (x, y, s, flip = false) => at(x, y, s, w("M0 0C-14 -4 -34 -4 -48 2C-34 10 -14 8 0 6Z") + `<path d="M-2 3H22" stroke="#111" stroke-width="6" stroke-linecap="round"/>` + ci(24, 2, 5, "k") + k("M28 0L38 3L28 5Z") + w("M-14 0C-22 -20 -36 -30 -50 -34C-46 -16 -36 0 -24 4Z") + w("M-14 4C-16 20 -26 32 -38 38C-38 24 -34 10 -26 4Z"), 0, flip);
+add(`<h2>Fly south, geese!</h2><p>Many Canada geese fly south in fall. They fly in a shape like a letter. Join the dots from 1 to 9 to see it.</p>
+  <div class="fill">${art(725, 620, cloud(250, 30, 3) + cloud(560, 500, 3.2) + [[60, 90], [170, 146], [280, 202], [390, 258], [520, 310], [390, 362], [280, 418], [170, 474], [60, 530]].map(([x, y], i) => ci(x, y, 7, "k") + T(x + (i === 4 ? 0 : 2), y + (i < 4 ? -18 : i === 4 ? -20 : 36), i + 1, 24)).join("") + goose1(620, 310, 1.8) + goose1(300, 300, 1.3) + goose1(180, 250, 1.2) + goose1(180, 360, 1.2) + t("M560 90q12 -10 24 0t24 0 M600 130q12 -10 24 0t24 0"))}
+  <p class="lead" style="margin:0;text-align:center">The letter is ${blank("0.7in")}<br>When the first goose gets tired, another one takes a turn.</p></div>`);
+// 26 · Arctic fox, two coats
+add(`<h2>Fox has two coats</h2><p>In winter, Arctic Fox is <b>white</b>, like the snow. In summer, Fox’s coat turns <b>brown</b>. Colour the summer picture.</p>
+  <div class="fill">${[["Winter", snow([[14, 16], [40, 10], [70, 20], [98, 9], [128, 18], [150, 8], [20, 40], [140, 42], [110, 34]].map(([x, y]) => [x, y])).replace(/class="t"/, 'class="t" transform="scale(1)"')], ["Summer", ""]].map(([n], i) => art(600, 375, (i ? place("tundra", 0, 0, 600, pic("fox", 40, 44, 50), 4) : re(1.5, 1.5, 597, 372, 14) + o("M0 180L90 84L158 150L262 46L376 166L458 98L534 158L600 128") + w("M0 214C140 176 420 176 598 206V372H0Z") + snow([[50, 40], [140, 60], [240, 24], [340, 80], [430, 36], [540, 70], [70, 150], [520, 200], [180, 130]]) + t("M60 300q30 -14 60 0 M420 330q30 -14 60 0 M480 260q30 -14 60 0") + pic("fox", 202, 166, 188) + re(1.5, 1.5, 597, 372, 14, "o")) + T(66, 356, n, 24))).join("")}</div>
+  ${grownUp("“Why is white a good coat in the snow?”", "Hiding helps Fox get close to its food, and keeps it safe.", "Put a white sock on a white sheet, then on the floor. Which hides?", "“What coat would hide you on your couch?”")}`);
+// 27 · spot the difference
+const parkExtra = (after) => (after ? pic("dog", 92, 74, 18) + pic("child", 74, 72, 24) + t("M95 82C90 86 86 88 82 89.6") : pic("dog", 40, 66, 18, true)) + (after ? "" : pic("cup", 124, 88, 9) + pic("bag", 56, 86, 9)) + (after ? pic("bird", 40, 18.5, 11) + pic("flower", 40, 80, 15) : "") + (after ? pic("sprout", 2, 82, 16) : "");
+add(`<h2>The park says thank you</h2><p>Somebody looked after this park! Find <b>six</b> things that changed. Circle them in the second picture.</p>
+  <div class="fill">${art(620, 388, place("park", 0, 0, 620, parkExtra(false), 4))}${art(620, 388, place("park", 0, 0, 620, parkExtra(true), 4))}</div>`);
+// 28 · remember
+add(`<h2>No peeking!</h2><p>Close the book. Tell your grown-up all you remember about the pond. Then come back and try these.</p>
+  <div class="fill" style="align-items:stretch"><div class="box"><h3>1 · Where is Turtle in winter?</h3>${drawbox("Draw it.", "1.75in", "border:none")}</div>
+  <div class="box"><h3>2 · Who builds the dam?</h3>${art(680, 130, ["duck", "beaver", "fish", "frog"].map((p, i) => pic(p, i * 170 + 34, 4, 112)).join(""))}</div>
+  <div class="box"><h3>3 · Is a seed living, or not living?</h3><p style="margin:0">Say how you know.</p></div>
+  <div class="box"><h3>4 · What did the pond need most?</h3>${drawbox("There are lots of good answers. Draw yours.", "1.75in", "border:none")}</div></div>
+  ${grownUp("“Tell me anything you remember.” Then look back together.", "Trying to remember first is the useful part.", "Give a clue: “It was under something cold…”", "Ask your child to set you a question from the book.")}`);
+// 29 · keeper's week
+add(`<h2>My keeper week</h2><p>Pick one small job for each day. Colour the leaf when it is done.</p>
+  <div class="fill">${art(725, 800, ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((d, i) => { const y = i * 80; return re(2, y + 2, 721, 72, 10, "o") + T(20, y + 46, d, 22, "start") + o(`M170 ${y + 54}H590`) + at(660, y + 66, .9, w("M0 0C-26 -14 -26 -44 0 -64C26 -44 26 -14 0 0Z") + t("M0 0V-50 M0 -20L-12 -32 M0 -28L12 -40")); }).join("") + T(2, 600, "Ideas", 24, "start") + [["can2", "Water a plant"], ["bucket", "Turn off the tap"], ["bird", "Watch a bird"], ["bag", "Spot litter"]].map(([p, n], i) => pic(p, i * 183 + 42, 620, 100) + label(i * 183 + 90, 748, n, 19)).join(""))}</div>`);
+// 30 · sound map
+add(`<h2>My sound map</h2><p>Sit outside, very still. That’s you in the middle! Each time you hear something, draw it where the sound came from.</p>
+  <div class="fill">${art(725, 700, ci(362, 350, 344, "o") + `<circle class="d" cx="362" cy="350" r="210"/>` + at(312, 296, 1, child({ hair: "curly", arms: "hold", mouth: "think" })) + label(362, 170, "near", 20) + label(362, 34, "far away", 20) + t("M250 330q-10 20 0 40 M232 318q-16 32 0 64 M474 330q10 20 0 40 M492 318q16 32 0 64"))}</div>
+  ${grownUp("“Shh. What can you hear behind you?”", "One minute is long at this age. Two or three sounds is a good map.", "Close your eyes and point first. You do the drawing.", "Come back to the same spot another day. “What’s new?”")}`);
+// 31 · invent a home
+add(`<h2>Make a home that fits</h2><p>Make up a brand new animal! Then draw a home that has <b>everything</b> it needs. Tick each one.</p>
+  <div class="fill" style="align-items:stretch"><div class="drawbox" style="height:5.7in;border-style:solid"></div>
+  ${art(725, 110, [["food", 0], ["water", 1], ["a place|to hide", 2], ["room to|move", 3]].map(([n, i]) => { const L = n.split("|"); return tickbox(i * 183 + 4, 30, 44) + L.map((l, j) => T(i * 183 + 58, (L.length === 1 ? 61 : 48 + j * 26), l, 22, "start")).join(""); }).join(""))}
+  <div class="ask">My animal is called ${blank("4.8in")}</div><div class="ask">It would miss its home, because ${blank("3.6in")}</div></div>`);
+// 32 · goodbye
+add(`<h2>Goodnight, pond</h2><p class="lead">You looked after everyone. Say goodnight: <b>“Goodnight, Turtle. Goodnight, Frog…”</b></p>
+  <div class="fill">${art(725, 400, `<path d="M640 30C600 44 588 96 622 124C586 124 560 92 568 60C576 32 606 18 640 30Z" fill="#fff" stroke="#111" stroke-width="3"/>` + [[80, 40], [210, 80], [340, 34], [470, 74], [120, 120], [690, 150]].map(([x, y]) => at(x - 12, y - 12, .24, w("M50 6L63 36L95 39L71 60L78 92L50 75L22 92L29 60L5 39L37 36Z"))).join("") + w("M30 290C30 210 190 180 370 180C560 180 700 210 700 290C700 360 560 392 370 392C170 392 30 360 30 290Z") + reeds(70, 280, 1.7) + reeds(630, 276, 1.5) + pic("drake", 140, 192, 110) + pic("duck", 330, 206, 80) + pic("log", 440, 262, 150) + pic("turtle", 452, 196, 100) + pic("lily", 250, 312, 120) + pic("frog", 272, 260, 78) + ripples([[380, 340, 3], [120, 330, 2], [580, 340, 2]]))}
+  <div class="box" style="width:100%"><h3 style="text-align:center;font-size:22pt">Nature Keeper</h3><div class="ask" style="justify-content:center">This is to say that ${blank("2.8in")} looks, listens and helps.</div>
+  <div class="ask" style="justify-content:center">I saw you being gentle when ${blank("3.8in")}</div><p style="margin:0;text-align:center;font-size:11pt">(the grown-up writes this one)</p></div></div>
+  <p style="margin:0;font-size:10.5pt;color:#333"><b>Answers.</b> Page 5: frog, tree, butterfly, flower, fish, child. Page 11: 2 turtles, 3 frogs, 4 ducks, 2 fish, 1 blackbird, 1 butterfly. Page 16: 4, 1, 3, 2.
+  Page 19: fox, tundra; chipmunk, forest <b>and</b> city park; sea star, seashore; beaver, pond. Page 20: muskox 4, turtle 1, crab 3, beaver 2. Page 21: water is in both. Page 25: V.
+  Page 27: the dog has a leash and a friend, the cup and the bag are gone, and there is a bird, a flower and a little tree. Page 28: the bottom of the pond; Beaver; living (it can grow).</p>`);
+
+/* ---------- lay out ---------- */
+document.getElementById("book").innerHTML = pages.map((p, i) => {
+  const n = i + 1;
+  return `<section class="page${n % 2 ? "" : " even"}" data-n="${n}">${p.html}${p.bare ? "" : `<span class="num">${n}</span>`}</section>`;
+}).join("");
+
+const peek = Number(new URLSearchParams(location.search).get("peek"));
+if (peek) {
+  document.body.classList.add("peek");
+  document.querySelector(`.page[data-n="${peek}"]`).classList.add("shown");
+}
+</script>
+</body>
+</html>
