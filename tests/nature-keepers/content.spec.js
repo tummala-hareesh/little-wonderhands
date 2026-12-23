@@ -71,7 +71,7 @@ test("homes: five places, and nothing is listed as both living in a place and on
     for (const p of [...n.homes, ...n.near]) expect(places, n.k).toContain(p);
     expect(n.homes.filter((p) => n.near.includes(p)), n.k).toEqual([]);
     if (n.ask) {
-      expect(n.me, n.k).toMatch(/^I'm an? [A-Za-z ]+\.$/);
+      expect(n.me, n.k).toMatch(/^I'm an? [A-Za-z -]+\.$/);
       expect(places.filter((p) => !n.homes.includes(p) && !n.near.includes(p)).length, `${n.k} has 2 wrong places to offer`).toBeGreaterThanOrEqual(2);
     }
   }

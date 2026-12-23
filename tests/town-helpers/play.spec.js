@@ -294,7 +294,7 @@ test("every control a child can reach has a name, and the messages are live", as
 });
 
 // The ◀ ▶ arrows are fixed on screen; nothing a child taps may sit under them, even on small phones.
-for (const [w, h] of [[320, 568], [360, 740], [412, 915], [1280, 720], [740, 360]]) {
+for (const [w, h] of [[320, 568], [568, 320], [360, 740], [412, 915], [1280, 720], [740, 360]]) {
   test(`at ${w}×${h} everything fits: no sideways scroll, nothing under ◀ ▶, targets at least 44 px`, async ({ page, isMobile }) => {
     test.skip(isMobile, "viewport set explicitly; run once");
     await page.setViewportSize({ width: w, height: h });
@@ -310,13 +310,17 @@ for (const [w, h] of [[320, 568], [360, 740], [412, 915], [1280, 720], [740, 360
         if (arrows.some((a) => hit(a, r)) || r.bottom > innerHeight || r.right > innerWidth || r.left < 0 || r.top < header - 6
           || (e.tagName === "BUTTON" && (r.width < 44 || r.height < 44))) out.push(`${tag}: ${e.id || e.className.baseVal || e.className || e.tagName} ${e.getAttribute("aria-label") || ""}`);
       }
+      const parts = [...document.querySelectorAll("#prompt, #stage > *, #msg, #choices, .buttons")].filter((e) => e.getBoundingClientRect().height && (e.id !== "msg" || e.textContent));
+      const over = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+      parts.forEach((a, i) => parts.slice(i + 1).forEach((b) => { if (over(a.getBoundingClientRect(), b.getBoundingClientRect())) out.push(`${tag}: ${a.id || a.tagName} over ${b.id || b.tagName}`); }));
       const main = document.querySelector("main");
       if (main.scrollHeight > main.clientHeight + 1) out.push(`${tag}: taller than the screen`);
       return out;
     }, tag)));
     const long = { type: "help", helper: "custodian", choices: ["custodian", "vet", "baker"] };
     const pool = { type: "place", helper: "lifeguard", choices: ["library", "bus", "community", "clinic"] };
-    for (const q of [HELP, long, PLACE, pool, ME]) {
+    const cat = { type: "help", helper: "firefighter", choices: ["firefighter", "baker", "custodian"] }, fall = { type: "help", helper: "paramedic", choices: ["baker", "paramedic", "librarian"] };
+    for (const q of [HELP, long, cat, fall, PLACE, pool, ME]) {
       await setDeck(page, [q]);
       await check(q.helper || q.type);
       await page.evaluate(() => {

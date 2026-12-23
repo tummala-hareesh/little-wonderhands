@@ -65,6 +65,7 @@ main {
   gap: clamp(5px, 1.2vh, 12px);
 }
 #setup {
+  max-height: calc(100vh - 72px); overflow-y: auto;
   position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8;
   width: min(94vw, 500px); display: none; flex-wrap: wrap; gap: 12px 20px; justify-content: center;
   background: var(--card); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
@@ -1357,6 +1358,7 @@ function lockMissed() {
   states[index].lost = true;
   clearTimeout(hintTimer);
   renderQuestion();
+  if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
   playSequence(["here-it-is", q.type === "find" ? `c-${q.k}` : `home-${q.a}`]);
   holdPraise();
 }

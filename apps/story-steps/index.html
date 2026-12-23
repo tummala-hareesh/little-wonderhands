@@ -63,6 +63,7 @@ main {
   display: flex; flex-direction: column; align-items: center; gap: clamp(4px, 1.2vh, 12px);
 }
 #setup {
+  max-height: calc(100vh - 72px); overflow-y: auto;
   position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8;
   width: min(94vw, 480px); display: none; flex-wrap: wrap; gap: 12px 20px; justify-content: center;
   background: var(--card); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
@@ -178,7 +179,7 @@ main {
 .arrow.primary { background: var(--accent); color: #fff; box-shadow: 0 5px 0 var(--accent-dark); }
 .arrow:disabled { opacity: 0.3; cursor: default; box-shadow: none; }
 /* Phones: the picture needs the full width, so ◀ ▶ (with the round buttons between them) sit in a bottom bar. */
-@media (max-width: 599px) {
+@media (max-width: 399px), (max-width: 599px) and (orientation: portrait) {
   main { padding: 0 8px 68px; }
   .arrow { top: auto; bottom: 6px; transform: none; }
   .buttons { position: fixed; bottom: 6px; left: 50%; transform: translateX(-50%); z-index: 5; flex-wrap: nowrap; }
@@ -198,6 +199,19 @@ main {
   .word { font-size: 1.35rem; }
   .face { width: min(10.4vw, 100px); font-size: 0.72rem; }
   #msg { font-size: 1rem; }
+}
+/* The very smallest phones on their side (568 × 320): smaller words and pictures, buttons as icons. */
+@media (max-height: 340px) and (min-width: 560px) {
+  header { padding: 2px 16px; }
+  main { padding: 0 58px 4px; }
+  #play[data-view="shelf"] #side, #play[data-view="pics"] #side, #play[data-view="mine"] #side { width: 88px; padding-right: 0; }
+  #prompt { min-height: 32px; padding: 3px 10px; font-size: 0.95rem; }
+  #msg { font-size: 0.85rem; line-height: 1.12; }
+  .word { font-size: 1.15rem; padding: 0 3px; }
+  #faces { gap: 6px; } .face { width: 58px; font-size: 0.66rem; }
+  .pic .name { white-space: normal; line-height: 1; font-size: 0.7rem; }
+  .btn { min-width: 46px; padding: 4px 6px; } .buttons { gap: 5px; }
+  .row { font-size: 0.8rem; line-height: 1.1; }
 }
 .hint { animation: pulse 0.9s ease-in-out infinite; outline: 5px solid var(--hl) !important; }
 .arrow.hint { animation: glow 0.9s ease-in-out infinite; }
@@ -220,6 +234,7 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .practise:active { transform: translateY(3px); box-shadow: 0 2px 0 #1d3557; }
 .practise:focus-visible { outline: 4px solid #1d3557; outline-offset: 4px; }
 .answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
+.answer.right { outline: 5px solid var(--ok) !important; }  /* found by the child, not shown after a miss */
 .tried { opacity: 0.4; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
 /* ---------- settings gate (the same in every game) ---------- */
@@ -811,12 +826,20 @@ function makeRound(id) {
     read = a.after;
     const opts = a.type === "feel" ? [s.feel.face, ...s.feel.not] : a.type === "next" ? s.next.slice() : s.order.slice();
     do shuffle(opts); while (a.type === "order" && opts.join() === s.order.join());
-    return { type: a.type, story: id, lead, opts };
+    return { type: a.type, story: id, lead, upTo: a.after, opts };
   });
 }
 // The next story to offer: the first one not finished on this visit.
 function nextStory() { return (STORIES.find(s => !finished.has(s.id)) || STORIES[Math.floor(Math.random() * STORIES.length)]).id; }
-function freshState() { return { solved: false, lost: false, tries: 0, step: 0, tried: [], placed: [], pick: null, made: {} }; }
+// Also gives each question its pages: all since the question before it. In a practise round, where questions are
+// left out, their pages are still read, so the story has no holes.
+function freshState(q, i, all) {
+  if (q && q.upTo && all) {
+    const from = i ? all[i - 1].upTo : 0;
+    q.lead = Array.from({ length: q.upTo - from }, (_, k) => from + k);
+  }
+  return { solved: false, lost: false, tries: 0, step: 0, tried: [], placed: [], pick: null, made: {} };
+}
 
 /* ---------- audio ---------- */
 function stopAudio() {
@@ -1120,7 +1143,7 @@ function renderFeel(q, st) {
   $("stage").innerHTML = `<div class="scene">${svg(SCENES[page.scene](), `Picture: ${page.t}`)}</div>`;
   $("faces").innerHTML = q.opts.map(f => {
     const answer = locked && f === s.feel.face;
-    return `<button class="face${answer ? " answer" : ""}${st.tried.includes(f) ? " tried" : ""}" data-val="${f}" aria-label="${FACES[f]}${answer ? ", the answer" : ""}"${locked ? " disabled" : ""}>${svg(head(PEOPLE[s.feel.who], f), "", "-30 -31 60 54")}${FACES[f]}</button>`;
+    return `<button class="face${answer ? (st.solved ? " answer right" : " answer") : ""}${st.tried.includes(f) ? " tried" : ""}" data-val="${f}" aria-label="${FACES[f]}${answer ? ", the answer" : ""}"${locked ? " disabled" : ""}>${svg(head(PEOPLE[s.feel.who], f), "", "-30 -31 60 54")}${FACES[f]}</button>`;
   }).join("");
 }
 function renderMake(q, st) {
@@ -1241,6 +1264,15 @@ function choose(v) {
   const q = deck[index], st = states[index];
   if (pageNow() >= 0 || isLocked(st) || st.tried.includes(v) || st.placed.includes(v)) return;
   if (tapBusy()) return;
+  const keys = document.activeElement && document.activeElement.closest(".pic, .face");
+  answer(q, v);
+  // The buttons were drawn again: the keyboard keeps its place (on this one, or the next one that can be tapped).
+  if (keys && index < deck.length) {
+    const again = pickEl(v), el = again && !again.disabled ? again : document.querySelector(".pic:not(:disabled), .face:not(:disabled)");
+    (isLocked(states[index]) || !el ? $("next") : el).focus({ preventScroll: true });
+  }
+}
+function answer(q, v) {
   if (q.type === "make") makePick(v);
   else if (q.type === "next") guess(v);
   else if (q.type === "feel") { if (v === storyOf(q).feel.face) celebrate(["why-" + q.story]); else missed(v, ["f-" + v]); }
@@ -1302,6 +1334,7 @@ function lockMissed() {
   const q = deck[index];
   states[index].lost = true;
   renderQuestion();
+  if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
   const clips = ["here-it-is", ...promptClips(q, states[index])];
   if (q.type === "order") $("msg").textContent = PHRASES["here-it-is"];
   playSequence(clips, k => markLine(clips[k]), () => { markLine(null); $("next").classList.add("hint"); });
@@ -1311,7 +1344,7 @@ function celebrate(after) {
   renderQuestion();
   restart($("stars"), "pop");
   const p = praiseClip();
-  if (deck[index].type === "order") $("msg").textContent = clipText(p);
+  $("msg").textContent = [clipText(p), $("msg").textContent].filter(Boolean).join(" ");
   playSequence([p, ...after], null, () => $("next").classList.add("hint"));
   fanfare();
   burst();

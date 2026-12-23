@@ -364,7 +364,7 @@ test.describe("dancing right through (fast clock)", () => {
     const said = await spoken(page);
     expect(said.filter((s) => s === "Freeze!")).toHaveLength(3);
     expect(said.filter((s) => s === "Dance!")).toHaveLength(3);
-    expect(said).toContain("You danced, and you froze!");
+    expect(said).toContain("That was a freeze dance!");
     expect(await tunes(page)).toEqual(["party", "party", "party"]);
     expect(await page.evaluate(() => states[0].solved)).toBe(true);
   });

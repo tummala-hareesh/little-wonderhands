@@ -334,7 +334,7 @@ test("every control a child can reach has a name, at every step", async ({ page 
   for (const id of ["prompt", "msg"]) await expect(page.locator(`#${id}`)).toHaveAttribute("aria-live", "polite");
 });
 
-for (const [w, h] of [[320, 568], [360, 740], [390, 844], [768, 1024], [1280, 720], [740, 360], [844, 390]]) {
+for (const [w, h] of [[320, 568], [568, 320], [360, 740], [390, 844], [768, 1024], [1280, 720], [740, 360], [844, 390]]) {
   test(`at ${w}×${h} everything fits: no scroll, nothing cut off or under ◀ ▶, targets at least 44 px`, async ({ page, isMobile }) => {
     test.skip(isMobile, "viewport set explicitly; run once");
     await page.setViewportSize({ width: w, height: h });
@@ -352,6 +352,7 @@ for (const [w, h] of [[320, 568], [360, 740], [390, 844], [768, 1024], [1280, 72
         deck = Array(8).fill(q); states = deck.map(freshState); index = 0;
         Object.assign(states[0], JSON.parse(JSON.stringify(set)));
         renderQuestion();
+        if (how === "solved") document.getElementById("msg").textContent = `${PRAISE[4]} ${document.getElementById("msg").textContent}`; // as celebrate() writes it
         const arrows = ["back", "next"].map((id) => document.getElementById(id).getBoundingClientRect());
         const bar = document.querySelector("header").getBoundingClientRect();
         const parts = [...document.querySelectorAll("#progress, #loop, #prompt, #stage > *, #msg, #choices > button, .buttons .btn")];

@@ -101,7 +101,7 @@ test("a whole story, played right: pages and questions in turn, three stars, the
   await next(page).click();
   await expect(page.locator("#prompt")).toHaveText("How does Sam feel?");
   await face(page, "sad").click();
-  await expect(page.locator("#msg")).toHaveText("Sam is sad. The red mitten is gone.");
+  await expect(page.locator("#msg")).toHaveText(/^(Correct!|That's right!|You got it!|Well done!|.+!) Sam is sad\. The red mitten is gone\.$/);
   await next(page).click();
   await expect(page.locator("#words")).toContainText("box");
   await next(page).click();
@@ -413,7 +413,7 @@ test("a clip that fails to play falls back to the device voice", async ({ page }
 });
 
 // C4/C5: everything fits one screen, nothing sideways, nothing under the fixed ◀ ▶, targets at least 44 px.
-for (const [w, h] of [[320, 568], [360, 740], [412, 915], [600, 960], [1280, 720], [667, 375], [844, 390]]) {
+for (const [w, h] of [[320, 568], [568, 320], [360, 740], [412, 915], [600, 960], [1280, 720], [667, 375], [844, 390]]) {
   test(`at ${w}×${h} everything fits and nothing a child taps sits under ◀ ▶`, async ({ page, isMobile }) => {
     test.skip(isMobile, "viewport set explicitly; run once");
     await page.setViewportSize({ width: w, height: h });
@@ -453,6 +453,7 @@ for (const [w, h] of [[320, 568], [360, 740], [412, 915], [600, 960], [1280, 720
             await check(`${s.id} ${i}.${k}`);
           }
           states[i].lost = true; renderQuestion(); await check(`${s.id} ${i} locked`);
+          if (deck[i].type === "feel") { states[i].lost = false; states[i].solved = true; renderQuestion(); document.getElementById("msg").textContent = `${PRAISE[1]} ${s.feel.why}`; await check(`${s.id} ${i} right`); }
         }
       }
       start("make"); index = 0;

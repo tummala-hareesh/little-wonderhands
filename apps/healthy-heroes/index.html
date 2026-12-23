@@ -66,6 +66,7 @@ main {
   gap: clamp(6px, 1.4vh, 14px);
 }
 #setup {
+  max-height: calc(100vh - 72px); overflow-y: auto;
   position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8;
   width: min(94vw, 480px); display: none; flex-wrap: wrap; gap: 12px 20px; justify-content: center;
   background: var(--card); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
@@ -172,6 +173,17 @@ main {
   #steps + svg { height: 27vh; }
   #choices { max-width: calc(4 * var(--cardw) + 42px); }
   #choices.few { --cardw: clamp(72px, min(12vw, 30vh), 110px); max-width: calc(3 * var(--cardw) + 28px); }
+}
+/* The very smallest phones on their side (568 × 320): smaller words and pictures, buttons as icons. */
+@media (max-height: 340px) and (min-width: 560px) {
+  header { padding: 2px 16px; }
+  :root { --stageh: 25vh; }
+  main { row-gap: 4px; padding-bottom: 4px; }
+  #progress { min-height: 12px; } .dot { width: 10px; height: 10px; }
+  #prompt { min-height: 32px; padding: 3px 12px; font-size: 0.95rem; line-height: 1.15; border-radius: 18px; }
+  #msg { min-height: 1.15em; font-size: 0.88rem; line-height: 1.15; }
+  #steps { gap: 3px; } .step { --sw: 32px; } #steps + svg { height: 22vh; }
+  .buttons .lbl { display: none; } .buttons .btn { min-width: 52px; }
 }
 canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
@@ -337,7 +349,7 @@ const GEAR = [
   { k: "snow", name: "mittens and boots", why: "Mittens and boots keep you warm and dry." },
   { k: "sun", name: "a sun hat and sunscreen", why: "A sun hat and sunscreen help protect your skin." },
   { k: "life", name: "a life jacket", why: "A life jacket helps you float." },
-  { k: "seat", name: "a booster seat", why: "Your car seat or booster seat helps keep you safe. Buckle up!" },
+  { k: "seat", name: "a car seat or booster seat", why: "Your car seat or booster seat helps keep you safe. Buckle up!" },
   { k: "rain", name: "a raincoat and rain boots", why: "A raincoat and rain boots keep you dry." },
 ];
 // What to get ready for (clip a-<k>, picture playScene(<k>)). gear = the answer; not = gear that would also make sense
@@ -523,11 +535,11 @@ const PLAY_ART = {
     person({ ...KIDS.scooter, x: 100, y: 34, arms: [[22, 32], [27, 32]], legs: [[[-6, 46], [-20, 76]], [[5, 46], [10, 73]]], over: on ? WEAR.bike : "" }),
   skate: on => scenery("#d7ebf7", "#fffdf8") + flakes + fir(24, 112) + fir(200, 110) + `<ellipse cx="110" cy="125" rx="92" ry="13" fill="#a9dcef" stroke="#7fbfd8" stroke-width="2"/><path d="M52 126H82M130 131H164" stroke="#fffdf8" stroke-width="2.5" stroke-linecap="round"/>` +
     person({ ...KIDS.skate, x: 110, y: 40, arms: [[-29, 28], [29, 28]], legs: [[[-6, 46], [-14, 70]], [[6, 46], [12, 72]]], shoes: "#fffdf8",
-      over: `<path d="M-22 79H-4M4 81H24" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M-10 18H10" stroke="#e05252" stroke-width="7" stroke-linecap="round"/>` + (on ? WEAR.hockey : "") }),
+      over: `<path d="M-22 79H-4M4 81H24" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M-10 18H10" stroke="#e05252" stroke-width="7" stroke-linecap="round"/>` + snowKit([[-29, 28], [29, 28]], []) + (on ? WEAR.hockey : "") }),
   sled: on => `<rect width="220" height="140" fill="#d7ebf7"/>${flakes}${fir(198, 74)}<path d="M0 62C60 66 140 104 220 122V140H0Z" fill="#fffdf8"/>` +
     `<g transform="rotate(19 104 100)"><path d="M66 106H138C148 106 150 96 144 91" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M66 94H140V101H66Z" fill="#e05252" ${O}/>` +
     person({ ...KIDS.sled, x: 90, y: 44, arms: [[26, 40], [30, 42]], legs: [[[-3, 46], [26, 46]], [[3, 46], [32, 43]]], shoes: "#8a5a3c",
-      over: `<path d="M-10 18H10" stroke="#ffc93c" stroke-width="7" stroke-linecap="round"/>` + (on ? WEAR.ski : "") }) + "</g>",
+      over: `<path d="M-10 18H10" stroke="#ffc93c" stroke-width="7" stroke-linecap="round"/>` + snowKit([[26, 40], [30, 42]], []) + (on ? WEAR.ski : "") }) + "</g>",
   snowman: on => scenery("#d7ebf7", "#fffdf8") + flakes + fir(20, 114) + `<g ${O} fill="#fffdf8"><circle cx="152" cy="100" r="25"/><circle cx="152" cy="64" r="17"/></g><path d="M137 48H167M142 48V34H162V48Z" fill="#4a6285" ${O}/><g fill="${INK}"><circle cx="146" cy="60" r="2"/><circle cx="158" cy="60" r="2"/><circle cx="152" cy="92" r="2.5"/><circle cx="152" cy="103" r="2.5"/></g><path d="M152 65L166 68L152 70Z" fill="#ff9f1c" stroke="${INK}" stroke-width="1.5"/><path d="M128 92L114 80M176 92L192 78" stroke="#8a5a3c" stroke-width="4" stroke-linecap="round"/>` +
     person({ ...KIDS.snowman, x: 78, y: 44, arms: [[-22, 40], [28, 28]], over: `<path d="M-14 -10C-12 -27 12 -27 14 -10Z" fill="#e05252" ${O}/><path d="M-15 -9H15" stroke="#fffdf8" stroke-width="6" stroke-linecap="round"/><circle cy="-25" r="5" fill="#fffdf8"/>` + (on ? snowKit([[-22, 40], [28, 28]], LEGS.stand) : "") }),
   beach: on => `<rect width="220" height="140" fill="#bfe9fa"/>${sunny}<path d="M0 78H220V112H0Z" fill="#5fc0dd"/><path d="M0 84Q14 79 28 84T56 84T84 84T112 84T140 84T168 84T196 84T224 84" fill="none" stroke="#fffdf8" stroke-width="2.5"/><path d="M0 104C70 94 150 96 220 104V140H0Z" fill="#f5dca0"/>` +
@@ -541,7 +553,7 @@ const PLAY_ART = {
     `<path d="M36 90H184C180 116 164 124 148 124H72C56 124 40 116 36 90Z" fill="#e05252" ${O}/><path d="M36 90H184V98H38Z" fill="#fffdf8" ${O}/><path d="M0 128Q14 123 28 128T56 128T84 128T112 128T140 128T168 128T196 128T224 128" fill="none" stroke="#fffdf8" stroke-width="2.5"/>`,
   car: on => scenery("#cdeefb", "#bfe3a6") + tree(16, 112) + `<path d="M0 128H220" stroke="#8d97a5" stroke-width="22"/>` +
     `<path d="M22 118V82C22 74 28 70 38 68L62 24C64 19 68 17 74 17H140C146 17 151 19 154 24L176 66C196 68 206 74 206 88V118Z" fill="#3f8fd0" ${O}/><path d="M52 104V68L73 30C74 28 76 27 78 27H112V104Z" fill="#fff4dc" ${O}/><path d="M122 66V27H138C141 27 143 28 144 30L163 66Z" fill="#e3f4fb" ${O}/><circle cx="199" cy="90" r="6" fill="#ffe08a" ${O}/>` +
-    `<svg x="122" y="27" width="41" height="39" viewBox="122 27 41 39">${person({ x: 137, y: 48, s: 0.72, skin: "#e8b98d", hair: "#2b2320", top: "#b388ff", arms: [[22, 28], [26, 26]] })}<path d="M157 56L151 72" stroke="${INK}" stroke-width="4"/></svg>` +
+    `<svg x="122" y="27" width="41" height="39" viewBox="122 27 41 39">${person({ x: 137, y: 48, s: 0.72, skin: "#e8b98d", hair: "#2b2320", top: "#b388ff", arms: [[22, 28], [26, 26]], over: `<path d="M-11 18L10 46" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>` })}<path d="M157 56L151 72" stroke="${INK}" stroke-width="4"/></svg>` +
     `<path d="M57 104V74C57 69 66 69 67 74V92H106V104Z" fill="#8a94a6" ${O}/>` +
     `<g transform="translate(83 54) scale(0.72)">${on ? booster : ""}` + person({ ...KIDS.car, y: on ? 0 : 6, arms: [[-4, 42], [12, 42]], legs: [[[-4, 46], [14, 49]], [[4, 46], [20, 49]]],
       over: on ? `<path d="M-11 18L10 46M-12 45H13" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>` : "" }) + "</g>" +
@@ -1053,6 +1065,7 @@ function lockMissed() {
   states[index].lost = true;
   clearTimeout(hintTimer);
   renderQuestion();
+  if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
   playSequence(["here-it-is", ...doneClips(q)]);
 }
 function celebrate(justNow) {
@@ -1087,7 +1100,7 @@ function autoHint() {
 function showHint() {
   if (index >= deck.length) return;
   const q = deck[index], st = states[index];
-  if (isLocked(st)) { $("msg").textContent = "You already did this one! 🎉"; return; }
+  if (isLocked(st)) { sayPrompt(); return; }
   if (scrub) { sayPrompt(); return; }
   document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
   let keys, clips;

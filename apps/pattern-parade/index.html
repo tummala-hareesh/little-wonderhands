@@ -66,6 +66,7 @@ main {
   gap: clamp(6px, 1.4vh, 14px);
 }
 #setup {
+  max-height: calc(100vh - 72px); overflow-y: auto;
   position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8;
   width: min(94vw, 500px); display: none; flex-wrap: wrap; gap: 12px 20px; justify-content: center;
   background: var(--card); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
@@ -137,7 +138,7 @@ main {
 .choice .sw, .choice .shp { width: clamp(34px, 9vw, 52px); height: clamp(34px, 9vw, 52px); }
 .choice .emo { font-size: clamp(2rem, 8vw, 2.8rem); line-height: 1; }
 .choice .name { line-height: 1.1; }
-.choice:hover { transform: translateY(-3px); }
+@media (prefers-reduced-motion: no-preference) { .choice:hover { transform: translateY(-3px); } } /* no lift with calm motion: at its edge it would flicker */
 .choice:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(29, 53, 87, 0.2); }
 .choice.wobble { animation: wobble 0.45s; }
 .choice.hint { animation: pulse 0.8s ease-in-out infinite; outline: 5px solid var(--hl); }
@@ -858,6 +859,7 @@ function lockMissed() {
   states[index].lost = true;
   clearTimeout(hintTimer);
   renderQuestion();
+  if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
   if (q.type === "core") { playSteps([["here-it-is", -1], ["this-part", -1], [null, -1], ...playbackSteps(q)]); return; }
   const name = [[`item-${q.answer.k}`, q.gap]];
   if (skinOf(q.answer) === "sound") name.push([`sfx-${q.answer.k}`, q.gap]);
@@ -903,7 +905,7 @@ function autoHint() {
 function showHint() {
   if (index >= deck.length) return;
   const q = deck[index], st = states[index];
-  if (isLocked(st)) { $("msg").textContent = "You already did this one! 🎉"; return; }
+  if (isLocked(st)) { sayPrompt(); return; }
   document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
   if (q.type === "sounds") {
     const pos = q.given + st.made.length, s = q.soundSeq[pos];

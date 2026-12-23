@@ -66,6 +66,7 @@ main {
   gap: clamp(6px, 1.4vh, 14px);
 }
 #setup {
+  max-height: calc(100vh - 72px); overflow-y: auto;
   position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8;
   width: min(94vw, 480px); display: none; flex-wrap: wrap; gap: 12px 20px; justify-content: center;
   background: var(--card); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
@@ -168,6 +169,17 @@ main {
   #progress { grid-area: progress; } #prompt { grid-area: prompt; } #stage { grid-area: stage; }
   #msg { grid-area: msg; } .buttons { grid-area: buttons; } #choices { grid-area: choices; }
   #choices.map { gap: 16px; }
+}
+/* The very smallest phones on their side (568 × 320): smaller words and pictures, buttons as icons. */
+@media (max-height: 340px) and (min-width: 560px) {
+  header { padding: 2px 16px; }
+  :root { --stageh: 25vh; --cardw: clamp(72px, min(12vw, 28vh), 110px); }
+  #stage.short, #stage.mid { --stageh: 23vh; }
+  main { row-gap: 4px; padding-bottom: 4px; }
+  #progress { min-height: 12px; } .dot { width: 10px; height: 10px; }
+  #prompt { min-height: 32px; padding: 3px 12px; font-size: 0.95rem; line-height: 1.15; border-radius: 18px; }
+  #msg { min-height: 1.15em; font-size: 0.88rem; line-height: 1.15; }
+  .buttons .lbl { display: none; } .buttons .btn { min-width: 52px; }
 }
 canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
@@ -291,13 +303,13 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 // are never offered beside this one. place = where they work on the map (clip where-<k>); far = places they might work
 // at too, so they are never offered. A helper without a place works all over town.
 const HELPERS = [
-  { k: "firefighter", name: "firefighter", need: "The cat is stuck in the tree!", can: "The firefighter has a tall ladder to reach the cat!", not: [], place: "firehall", far: [] },
+  { k: "firefighter", name: "firefighter", need: "The cat is stuck in the tree!", can: "The firefighter has a tall ladder to reach the cat!", not: ["vet"], place: "firehall", far: [] },
   { k: "dentist", name: "dentist", need: "My tooth hurts!", can: "The dentist takes care of our teeth!", not: ["nurse", "paramedic"] },
   { k: "plumber", name: "plumber", need: "Oh no! The pipe is leaking!", can: "The plumber can fix the pipe!", not: ["custodian"] },
   { k: "librarian", name: "librarian", need: "I would like a book to read!", can: "The librarian helps us find books!", not: ["teacher"], place: "library", far: ["school", "community"] },
-  { k: "snowplow", name: "snowplow operator", need: "There is so much snow on the road!", can: "The snowplow operator clears the road!", not: ["custodian"] },
+  { k: "snowplow", name: "snowplow operator", need: "There is so much snow on the road!", can: "The snowplow operator clears the road!", not: ["custodian", "farmer"] },
   { k: "vet", name: "vet", need: "My puppy has a sore paw!", can: "The vet takes care of animals!", not: ["nurse", "paramedic", "farmer"] },
-  { k: "paramedic", name: "paramedic", need: "Grandpa fell and hurt his leg!", can: "The paramedic helps people who are hurt!", not: ["nurse", "firefighter", "vet"] },
+  { k: "paramedic", name: "paramedic", need: "Grandpa fell and hurt his leg!", can: "Tell a grown-up, or call 9-1-1! The paramedic helps people who are hurt.", not: ["nurse", "firefighter", "vet"] },
   { k: "busdriver", name: "bus driver", need: "We want to go across town!", can: "The bus driver takes us where we need to go!", not: [], place: "bus", far: ["school"] },
   { k: "letter", name: "letter carrier", need: "This letter is for Grandma!", can: "The letter carrier brings our letters and parcels!", not: ["busdriver"] },
   { k: "baker", name: "baker", need: "We need bread for lunch!", can: "The baker makes fresh bread!", not: ["farmer"] },
@@ -903,6 +915,7 @@ function lockMissed() {
   states[index].lost = true;
   clearTimeout(hintTimer);
   renderQuestion();
+  if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
   playSequence([lostClip(deck[index]), ...doneClips(deck[index], states[index])]);
 }
 function celebrate() {
@@ -936,7 +949,7 @@ function autoHint() {
 function showHint() {
   if (index >= deck.length) return;
   const q = deck[index], st = states[index];
-  if (isLocked(st)) { $("msg").textContent = "You already did this one! 🎉"; return; }
+  if (isLocked(st)) { sayPrompt(); return; }
   document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
   const cards = [...$("choices").children];
   (q.type === "me" ? cards : [cards[answerOf(q)]]).forEach(b => b.classList.add("hint"));

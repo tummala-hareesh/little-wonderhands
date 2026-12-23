@@ -66,6 +66,7 @@ main {
   gap: clamp(6px, 1.4vh, 14px);
 }
 #setup {
+  max-height: calc(100vh - 72px); overflow-y: auto;
   position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8;
   width: min(94vw, 480px); display: none; flex-wrap: wrap; gap: 12px 20px; justify-content: center;
   background: var(--card); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
@@ -396,7 +397,7 @@ const SCENES = [
   { k: "truck", who: "raccoon", f: "mad", also: ["sad", "surprised", "frustrated", "leftout", "scared"], say: "Someone took Raccoon's truck and did not ask." },
   { k: "thunder", who: "moose", f: "scared", also: ["surprised", "sad", "mad", "shy", "frustrated"], say: "Boom! Moose hears loud thunder outside." },
   { k: "box", who: "beaver", f: "surprised", also: ["scared", "happy"], say: "Pop! A toy frog jumps out of the box." },
-  { k: "hello", who: "fox", f: "shy", also: ["scared", "sad", "happy", "calm", "leftout"], say: "Fox meets someone new, and peeks out from behind a tree." },
+  { k: "hello", who: "fox", f: "shy", also: ["scared", "sad", "surprised", "calm", "leftout"], say: "Fox meets someone new, and peeks out from behind a tree." },
   { k: "lake", who: "bear", f: "calm", also: ["happy", "shy", "proud"], say: "Bear sits by the quiet lake and listens to the birds." },
   { k: "slide", who: "raccoon", f: "scared", pal: "fox", also: ["shy", "sad", "surprised", "frustrated", "leftout"], say: "Fox loves the tall slide. Raccoon's tummy feels wobbly." },
   { k: "home", who: "moose", f: "sad", pal: "bunny", also: ["mad", "frustrated", "leftout", "shy"], say: "Time to go home. Bunny is ready. Moose wanted to stay." },
@@ -430,6 +431,7 @@ const ACTS = [
 // MOMENTS: "What could help?". who does something, pal = the other friend. ok = kind ways (one or two: every one
 // counts as right), no = the rest of the choices. Clip: m-<k>. Pictures: DRAW_MOMENT[k].
 // When a friend needs a grown-up, the other choices are only silly: staying quiet is never shown as a mistake.
+// Nor is walking away from someone unkind, or being too shy to answer a compliment.
 const MOMENTS = [
   { k: "swing", who: "fox", pal: "bunny", ok: ["turn", "swap"], no: ["grab", "yell"], say: "Fox and Bunny both want the swing. What could help?" },
   { k: "alone", who: "raccoon", pal: "moose", ok: ["play"], no: ["leave", "laugh"], say: "Moose looks for someone to play with. What could Raccoon do?" },
@@ -440,9 +442,9 @@ const MOMENTS = [
   { k: "worried", who: "bunny", pal: "bear", ok: ["tell"], no: ["sock", "moo"], say: "Bunny has a worried feeling inside. What could help?" },
   { k: "busy", who: "fox", pal: "beaver", ok: ["again"], no: ["sock", "moo"], say: "Fox told a grown-up, but the grown-up was too busy. What could help?" },
   { k: "somad", who: "beaver", pal: "fox", ok: ["breathe", "tell"], no: ["yell", "grab"], say: "Beaver feels so mad! What could help?" },
-  { k: "praise", who: "fox", pal: "moose", ok: ["thanks"], no: ["leave", "grab"], say: "Moose says: \"I like your painting!\" What could Fox do?" },
+  { k: "praise", who: "fox", pal: "moose", ok: ["thanks"], no: ["yell", "grab"], say: "Moose says: \"I like your painting!\" What could Fox do?" },
   { k: "drum", who: "raccoon", pal: "bear", big: true, ok: ["try", "watch"], no: ["yell", "sock"], say: "The drum is new to Raccoon, and it looks tricky. What could help?" },
-  { k: "hat", who: "bunny", pal: "beaver", big: true, ok: ["kind", "tell"], no: ["laugh", "leave"], say: "Someone laughed at Beaver's hat. What could Bunny do?" },
+  { k: "hat", who: "bunny", pal: "beaver", big: true, ok: ["kind", "tell"], no: ["laugh", "moo"], say: "Someone laughed at Beaver's hat. What could Bunny do?" },
 ];
 // Said after a finished question (clips p-<0..4>). Never "Correct!" here: a feeling is a "maybe".
 const PRAISE = ["Well done!", "Good thinking!", "Kind thinking!", "You look so carefully!", "What a good friend!"];
@@ -886,7 +888,7 @@ const DRAW_ACT = {
   sorry: (a, b) => duo(a, "sad", b, "calm", bubble(6, 1, 34, 25, 0.6, heart(23, 14, 0.9)) + at(48, 80, 0.8, block(0, 0, "#ffc93c") + block(4, -22, "#4cc9f0")), { arms: "together" }),
   fair: (a, b) => duo(a, "happy", b, "happy", berry(20, 87, 0.8) + berry(36, 87, 0.8) + berry(82, 87, 0.8) + berry(98, 87, 0.8), { arms: "down" }, { arms: "down" }),
   kind: (a, b) => duo(a, "happy", b, "happy", bubble(4, 0, 38, 25, 0.6, heart(23, 13, 0.9)), { arms: "out" }, { on: hat, arms: "down" }),
-  tell: a => at(0, 36, 0.52, friend(a, "plain")) + adult(other(a), "calm", 42, 4, 0.8) + bubble(2, 4, 38, 20, 0.6, dots(13, 14)),
+  tell: a => at(0, 36, 0.52, friend(a, "plain")) + adult(other(a), "plain", 42, 4, 0.8) + bubble(2, 4, 38, 20, 0.6, dots(13, 14)),
   again: a => adult("raccoon", "plain", -10, 22, 0.64) + adult("moose", "happy", 64, 22, 0.64) + at(39, 50, 0.4, friend(a, "plain")) + bubble(42, 8, 36, 20, 0.5, dots(52, 18)) + line("M82 14l8 4", 3, "#b23b3b"),
   try: a => solo(a, "happy", at(80, 74, 0.72, drum(12, 20)), { arms: "out" }),
   watch: (a, b) => duo(a, "plain", b, "happy", at(80, 74, 0.6, drum(12, 20)) + line("M44 40h8M42 32l8 -4", 2.4), { arms: "tummy" }, { arms: "out" }),
@@ -955,8 +957,8 @@ function goNext() {
   if (index >= deck.length) { newGame(); return; }
   index++;
   renderQuestion();
-  if (index < deck.length) sayPrompt();
-  else playSequence([...finishClips(), ...(safeSaid ? [] : ["safe"])]);
+  if (index < deck.length) { sayPrompt(); return; }
+  playSequence([...finishClips(), ...(safeSaid ? [] : ["safe"])]);
   safeSaid = true;
 }
 function goBack() {
@@ -1002,6 +1004,7 @@ function lockMissed() {
   st.lost = true;
   clearTimeout(hintTimer);
   renderQuestion();
+  if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
   playSequence(["here-it-is", ...answerClips(q, st)]);
 }
 
@@ -1331,6 +1334,14 @@ $("voice").addEventListener("change", () => { audio(); if (place) playSequence(c
 
 // Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
 addEventListener("pagehide", () => { clearTimeout(calmTimer); stopAudio(); });
+// Another app or tab comes in front: fall quiet, and let a calm activity wait on its cards instead of talking on.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) return;
+  const calming = place === "calm" && !$("cornerStop").hidden;
+  if (calming) showCalm();
+  clearTimeout(calmTimer);
+  stopAudio();
+});
 newGame();
 </script>
 </body>

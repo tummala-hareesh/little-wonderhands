@@ -166,7 +166,7 @@ main {
   min-width: clamp(72px, 20vw, 110px); min-height: clamp(64px, 10vh, 100px);
   color: var(--ink); font-family: inherit; font-size: clamp(2rem, 9vw, 3.2rem); font-weight: 700;
 }
-.choice:hover { transform: translateY(-3px); }
+@media (prefers-reduced-motion: no-preference) { .choice:hover { transform: translateY(-3px); } } /* no lift with calm motion: at its edge it would flicker */
 .choice:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(29, 53, 87, 0.2); }
 .choice.wobble { animation: wobble 0.45s; }
 .choice.hint { animation: pulse 0.8s ease-in-out infinite; outline: 5px solid var(--hl); }
@@ -1382,6 +1382,7 @@ function lockMissed() {
   states[index].lost = true;
   clearTimeout(hintTimer);
   renderQuestion();
+  if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
   playSequence(["here-it-is", ...(q.type === "make" ? partsClips(q) : [...countFrom(q), thingClip(q.thing, q.n)])]);
 }
 function celebrate() {

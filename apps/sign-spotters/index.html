@@ -65,6 +65,7 @@ main {
   gap: clamp(6px, 1.4vh, 14px);
 }
 #setup {
+  max-height: calc(100vh - 72px); overflow-y: auto;
   position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8;
   width: min(94vw, 480px); display: none; flex-wrap: wrap; gap: 12px 20px; justify-content: center;
   background: var(--card); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
@@ -128,7 +129,7 @@ main {
 .choice.sign svg { width: var(--sign); height: var(--sign); display: block; }
 .choice.act { min-width: clamp(80px, 22vw, 116px); min-height: clamp(72px, 12vh, 104px); font-size: clamp(0.95rem, 3.6vw, 1.15rem); }
 .choice.act .emo { font-size: clamp(1.9rem, 8vw, 2.8rem); line-height: 1; }
-.choice:hover { transform: translateY(-3px); }
+@media (prefers-reduced-motion: no-preference) { .choice:hover { transform: translateY(-3px); } } /* no lift with calm motion: at its edge it would flicker */
 .choice:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(29, 53, 87, 0.2); }
 .choice.wobble { animation: wobble 0.45s; }
 .choice.hint { animation: pulse 0.8s ease-in-out infinite; outline: 5px solid var(--hl); }
@@ -769,6 +770,7 @@ function lockMissed() {
   states[index].lost = true;
   clearTimeout(hintTimer);
   renderQuestion();
+  if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
   playSequence(["here-it-is", ...answerClips(q)]);
 }
 function celebrate() {

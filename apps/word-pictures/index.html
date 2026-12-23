@@ -64,6 +64,7 @@ main {
   gap: clamp(6px, 1.6vh, 16px);
 }
 #setup {
+  max-height: calc(100vh - 72px); overflow-y: auto;
   position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8;
   width: min(94vw, 480px); display: none; flex-wrap: wrap; gap: 12px 20px; justify-content: center;
   background: var(--card); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
@@ -118,7 +119,7 @@ main {
   font-size: clamp(1.4rem, min(5vw, 4.5vh), 2.3rem); font-weight: 700; cursor: pointer;
   box-shadow: 0 6px 0 rgba(29, 53, 87, 0.25); transition: transform 0.12s;
 }
-.tile:hover { transform: translateY(-3px) rotate(-2deg); }
+@media (prefers-reduced-motion: no-preference) { .tile:hover { transform: translateY(-3px) rotate(-2deg); } } /* no lift with calm motion: at its edge it would flicker */
 .tile:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(29, 53, 87, 0.25); }
 .tile.gone { visibility: hidden; }
 .tile.wobble { animation: wobble 0.45s; }

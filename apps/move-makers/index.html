@@ -66,6 +66,7 @@ main {
   gap: clamp(6px, 1.4vh, 14px);
 }
 #setup {
+  max-height: calc(100vh - 72px); overflow-y: auto;
   position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8;
   width: min(94vw, 500px); display: none; flex-wrap: wrap; gap: 12px 20px; justify-content: center;
   background: var(--card); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
@@ -130,7 +131,7 @@ main {
 .choice.hear { width: clamp(92px, min(29vw, 24vh), 150px); padding: 6px 6px 8px; }
 .choice.hear svg { width: 100%; height: auto; display: block; border-radius: 16px; }
 .choice .name { line-height: 1.1; }
-.choice:hover { transform: translateY(-3px); }
+@media (prefers-reduced-motion: no-preference) { .choice:hover { transform: translateY(-3px); } } /* no lift with calm motion: at its edge it would flicker */
 .choice:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(29, 53, 87, 0.2); }
 .choice.wobble { animation: wobble 0.45s; }
 .choice.hint, .go.hint { animation: pulse 0.8s ease-in-out infinite; outline: 5px solid var(--hl); }
@@ -403,8 +404,8 @@ const SOUNDS = [
   { k: "quiet", say: "quiet", is: "This one is quiet!", now: "Now you! Make small, soft moves!", play: { tune: "listen", beats: 8, bpm: 110, vol: 0.3, soft: true }, move: "tiptoe", moveBpm: 72 },
   { k: "louder", say: "getting louder", is: "This one is getting louder!", now: "Now you! Start small, then grow big!", play: { tune: "listen", beats: 12, bpm: 110, vol: 0.2, volEnd: 1.8 }, move: "stretch", moveBpm: 50 },
   { k: "high", say: "high", is: "This one is high!", now: "Now you! Reach up high!", play: { tune: "listen", beats: 8, bpm: 110, shift: 14, soft: true }, move: "stretch", moveBpm: 60 },
-  { k: "low", say: "low", is: "This one is low!", now: "Now you! Get down low!", play: { tune: "listen", beats: 8, bpm: 110, shift: -20, soft: true }, move: "curl", moveBpm: 60 },
-  { k: "higher", say: "climbing higher", is: "This one is climbing higher!", now: "Now you! Start low, then climb up high!", play: { tune: "climb", beats: 12, bpm: 140 }, move: "stretch", moveBpm: 50 },
+  { k: "low", say: "low", is: "This one is low!", now: "Now you! Get low, or curl up small!", play: { tune: "listen", beats: 8, bpm: 110, shift: -20, soft: true }, move: "curl", moveBpm: 60 },
+  { k: "higher", say: "climbing higher", is: "This one is climbing higher!", now: "Now you! Start low, then reach up high!", play: { tune: "climb", beats: 12, bpm: 140 }, move: "stretch", moveBpm: 50 },
 ];
 const SOUND_ART = {
   fast: '<rect width="100" height="70" fill="#e6f2d8"/><path d="M4 26H26M2 38H20M6 50H24" stroke="#7a8fb8" stroke-width="4" stroke-linecap="round"/><g fill="#b98a63" stroke="#1d3557" stroke-width="2.5" stroke-linejoin="round"><path d="M66 27C58 14 50 9 46 12C44 17 52 26 61 32Z"/><path d="M72 26C68 11 62 5 57 8C56 14 61 24 67 30Z"/><ellipse cx="50" cy="42" rx="20" ry="12" transform="rotate(-12 50 42)"/><circle cx="74" cy="34" r="11"/><path d="M36 48L24 60M44 52L36 63M62 47L78 55M66 44L84 49" fill="none" stroke-width="5" stroke-linecap="round"/></g><circle cx="30" cy="43" r="5.5" fill="#fff8e6" stroke="#1d3557" stroke-width="2"/><circle cx="78" cy="32" r="2.2" fill="#1d3557"/>',
@@ -429,8 +430,8 @@ const PHRASES = {
   "ready": "Ready?", "and-freeze": "And, freeze!", "again": "Let's do it again!", "breathe": "And rest. Big breath in, and out.",
   "freeze-how": "Freeze dance! Dance any way you like. When the music stops, freeze!",
   "freeze-big": "Freeze dance! When the music stops, freeze like the animal I say!",
-  "dance": "Dance!", "freeze": "Freeze!", "froze": "You danced, and you froze!",
-  "listen": "Listen!",
+  "dance": "Dance!", "freeze": "Freeze!", "froze": "That was a freeze dance!",
+  "listen": "Listen!", "put-down": "Put me down first!", "both-great": "Standing or sitting, both are great!",
   "make-3": "Make a dance! Pick three moves.", "make-4": "Make a dance! Pick four moves.",
   "dance-ready": "Your dance is ready!", "bow": "What a dance! Let's bow!",
   "try-again": "Try again!", "all-right": "You did them all! Here is your shield!",
@@ -909,9 +910,9 @@ function playBlocked() {
 
 function promptClips(q, st) {
   if (q.type === "move") return [`say-${q.k}`, `how-${q.k}`, "tap-go"];
-  if (q.type === "freeze") return [q.like ? "freeze-big" : "freeze-how", "tap-go"];
+  if (q.type === "freeze") return [q.like ? "freeze-big" : "freeze-how", "both-great", "tap-go"];
   if (q.type === "listen") return isLocked(st) ? [`is-${q.answer}`] : ["listen", `tune-${q.answer}`, `${q.choices.length > 2 ? "qb" : "q"}-${q.about}`];
-  return st.row.length === q.size ? ["dance-ready", "tap-go"] : [`make-${q.size}`];
+  return st.row.length === q.size ? ["dance-ready", "both-great", "tap-go"] : [`make-${q.size}`];
 }
 
 /* ---------- round rules (the same block is in every Little Wonderhands game; golden rules R1-R15) ---------- */
@@ -1131,7 +1132,7 @@ function setNav() {
 }
 function goNext() {
   if (index >= deck.length) { newGame(); return; }
-  ready = true;
+  if (!ready) { haveRoom(); return; }   // ▶ never skips "Make some room!"
   stopAudio();
   index++;
   renderQuestion();
@@ -1209,12 +1210,13 @@ async function moveTo(r, m, o) {
   dance(m, t => clock.beat(t / 1000));
   await wait(r, ms);
 }
+const STEP_BACK = 2500; // ms to put the device down and step clear before the moving starts
 async function runMove(r) {
   const q = deck[index], m = moveOf(q.k);
   word("Ready?");
   hold(m);
   await talk(r, ["ready"]);
-  await wait(r, 1000);
+  await wait(r, STEP_BACK);
   for (let i = 0; i < q.times; i++) {
     if (i) { frozen(false); word("Again!"); await talk(r, ["again"]); await wait(r, 1200); }
     word(m.call);
@@ -1239,7 +1241,7 @@ async function runFreeze(r) {
   const q = deck[index];
   word("Ready?");
   await talk(r, ["ready"]);
-  await wait(r, 1000);
+  await wait(r, STEP_BACK);
   for (let i = 0; i < q.stops.length; i++) {
     const m = moveOf(q.likes[i]);
     showCast(m.who, q.kids);
@@ -1258,7 +1260,7 @@ async function runDance(r) {
   const q = deck[index], row = states[index].row.slice();
   word("Ready?");
   await talk(r, ["ready"]);
-  await wait(r, 1000);
+  await wait(r, STEP_BACK);
   for (let turn = 0; turn < 2; turn++) {
     for (let i = 0; i < row.length; i++) {
       const m = moveOf(row[i]);
@@ -1284,6 +1286,8 @@ async function runLike(r, before) {
   showCast(m.who || "goose", q.kids);
   hold(m);
   word(s.say.charAt(0).toUpperCase() + s.say.slice(1) + "!");
+  await talk(r, ["put-down"]);
+  await wait(r, STEP_BACK);
   await talk(r, [`now-${s.k}`]);
   await wait(r, 800);
   const bpm = s.moveBpm, beats = Math.round(8 * (bpm + (s.moveBpmEnd || bpm)) / 120);
@@ -1340,6 +1344,7 @@ function lockMissed() {
   states[index].lost = true;
   clearTimeout(hintTimer);
   renderQuestion();
+  if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
   startRun(r => runLike(r, [`is-${deck[index].answer}`, null, null, null]), true); // a moment to look at the answer
 }
 // Make a dance: a tapped move goes in the next empty place, and the dancers show it.
@@ -1454,6 +1459,7 @@ function tick() {
 
 /* ---------- settings panel ---------- */
 function setSettings(open) {
+  if (open && run) { stopAudio(); renderQuestion(); }   // no dancing on behind the panel
   $("setup").classList.toggle("open", open);
   $("settingsBtn").setAttribute("aria-expanded", String(open));
 }

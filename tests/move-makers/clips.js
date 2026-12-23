@@ -21,7 +21,7 @@ const SAMPLES = [
   ["say-stomp", "how-stomp", "tap-go"],
   ["ready", "call-stomp", "call-stomp", "and-freeze", "again"],
   ["listen", "q-speed"],
-  ["p-0", "is-fast", "now-fast"],
+  ["p-0", "is-fast", "put-down", "now-fast"],
   ["dance", "freeze", "dance", "like-balance"],
   ["breathe", "froze", "p-2"],
   ["call-flap", "dance-ready", "tap-go"],

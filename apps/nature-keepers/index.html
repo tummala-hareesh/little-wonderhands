@@ -178,6 +178,17 @@ main {
   .pick { max-width: 150px; padding: 5px 3px; }
   .pick .lab { font-size: 0.82rem; } /* room for a device's own wide font (offline, no Fredoka) */
 }
+/* The very smallest phones on their side (568 × 320): smaller words and pictures, buttons as icons. */
+@media (max-height: 340px) and (min-width: 560px) {
+  header { padding: 2px 16px; }
+  main { row-gap: 3px; padding-bottom: 4px; }
+  #progress { min-height: 12px; } .dot { width: 10px; height: 10px; }
+  #prompt { min-height: 30px; padding: 3px 12px; font-size: 0.95rem; line-height: 1.15; border-radius: 18px; }
+  #msg { min-height: 1.15em; font-size: 0.82rem; line-height: 1.12; }
+  .bin { min-height: 23vh; }
+  .pick .lab { font-size: 0.74rem; line-height: 1.05; }
+  .buttons .lbl { display: none; } .buttons .btn { min-width: 52px; padding: 4px 12px; }
+}
 canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 @keyframes pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
@@ -335,13 +346,13 @@ const EVENTS = [
   { k: "litter", ev: "Litter blew into the pond!", why: "Ducks and turtles can eat it by mistake.", who: ["duck", "turtle"],
     fix: "Pick up the litter with a grown-up", done: "The pond is clean! The ducks and turtles can swim safely." },
   { k: "reeds", ev: "The cattails were cut down!", why: "Blackbirds nest in cattails, and frogs hide in them.", who: ["blackbird", "frog"],
-    fix: "Plant new cattails", done: "The cattails grow back! The blackbird can make a nest." },
+    fix: "Plant new cattails with a grown-up", done: "The cattails grow back! The blackbirds have a place to nest." },
   { k: "dry", ev: "The pond is drying up!", why: "Fish and frogs need the water.", who: ["fish", "frog"],
     fix: "Let the beaver build a dam", done: "The dam holds the water back. The pond fills up again!" },
   { k: "trees", ev: "Someone planted little trees!", why: "Big trees make shade. Shade keeps the water cool for fish.", who: ["fish"],
     fix: "Water the little trees", done: "The trees grow tall, and the pond has cool shade!" },
   { k: "dog", ev: "A dog is chasing the ducks!", why: "Scared ducks can leave their nests.", who: ["duck"],
-    fix: "Keep the dog on a leash", done: "The ducks feel safe. They can sit on their eggs!" },
+    fix: "Keep the dog on a leash", done: "The ducks feel safe. Their eggs are safe too!" },
 ];
 // Where do I live? The five places (label on the picture, name in a sentence, fact = what makes it that place).
 const PLACES = [
@@ -353,11 +364,12 @@ const PLACES = [
 ];
 // Living things and what they fit. homes = places it lives; near = places it may also turn up, so that place is never
 // offered as a wrong answer. ask: true = it can ask "Where do I live?" (clip me-<k>);
+// some = other kinds of it live there too (wood frogs on the tundra), so it is never a wrong answer in the pairs;
 // thing: true = it can be picked in "What do both places have?" (clip t-<k> says many).
 const NATURE = [
-  { k: "deer", me: "I'm a deer.", many: "deer", homes: ["forest"], near: ["park", "pond"], ask: true },
+  { k: "deer", me: "I'm a white-tailed deer.", many: "deer", homes: ["forest"], near: ["park", "pond"], ask: true },
   { k: "chipmunk", me: "I'm a chipmunk.", many: "chipmunks", homes: ["forest", "park"], near: ["pond"], ask: true },
-  { k: "frog", me: "I'm a frog.", many: "frogs", homes: ["pond", "forest"], near: ["park"], ask: true, thing: true },
+  { k: "frog", me: "I'm a tree frog.", many: "frogs", homes: ["pond", "forest"], near: ["park"], some: ["tundra"], ask: true, thing: true },
   { k: "turtle", me: "I'm a painted turtle.", many: "turtles", homes: ["pond"], near: ["park", "forest"], ask: true, thing: true },
   { k: "beaver", me: "I'm a beaver.", many: "beavers", homes: ["pond"], near: ["forest", "park"], ask: true, thing: true },
   { k: "crab", me: "I'm a crab.", many: "crabs", homes: ["shore"], near: [], ask: true, thing: true },
@@ -586,7 +598,7 @@ function makeQuestion(type) {
     const s = deal("share", SHARES);
     q = { type: "share", s: s.k };
     right = s.thing;
-    wrong = NATURE.filter(x => x.thing && !(mayBeIn(x, s.a) && mayBeIn(x, s.b))).map(x => x.k);
+    wrong = NATURE.filter(x => x.thing && ![s.a, s.b].every(p => mayBeIn(x, p) || (x.some || []).includes(p))).map(x => x.k);
   }
   q.opts = shuffle([right, ...shuffle(wrong).slice(0, n - 1)]);
   q.a = q.opts.indexOf(right);
@@ -803,7 +815,7 @@ function renderStage(q, st) {
     else stage.innerHTML = `<div class="asker" role="img" aria-label="${natureOf(q.who).me}">${art(q.who)}</div>`;
   } else {
     const s = shareOf(q.s);
-    stage.innerHTML = [s.a, s.b].map(k => `<div class="frame two" role="img" aria-label="${placeOf(k).name}"><div class="pic">${scene(k)}</div><span class="lab" aria-hidden="true">${placeOf(k).label}</span></div>`).join("");
+    stage.innerHTML = [s.a, s.b].map(k => `<div class="frame two" role="img" aria-label="${placeOf(k).name}"><div class="pic">${["tree", "water"].includes(s.thing) ? scene(k) : scene(k).replace("</svg>", artAt(s.thing, 134, 114, 50) + "</svg>")}</div><span class="lab" aria-hidden="true">${placeOf(k).label}</span></div>`).join("");
   }
 }
 const BINS = [{ alive: true, name: "Living", e: "🌱", sw: "#43aa8b" }, { alive: false, name: "Not living", e: "📦", sw: "#8d99ae" }];
@@ -960,6 +972,7 @@ function lockMissed() {
   states[index].lost = true;
   clearTimeout(hintTimer);
   renderQuestion();
+  if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
   $("msg").textContent = `Here it is! ${answerText(q)}`;
   playSequence(["here-it-is", ...answerClips(q)]);
 }
@@ -1000,7 +1013,7 @@ function autoHint() {
 function showHint() {
   if (index >= deck.length) return;
   const q = deck[index], st = states[index];
-  if (isLocked(st)) { $("msg").textContent = "You already did this one! 🎉"; return; }
+  if (isLocked(st)) { sayPrompt(); return; }
   if (telling) renderQuestion();
   document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
   lightUp(-1);

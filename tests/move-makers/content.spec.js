@@ -41,7 +41,7 @@ test("every move has an animal, words, a tune, and poses to stand AND to sit", a
 
 test("nothing asks for jumping, spinning or climbing on things", async ({ page }) => {
   const said = await page.evaluate((ns) => ns.map(clipText).join(" "), allClips());
-  expect(said).not.toMatch(/jump|spin|twirl|leap|hop|climb (on|off)|chair|couch|bed/i);
+  expect(said).not.toMatch(/jump|spin|twirl|leap|hop|climb (on|off|up)|chair|couch|bed/i);
   expect(said).toContain("Make some room!");
 });
 

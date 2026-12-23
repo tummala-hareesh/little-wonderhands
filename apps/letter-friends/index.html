@@ -69,6 +69,7 @@ main {
   gap: clamp(6px, 1.4vh, 14px);
 }
 #setup {
+  max-height: calc(100vh - 72px); overflow-y: auto;
   position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8;
   width: min(94vw, 480px); display: none; flex-wrap: wrap; gap: 12px 20px; justify-content: center;
   background: var(--card); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
@@ -538,12 +539,22 @@ function makeDeck(size) {
   const kinds = mode === "all" ? ["find", "match", "trace", "sound"] : [mode];
   let types = Array.from({ length: size }, (_, i) => kinds[i % kinds.length]);
   const fits = (type, l) => type !== "sound" || l in SOUNDS;
-  if (order === "abc") return types.map(type => {
-    while (!fits(type, LETTERS[abcAt])) abcAt = (abcAt + 1) % LETTERS.length;
-    const l = LETTERS[abcAt];
-    abcAt = (abcAt + 1) % LETTERS.length;
-    return makeQuestion(type, l);
-  });
+  if (order === "abc") {
+    const letters = types.map(() => {
+      while (mode === "sound" && !fits("sound", LETTERS[abcAt])) abcAt = (abcAt + 1) % LETTERS.length;
+      const l = LETTERS[abcAt];
+      abcAt = (abcAt + 1) % LETTERS.length;
+      return l;
+    });
+    // A letter with no first sound here (like x) isn't left out: its turn swaps games with the nearest letter that has one.
+    letters.forEach((l, i) => {
+      if (fits(types[i], l)) return;
+      const to = letters.map((m, j) => j).filter(j => types[j] !== "sound" && fits("sound", letters[j]))
+        .sort((a, b) => Math.abs(a - i) - Math.abs(b - i))[0];
+      [types[i], types[to]] = [types[to], types[i]];
+    });
+    return types.map((type, i) => makeQuestion(type, letters[i]));
+  }
   types = shuffle(types);
   const left = shuffle(LETTERS.slice());
   const forSound = types.map(t => t === "sound" ? left.splice(left.findIndex(l => l in SOUNDS), 1)[0] : null);
@@ -917,6 +928,7 @@ function lockMissed() {
   states[index].lost = true;
   clearTimeout(hintTimer);
   renderQuestion();
+  if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
   playSequence(["here-it-is", ...answerClips(q)]);
 }
 
@@ -932,7 +944,7 @@ function celebrate() {
   stars.classList.add("pop");
   const done = $("stage").querySelector(".choice.done");
   if (done) { done.classList.add("grow"); done.focus(); }
-  const pi = pickPraise();
+  const pi = pickPraise(q.type === "trace");   // tracing has no wrong answer, so never "Correct!"
   $("msg").textContent = `${PRAISE[pi]} ${answerText(q)}`;
   playSequence([`p-${pi}`, ...answerClips(q)]);
   fanfare();

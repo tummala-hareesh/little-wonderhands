@@ -191,6 +191,17 @@ main {
   #loop .step { width: 30px; height: 30px; font-size: 1rem; }
   #loop .step.now { width: 36px; height: 36px; font-size: 1.2rem; }
 }
+/* The very smallest phones on their side (568 × 320): smaller words and pictures, buttons as icons. */
+@media (max-height: 340px) and (min-width: 560px) {
+  header { padding: 2px 16px; }
+  main { row-gap: 3px; padding-bottom: 4px; }
+  #progress { min-height: 12px; gap: 4px; } .dot { width: 9px; height: 9px; }
+  #loop { gap: 3px; } #loop .step { width: 22px; height: 22px; font-size: 0.75rem; } #loop .step.now { width: 26px; height: 26px; font-size: 0.9rem; }
+  #prompt { min-height: 30px; padding: 3px 12px; font-size: 0.95rem; line-height: 1.15; }
+  #msg { font-size: 0.82rem; line-height: 1.12; min-height: 1.12em; }
+  #choices { min-height: 22vh; padding-bottom: 4px; }
+  .buttons .lbl { display: none; } .buttons .btn { min-width: 52px; padding: 4px 12px; }
+}
 canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 @keyframes pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
@@ -379,7 +390,7 @@ const PHRASES = {
   "o-float": "Float.", "o-sink": "Sink.", "did-float": "It floated on top.", "did-sink": "It sank to the bottom.",
   "will-float": "Which one will float?", "will-sink": "Which one will sink?",
   "will-farther": "Which car will go farther?", "will-farthest": "Which car will go the farthest?",
-  "will-soak": "Oh, a spill! Which one will soak it up?", "will-hold": "Which paper bridge is the strongest?",
+  "will-soak": "Oh, a spill! Which one will soak it up?", "will-hold": "Which paper bridge will be strong?",
   "stronger": "It held one bear. Can you build a stronger bridge?", "another": "It held all five bears! Now test another one.",
   "you-guessed": "You guessed", "lets-test": "Let's test it!",
   "happened": "What did it do?", "which-floated": "Which one floated?", "which-sank": "Which one sank?",
@@ -974,6 +985,7 @@ function lockMissed() {
   st.lost = true;
   clearTimeout(hintTimer);
   renderQuestion();
+  if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
   $("msg").textContent = `Here it is! ${clipText(factClip(q))}`;
   playSequence(["here-it-is", ...answerClips(q, st)]);
 }
@@ -1010,7 +1022,7 @@ function autoHint() {
 function showHint() {
   if (index >= deck.length || runTimer) return;
   const q = deck[index], st = states[index];
-  if (isLocked(st)) { $("msg").textContent = "You already did this one! 🎉"; return; }
+  if (isLocked(st)) { sayPrompt(); return; }
   document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
   lightUp(-1);
   const all = [...$("choices").children];

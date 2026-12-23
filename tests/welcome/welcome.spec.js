@@ -130,6 +130,7 @@ test("Play goes to the playroom, and the playroom's grown-ups corner links back"
 // The W in its white ball bounces off the walls of the hero's picture area, then settles home within 10–20 s
 // (owner 2026-12-17). The clock is faked so the test runs instantly.
 test("the logo ball bounces, then settles home within 20 seconds", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" }); // the tests ask for calm motion otherwise
   await page.clock.install();
   await open(page);
   const ball = page.locator(".glow .disc");
