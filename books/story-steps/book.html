@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Wonderhands Story Builders · book interior</title>
+<!--
+TEACHING DESIGN · Story Builders (goes with Story Steps)
+
+Big idea     A story is somebody, somewhere, and something that happens. Once you know that, you can make one.
+
+What children usually get wrong
+  1. They think stories come from books and grown-ups, not from them.
+  2. They list things ("and a dog and a house and…") with nothing happening.
+  3. They think a guess about the next page is a test, so they stop guessing.
+  4. They tell what people did, and leave out how it felt.
+
+The arc
+  Body      page 3        Be the dough, be the loon: a story in your arms and voice before it is on paper.
+  Objects   pages 4–5     A story you can hold: one finger for each part, on a real hand.
+  Pictures  pages 6–15    The game's five stories with something missing: a page, a sound, a next picture, a feeling.
+  Symbols   pages 16–32   The story mixer, a story map, then a book written and signed by the child.
+
+The one original mechanic
+  THE BOOK GETS A NEW AUTHOR. Halfway through, four pages are cut into strips and become a mixer: 4 × 4 × 4 = 64
+  stories, and the backs of the strips are for the child's own who, where and what, which join the mixer. From there on
+  the child does the telling, and the last page is signed by the author, not by us.
+
+Practice behind it (ideas, not evidence claims)
+  Retelling with five fingers, guess-then-turn, naming the feeling and asking why, one new word per story, talk first
+  and mark-making second. Scribbles count as writing.
+  Ontario Kindergarten 2026 (linked to, not "covers"): A1.1, A1.3, A3.3, A3.4, A3.5, A3.6, A4.1.
+
+Paper      Pages 17, 19, 21 and 23 are cut into three strips by a grown-up. Their backs hold only empty boxes, cut at the
+           same places, so nothing is lost.
+-->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Print-on-demand interior: 8.5 × 11 in, black ink, no bleed. Not part of the website (tools/build-site.sh
+   doesn't publish books/). Make the PDF and the low-res previews with: node tools/book.js story-steps
+   Margins: KDP asks for ≥ 0.375 in inside (24–150 pages) and ≥ 0.25 in outside; these are wider on purpose. */
+@page { size: 8.5in 11in; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #ddd; }
+.page {
+  width: 8.5in; height: 11in; overflow: hidden; position: relative; background: #fff;
+  padding: 0.55in 0.5in 0.75in 0.75in; display: flex; flex-direction: column;
+  break-after: page; filter: grayscale(1);
+}
+.page.even { padding-left: 0.5in; padding-right: 0.75in; }  /* left-hand page: the spine is on the right */
+@media screen { .page { margin: 0.25in auto; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); } }
+@media print { body { background: #fff; } .page { margin: 0; } }
+.num { position: absolute; bottom: 0.4in; font-size: 10pt; color: #444; }
+.page:not(.even) .num { right: 0.5in; }
+.page.even .num { left: 0.5in; }
+
+h1 { font-size: 40pt; margin: 0 0 0.1in; line-height: 1.05; }
+h2 { font-size: 29pt; margin: 0 0 0.06in; line-height: 1.1; }
+h3 { font-size: 16pt; margin: 0 0 0.04in; line-height: 1.2; }
+p { font-size: 14pt; line-height: 1.35; margin: 0 0 0.1in; }
+.lead { font-size: 17pt; }
+.fill { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; min-height: 0; }
+.row { display: flex; align-items: center; gap: 0.2in; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+/* Line art: o = outline, w = outline filled white (covers what is behind), t = thin, d = dashed, k = black */
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+.line { border-bottom: 1.5pt solid #111; display: inline-block; height: 0.3in; min-width: 1.5in; }
+.ask { display: flex; gap: 0.12in; align-items: flex-end; font-size: 15pt; margin: 0.06in 0; }
+.box { border: 1.5pt solid #111; border-radius: 0.15in; padding: 0.1in 0.14in; }
+.drawbox { border: 1.5pt dashed #111; border-radius: 0.15in; padding: 0.08in 0.12in; font-size: 12pt; color: #333; }
+.grid { display: grid; gap: 0.14in; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1.2pt solid #111; padding: 0.05in 0.1in; font-size: 13pt; text-align: left; }
+/* The grown-up's words: one strip on every spread. */
+.gu { margin-top: auto; border-top: 1.5pt solid #111; padding-top: 0.07in; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.14in; }
+.gu p { margin: 0; font-size: 10pt; line-height: 1.28; }
+.gu b { display: block; font-size: 10.5pt; }
+/* Peek mode (?peek=N): one page, tiny, stamped PREVIEW: what tools/book.js photographs. */
+body.peek { background: #fff; }
+body.peek .page { display: none; margin: 0; box-shadow: none; }
+body.peek .page.shown { display: flex; transform: scale(var(--peek, 0.25)); transform-origin: 0 0; }
+body.peek .page.shown::after {
+  content: "PREVIEW"; position: absolute; top: 45%; left: -10%; right: -10%; text-align: center;
+  font-size: 110pt; font-weight: 700; color: rgba(0, 0, 0, 0.16); transform: rotate(-35deg); letter-spacing: 8pt;
+}
+</style>
+</head>
+<body>
+<div id="book"></div>
+<script>
+/* ---------- content (words and pictures match the game) ---------- */
+const BOOK = {
+  title: "Story Builders",
+  series: "Little Wonderhands",
+  app: "Story Steps",
+  subtitle: "Finish stories, mix up 64 silly ones, then write your own: 32 pages for <span style=\"white-space:nowrap\">ages 4–6</span>",
+  site: "tummala-hareesh.github.io/little-wonderhands",
+  // Interior pages shown as low-quality previews in the grown-ups extras page (apps/story-steps/extras/).
+  peeks: [4, 13, 17, 28],
+};
+
+/* ---------- drawing (sizes are hundredths of an inch: art(700, 300, …) prints 7 × 3 in) ---------- */
+// The Little Wonderhands logo (one colour: the book's interior is black ink).
+const LOGO = '<defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/>';
+const svg = (inner, size, box = "0 0 200 200") => `<svg viewBox="${box}" style="width:${size};height:${size}" aria-hidden="true">${inner}</svg>`;
+const art = (w, h, inner) => `<svg viewBox="0 0 ${w} ${h}" style="width:${w / 100}in;height:${h / 100}in" aria-hidden="true">${inner}</svg>`;
+const at = (x, y, s, inner, rot = 0) => `<g transform="translate(${x} ${y}) scale(${s})${rot ? ` rotate(${rot})` : ""}">${inner}</g>`;
+const T = (x, y, text, size = 16, anchor = "middle", weight = 600) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" font-weight="${weight}">${text}</text>`;
+const times = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+const blank = (w = "1.6in") => `<span class="line" style="min-width:${w}"></span>`;
+const drawbox = (text, h, more = "") => `<div class="drawbox" style="height:${h};${more}">${text}</div>`;
+// The strip of words for the grown-up.
+const grownUp = (say, notice, tricky, easy) => `<div class="gu"><p><b>Say</b>${say}</p><p><b>Notice</b>${notice}</p>` +
+  `<p><b>If it’s tricky</b>${tricky}</p><p><b>If it’s easy</b>${easy}</p></div>`;
+function titlePage(pic) {
+  return `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:0.16in">
+  ${svg(LOGO, "1.3in", "14 16 172 154")}
+  <p class="lead" style="letter-spacing:2pt;margin:0">${BOOK.series.toUpperCase()}</p>
+  <h1 style="font-size:54pt">${BOOK.title}</h1>
+  <p class="lead" style="max-width:6in">${BOOK.subtitle}</p>
+  ${pic}
+  <p style="margin-top:0.2in">This book belongs to: ${blank("3in")}</p></div>`;
+}
+const pages = [];
+const add = (html, opts = {}) => pages.push({ html, ...opts });
+
+/* ---------- the game's own drawings, as black line art ---------- */
+const S = (() => {
+const DARK = /^(#1d3557|#22160f|#20262e|#3c444f|#8c2f2f)$/i;
+const strip = (x) => String(x || "").replace(/(stroke|opacity|stroke-width|stroke-linejoin|stroke-linecap)="[^"]*"/g, "");
+const ink = (c) => c === "none" ? 'fill="none" stroke="#111" stroke-width="1.6"' : DARK.test(c) ? 'fill="#111"' : 'fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"';
+const line = (d, c, w) => { const p = (k, n) => `<path d="${d}" fill="none" stroke="${k}" stroke-width="${n}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return w > 4.5 && !DARK.test(c) ? p("#111", w + 1.6) + p("#fff", w - 1.6) : p("#111", Math.min(w, 2.2)); };
+const blob = (d, c, x) => `<path d="${d}" ${ink(c)} ${strip(x)}/>`;
+const oval = (x, y, rx, ry, c, e) => /opacity/.test(e || "") ? "" : `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" ${ink(c)}/>`;
+const dot = (x, y, r, c, e) => oval(x, y, r, r, c, e);
+const box = (x, y, w, h, c, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" ${ink(c)}/>`;
+const INK = "#1d3557";
+const PEOPLE = {
+  sam: { kid: 1, skin: "#d9a074", hair: "#3b2a20", style: "short", shirt: "#3fa7d6", pants: "#4a5a7a", shoes: "#6b4a35" },
+  maya: { kid: 1, skin: "#8f5d3d", hair: "#2b1d16", style: "puffs", shirt: "#ffc93c", pants: "#5a6fb0", shoes: "#e05252" },
+  mayadad: { skin: "#7f5135", hair: "#2b1d16", style: "short", beard: 1, shirt: "#5bb59a", pants: "#44506b", shoes: "#3a3a44" },
+  nana: { skin: "#8f5d3d", hair: "#e3dfda", style: "bun", glasses: 1, shirt: "#a884e6", pants: "#6b5a8c", shoes: "#e05252" },
+  leo: { kid: 1, skin: "#f2c9a5", hair: "#a8622f", style: "curly", shirt: "#7ccab8", pants: "#7ccab8", shoes: "#d98c5f" },
+  leodad: { skin: "#eebf98", hair: "#8a4f27", style: "short", beard: 1, shirt: "#e07b52", pants: "#4a5a7a", shoes: "#3a3a44", apron: 1 },
+  grandpa: { skin: "#f0c4a0", hair: "#f4f1ec", style: "bald", tache: 1, shirt: "#d98c5f", pants: "#6f7f99", shoes: "#5d4636" },
+  ben: { kid: 1, skin: "#f0c79c", hair: "#22222a", style: "bowl", shirt: "#5bb043", pants: "#4a5a7a", shoes: "#e05252", aid: 1 },
+  amina: { kid: 1, skin: "#c98d62", hair: "#e0709a", style: "hijab", shirt: "#b8527c", pants: "#5a6fb0", shoes: "#6b4a35" },
+  hero: { kid: 1, skin: "#c98d62", hair: "#2b1d16", style: "long", shirt: "#3fa7d6", pants: "#1d3557", shoes: "#e05252", cape: 1 },
+};
+
+
+
+
+
+const at = (x, y, s, inner, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">${inner}</g>`;
+const flip = inner => `<g transform="scale(-1 1)">${inner}</g>`;
+const svg = (inner, label = "", vb = "0 0 320 200") => `<svg viewBox="${vb}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} preserveAspectRatio="xMidYMid slice">${inner}</svg>`;
+
+// A face, 40 wide, centred on 0,0. The same drawing is used in the scenes and on the feelings cards.
+function faceLines(e) {
+  const c = "#22160f";
+  const eyes = r => dot(-7, -1, r, c) + dot(7, -1, r, c);
+  const wide = p => dot(-7, -2, 5, "#fffdf8", `stroke="${c}" stroke-width="1"`) + dot(7, -2, 5, "#fffdf8", `stroke="${c}" stroke-width="1"`) + dot(-7, -2, p, c) + dot(7, -2, p, c);
+  const cheeks = oval(-12, 6, 3.4, 2.2, "#e8745c", 'opacity=".45"') + oval(12, 6, 3.4, 2.2, "#e8745c", 'opacity=".45"');
+  switch (e) {
+    case "happy": return cheeks + line("M-10 -1q3 -4 6 0M4 -1q3 -4 6 0", c, 2) + blob("M-7 5q7 3 14 0q-2 9 -7 9t-7 -9z", "#8c2f2f") + blob("M-3.5 12q3.5 -3 7 0q-3.5 3 -7 0z", "#f08a8a");
+    case "sad": return eyes(2.2) + line("M-11 -6l6 -3M11 -6l-6 -3M-5 11q5 -5 10 0", c, 2) + blob("M-9 3q-3 5 0 6q3 -1 0 -6z", "#6cc5ee");
+    case "scared": return wide(1.8) + line("M-12 -9l6 -3M12 -9l-6 -3", c, 2) + line("M-6 10l3 -2l3 2l3 -2l3 2", c, 2);
+    case "surprised": return cheeks + wide(2.4) + line("M-11 -11q4 -3 7 0M4 -11q4 -3 7 0", c, 2) + oval(0, 9, 3.6, 4.8, "#8c2f2f");
+    case "angry": return eyes(2.2) + line("M-11 -8l7 3.500M11 -8l-7 3.5", c, 2.6) + line("M-5 10q5 -4 10 0", c, 2.2);
+    case "sleep": return line("M-10 -1q3 3 6 0M4 -1q3 3 6 0", c, 1.8) + oval(0, 8, 2.4, 2, "#8c2f2f");
+    case "call": return line("M-10 -1q3 -4 6 0M4 -1q3 -4 6 0", c, 2) + oval(0, 9, 4, 4.4, "#8c2f2f");
+    default: return cheeks + eyes(2.2) + line("M-5 6q5 4.5 10 0", c, 2);
+  }
+}
+// A head with hair, centred on 0,0 (radius 19).
+function head(p, e) {
+  const h = p.hair;
+  const back = { puffs: dot(-17, -13, 10, h) + dot(17, -13, 10, h), bun: dot(0, -22, 8, h), long: blob("M-20 -4q0 -18 20 -18t20 18v24q-20 6 -40 0z", h),
+    hijab: blob("M-23 0q0 -24 23 -24t23 24q0 14 6 24q-29 10 -58 0q6 -10 6 -24z", h) }[p.style] || "";
+  const front = {
+    short: blob("M-19 -4q-1 -17 19 -17t19 17q-4 -8 -11 -9q-12 1 -18 0q-6 2 -9 9z", h),
+    puffs: blob("M-18.5 -5q2 -15 18.5 -15t18.5 15q-6 -8 -18.5 -8t-18.5 8z", h),
+    bun: blob("M-19 -3q0 -17 19 -17t19 17q-7 -10 -19 -10t-19 10z", h),
+    long: blob("M-19 -2q0 -18 19 -18t19 18q-5 -10 -17 -11q-14 2 -21 11z", h),
+    bowl: blob("M-20 2q-2 -23 20 -23t20 23q-1 -8 -4 -9q-16 3 -32 0q-3 1 -4 9z", h),
+    curly: [[-16, -9], [-10, -16], [0, -19], [10, -16], [16, -9]].map(([x, y]) => dot(x, y, 6.5, h)).join(""),
+    bald: dot(-18, -1, 4.5, h) + dot(18, -1, 4.5, h),
+    hijab: "",
+  }[p.style] || "";
+  const face = p.style === "hijab" ? oval(0, 1, 16, 17, p.skin) : dot(0, 0, 19, p.skin) + dot(-19, 1, 3.6, p.skin) + dot(19, 1, 3.6, p.skin);
+  const beard = p.beard ? blob("M-18.5 2q2 17.5 18.5 18t18.5 -18q-3 4 -8 2q-10 -3 -21 0q-5 2 -8 -2z", h) : "";
+  const tache = p.tache ? blob("M0 3q-7 -3 -10 3q5 2 10 -1q5 3 10 1q-3 -6 -10 -3z", h) : "";
+  const specs = p.glasses ? `<g fill="none" stroke="#111" stroke-width="1.8"><circle cx="-7" cy="-1" r="6"/><circle cx="7" cy="-1" r="6"/><path d="M-1 -1h2"/></g>` : "";
+  const aid = p.aid ? line("M19 -4q5 2 3 7", "#3fa7d6", 2.6) : "";
+  return back + face + beard + front + aid + faceLines(e) + tache + specs;
+}
+// A person standing with their feet at 0,0. o: e (feeling), l / r = where the hands are, legs = where the feet are,
+// ml / mr = a mitten colour on that hand, seat = sitting (the body comes down to the seat).
+function person(name, o = {}) {
+  const p = PEOPLE[name], [lx, ly] = o.l || [-22, -38], [rx, ry] = o.r || [22, -38];
+  const [fa, fb] = o.legs || [[-8, 0], [8, 0]], hip = -34;
+  const leg = ([x, y], hx) => line(`M${hx} ${hip}Q${(hx + x) / 2 + (o.knee || 0)} ${(hip + y) / 2 - (o.knee ? 6 : 0)} ${x} ${y - 4}`, p.pants, 11) + oval(x + (o.toe || 2), y - 2, 8, 4.5, p.shoes);
+  const arm = (sx, x, y, m) => line(`M${sx} -62Q${(sx + x) / 2 + Math.sign(sx) * 4} ${(y - 62) / 2 + 3} ${x} ${y}`, p.shirt, 9.5) + (m ? dot(x, y, 7.5, m) + oval(x + 6, y - 3, 2.6, 4.5, m) : dot(x, y, 5.4, p.skin));
+  const cape = p.cape ? blob("M-12 -68q-20 34 -26 56q24 8 50 -2q2 -26 -2 -54z", "#e05252") : "";
+  const body = blob("M-15 -62q0 -8 9 -8h12q9 0 9 8l3 32q-18 6 -36 0z", p.shirt) + (p.apron ? blob("M-9 -64h18l5 38q-14 5 -28 0z", "#fff4d6") : "");
+  const hd = p.kid ? at(0, -88, 1.14, head(p, o.e || "calm")) : at(0, -90, 1, head(p, o.e || "calm"));
+  return cape + leg(fa, -7) + leg(fb, 7) + body + arm(-15, lx, ly, o.ml) + arm(15, rx, ry, o.mr) + hd + (o.over || "");
+}
+const kid = (name, x, y, o = {}, s = 0.86) => at(x, y, s, person(name, o), o.rot || 0);
+const grown = (name, x, y, o = {}, s = 1.16) => at(x, y, s, person(name, o), o.rot || 0);
+
+/* things and animals */
+const cloud = (x, y, s = 1, c = "#fffdf8") => at(x, y, s, oval(0, 0, 22, 9, c) + dot(-8, -6, 9, c) + dot(7, -8, 11, c));
+const pine = (x, y, s = 1, c = "#3f8f63") => at(x, y, s, box(-3, -10, 6, 12, "#7a5640") + blob("M0 -62l16 26h-7l13 20h-44l13 -20h-7z", c));
+const tree = (x, y, s = 1, c = "#7cc26a") => at(x, y, s, box(-4, -30, 8, 32, "#8a6146", 3) + dot(0, -46, 20, c) + dot(-14, -36, 13, c) + dot(14, -36, 13, c));
+const mitten = (x, y, s, rot = 0, c = "#e05252", inside = "") => at(x, y, s, inside + blob("M-15 0v-22q0 -5 5 -5h20q5 0 5 5v6q8 -8 12 -3t-10 18v14q0 14 -16 14t-16 -14z", c) + box(-17, -30, 34, 11, "#fff4d6", 5) + line("M-10 -28v7M-3 -28v7M4 -28v7M11 -28v7", "#e8cfa0", 2), rot);
+const mouse = (e = "happy") => dot(-13, -13, 9, "#a9a3a8") + dot(13, -13, 9, "#a9a3a8") + dot(-13, -13, 5, "#f2b8c0") + dot(13, -13, 5, "#f2b8c0") + oval(0, 0, 16, 14, "#b9b3b8")
+  + (e === "sleep" ? line("M-9 -2q3 3 6 0M3 -2q3 3 6 0", INK, 1.6) : dot(-6, -3, 2.3, INK) + dot(6, -3, 2.3, INK)) + dot(0, 3, 2.6, "#e8748a") + line("M-3 7q3 3 6 0M-8 4l-11 -2M-8 6l-11 3M8 4l11 -2M8 6l11 3", INK, 1);
+// A mouse tucked into a mitten like a sleeping bag.
+const tucked = (x, y, s, rot, e) => at(x, y, s, at(0, -36, 0.85, mouse(e)) + mitten(0, 0, 1), rot);
+const cat = (x, y, s = 1, c = "#e59a4c") => at(x, y, s, line("M20 -6q18 -4 12 -22", c, 7) + oval(4, -10, 22, 13, c) + dot(-16, -20, 12, c) + blob("M-27 -25l1 -13l9 6zM-14 -31l9 -6l1 12z", c)
+  + dot(-20, -21, 2.4, INK) + dot(-12, -21, 2.4, INK) + line("M-18 -15q2 2 4 0", INK, 1.5));
+const dog = (x, y, s = 1, hold = "", c = "#b98056") => at(x, y, s, line("M24 -26q12 -8 8 -18", c, 6) + oval(4, -22, 24, 13, c) + line("M-12 -14v12M-4 -12v10M14 -12v10M22 -14v12", c, 7) + dot(-22, -36, 13, c)
+  + oval(-32, -31, 8, 6, "#e6c4a0") + dot(-38, -33, 3, INK) + dot(-24, -39, 2.4, INK) + oval(-12, -34, 5, 11, "#8a5a38") + hold);
+const bird = (x, y, s = 1) => at(x, y, s, blob("M12 -6l14 -4l-10 10z", "#3b82c4") + oval(0, -8, 14, 10, "#4f9fe0") + dot(-9, -17, 8, "#4f9fe0") + blob("M-16 -18l-9 3l9 3z", "#ff9f1c") + dot(-11, -19, 1.9, INK) + oval(-2, -5, 8, 6, "#ffd9a0") + line("M-3 1v5M4 1v5", "#d97a1a", 2));
+const duck = (x, y, s = 1, c = "#ffd84d") => at(x, y, s, oval(0, -9, 13, 9, c) + dot(-9, -21, 8, c) + blob("M-16 -22l-9 3l9 3z", "#ff9f1c") + dot(-11, -23, 1.7, INK) + line("M-3 -1l-3 5M4 -1l4 4", "#e07f1a", 2.5));
+// A common loon in summer: black head, white necklace, checkered back, red eye; its chick rides on its back.
+function loon(x, y, s = 1, chick = true, open = false) {
+  const spots = [[-4, -13], [4, -16], [12, -14], [20, -13], [0, -8], [9, -9], [17, -8], [26, -9]].map(([a, b]) => box(a, b, 4, 3, "#fffdf8")).join("");
+  return at(x, y, s, (chick ? dot(14, -27, 8, "#6b5a55") + dot(7, -34, 6, "#6b5a55") + blob("M2 -35l-5 1l5 2z", INK) + dot(6, -35, 1.3, "#fffdf8") : "")
+    + blob("M-22 0q-4 -16 10 -18q24 -8 44 6l10 -2q-2 14 -14 14z", "#20262e") + blob("M-22 0q-4 -12 4 -16q8 8 6 16z", "#fffdf8") + spots
+    + line("M-14 -12q-4 -14 -6 -24", "#20262e", 11) + line("M-20 -21l11 -2M-20 -18l11 -2", "#fffdf8", 2) + oval(-21, -40, 11, 9, "#20262e")
+    + (open ? blob("M-30 -44l-19 -6l19 10zM-30 -38l-16 4l17 -1z", "#3c444f") : blob("M-30 -43l-20 4l20 3z", "#3c444f")) + dot(-24, -42, 2.5, "#e04a3a") + dot(-24, -42, 1, INK));
+}
+const splash = (x, y, s = 1) => at(x, y, s, [[-46, -8, -62, -40], [-30, -10, -40, -58], [30, -10, 40, -58], [46, -8, 62, -40], [-14, -8, -18, -34], [14, -8, 18, -34]].map(([a, b, c, d]) => line(`M${a} ${b}Q${(a + c) / 2} ${d} ${c} ${d}`, "#8fd4f2", 6)).join("")
+  + [[-70, -30], [-52, -64], [-26, -74], [26, -74], [52, -64], [70, -30]].map(([a, b]) => blob(`M${a} ${b - 7}q7 9 0 12q-7 -3 0 -12z`, "#6cc5ee")).join(""));
+const arcs = (x, y, dir = 1, c = "#ffe59a") => at(x, y, dir, line("M0 -8q7 8 0 16M9 -14q12 14 0 28M18 -20q17 20 0 40", c, 3.5));
+const loaf = (x, y, s = 1) => at(x, y, s, blob("M-20 0q-6 -18 8 -18h24q14 0 8 18z", "#d99a52") + line("M-8 -15l-3 9M2 -15l-3 9M12 -15l-3 9", "#f4d29a", 2.5));
+const bowl = (x, y, s = 1) => at(x, y, s, blob("M-34 -30h68q-3 30 -22 30h-24q-19 0 -22 -30z", "#4fa3d9") + line("M-32 -21h63", "#fffdf8", 4));
+
+/* places */
+const hall = (floor = "#e6c79c") => box(0, 0, 320, 200, "#fbe3c8") + box(0, 142, 320, 58, floor) + box(0, 136, 320, 7, "#fff4e2")
+  + box(20, 22, 62, 54, "#fffdf8", 5) + box(25, 27, 52, 44, "#a9d9ef", 3) + line("M51 27v44M25 49h52", "#fffdf8", 4) + [[34, 38], [44, 58], [60, 36], [68, 56], [58, 64], [36, 64]].map(([x, y]) => dot(x, y, 2.4, "#fffdf8")).join("");
+const hooks = box(214, 34, 88, 9, "#b98056", 4) + blob("M226 43h24l5 50h-34z", "#5bb59a") + blob("M268 43h22l3 42h-28z", "#a884e6") + blob("M224 142v-16h12v8h10v8zM252 142v-16h12v8h10v8z", "#44506b");
+const outside = box(0, 0, 320, 200, "#c8e9f7") + cloud(66, 34) + cloud(196, 26, 0.8) + box(0, 112, 320, 88, "#a5d97f") + blob("M0 118q80 -22 160 -4t160 -6v14h-320z", "#8fcb6b")
+  + box(232, 54, 66, 58, "#f0b27a") + blob("M224 56l41 -30l41 30z", "#c9584a") + box(256, 84, 18, 28, "#7a5640", 2) + box(238, 64, 14, 14, "#fff1b8", 2) + box(278, 64, 14, 14, "#fff1b8", 2) + box(0, 128, 320, 72, "#d8d2c8");
+const puddle = (y = 176, w = 78) => oval(164, y, w, 15, "#5fb7e5") + oval(150, y - 4, w * 0.6, 7, "#8fd4f2");
+const night = box(0, 0, 320, 200, "#2b3f73") + dot(262, 36, 18, "#ffefb0") + dot(254, 31, 15, "#2b3f73")
+  + [[24, 22], [62, 40], [96, 16], [140, 34], [182, 14], [214, 44], [300, 62], [40, 64], [120, 58]].map(([x, y]) => dot(x, y, 1.8, "#ffefb0")).join("")
+  + blob("M0 96q50 -14 110 -6t120 -4t90 4v24h-320z", "#1f3158");
+const lake = box(0, 108, 320, 92, "#3a5f9c") + line("M150 126h40M210 142h50M120 152h34M250 122h30", "#6f93c9", 3);
+const cottage = at(0, 0, 1, box(4, 62, 66, 60, "#8a5f48") + blob("M-4 66l41 -34l41 34z", "#6d3f3a") + box(16, 76, 18, 18, "#ffd97a", 2) + box(44, 84, 16, 38, "#5b3b2f", 2));
+const dock = box(0, 164, 132, 12, "#a87a55", 3) + line("M22 176v20M68 176v20M114 176v20", "#7a5640", 7) + line("M30 164v12M60 164v12M90 164v12", "#7a5640", 2);
+const beam = (x, y, d) => blob(`M${x} ${y}L${d}z`, "#ffefb0", 'opacity=".5"');
+const torch = (x, y, rot = 0) => at(x, y, 1, box(-2, -4, 16, 8, "#e05252", 2) + box(12, -6, 7, 12, "#fffdf8", 2), rot);
+const park = box(0, 0, 320, 200, "#cfeefa") + cloud(230, 30) + cloud(70, 24, 0.7) + box(0, 122, 320, 78, "#b5e08d") + tree(34, 128, 1.25) + tree(290, 126, 1.1)
+  + line("M206 124v-46h34v46M206 78l-20 46", "#e07b52", 5) + blob("M200 78l23 -18l23 18z", "#ffc93c");
+// The seesaw: tilt < 0 = the right end is up. Things on it are drawn in its own turned space (seat at -92 and 92).
+const seesaw = (tilt, on = "") => blob("M160 178l-14 0l14 -30l14 30z", "#c9584a", 'stroke="#c9584a" stroke-width="6" stroke-linejoin="round"') + at(160, 148, 1, box(-104, -5, 208, 10, "#ffc93c", 5) + line("M-78 -5v-15M78 -5v-15", "#7a5640", 5) + on, tilt);
+const kitchen = box(0, 0, 320, 200, "#fdeec9") + box(196, 24, 100, 7, "#b98056", 3) + box(206, 6, 14, 18, "#e07b52", 3) + box(226, 2, 16, 22, "#7ccab8", 3) + dot(258, 14, 10, "#f2b84b") + box(276, 6, 12, 18, "#a884e6", 3)
+  + box(26, 20, 60, 50, "#fffdf8", 5) + box(31, 25, 50, 40, "#bfe6f5", 3) + line("M56 25v40M31 45h50", "#fffdf8", 4);
+const counter = box(0, 140, 320, 60, "#c98f62") + box(0, 134, 320, 11, "#fffaf0", 3) + line("M80 152v48M160 152v48M240 152v48", "#ab744b", 3) + dot(70, 170, 3, "#fff4d6") + dot(170, 170, 3, "#fff4d6") + dot(250, 170, 3, "#fff4d6");
+const DOUGH = "#fff0cf", DOUGH_E = 'stroke="#e3c48a" stroke-width="3" stroke-linejoin="round"';
+const dimple = (x, y) => dot(x, y, 4, "#f7dfae") + dot(x + 9, y + 5, 2.4, "#f7dfae");
+
+/* the story pages */
+const wheelchair = (x, y, s, who) => at(x, y, s, at(0, 8, 1, person(who, { e: "happy", legs: [[14, -2], [22, -2]], knee: 8, l: [-20, -44], r: [24, -50] })) + line("M-20 -52v34h32l8 16", "#44506b", 5) + `<circle cx="-6" cy="-10" r="17" fill="none" stroke="#111" stroke-width="5"/>` + dot(-6, -10, 3, "#44506b") + dot(20, 3, 4.5, "#44506b"));
+const SCENES = {
+  mitten1: () => hall() + hooks + kid("sam", 150, 186, { e: "sad", l: [-34, -66], r: [34, -70], ml: "#e05252" }, 1.2) + line("M96 62q4 -12 13 -7t0 15q-5 3 -5 8M104 90v1", "#c9584a", 4.5),
+  mitten2: () => hall() + blob("M176 26q24 -10 34 8q-8 18 -26 8q-10 -4 -8 -16z", "#5bb59a") + dot(190, 18, 6, "#fffdf8") + line("M104 40q16 -14 28 2t28 0", "#a884e6", 9) + blob("M292 62v-26h14v16h14v10z", "#44506b") + mitten(84, 104, 0.6, -30, "#3fa7d6")
+    + kid("sam", 232, 214, { e: "calm", l: [-36, -86], r: [36, -86], ml: "#e05252" }, 1.3) + blob("M188 144h92l-5 56h-82z", "#c99a63") + blob("M188 144l-20 12h-12l18 -24zM280 144l18 12h12l-18 -24z", "#dcb078") + line("M234 146v54", "#b07f4b", 8),
+  mitten3: () => hall("#cfe0c3") + box(92, 92, 214, 30, "#a884e6", 12) + box(92, 104, 214, 22, "#8f6fd0", 6) + box(100, 80, 58, 24, "#fffdf8", 10) + box(296, 62, 12, 116, "#8a6146", 4) + box(86, 78, 10, 100, "#8a6146", 4) + box(96, 126, 200, 48, "#5f6f86")
+    + cat(222, 172, 1.05) + dot(150, 166, 8, "#ffc93c") + at(176, 168, 1, blob("M-10 0q2 -10 12 -8t14 8z", "#e0709a"))
+    + at(56, 178, 1.1, blob("M-34 0q-8 -34 18 -36q26 0 34 26l-6 10z", "#3fa7d6") + line("M8 -10L34 2", "#3fa7d6", 10) + dot(36, 2, 5.5, "#d9a074") + oval(-34, 0, 9, 5, "#6b4a35")) + at(80, 150, 1.12, head(PEOPLE.sam, "calm"), 14),
+  mitten4: () => box(0, 0, 320, 200, "#fbe3c8") + box(0, 128, 320, 72, "#e6c79c") + box(0, 112, 320, 18, "#fff4e2") + blob("M36 130v-32q0 -24 24 -24t24 24v32z", "#6b4a35")
+    + tucked(150, 162, 1.6, -6, "sleep") + at(262, 92, 2.5, head(PEOPLE.sam, "surprised")) + blob("M206 200q8 -56 56 -58t62 40v18z", "#3fa7d6") + `<g font-family="Fredoka, sans-serif" font-weight="700" fill="#111"><text x="190" y="48" font-size="18">z</text><text x="202" y="32" font-size="24">z</text></g>`,
+  mitten5: () => box(0, 0, 320, 200, "#fbe3c8") + box(0, 128, 320, 72, "#e6c79c") + box(0, 112, 320, 18, "#fff4e2") + blob("M36 130v-32q0 -24 24 -24t24 24v32z", "#6b4a35")
+    + tucked(82, 164, 1.6, -6, "happy") + tucked(166, 164, 1.6, 6, "happy") + at(264, 92, 2.4, head(PEOPLE.sam, "happy")) + blob("M210 200q8 -56 54 -58t60 40v18z", "#3fa7d6") + heart(124, 54, 1.2),
+  puddle1: () => outside + puddle() + line("M72 116q90 -84 180 16", "#c9584a", 4, 'stroke-dasharray="1 11"') + blob("M244 122l14 14l3 -18z", "#c9584a") + kid("maya", 50, 184, { l: [-20, -40], r: [30, -66], mr: "" }, 1.05),
+  puddle2: () => outside + puddle() + grown("mayadad", 282, 170, { e: "surprised", l: [-26, -66] }, 0.95) + kid("maya", 162, 178, { e: "surprised", l: [-34, -80], r: [34, -80] }, 1.12) + splash(163, 176, 1.05) + oval(164, 180, 40, 7, "#8fd4f2"),
+  puddle3: () => outside + puddle() + kid("maya", 278, 184, { e: "happy", l: [-14, -58], r: [16, -58] }, 1) + at(160, 196, 1.2, person("mayadad", { e: "surprised", l: [-34, -40], r: [34, -40], legs: [[-30, -18], [34, -18]], knee: 1 })) + splash(161, 172, 1.1) + oval(162, 180, 56, 9, "#8fd4f2")
+    + at(160, 64, 1, oval(0, 0, 13, 9, "#5bb043") + dot(-7, -8, 5, "#5bb043") + dot(7, -8, 5, "#5bb043") + dot(-7, -9, 2.2, INK) + dot(7, -9, 2.2, INK) + line("M-6 1q6 5 12 0", INK, 1.8)),
+  puddle4: () => outside + puddle(184) + kid("maya", 292, 188, { e: "surprised", l: [-20, -72], r: [18, -74] }, 0.92) + grown("mayadad", 34, 186, { e: "surprised", l: [-18, -66], r: [22, -70] }, 0.95) + at(162, 142, 1.12, person("nana", { e: "happy", l: [-40, -76], r: [40, -76], legs: [[-32, -14], [34, -20]] }), 6) + line("M88 168q10 -26 26 -36M80 150q8 -18 18 -26", "#fffdf8", 4),
+  puddle5: () => outside + puddle() + kid("maya", 278, 186, { e: "happy", l: [-24, -84], r: [24, -84] }, 0.98) + grown("mayadad", 42, 186, { e: "happy", l: [-24, -78], r: [24, -78] }, 0.98) + grown("nana", 162, 180, { e: "happy", l: [-36, -84], r: [36, -84] }, 1.14) + splash(163, 176, 1.15) + oval(164, 180, 44, 8, "#8fd4f2"),
+  loon1: () => night + pine(108, 110, 0.8, "#1c4a4a") + pine(300, 112, 1, "#1c4a4a") + lake + cottage + dock + beam(118, 126, "250 84L250 160") + kid("leo", 90, 166, { e: "scared", l: [-10, -58], r: [26, -46] }, 1.02) + torch(116, 124) + arcs(268, 128, -1),
+  loon2: () => night + at(178, 112, 1.1, pine(0, 0, 1.1, "#1c4a4a"), 16) + at(236, 114, 1.1, pine(0, 0, 1.3, "#1c4a4a"), 18) + at(292, 114, 1, pine(0, 0, 1.1, "#1c4a4a"), 16) + lake + cottage + dock
+    + line("M126 58h70q16 0 14 -12t-14 -8M140 74h96q16 0 14 14t-16 8M118 90h44", "#cfe0f7", 4.5) + kid("leo", 90, 166, { e: "scared", l: [-14, -58], r: [28, -52] }, 1.02) + torch(118, 118, -16) + [[150, 40], [214, 100], [262, 74]].map(([x, y]) => oval(x, y, 5, 2.6, "#8fcb6b")).join(""),
+  loon3: () => box(0, 0, 320, 200, "#6d4a3e") + line("M0 40h320M0 80h320M0 120h320", "#5b3b32", 3) + box(196, 18, 70, 60, "#a87a55", 5) + box(202, 24, 58, 48, "#2b3f73", 3) + dot(242, 40, 8, "#ffefb0") + line("M231 24v48M202 48h58", "#a87a55", 4) + box(0, 150, 320, 50, "#8a5f48")
+    + at(196, 178, 1.15, blob("M-52 0q-14 -92 34 -96q58 -6 58 96z", "#7ccab8") + at(-4, 14, 1, person("grandpa", { e: "sleep", l: [-8, -46], r: [14, -44], legs: [[-26, 2], [26, 2]] })) + blob("M-40 -34q40 -16 74 0l6 32h-86z", "#e07b52") + line("M-34 -20h70M-36 -8h74", "#ffc93c", 4) + box(-60, -46, 18, 48, "#5bb59a", 8) + box(36, -46, 18, 48, "#5bb59a", 8))
+    + `<g font-family="Fredoka, sans-serif" font-weight="700" fill="#111"><text x="232" y="106" font-size="18">z</text><text x="248" y="94" font-size="24">z</text><text x="268" y="80" font-size="31">z</text></g>` + kid("leo", 58, 186, { e: "calm", l: [-20, -40], r: [30, -58] }, 1.12) + torch(92, 120, 4) + beam(110, 121, "160 92L160 140"),
+  loon4: () => night + pine(20, 112, 1, "#1c4a4a") + pine(298, 112, 1, "#1c4a4a") + lake + beam(0, 128, "250 62L262 186") + oval(168, 168, 74, 9, "#6f93c9") + loon(164, 166, 1.9, true, true) + arcs(58, 82, -1) + line("M108 178h36M190 182h44", "#a9c4e8", 3),
+  loon5: () => night + pine(300, 112, 1, "#1c4a4a") + lake + dock + grown("grandpa", 34, 166, { e: "call", l: [-16, -44], r: [16, -80] }, 1) + kid("leo", 92, 166, { e: "call", l: [-14, -80], r: [16, -80] }, 1.02) + arcs(122, 92) + oval(236, 166, 48, 7, "#6f93c9") + loon(238, 164, 1.25, true, true) + arcs(168, 118, -1),
+  seesaw1: () => park + seesaw(-13, at(-86, 14, 1.02, person("ben", { e: "calm", legs: [[14, -8], [22, -8]], knee: 8, r: [12, -40], l: [-6, -40] }))),
+  seesaw2: () => park + seesaw(-13, at(-86, 14, 1.02, person("ben", { e: "sad", legs: [[14, -8], [22, -8]], knee: 8, r: [12, -40], l: [-6, -40] }))) + line("M264 82v-28M254 64l10 -11l10 11", "#c9584a", 5, 'stroke-dasharray="7 9"'),
+  seesaw3: () => park + seesaw(-13, at(-86, 14, 1.02, person("ben", { e: "calm", legs: [[14, -8], [22, -8]], knee: 8, r: [12, -40], l: [-6, -40] })) + bird(94, -11, 1.15)),
+  seesaw4: () => park + seesaw(-13, at(-86, 14, 1.02, person("ben", { e: "surprised", legs: [[14, -8], [22, -8]], knee: 8, r: [12, -40], l: [-6, -40] }))) + kid("maya", 262, 192, { e: "happy", l: [-34, -88], r: [24, -44], legs: [[-16, -2], [16, -8]] }, 1.12) + bird(192, 100, 0.8),
+  seesaw5: () => park + seesaw(13, at(-86, 16, 1.02, person("ben", { e: "happy", legs: [[14, -6], [22, -6]], knee: 8, r: [18, -84], l: [-22, -84] })) + at(90, 16, 1.02, flip(person("maya", { e: "happy", legs: [[14, -6], [22, -6]], knee: 8, r: [12, -42], l: [-22, -84] }))) + bird(-84, -100, 0.75)),
+  bread1: () => kitchen + grown("leodad", 206, 206, { e: "happy", l: [-34, -62], r: [24, -58] }, 1.35) + kid("leo", 104, 200, { e: "happy", l: [-16, -66], r: [34, -76] }, 1.3) + counter + line("M150 106l14 -42", "#a87a55", 6) + oval(156, 108, 26, 8, DOUGH) + bowl(156, 136, 0.95) + blob("M250 136v-34q0 -5 5 -5h26q5 0 5 5v34z", "#fffdf8") + line("M260 112q8 -8 16 0", "#e3c48a", 4),
+  bread2: () => kitchen + grown("leodad", 226, 206, { e: "calm", l: [-36, -72], r: [24, -58] }, 1.35) + kid("leo", 88, 200, { e: "happy", l: [-16, -66], r: [46, -92] }, 1.3) + counter + blob("M122 110q-6 -36 34 -38t34 38z", DOUGH, DOUGH_E) + dimple(142, 88) + dimple(160, 84) + bowl(156, 136, 0.95),
+  bread3: () => kitchen + grown("leodad", 254, 206, { e: "surprised", l: [-26, -84], r: [24, -84] }, 1.35) + kid("leo", 54, 200, { e: "surprised", l: [-20, -84], r: [22, -84] }, 1.3) + counter + bowl(156, 136, 1.15) + blob("M112 106q-16 -72 44 -76t46 76q4 24 -8 24q-10 0 -10 -16q-28 9 -48 0q-2 28 -13 28q-13 0 -11 -36z", DOUGH, DOUGH_E) + dimple(132, 78) + dimple(168, 50) + dimple(150, 98) + dimple(178, 88) + line("M100 44l-8 -10M212 44l8 -10M156 20v-12", "#c9584a", 4),
+  bread4: () => kitchen + grown("leodad", 206, 210, { e: "surprised", l: [-34, -96], r: [36, -96] }, 1.42) + counter + blob("M96 146q-24 -30 6 -56q4 -46 50 -48q10 -24 54 -24q44 0 44 32q2 12 -8 16q-2 -22 -36 -20q-30 0 -34 20q-4 34 10 44q60 -8 84 6q26 18 6 38q-24 18 -60 8q-60 12 -116 -16z", DOUGH, DOUGH_E) + dimple(124, 84) + dimple(150, 62) + dimple(204, 34) + dimple(128, 118) + dimple(214, 130)
+    + kid("leo", 46, 200, { e: "happy", l: [-22, -88], r: [22, -88] }, 1.3),
+  bread5: () => outside + kid("sam", 36, 160, { e: "happy", r: [22, -58] }, 1) + grown("nana", 88, 162, { e: "happy", r: [20, -60] }, 1.02) + kid("leo", 146, 160, { e: "happy", l: [-26, -86], r: [26, -86] }, 1.06) + kid("maya", 200, 160, { e: "happy", l: [-22, -58] }, 1) + kid("ben", 248, 160, { e: "happy", l: [-20, -62] }, 1)
+    + box(8, 146, 268, 12, "#fffaf0", 4) + blob("M12 156h260l-6 16h-248z", "#ff8a9e") + line("M34 172v22M250 172v22", "#8a6146", 7) + loaf(44, 147, 0.9) + loaf(96, 147, 1) + loaf(150, 147, 1.1) + loaf(206, 147, 1) + loaf(248, 147, 0.8) + wheelchair(288, 190, 0.92, "amina"),
+};
+function heart(x, y, s) { return at(x, y, s, blob("M0 12q-18 -12 -14 -22q6 -10 14 0q8 -10 14 0q4 10 -14 22z", "#ff8a9e")); }
+
+/* the guesses for "What happens next?": all three could happen */
+const GUESSES = {
+  "g-dog": { say: "a dog has the mitten", draw: () => hall() + dog(178, 188, 2, mitten(-40, -14, 0.7, 20)) },
+  "g-snowman": { say: "a snowman has the mitten", draw: () => box(0, 0, 320, 200, "#c8e9f7") + box(0, 140, 320, 60, "#f4fbff") + pine(50, 148, 1.4) + line("M130 104l-40 -26M190 104l42 -28", "#8a6146", 6) + dot(160, 146, 42, "#fdfefe", 'stroke="#c6dcea" stroke-width="3"') + dot(160, 80, 29, "#fdfefe", 'stroke="#c6dcea" stroke-width="3"') + dot(150, 74, 3.5, INK) + dot(170, 74, 3.5, INK) + blob("M158 82l28 5l-28 5z", "#ff9f1c") + line("M148 96q12 7 24 0", INK, 3) + mitten(236, 66, 0.95, 24) },
+  "g-mouse": { say: "a mouse has the mitten", draw: () => box(0, 0, 320, 200, "#fbe3c8") + box(0, 128, 320, 72, "#e6c79c") + box(0, 112, 320, 18, "#fff4e2") + blob("M36 130v-32q0 -24 24 -24t24 24v32z", "#6b4a35") + mitten(214, 156, 1.6, 30) + at(136, 146, 1.9, mouse()) },
+  "g-over": { say: "Nana jumps right over", draw: () => outside + puddle(184) + at(162, 152, 1.12, person("nana", { e: "happy", l: [-40, -76], r: [40, -76], legs: [[-32, -14], [34, -20]] }), 6) },
+  "g-splash": { say: "Nana lands in the puddle", draw: () => outside + puddle() + grown("nana", 162, 182, { e: "surprised", l: [-36, -80], r: [36, -80] }, 1.22) + splash(163, 176, 1.15) + oval(164, 182, 44, 8, "#8fd4f2") },
+  "g-boat": { say: "Nana sails over in a boat", draw: () => outside + oval(164, 180, 140, 18, "#5fb7e5") + line("M214 164v-128", "#8a6146", 6) + blob("M218 38l54 72h-54z", "#ff8a9e") + grown("nana", 150, 190, { e: "happy", r: [34, -70], legs: [[-8, -16], [8, -16]] }, 1.15) + blob("M84 140h166l-24 38h-118z", "#c9584a") + line("M92 152h150", "#fffdf8", 5) },
+  "g-owl": { say: "it is an owl", draw: () => night + pine(40, 200, 2, "#1c4a4a") + line("M40 156q120 -18 280 4", "#7a5640", 14) + at(180, 144, 1.5, oval(0, -34, 30, 38, "#b98056") + oval(0, -22, 18, 24, "#eed3ad") + blob("M-26 -62l-2 -20l20 12zM26 -62l2 -20l-20 12z", "#b98056") + dot(-12, -50, 12, "#fff4d6") + dot(12, -50, 12, "#fff4d6") + dot(-12, -50, 5.5, INK) + dot(12, -50, 5.5, INK) + blob("M-4 -42h8l-4 9z", "#ff9f1c")) },
+  "g-wolf": { say: "it is a wolf", draw: () => night + blob("M0 200q90 -84 200 -50t120 50z", "#1f3158") + at(170, 164, 1.35, line("M28 -20q18 2 20 18", "#8d97a8", 9) + blob("M-16 0q-6 -34 0 -48q22 -4 34 14q14 16 12 34z", "#8d97a8") + blob("M-22 -40q-2 -18 8 -26l-16 -24l6 -4l22 18l14 -4l-2 14q6 14 -8 30z", "#8d97a8") + blob("M-14 0q-4 -22 2 -34q10 14 6 34z", "#dfe5ee") + dot(-6, -66, 2.4, INK) + dot(-24, -92, 3.5, INK)) + arcs(116, 24, -0.9) },
+  "g-loon": { say: "it is a loon", draw: () => night + pine(298, 112, 1, "#1c4a4a") + lake + oval(172, 168, 74, 9, "#6f93c9") + loon(168, 166, 1.9, false) },
+  "g-friend": { say: "another child comes to play", draw: () => park + kid("maya", 164, 196, { e: "happy", l: [-34, -88], r: [30, -50], legs: [[-16, -2], [16, -8]] }, 1.5) },
+  "g-puppy": { say: "a dog hops on", draw: () => park + seesaw(-13, dog(80, -4, 1.35)) },
+  "g-bear": { say: "a bear hops on", draw: () => park + seesaw(12, at(76, -4, 1.5, oval(0, -26, 28, 28, "#8a5f48") + oval(0, -20, 17, 18, "#c79b78") + dot(-15, -74, 8, "#8a5f48") + dot(15, -74, 8, "#8a5f48") + dot(0, -60, 21, "#8a5f48") + oval(0, -54, 10, 7, "#e2c0a0") + dot(0, -57, 3.4, INK) + dot(-8, -64, 2.6, INK) + dot(8, -64, 2.6, INK) + line("M-4 -51q4 3 8 0", INK, 1.8) + oval(-16, -2, 10, 7, "#8a5f48") + oval(16, -2, 10, 7, "#8a5f48"))) },
+  "g-doughdad": { say: "the dough lands on Dad", draw: () => kitchen + grown("leodad", 160, 226, { e: "surprised", l: [-38, -84], r: [38, -84] }, 1.7) + at(0, -14, 1, blob("M112 74q-12 -52 48 -52t50 50q4 26 -8 30q-8 -4 -8 -18q-34 -20 -68 0q-2 18 -8 18q-10 -6 -6 -28z", DOUGH, DOUGH_E) + dimple(140, 40) + dimple(172, 46)) },
+  "g-doughdoor": { say: "the dough goes out the door", draw: () => outside + box(150, 20, 150, 166, "#f0b27a") + box(186, 48, 78, 138, "#7a5640", 3) + blob("M190 186q-6 -96 34 -104q42 2 38 104z", DOUGH, DOUGH_E) + blob("M200 150q-90 -24 -146 18q-18 22 8 26h190z", DOUGH, DOUGH_E) + dimple(100, 170) + dimple(140, 164) + dimple(214, 118) },
+  "g-doughbread": { say: "the dough turns into bread", draw: () => kitchen + counter + loaf(160, 136, 4) + line("M112 48q-8 -10 0 -20t0 -18M160 44q-8 -10 0 -20t0 -18M208 48q-8 -10 0 -20t0 -18", "#e3c48a", 4) },
+};
+
+/* Make a story: friends (feet at 0,0, about 90 tall), places, and what happens */
+const FRIENDS = {
+  fox: (e = "calm") => line("M16 -16q34 4 30 -30", "#e8823a", 15) + line("M44 -44l2 -6", "#fffdf8", 13) + blob("M-17 0q-5 -46 17 -50q22 4 17 50z", "#e8823a") + blob("M-8 0q-3 -30 8 -34q11 4 8 34z", "#fff4e2") + blob("M-24 -92l3 26h18zM24 -92l-3 26h-18z", "#e8823a") + blob("M-26 -68q26 -18 52 0q-6 30 -26 34q-20 -4 -26 -34z", "#e8823a") + blob("M-25 -62q14 2 25 24q11 -22 25 -24q-6 24 -25 28q-19 -4 -25 -28z", "#fff4e2") + at(0, -61, 0.95, faceLines(e)) + dot(0, -54, 3.4, INK) + oval(-9, -1, 8, 4.5, "#8a4a22") + oval(9, -1, 8, 4.5, "#8a4a22"),
+  moose: (e = "calm") => line("M-10 -28v26M10 -28v26", "#7a5640", 10) + oval(0, -38, 22, 20, "#8a6146") + line("M-12 -92q-16 -2 -22 -16M-20 -96q-12 6 -18 -2M12 -92q16 -2 22 -16M20 -96q12 6 18 -2", "#d9b98c", 7) + blob("M-19 -82q-14 -4 -14 5q8 6 16 2zM19 -82q14 -4 14 5q-8 6 -16 2z", "#8a6146") + oval(0, -76, 18, 19, "#9a6f52") + oval(0, -58, 17, 12, "#c79b78") + dot(-6, -60, 2.4, INK) + dot(6, -60, 2.4, INK) + dot(-7, -78, 2.7, INK) + dot(7, -78, 2.7, INK) + oval(-14, -68, 4, 2.6, "#e8745c", 'opacity=".5"') + oval(14, -68, 4, 2.6, "#e8745c", 'opacity=".5"') + (e === "happy" ? line("M-7 -54q7 6 14 0", INK, 2) : line("M-4 -53q4 3 8 0", INK, 2)),
+  robot: (e = "calm") => line("M-9 -26v22M9 -26v22", "#6f7f99", 7) + box(-17, -6, 15, 7, "#44506b", 3) + box(2, -6, 15, 7, "#44506b", 3) + line("M-20 -46q-16 6 -14 20M20 -46q14 -8 14 -24", "#6f7f99", 6) + dot(-34, -24, 6, "#e05252") + dot(34, -72, 6, "#e05252") + box(-21, -54, 42, 32, "#7fc4e8", 7) + dot(-9, -38, 4.5, "#ffc93c") + dot(3, -38, 4.5, "#5bb043") + box(-13, -31, 24, 4, "#fffdf8", 2) + line("M0 -86v-10", "#6f7f99", 4) + dot(0, -99, 5, "#e05252") + box(-25, -88, 50, 34, "#a9d9ef", 9) + at(0, -72, 1, faceLines(e)),
+  hero: (e = "calm") => person("hero", { e, l: [-24, -40], r: [30, -90] }),
+};
+const PLACES = {
+  meadow: () => box(0, 0, 320, 200, "#cfeefa") + dot(276, 38, 20, "#ffd84d") + cloud(76, 36) + cloud(180, 26, 0.7) + blob("M0 132q90 -30 180 -8t140 -8v84h-320z", "#a5d97f") + tree(40, 142, 1.3) + [[96, 168], [250, 176], [286, 156], [122, 188]].map(([x, y]) => dot(x, y, 5, "#ff8a9e") + dot(x, y, 2, "#ffc93c")).join(""),
+  lake: () => box(0, 0, 320, 200, "#c8e9f7") + dot(270, 34, 18, "#ffd84d") + cloud(96, 30) + blob("M0 90q70 -22 150 -8t170 -8v30h-320z", "#5fa777") + pine(30, 98, 1.1) + pine(66, 98, 0.8) + pine(296, 96, 1) + box(0, 96, 320, 62, "#5fb7e5") + line("M40 114h40M130 124h50M230 112h44M80 140h36M250 142h36", "#a9ddf4", 4) + blob("M0 158q100 -16 320 -2v44h-320z", "#f3dca6"),
+  hill: () => box(0, 0, 320, 200, "#bcdff2") + [[30, 26], [80, 54], [130, 20], [200, 44], [262, 22], [300, 60], [236, 74], [54, 88]].map(([x, y]) => dot(x, y, 4, "#fdfefe")).join("") + pine(40, 160, 1.1) + pine(292, 164, 1.2) + blob("M0 176q90 -42 160 -44t160 44v24h-320z", "#f4fbff") + line("M90 160q50 -16 74 -16", "#cfe3ef", 4),
+  library: () => box(0, 0, 320, 200, "#f7e2bd") + [16, 66, 116].map((y, r) => box(14, y + 32, 292, 7, "#a87a55", 2) + Array.from({ length: 21 }, (_, i) => box(20 + i * 13.5, y + (i * 7 + r * 5) % 9, 10, 32 - (i * 7 + r * 5) % 9, ["#e07b52", "#5bb59a", "#4f9fe0", "#ffc93c", "#a884e6", "#e0709a"][(i + r * 2) % 6], 2)).join("")).join("") + box(0, 158, 320, 42, "#c98f62") + oval(160, 182, 120, 14, "#7ccab8"),
+  moon: () => box(0, 0, 320, 200, "#27336a") + [[24, 30], [70, 62], [112, 24], [172, 48], [206, 18], [300, 88], [30, 104], [134, 84]].map(([x, y]) => dot(x, y, 2.4, "#ffefb0")).join("") + dot(262, 44, 26, "#4f9fe0") + blob("M242 34q12 -12 24 -6q4 10 -8 14q-14 4 -16 -8zM262 56q12 -6 18 2q-8 12 -16 8z", "#8fcb6b") + blob("M0 150q160 -36 320 0v50h-320z", "#d9d6e4") + oval(64, 174, 24, 7, "#bdb8cf") + oval(256, 182, 30, 8, "#bdb8cf") + oval(196, 156, 14, 4, "#bdb8cf"),
+};
+// Each event draws the place's friend with it (who = that friend's drawing).
+const EVENTS = {
+  pancake: who => at(112, 190, 1.25, who("surprised")) + at(218, 78, 1, oval(0, 8, 78, 26, "#c98544") + oval(0, 0, 78, 26, "#f0b860") + blob("M-46 -6q30 -16 90 -2q14 12 -8 16q-10 4 -12 20q-8 4 -8 -14q-40 4 -62 -20z", "#a85f28") + box(-12, -14, 26, 16, "#ffe873", 4)) + line("M160 30v-20M216 34v-24M270 30v-20", "#fffdf8", 5),
+  ducks: who => [[36, 146], [84, 138], [236, 138], [284, 146], [20, 176], [66, 172], [254, 172], [300, 176], [96, 196], [226, 196]].map(([x, y], i) => x < 160 ? at(x, y, 1, flip(duck(0, 0, 0.95)), i % 2 * 12 - 6) : at(x, y, 1, duck(0, 0, 0.95), 6 - i % 2 * 12)).join("") + at(160, 190, 1.3, who("happy")) + line("M60 60v-26l20 -5v26M250 58v-26l20 -5v26", "#c9584a", 4) + oval(56, 61, 5.5, 4, "#c9584a") + oval(76, 56, 5.5, 4, "#c9584a") + oval(246, 59, 5.5, 4, "#c9584a") + oval(266, 54, 5.5, 4, "#c9584a"),
+  dragon: who => at(214, 192, 1.55, line("M20 -12q44 4 40 -34", "#5bb59a", 13) + blob("M54 -44l8 -14l8 16z", "#3f8f7a") + blob("M22 -60q34 -34 40 -6q-14 -4 -34 22z", "#a884e6") + oval(0, -32, 30, 32, "#5bb59a") + oval(-4, -28, 18, 24, "#d9f0c8") + blob("M-22 -96l6 -16l8 14zM4 -98l8 -14l6 16z", "#ffc93c") + oval(-4, -78, 25, 21, "#5bb59a") + at(-6, -78, 1.05, faceLines("happy")) + oval(-14, -1, 13, 6, "#3f8f7a") + oval(16, -1, 13, 6, "#3f8f7a")) + at(132, 192, 1.25, who("happy")) + at(204, 134, 1, line("M20 -12q-34 -12 -66 6", "#5bb59a", 15)) + heart(150, 34, 1.5),
+  balloon: who => line("M160 100L160 76", INK, 3) + blob("M160 78q-42 -16 -42 -46t42 -32q42 2 42 32t-42 46z", "#e05252") + blob("M136 14q-8 6 -8 18", "none", 'stroke="#ff9a9a" stroke-width="6" stroke-linecap="round"') + line("M126 152L148 84M194 152L172 84", INK, 3) + at(160, 184, 0.8, who("happy")) + blob("M120 152h80l-9 36h-62z", "#c99a63") + line("M123 163h74M126 175h68", "#a87a55", 4),
+};
+const madePic = (m, upto) => {
+  const who = FRIENDS[m.who || "fox"];
+  const place = PLACES[upto === "who" ? "meadow" : m.where]();
+  if (upto === "what") return place + EVENTS[m.what](who);
+  return place + at(160, 190, upto === "who" ? 1.65 : 1.4, who(upto === "who" ? "calm" : "happy"));
+};
+return { faceLines,head,PEOPLE,person,kid,grown,SCENES,PLACES,FRIENDS,EVENTS,loon,mitten,mouse,cat,bird,duck,dog,tree,pine,cloud,oval,dot,line,blob,at,hall,park,seesaw,outside,night,lake,dock,loaf };
+})();
+let clips = 0;
+// A 320 × 200 picture from the game, w inches wide, in a frame.
+const scene = (inner, w = 3.5, vb = "0 0 320 200") => { const [, , a, b] = vb.split(" "); return `<svg viewBox="${vb}" style="width:${w}in;height:${(w * b) / a}in;border:1.5pt solid #111;border-radius:0.12in;margin:0 auto" aria-hidden="true">${inner}</svg>`; };
+const pic = (inner, w, vb) => { const [, , a, b] = vb.split(" "); return `<svg viewBox="${vb}" style="width:${w}in;height:${(w * b) / a}in" aria-hidden="true">${inner}</svg>`; };
+const said = (html, more = "") => `<p class="lead" style="margin:0.05in 0 0;${more}">${html}</p>`;
+const lines = (n, w = "100%") => times(n, () => `<div style="border-bottom:1.5pt solid #111;height:0.42in;width:${w}"></div>`);
+const noFace = (n) => S.head(S.PEOPLE[n], "calm").replace(S.faceLines("calm"), "");
+
+/* ---------- pages ---------- */
+add(titlePage(pic(S.at(60, 150, 1.05, S.FRIENDS.fox("happy")) + S.at(165, 150, 1.05, S.person("maya", { e: "happy", l: [-30, -80], r: [30, -80] })) + S.at(265, 150, 1.05, S.FRIENDS.moose("calm")), 5.2, "0 30 330 128")), { bare: true });
+add('<h2>This book is not finished</h2><p class="lead">Some pictures are missing. Some sounds are missing. The whole last story is missing. <b>You</b> are going to put them in.</p><div class="fill">' + pic(S.at(160, 196, 1.75, S.person("leo", { e: "surprised", l: [-30, -80], r: [30, -80] })), 3.6, "60 -16 200 220") + '</div><div class="box"><h3>For the grown-up</h3><p>Do a page or two at a time, in any order up to page 16. Your child tells; you can write down their words, exactly as they say them. Scribbles, shapes and first letters are real writing. You need crayons, scissors for you, and nothing else.</p><p style="margin:0">There are no right answers to look up. When a page asks “What happens next?”, every guess that belongs to the story is a good guess.</p></div>');
+// 3 body
+add('<h2>Be the story</h2><p class="lead">No pencils yet! Stand up, or stay in your seat.</p><div class="grid" style="flex:1;grid-template-columns:1fr 1fr;margin-bottom:0.12in">' +
+  [["Be a tiny ball of dough.", S.SCENES.bread2()], ["Grow. Grow! Be <b>enormous</b>!", S.SCENES.bread4()], ["Sneak like Leo in the dark.", S.SCENES.loon1()], ["Call like the loon: woo!", S.SCENES.loon5()], ["Look for a lost mitten.", S.SCENES.mitten3()], ["You found it! Show it with your face.", S.SCENES.mitten5()]]
+    .map(([t, p]) => '<div style="text-align:center">' + scene(p, 3.05) + said(t) + '</div>').join("") + '</div>' +
+  grownUp("“Show me with your hands. Now your face. Now your voice.”", "Does your child change speed or size when the story does?", "Do it together, side by side.", "“Show me one part. I’ll guess which one.”"));
+// 4 hand
+const HAND = '<path class="w" d="M210 640C150 600 120 540 112 470L40 372C20 340 52 316 80 338L150 410L118 160C114 122 162 112 172 150L214 356L216 92C216 50 268 50 270 92L278 352L318 116C326 78 374 86 370 126L340 376L398 214C412 180 452 196 444 232L404 470C396 560 370 610 330 640Z"/>';
+add('<h2>A story in your hand</h2><p class="lead">Every finger holds a part. Touch each finger and tell <b>One Red Mitten</b>.</p><div class="fill">' + art(700, 690, at(110, 20, 1, HAND) + T(96, 340, "1 Who?", 28) + T(252, 118, "2 Where?", 28) + T(372, 46, "3 Uh-oh!", 28) + T(516, 74, "4 Then?", 28) + T(600, 200, "5 The end", 28) + at(262, 430, 1.75, S.at(50, 118, 1, S.person("sam", { e: "happy", l: [-28, -66], r: [28, -40], ml: "#e05252" })))) + '</div>' +
+  grownUp("“Thumb: who is it about?” Wiggle that finger while you both think.", "The uh-oh finger is the heart of a story. Something has to go funny.", "You tell four fingers. Your child tells one.", "Use the same hand for a film, a birthday, or today."));
+add('<h2>Your story hand</h2><p class="lead">Draw around your own hand. What happened to <b>you</b> today? Put a little picture on each finger.</p>' + drawbox("", "7.1in", "margin:0.1in 0") + said("The uh-oh part of my day was " + blank("3.6in")));
+// 6-7 One Red Mitten
+const M = ["Sam lost one red mitten.", "Is it in the box? Not in the box!", "Is it under the bed? Not under the bed!", "Look! A mouse is snug in the mitten.", "Here is one more mitten! Now two mice are snug."];
+add('<h2>One Red Mitten</h2>' + [0, 1, 2].map((i) => '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center">' + scene(S.SCENES["mitten" + (i + 1)](), 4.1) + said(M[i]) + '</div>').join(""));
+add([3, 4].map((i) => '<div style="display:flex;flex-direction:column;align-items:center;margin-bottom:0.14in">' + scene(S.SCENES["mitten" + (i + 1)](), 4.4) + said(M[i]) + '</div>').join("") + '<div class="box" style="margin-bottom:0.12in"><h3>New word: snug</h3><p style="margin:0">Snug means warm and cozy and just right. Where do <b>you</b> feel snug? ' + blank("2.6in") + '</p></div>' +
+  grownUp("“Not in the box!” Leave a gap and let your child finish the line.", "Does your child point at the words? Slide a finger under them.", "Read it twice. The second time is easier for everybody.", "“What will Sam wear now?”"));
+// 8 where is it
+add('<h2>Hide the mitten</h2><p class="lead">Read each line, then draw the mitten there. It looks like this:</p><div class="row" style="justify-content:center">' + pic(S.mitten(30, 50, 0.95), 0.75, "4 0 60 66") + '</div><div class="grid" style="flex:1;grid-template-columns:1fr 1fr;align-content:space-evenly">' +
+  [["<b>on</b> the bed", '<rect class="w" x="30" y="70" width="200" height="50" rx="8"/><rect class="w" x="36" y="50" width="60" height="26" rx="10"/><path class="o" d="M30 40V150M230 60V150"/>'], ["<b>under</b> the table", '<path class="w" d="M30 50H230V64H30Z"/><path class="o" d="M50 64V150M210 64V150"/>'], ["<b>in</b> the box", '<path class="w" d="M60 70H200L190 150H70Z"/><path class="w" d="M60 70L30 90L50 96L78 70M200 70L230 90L210 96L182 70"/>'], ["<b>beside</b> the cat", S.at(100, 146, 2.1, S.cat(0, 0, 1))], ["<b>behind</b> the tree", S.at(130, 150, 1.9, S.tree(0, 0, 1))], ["your own hiding place!", ""]]
+    .map(([t, p]) => '<div style="text-align:center"><div class="drawbox" style="padding:0">' + art(310, 172, '<g transform="translate(25 6)">' + p + '</g>') + '</div>' + said(t) + '</div>').join("") + '</div>' + grownUp("“Is it on the bed, or under the bed?”", "Behind is hard to draw! A bit peeking out is a clever answer.", "Hide a real mitten and say where it is.", "“Hide it <i>between</i> two things.”"));
+// 9 bubbles
+const bubble = (x, y, w, h, tx, ty) => '<path class="w" d="M' + (x + 20) + ' ' + y + 'H' + (x + w - 20) + 'Q' + (x + w) + ' ' + y + ' ' + (x + w) + ' ' + (y + 20) + 'V' + (y + h - 20) + 'Q' + (x + w) + ' ' + (y + h) + ' ' + (x + w - 20) + ' ' + (y + h) + 'H' + (x + w / 2 + 16) + 'L' + tx + ' ' + ty + 'L' + (x + w / 2 - 16) + ' ' + (y + h) + 'H' + (x + 20) + 'Q' + x + ' ' + (y + h) + ' ' + x + ' ' + (y + h - 20) + 'V' + (y + 20) + 'Q' + x + ' ' + y + ' ' + (x + 20) + ' ' + y + 'Z"/>';
+add('<h2>What did they say?</h2><p class="lead">The bubbles are empty! Say the words in a mouse voice and a Sam voice. A grown-up can write them in.</p><div class="fill">' + art(720, 650, bubble(20, 6, 300, 190, 190, 262) + bubble(390, 30, 310, 190, 545, 270) + at(45, 200, 2.75, S.at(50, 118, 1, S.mitten(0, 0, 1.35, -4)) + S.at(48, 66, 1.35, S.mouse("happy")), 0) + at(385, 262, 3, S.at(52, 124, 1, S.person("sam", { e: "surprised", l: [-34, -52], r: [30, -66] })))) + '</div>' + grownUp("“What would <i>you</i> say to a mouse in your mitten?”", "Voices! Who is loud, who is tiny?", "Start it: “Excuse me, that is my…”", "“What does Sam say back? And then?”"));
+// 10 puddle with a missing picture
+const P2 = [["Look! A big puddle. Can Maya jump over it?", "puddle1"], ["Hop, hop, jump! Splash! Maya is wet.", "puddle2"], ["Can Dad jump over it? Splash! Dad is soggy.", null], ["Now Nana jumps in the puddle. Splash!", "puddle5"]];
+add('<h2>The Big Puddle</h2><p class="lead">Oh no, one picture got wet and washed away. Can you draw it?</p><div class="grid" style="flex:1;grid-template-columns:1fr 1fr;align-content:space-evenly">' + P2.map(([t, s]) => '<div>' + (s ? scene(S.SCENES[s](), 3.45) : '<div class="drawbox" style="width:3.45in;height:2.18in">Dad and the puddle</div>') + said(t) + '</div>').join("") + '</div>' + '<div class="box" style="margin-bottom:0.12in"><p style="margin:0" class="lead">Why did Nana jump <b>in</b>? ' + blank("4.4in") + '</p></div>' + grownUp("“What can you hear in this story?” Splash it with your hands.", "Does the new picture fit the words? Any way is fine.", "Look at Maya’s splash for ideas.", "“What do they do when they get home?”"));
+add('<h2>Dry, wet, soggy!</h2><p class="lead"><b>Soggy</b> means very, very wet, all the way through. Draw rain until each one is wetter than the last.</p><div class="fill" style="flex-direction:row;justify-content:space-between">' + [["dry", "happy"], ["wet", "surprised"], ["soggy", "sad"]].map(([t, e]) => '<div style="text-align:center"><div class="drawbox" style="padding:0">' + art(225, 420, at(22, 150, 1.8, S.at(50, 118, 1, S.person("maya", { e, l: [-24, -40], r: [24, -40] })))) + '</div>' + said("<b>" + t + "</b>") + '</div>').join("") + '</div><p class="lead">Try it at the sink: one sock, dry, wet, soggy. What does it do when you lift it?</p><div class="ask">Other soggy things: ' + blank("4.8in") + '</div>' + grownUp("“Is your cereal soggy or crunchy?” Use the new word all day.", "New words stick when hands are busy with the real thing.", "Just two: dry or soggy?", "“What is the opposite of soggy?”"));
+// 12 sound story
+const SND = [["woo", '<path class="o" d="M10 60C20 20 50 20 60 40C70 60 100 60 110 30"/>'], ["swish", '<path class="o" d="M8 26H86Q104 26 104 14M8 46H106M8 66H76Q92 66 92 78"/>'], ["shhh", '<path class="t" d="M10 48H22M34 48H46M58 48H70M82 48H94"/>'], ["creak", '<path class="o" d="M10 70L26 24L42 70L58 24L74 70L90 24L106 70"/>']];
+add('<h2>Who Said Woo?</h2><p class="lead">This story is told with sounds. Point to each sound and make it.</p><div class="row" style="justify-content:space-between;margin-bottom:0.1in">' + SND.map(([n, d]) => '<div class="box" style="text-align:center;width:1.65in">' + art(116, 88, d) + '<b style="font-size:15pt">' + n + '</b></div>').join("") + '</div><div class="row" style="align-items:stretch;gap:0.18in;flex:1;margin-bottom:0.12in"><div style="display:flex;flex-direction:column;justify-content:space-between">' + ["loon1", "loon2", "loon4"].map((s) => scene(S.SCENES[s](), 3.35)).join("") + '</div><div style="flex:1;display:flex;flex-direction:column;justify-content:space-around">' +
+  [["It is night at the lake.", 0], ["What is that? Is it the wind?", 1], ["Not the wind. Leo walks on the dock.", 3], ["Leo waits, very still.", 2], ["Look! It is a loon!", 0]].map(([t, i]) => '<div>' + said(t) + art(230, 74, at(4, -8, 0.9, SND[i][1])) + '</div>').join("") + '</div></div>' + grownUp("“You be the sounds, I’ll read the words.” Then swap.", "Quiet is a sound too. Can you both hold the shhh?", "Only do the loon.", "Add rain, a frog, or a snoring Grandpa."));
+// 13 guess, 14 turn
+add('<h2>Too Much Bread</h2><div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:0.1in">' + [["Leo and Dad mix the dough. Mix, mix, mix!", "bread1"], ["Look! The dough is big. Pat, pat, pat!", "bread2"]].map(([t, s]) => '<div>' + scene(S.SCENES[s](), 3.45) + said(t) + '</div>').join("") + '</div><div style="display:flex;flex-direction:column;align-items:center">' + scene(S.SCENES.bread3(), 3.9) + said("Up, up, up goes the dough! It is out of the bowl!") + '</div><h2 style="margin-top:0.12in">Stop! What happens next?</h2><div class="drawbox" style="flex:1">Draw your guess here. <b>Then</b> turn the page.</div>');
+add('<h2>What really happened</h2><div class="fill">' + ["bread4", "bread5"].map((s, i) => '<div>' + scene(S.SCENES[s](), 4.7) + said(["Now the dough is <b>enormous</b>. It is on Dad!", "Yum! Now it is bread for all the friends."][i]) + '</div>').join("") + '</div><div class="box" style="margin-bottom:0.12in"><p class="lead" style="margin:0">Which ending do you like best: the book’s, or <b>yours</b>? Tell why.</p></div>' + grownUp("“What made you think of that?” is better than “Were you right?”", "A guess that uses a clue: big, bigger, out of the bowl…", "Offer two silly choices and let your child pick.", "“What if Leo had added <i>more</i> flour?”"));
+add('<h2>It grew and grew</h2><p class="lead">Start with something small. Draw it bigger, and bigger, until it is <b>enormous</b> and pops out of the box!</p><div style="flex:1;display:flex;align-items:flex-end;gap:0.14in;margin-bottom:0.12in"><div style="width:1.2in">' + drawbox("", "1.2in") + said("small") + '</div><div style="width:2in">' + drawbox("", "2.8in") + said("big") + '</div><div style="flex:1">' + drawbox("", "6.6in") + said("<b>enormous!</b>") + '</div></div><div class="ask">My enormous thing is a ' + blank("4.6in") + '</div>');
+// 16 mixer instructions
+add('<h2>The story mixer</h2><p class="lead">Four pages, three strips each. That makes <b>64</b> stories!</p><div class="fill">' + art(640, 330, '<path class="w" d="M320 40C250 14 120 14 30 40V310C120 284 250 284 320 310C390 284 520 284 610 310V40C520 14 390 14 320 40Z"/><path class="o" d="M320 40V310"/><path class="d" d="M345 122C420 104 520 104 610 130M345 212C420 194 520 194 610 220"/><path class="w" d="M330 124C370 100 420 60 520 66L560 150C480 140 400 176 330 206Z"/>' + T(390, 92, "Who?", 22) + T(442, 142, "Where?", 24) + T(450, 254, "What happens?", 24) + T(170, 170, "Your ideas", 24) + T(170, 200, "go on the backs", 20, "middle", 400)) + '</div><div class="grid" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:0.16in">' + [["1 · Cut", "A grown-up cuts pages 17, 19, 21 and 23 on the two dashed lines. Stop at the dotted line near the middle of the book."], ["2 · Flip", "Turn any strips you like. Read from the top: who, where, what happens."], ["3 · Add yours", "The backs are empty. Draw a who, a where and a what of your own."]].map(([h, t]) => '<div class="box"><h3>' + h + '</h3><p style="margin:0">' + t + '</p></div>').join("") + '</div>' + grownUp("“Read me the silliest one you can make.”", "A story that surprises you both is a keeper. Page 25 is waiting for it.", "Flip only the top strip.", "“How did the moose get to the moon?”"));
+// 17–24 mixer
+const WHO = [["fox", "Once there was a brave little fox."], ["moose", "Once there was a very shy moose."], ["robot", "Once there was a silly robot."], ["hero", "Once there was a girl with a red cape."]];
+const WHERE = [["lake", "One day, our friend went to the lake."], ["hill", "One day, our friend went up a snowy hill."], ["library", "One day, our friend went to the library."], ["moon", "One day, our friend went to the moon."]];
+const nobody = () => "";
+const WHAT = [["pancake", "Then a giant pancake fell from the sky. Yum!", "100 0 220 125"], ["ducks", "Then ten ducks came to dance. What a party!", "0 10 320 194"], ["dragon", "Then a big dragon needed a hug. Now they are friends.", "112 0 216 200"], ["balloon", "Then a balloon took our friend all the way home to bed.", "90 0 140 200"]];
+const strip = (i, inner) => '<div style="position:absolute;left:0.75in;right:0.4in;top:' + (0.35 + i * 3.4) + 'in;height:3.4in;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.06in">' + inner + '</div>';
+const cuts = (left) => [3.75, 7.15].map((y) => '<div style="position:absolute;top:' + y + 'in;' + (left ? "left:1.25in;right:0" : "right:1.25in;left:0") + ';border-top:2pt dashed #111"></div>').join("") + '<div style="position:absolute;top:0.35in;bottom:0.45in;' + (left ? "left" : "right") + ':1.2in;border-left:1.5pt dotted #777"></div>';
+const fit = (inner, vb) => { const [, , w, h] = vb.split(" ").map(Number), k = Math.min(5.3 / w, 2.5 / h); return pic(inner, w * k, vb); };
+for (let i = 0; i < 4; i++) {
+  add('<div style="position:absolute;inset:0">' + cuts(true) + '<div style="position:absolute;inset:0 0 0 0.55in">' + strip(0, fit(S.at(60, 122, 1, S.FRIENDS[WHO[i][0]]("happy")), "0 0 120 126") + said(WHO[i][1])) + strip(1, scene(S.PLACES[WHERE[i][0]](), 3.9) + said(WHERE[i][1])) + strip(2, fit(S.EVENTS[WHAT[i][0]](nobody), WHAT[i][2]) + said(WHAT[i][1], "max-width:5.6in;text-align:center")) + '</div></div>', { bare: true });
+  add('<div style="position:absolute;inset:0">' + cuts(false) + '<div style="position:absolute;inset:0 0.85in 0 -0.3in">' + ["Once there was…", "One day, our friend went to…", "Then…"].map((t, k) => strip(k, said("<b>" + t + "</b>") + '<div class="drawbox" style="width:5.6in;height:2.6in"></div>')).join("") + '</div></div>', { bare: true });
+}
+add('<h2>My best mix</h2><p class="lead">Which story made you laugh most? Tell it here, so you never lose it.</p>' + drawbox("Draw it. Put everybody in!", "4.6in", "margin-bottom:0.1in") + '<div>' + ["Once there was", "One day", "Then", "And at the end"].map((t) => '<div class="ask" style="margin:0.14in 0"><span style="white-space:nowrap">' + t + '</span><span class="line" style="flex:1"></span></div>').join("") + '</div>' + grownUp("“Tell me, and I’ll write your words.” Then read them back just as they are.", "Does the end belong to the beginning? If not, enjoy it anyway.", "One picture and one word is a whole story.", "“What did our friend say?”"));
+// 26 feelings line
+add('<h2>Seesaw for Two</h2><p class="lead">Ben’s feelings go up and down, just like the seesaw! Draw his face each time.</p><div class="fill">' + art(720, 330, '<path class="d" d="M80 100C170 100 180 250 270 250C370 250 350 200 440 150C530 100 560 60 640 60"/>' + T(30, 40, "up", 20) + T(34, 312, "down", 20) + [[80, 100], [270, 236], [440, 150], [630, 80]].map(([x, y]) => at(x, y, 2.5, noFace("ben"))).join("")) + '<div class="grid" style="grid-template-columns:repeat(4,1fr);width:100%">' + [["seesaw1", "Ben is new at the park."], ["seesaw2", "Up? Not up! A seesaw needs two."], ["seesaw4", "Maya invites Ben to play."], ["seesaw5", "Up goes Ben! Down goes Maya!"]].map(([s, t]) => '<div>' + scene(S.SCENES[s](), 1.7) + '<p style="margin:0.05in 0 0">' + t + '</p></div>').join("") + '</div></div><div class="box" style="margin-bottom:0.12in"><h3>New word: invite</h3><p style="margin:0">Invite means to ask someone to join in. Who could you invite? ' + blank("1.7in") + '</p></div>' + grownUp("“Have you ever felt like Ben? What helped?”", "Being new can feel sad, shy, excited, or all three.", "Make the faces first, then draw them.", "Draw the ups and downs of your own day."));
+add('<h2>What could Maya say?</h2><p class="lead">There is more than one kind way to ask. Say yours out loud. Then draw what they play.</p><div class="fill">' + art(720, 300, '<path class="w" d="M280 10H680Q700 10 700 30V160Q700 180 680 180H280Q260 180 260 160V110L196 84L260 74V30Q260 10 280 10Z"/>' + at(40, 26, 2.2, S.at(50, 118, 1, S.person("maya", { e: "happy", l: [-24, -46], r: [28, -44] })))) + '</div>' + drawbox("Ben and Maya play…", "3.6in", "margin-bottom:0.12in") + grownUp("“What if Ben says no thank you?” That is fine too. You can ask again later.", "Watching first is a way of joining in.", "“Do you want to…” Let your child finish it.", "“What could <i>Ben</i> say, to start?”"));
+// 28 story map
+const spot = (x, y, t, inner, vb = "0 0 320 200") => { const id = "m" + ++clips; return '<clipPath id="' + id + '"><rect width="320" height="200" rx="14"/></clipPath>' + at(x, y, 0.6, '<g clip-path="url(#' + id + ')">' + inner + '</g><rect class="o" width="320" height="200" rx="14"/>') + '<rect x="' + (x + 96 - t.length * 5.4) + '" y="' + (y + 123) + '" width="' + t.length * 10.8 + '" height="26" fill="#fff"/>' + T(x + 96, y + 142, t, 19); };
+add('<h2>The story map</h2><p class="lead">Start at the house. Which way will you go? Move your finger, and tell what happens at every stop.</p><div class="fill">' + art(720, 700, '<path class="t" style="stroke-width:26;stroke:#111" d="M110 610C110 500 100 480 110 400M110 330C110 240 200 230 290 210M200 620C330 640 330 560 400 520M480 430C560 380 540 300 600 215M210 380C300 370 320 400 380 430M420 140C480 110 500 110 540 110"/><path class="t" style="stroke-width:21;stroke:#fff" d="M110 615C110 500 100 480 110 395M110 335C110 240 200 230 295 210M195 620C330 640 330 560 405 518M476 433C560 380 540 300 602 210M205 380C300 370 320 400 385 432M415 142C480 110 500 110 545 110"/>' + spot(14, 545, "home", S.outside) + spot(14, 300, "the lake", S.PLACES.lake()) + spot(250, 90, "the snowy hill", S.PLACES.hill()) + spot(350, 410, "the library", S.PLACES.library()) + spot(522, 100, "the moon", S.PLACES.moon()) + at(560, 560, 0.95, S.at(50, 118, 1, S.FRIENDS.fox("happy")))) + '</div>' + grownUp("“And then?” Say it at every stop. It is the best story word there is.", "A finger that stops and goes back is thinking.", "Walk a toy along the path and just say where it is.", "Two travellers! What happens when they meet?"));
+// 29–31 own book
+add('<h2 style="text-align:center">A new story</h2><p class="lead" style="text-align:center">by ' + blank("3.6in") + '</p><div class="box" style="text-align:center;margin-bottom:0.1in"><p style="margin:0">Need an idea? Flip the mixer, walk the map, or look out of the window.</p></div><h3>Once there was…</h3>' + drawbox("Who is it?", "2.9in", "margin-bottom:0.06in") + lines(1) + '<h3 style="margin-top:0.14in">One day…</h3>' + drawbox("Where are they?", "2.55in", "margin-bottom:0.06in") + lines(1));
+add('<h3>Uh-oh! Suddenly…</h3>' + drawbox("What went funny?", "3.55in", "margin-bottom:0.06in") + lines(1) + '<h3 style="margin-top:0.16in">So then…</h3>' + drawbox("Who helped? What did they try?", "3.55in", "margin-bottom:0.06in") + lines(1));
+add('<h3>And at the end…</h3>' + drawbox("How does everybody feel now?", "6.3in", "margin-bottom:0.06in") + lines(3) + '<h1 style="text-align:center;margin-top:0.2in">The End</h1>');
+// 32 author
+add('<h2>Meet the author</h2><div class="row" style="align-items:stretch;gap:0.25in;margin-bottom:0.14in">' + '<div class="drawbox" style="width:3in;height:3.6in">This is me</div><div style="flex:1"><div class="ask">Name: ' + blank("2.7in") + '</div><div class="ask">I am ' + blank("0.7in") + ' years old.</div><div class="ask">I like stories about</div><div class="ask">' + blank("3.4in") + '</div><div class="ask">My next story is about</div><div class="ask">' + blank("3.4in") + '</div></div></div><div class="box"><h3>What my listeners said</h3><p>Read your story to three people, or to three toys. Ask: “Which part did you like?”</p>' + ["1", "2", "3"].map((n) => '<div class="ask" style="margin:0.16in 0"><b>' + n + '</b><span class="line" style="flex:1"></span></div>').join("") + '</div><div class="fill">' + pic(S.at(50, 118, 1, S.person("leo", { e: "happy", l: [-34, -84], r: [34, -84] })) + S.at(135, 118, 1, S.person("nana", { e: "happy", l: [-28, -84], r: [28, -84] })) + S.at(222, 118, 1, S.FRIENDS.moose("happy")), 4.3, "0 -4 270 126") + said("Hooray for the author!") + '</div>');
+
+/* ---------- lay out ---------- */
+document.getElementById("book").innerHTML = pages.map((p, i) => {
+  const n = i + 1;
+  return `<section class="page${n % 2 ? "" : " even"}" data-n="${n}">${p.html}${p.bare ? "" : `<span class="num">${n}</span>`}</section>`;
+}).join("");
+
+const peek = Number(new URLSearchParams(location.search).get("peek"));
+if (peek) {
+  document.body.classList.add("peek");
+  document.querySelector(`.page[data-n="${peek}"]`).classList.add("shown");
+}
+</script>
+</body>
+</html>

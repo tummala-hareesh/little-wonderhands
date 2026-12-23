@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draw the feeling · Story Steps</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* One printable page. Sized to fit both Letter and A4 (186 × 250 mm inside 12 mm margins). */
+@page { margin: 12mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #f3eee2; }
+.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #f3eee2; }
+.bar a, .bar button {
+  min-height: 44px; min-width: 44px; padding: 0 18px; border: none; border-radius: 22px; background: #fff; color: #1d3557;
+  font: inherit; font-size: 1rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+  text-decoration: none; cursor: pointer; box-shadow: 0 3px 0 rgba(29, 53, 87, 0.15);
+}
+.bar a:focus-visible, .bar button:focus-visible { outline: 4px solid #1d3557; outline-offset: 3px; }
+.sheet { width: 186mm; height: 250mm; margin: 8px auto 24px; padding: 6mm; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+@media screen { .sheet { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); } }
+@media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; zoom: 1 !important; } }
+h1 { margin: 0; font-size: 26pt; line-height: 1.1; }
+h2 { margin: 0; font-size: 14pt; line-height: 1.2; }
+.sub { margin: 1mm 0 3mm; font-size: 12.5pt; line-height: 1.3; }
+.foot { margin-top: auto; padding-top: 2mm; border-top: 0.4mm solid #999; font-size: 8.5pt; color: #444; display: flex; justify-content: space-between; gap: 4mm; }
+.tip { margin: 2.5mm 0 3mm; padding: 2mm 3mm; border: 0.4mm dashed #111; border-radius: 3mm; font-size: 10.5pt; line-height: 1.35; }
+.fill { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
+.row { display: flex; align-items: center; gap: 5mm; }
+.panel { border: 0.5mm solid #111; border-radius: 3mm; padding: 2.5mm 3.5mm; }
+.panel p, .fill p { margin: 0; font-size: 12.5pt; line-height: 1.3; }
+.cut { display: grid; border: 0.4mm dashed #111; }
+.cut > div { border: 0.4mm dashed #111; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.line { border-bottom: 0.5mm solid #111; display: inline-block; height: 7mm; }
+.ask { display: flex; gap: 3mm; align-items: flex-end; font-size: 13pt; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Page">
+  <a href="index.html" aria-label="Back to Story Steps extras">◀ Back</a>
+  <button type="button" onclick="print()">🖨 Print</button>
+</nav>
+<main class="sheet">
+  <h1>Draw the feeling</h1>
+  <p class="sub">These friends lost their faces! Think about the story. Then draw the eyes, the eyebrows and the mouth.</p>
+  <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:3mm"><div class="panel" style="display:flex;flex-direction:column;align-items:center;justify-content:space-between"><svg viewBox="-30 -36 60 62" style="width:62mm;height:64mm" aria-hidden="true"><ellipse cx="0" cy="0" rx="19" ry="19" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="-19" cy="1" rx="3.6" ry="3.6" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="19" cy="1" rx="3.6" ry="3.6" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><path d="M-19 -4q-1 -17 19 -17t19 17q-4 -8 -11 -9q-12 1 -18 0q-6 2 -9 9z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round" /></svg><p style="text-align:center;font-size:13.5pt">Sam’s red mitten is gone.</p></div><div class="panel" style="display:flex;flex-direction:column;align-items:center;justify-content:space-between"><svg viewBox="-30 -36 60 62" style="width:62mm;height:64mm" aria-hidden="true"><ellipse cx="-17" cy="-13" rx="10" ry="10" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="17" cy="-13" rx="10" ry="10" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="0" cy="0" rx="19" ry="19" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="-19" cy="1" rx="3.6" ry="3.6" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="19" cy="1" rx="3.6" ry="3.6" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><path d="M-18.5 -5q2 -15 18.5 -15t18.5 15q-6 -8 -18.5 -8t-18.5 8z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round" /></svg><p style="text-align:center;font-size:13.5pt">Splash! Maya didn’t think she’d land in the puddle.</p></div><div class="panel" style="display:flex;flex-direction:column;align-items:center;justify-content:space-between"><svg viewBox="-30 -36 60 62" style="width:62mm;height:64mm" aria-hidden="true"><ellipse cx="0" cy="0" rx="19" ry="19" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="-19" cy="1" rx="3.6" ry="3.6" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="19" cy="1" rx="3.6" ry="3.6" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="-16" cy="-9" rx="6.5" ry="6.5" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="-10" cy="-16" rx="6.5" ry="6.5" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="0" cy="-19" rx="6.5" ry="6.5" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="10" cy="-16" rx="6.5" ry="6.5" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="16" cy="-9" rx="6.5" ry="6.5" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg><p style="text-align:center;font-size:13.5pt">It’s dark. Something says “Woo!”</p></div><div class="panel" style="display:flex;flex-direction:column;align-items:center;justify-content:space-between"><svg viewBox="-30 -36 60 62" style="width:62mm;height:64mm" aria-hidden="true"><ellipse cx="0" cy="0" rx="19" ry="19" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="-19" cy="1" rx="3.6" ry="3.6" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="19" cy="1" rx="3.6" ry="3.6" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><path d="M-20 2q-2 -23 20 -23t20 23q-1 -8 -4 -9q-16 3 -32 0q-3 1 -4 9z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round" /><path d="M19 -4q5 2 3 7" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><p style="text-align:center;font-size:13.5pt">Maya asks Ben to play.</p></div></div>
+<div class="row" style="justify-content:space-between;padding:2mm 4mm 0"><div style="text-align:center;font-size:11pt"><svg viewBox="-22 -22 44 44" style="width:17mm;height:17mm;margin:0 auto"><ellipse cx="0" cy="0" rx="19" ry="19" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><path d="M-10 -1q3 -4 6 0M4 -1q3 -4 6 0" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-7 5q7 3 14 0q-2 9 -7 9t-7 -9z" fill="#111" /><path d="M-3.5 12q3.5 -3 7 0q-3.5 3 -7 0z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round" /></svg>happy</div><div style="text-align:center;font-size:11pt"><svg viewBox="-22 -22 44 44" style="width:17mm;height:17mm;margin:0 auto"><ellipse cx="0" cy="0" rx="19" ry="19" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="-7" cy="-1" rx="2.2" ry="2.2" fill="#111"/><ellipse cx="7" cy="-1" rx="2.2" ry="2.2" fill="#111"/><path d="M-11 -6l6 -3M11 -6l-6 -3M-5 11q5 -5 10 0" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9 3q-3 5 0 6q3 -1 0 -6z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round" /></svg>sad</div><div style="text-align:center;font-size:11pt"><svg viewBox="-22 -22 44 44" style="width:17mm;height:17mm;margin:0 auto"><ellipse cx="0" cy="0" rx="19" ry="19" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="-7" cy="-2" rx="5" ry="5" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="7" cy="-2" rx="5" ry="5" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="-7" cy="-2" rx="1.8" ry="1.8" fill="#111"/><ellipse cx="7" cy="-2" rx="1.8" ry="1.8" fill="#111"/><path d="M-12 -9l6 -3M12 -9l-6 -3" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-6 10l3 -2l3 2l3 -2l3 2" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>scared</div><div style="text-align:center;font-size:11pt"><svg viewBox="-22 -22 44 44" style="width:17mm;height:17mm;margin:0 auto"><ellipse cx="0" cy="0" rx="19" ry="19" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="-7" cy="-2" rx="5" ry="5" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="7" cy="-2" rx="5" ry="5" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="-7" cy="-2" rx="2.4" ry="2.4" fill="#111"/><ellipse cx="7" cy="-2" rx="2.4" ry="2.4" fill="#111"/><path d="M-11 -11q4 -3 7 0M4 -11q4 -3 7 0" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="9" rx="3.6" ry="4.8" fill="#111"/></svg>surprised</div><div style="text-align:center;font-size:11pt"><svg viewBox="-22 -22 44 44" style="width:17mm;height:17mm;margin:0 auto"><ellipse cx="0" cy="0" rx="19" ry="19" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="-7" cy="-1" rx="2.2" ry="2.2" fill="#111"/><ellipse cx="7" cy="-1" rx="2.2" ry="2.2" fill="#111"/><path d="M-11 -8l7 3.500M11 -8l-7 3.5" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5 10q5 -4 10 0" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>angry</div></div>
+  <div class="tip">Make the face yourselves first, in a mirror. Two people can feel different things in the same story, so ask “Why?” and enjoy the answer.</div>
+  <div class="foot"><span style="display:inline-flex;align-items:center;gap:1.5mm"><svg viewBox="14 16 172 154" style="width:7mm;height:6mm" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>Little Wonderhands · Story Steps · free to print</span><span>Also a paperback: <i>Little Wonderhands Story Builders</i></span></div>
+</main>
+<script>
+// On a phone the page is shown smaller; printing always uses the real size.
+const sheet = document.querySelector(".sheet");
+function fit() { sheet.style.zoom = ""; sheet.style.zoom = String(Math.min(1, (innerWidth - 16) / sheet.offsetWidth)); }
+addEventListener("resize", fit); addEventListener("beforeprint", () => { sheet.style.zoom = ""; }); addEventListener("afterprint", fit);
+fit();
+</script>
+</body>
+</html>
