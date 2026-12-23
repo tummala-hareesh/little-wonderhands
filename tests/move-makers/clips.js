@@ -25,6 +25,7 @@ const SAMPLES = [
   ["dance", "freeze", "dance", "like-balance"],
   ["breathe", "froze", "p-2"],
   ["call-flap", "dance-ready", "tap-go"],
+  ["watch", "call-stomp", "call-flap", "call-stomp", "call-curl", "first-move"], ["try-again", "watch-again"], ["call-flap", "next-move"],
 ];
 
 module.exports = { TABLES, allClips, SAMPLES };
