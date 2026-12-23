@@ -106,7 +106,7 @@ const BOOK = {
   series: "Little Wonderhands",
   app: "Measure Mates",
   subtitle: "This book is a ruler, a weight and a see-saw. Guess, fold, find out: 32 pages of measuring for <span style=\"white-space:nowrap\">ages 3–6</span>",
-  site: "tummala-hareesh.github.io/little-wonderhands",
+  site: "little-wonderhands.vercel.app",
   // Interior pages shown as low-quality previews in the grown-ups extras page (apps/measure-mates/extras/).
   peeks: [3, 9, 13, 19],
 };
@@ -206,7 +206,7 @@ const sleepPage = (i, html) => `${full(`<path class="d" d="M200 40V1060"/><rect 
 add(titlePage(`<div>${worm(6)}</div>` + art(440, 170, at(10, 24, 1.15, bookPic) + at(150, 40, 1.1, hand) + at(290, 38, 1.2, PIC.shoe))), { bare: true });
 // 2 · grown-ups
 add(`<h2>For grown-ups</h2>
-  <p>This book goes with <b>${BOOK.app}</b>, a free, voice-narrated game in the Little Wonderhands playroom (${BOOK.site}).</p>
+  <p>This book goes with <b>${BOOK.app}</b>, a free, voice-narrated game in the Little Wonderhands playroom (<span style="white-space:nowrap">${BOOK.site}</span>).</p>
   <p><b>The big idea.</b> Measuring is counting <b>same-size</b> things, with no gaps and no overlaps. On pages 8 and 9 you and your child
   measure one table in hands and get different numbers. Don’t explain! Let it be a mystery until page 10, when the book itself becomes the ruler.</p>
   <p><b>The sleeping guess.</b> On four pages your child writes a guess on the outer strip and folds it in. The guess sleeps while you both find

@@ -107,7 +107,7 @@ const BOOK = {
   series: "Little Wonderhands",
   app: "Test It Lab",
   subtitle: "Hide your guess, test it for real, then unfold it and see: 32 pages of kitchen-table science for <span style=\"white-space:nowrap\">ages 4–6</span>",
-  site: "tummala-hareesh.github.io/little-wonderhands",
+  site: "little-wonderhands.vercel.app",
   // Interior pages shown as low-quality previews in the grown-ups extras page (apps/test-it-lab/extras/).
   peeks: [4, 7, 11, 24],
 };
@@ -217,7 +217,7 @@ const same = "3 · Unfold! The same, or a <b>surprise</b>? Colour a star for eve
 /* ---------- pages ---------- */
 add(titlePage(`<div style="margin:0.1in 0">${art(600, 320, at(40, 60, 2.4, child({ hair: "puffs", coat: true, arms: "up", mouth: "oh" })) + at(330, 60, 2.4, child({ hair: "short", coat: true })) + pic("bowl", 212, 138, 176) + pic("orange", 264, 92, 74) + t("M250 84L236 66 M300 78V56 M350 84L364 66") + o("M10 300H590"))}</div>`), { bare: true });
 // 2 · for the grown-up
-add(`<h2>For the grown-up</h2><p>Your kitchen is the lab. A page or two is plenty for one day, and the towel is part of the fun.</p>
+add(`<h2>For the grown-up</h2><p>Your kitchen is the lab. A page or two is plenty for one day, and the towel is part of the fun. This book goes with <b>Test It Lab</b>, a free talking game at <span style="white-space:nowrap">little-wonderhands.vercel.app</span>.</p>
   <div class="fill" style="align-items:stretch"><div class="box"><h3>The guess that hides</h3><p style="margin:0">Pages 7, 11, 19 and 29 have a dotted line. Your child draws a guess at the edge, folds it back behind the page, and tests. Then unfold it and look at both. Please don’t fix or rub out a guess. <b>A guess can’t be wrong:</b> it is only what we thought before we looked.</p></div>
   <div class="row" style="gap:0.3in">${art(250, 210, w("M10 14C50 4 90 6 124 20V200C90 186 50 184 10 194Z M238 14C200 4 158 6 124 20V200C158 186 200 184 238 194Z") + `<path class="f" d="M196 8V190"/>` + t("M30 50H100 M30 70H96 M30 90H100 M140 50H184 M140 70H180 M140 90H184") + o("M232 100C224 116 212 120 200 118 M200 118L208 110 M200 118L208 126") + T(217, 66, "?", 34))}
   <div><h3>You need, over the whole book</h3><p style="margin:0 0 0.05in">A big bowl, water and a towel</p><p style="margin:0 0 0.05in">An apple, 2 oranges, a potato, a wooden spoon, a metal spoon</p><p style="margin:0 0 0.05in">A toy car, a ball, a soft toy, some books</p><p style="margin:0">Paper, foil, wax paper, paper towel, a sponge, a flashlight</p></div></div>

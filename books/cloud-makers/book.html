@@ -69,7 +69,7 @@ const BOOK = {
   series: "Little Wonderhands",
   app: "Cloud Makers",
   subtitle: "Sun, clouds, rain and snow: 30 pages about the water cycle for ages 3–6",
-  site: "tummala-hareesh.github.io/little-wonderhands",
+  site: "little-wonderhands.vercel.app",
   // Interior pages shown as low-quality previews in the grown-ups extras page (apps/cloud-makers/extras/).
   peeks: [1, 4, 5, 15],
 };
@@ -129,7 +129,7 @@ function titlePage(pics) {
 function grownUps(paras) {
   return `<h2>For grown-ups</h2>
   <p>This book goes with <b>${BOOK.app}</b>, a free, voice-narrated game in the Little Wonderhands playroom
-  (${BOOK.site}). It uses the same words as the game, so the screen and the paper agree.</p>
+  (<span style="white-space:nowrap">${BOOK.site}</span>). It uses the same words as the game, so the screen and the paper agree.</p>
   ${paras}
   <p><b>Safety.</b> Crayons and chunky pencils are best. Projects that need scissors need a grown-up. No small loose pieces for children under 3.</p>
   <p style="margin-top:auto;font-size:11pt;color:#444">${BOOK.series} ${BOOK.title}. Text and drawings © 2026 Little Wonderhands.

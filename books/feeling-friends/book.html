@@ -118,7 +118,7 @@ const BOOK = {
   series: "Little Wonderhands",
   app: "Feeling Friends",
   subtitle: "Put the book between you, spin it, and see the other side: 32 pages about feelings for <span style=\"white-space:nowrap\">ages 4–6</span> and someone they love",
-  site: "tummala-hareesh.github.io/little-wonderhands",
+  site: "little-wonderhands.vercel.app",
   // Interior pages shown as low-quality previews in the grown-ups extras page (apps/feeling-friends/extras/).
   peeks: [3, 11, 14, 19],
 };
@@ -266,7 +266,7 @@ add(titlePage(art(600, 360, at(0, 34, 1, put(300, 236, 1, () => oval(0, 40, 285,
 
 // 2 · grown-ups
 add(`<h2>For the person on the moon side</h2>
-  <p class="big">This book goes with <b>${BOOK.app}</b>, a free, voice-narrated game in the Little Wonderhands playroom (${BOOK.site}).</p>
+  <p class="big">This book goes with <b>${BOOK.app}</b>, a free, voice-narrated game in the Little Wonderhands playroom (<span style="white-space:nowrap">${BOOK.site}</span>).</p>
   <p class="big"><b>How it works.</b> On the table pages the book lies open between you. Your child sits at the sun side. You sit at the moon side, and you
   really play: draw your own faces, tell your own feelings, in words a child can hold. Then spin the book and look from the other side.</p>
   <p class="big"><b>Say “maybe”.</b> Nobody can see a feeling. We see a face, we guess, and we ask. So there are no right answers here, and every feeling is

@@ -101,7 +101,7 @@ const BOOK = {
   series: "Little Wonderhands",
   app: "Story Steps",
   subtitle: "Finish stories, mix up 64 silly ones, then write your own: 32 pages for <span style=\"white-space:nowrap\">ages 4–6</span>",
-  site: "tummala-hareesh.github.io/little-wonderhands",
+  site: "little-wonderhands.vercel.app",
   // Interior pages shown as low-quality previews in the grown-ups extras page (apps/story-steps/extras/).
   peeks: [4, 13, 17, 28],
 };
@@ -372,7 +372,7 @@ const noFace = (n) => S.head(S.PEOPLE[n], "calm").replace(S.faceLines("calm"), "
 
 /* ---------- pages ---------- */
 add(titlePage(pic(S.at(60, 150, 1.05, S.FRIENDS.fox("happy")) + S.at(165, 150, 1.05, S.person("maya", { e: "happy", l: [-30, -80], r: [30, -80] })) + S.at(265, 150, 1.05, S.FRIENDS.moose("calm")), 5.2, "0 30 330 128")), { bare: true });
-add('<h2>This book is not finished</h2><p class="lead">Some pictures are missing. Some sounds are missing. The whole last story is missing. <b>You</b> are going to put them in.</p><div class="fill">' + pic(S.at(160, 196, 1.75, S.person("leo", { e: "surprised", l: [-30, -80], r: [30, -80] })), 3.6, "60 -16 200 220") + '</div><div class="box"><h3>For the grown-up</h3><p>Do a page or two at a time, in any order up to page 16. Your child tells; you can write down their words, exactly as they say them. Scribbles, shapes and first letters are real writing. You need crayons, scissors for you, and nothing else.</p><p style="margin:0">There are no right answers to look up. When a page asks “What happens next?”, every guess that belongs to the story is a good guess.</p></div>');
+add('<h2>This book is not finished</h2><p class="lead">Some pictures are missing. Some sounds are missing. The whole last story is missing. <b>You</b> are going to put them in.</p><div class="fill">' + pic(S.at(160, 196, 1.75, S.person("leo", { e: "surprised", l: [-30, -80], r: [30, -80] })), 3.6, "60 -16 200 220") + '</div><div class="box"><h3>For the grown-up</h3><p>Do a page or two at a time, in any order up to page 16. Your child tells; you can write down their words, exactly as they say them. Scribbles, shapes and first letters are real writing. You need crayons, scissors for you, and nothing else.</p><p style="margin:0">There are no right answers to look up. When a page asks “What happens next?”, every guess that belongs to the story is a good guess. This book goes with <b>Story Steps</b>, a free talking game at <span style="white-space:nowrap">little-wonderhands.vercel.app</span>.</p></div>');
 // 3 body
 add('<h2>Be the story</h2><p class="lead">No pencils yet! Stand up, or stay in your seat.</p><div class="grid" style="flex:1;grid-template-columns:1fr 1fr;margin-bottom:0.12in">' +
   [["Be a tiny ball of dough.", S.SCENES.bread2()], ["Grow. Grow! Be <b>enormous</b>!", S.SCENES.bread4()], ["Sneak like Leo in the dark.", S.SCENES.loon1()], ["Call like the loon: woo!", S.SCENES.loon5()], ["Look for a lost mitten.", S.SCENES.mitten3()], ["You found it! Show it with your face.", S.SCENES.mitten5()]]

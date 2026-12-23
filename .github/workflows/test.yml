@@ -1,8 +1,8 @@
 name: Tests
 
 # Tests run on every PR and push. On main (every merged PR), a passing run also deploys the site:
-# - to GitHub Pages: https://tummala-hareesh.github.io/little-wonderhands/
-# - to Vercel, once the VERCEL_DEPLOY_HOOK_URL secret is set (docs/deploy.md)
+# - to Vercel, the main address: https://little-wonderhands.vercel.app/ (needs the VERCEL_DEPLOY_HOOK_URL secret, docs/deploy.md)
+# - to GitHub Pages, the backup copy
 
 on:
   push:

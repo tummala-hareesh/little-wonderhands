@@ -102,7 +102,7 @@ const BOOK = {
   series: "Little Wonderhands",
   app: "Bunny Hops",
   subtitle: "Turn your grown-up into a robot, catch funny bugs and write real programs: 32 pages of first coding for <span style=\"white-space:nowrap\">ages 4–6</span>",
-  site: "tummala-hareesh.github.io/little-wonderhands",
+  site: "little-wonderhands.vercel.app",
   // Interior pages shown as low-quality previews in the grown-ups extras page (apps/bunny-hops/extras/).
   peeks: [3, 12, 19, 21],
 };
@@ -202,7 +202,7 @@ const bug = (k, w = "1.3in") => `<svg viewBox="0 -6 120 114" style="width:${w};h
 add(titlePage(art(560, 270, at(20, 60, 1.45, bunny()) + at(180, 92, 1, arrow("R")) + at(282, 92, 1, arrow("R")) + at(400, 8, 1, robot()))), { bare: true });
 // 2 · grown-ups
 add(`<h2>For the robot (that’s you)</h2>
-  <p>This book goes with <b>${BOOK.app}</b>, a free, voice-narrated game in the Little Wonderhands playroom (${BOOK.site}).
+  <p>This book goes with <b>${BOOK.app}</b>, a free, voice-narrated game in the Little Wonderhands playroom (<span style="white-space:nowrap">${BOOK.site}</span>).
   In the game your child programs Bunny. In this book your child programs <b>you</b>.</p>
   <p><b>How it works.</b> You are Robot. You do exactly what the cards say, one card at a time, even when it’s silly.
   Please don’t fix, hint or guess: watching you walk into the sofa is the lesson. Then ask, “What would you change?”</p>

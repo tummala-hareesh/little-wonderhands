@@ -11,7 +11,7 @@ flowchart LR
 
 | | GitHub Pages | Vercel |
 |---|---|---|
-| **Status** | ✅ Live at [tummala-hareesh.github.io/little-wonderhands](https://tummala-hareesh.github.io/little-wonderhands/) | ✅ Live at [little-wonderhands.vercel.app](https://little-wonderhands.vercel.app/) |
+| **Status** | ✅ Backup copy at [tummala-hareesh.github.io/little-wonderhands](https://tummala-hareesh.github.io/little-wonderhands/) | ✅ **Main address:** [little-wonderhands.vercel.app](https://little-wonderhands.vercel.app/) |
 | **Deployed by** | `pages-build` and `deploy` jobs | `vercel` job, which asks Vercel to build `main` |
 | **Settings** | `.github/workflows/test.yml` | `vercel.json` |
 
