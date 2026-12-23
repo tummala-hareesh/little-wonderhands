@@ -211,7 +211,7 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .way.hint { animation: pulse 0.8s ease-in-out infinite; outline: 5px solid var(--hl); outline-offset: -5px; }
 .way.done { box-shadow: inset 0 0 0 6px var(--ok); }
 .way.answer { outline-offset: -8px; outline-color: #fff !important; }
-.arrowsign { position: absolute; left: 60%; bottom: 5%; width: clamp(48px, 13vh, 74px); }
+.arrowsign { position: absolute; left: 60%; bottom: 3%; width: clamp(48px, 12vh, 74px); }
 .arrowsign svg { display: block; width: 100%; height: auto; }
 #topcar { position: absolute; left: 50%; top: 80%; width: clamp(28px, 7vh, 40px); transform: translate(-50%, -50%); transition: left 1.2s ease-in-out, top 1.2s ease-in-out, transform 0.6s ease-in-out; pointer-events: none; }
 #topcar svg { display: block; width: 100%; height: auto; }
@@ -222,10 +222,10 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 @media (max-height: 480px) and (min-width: 540px) {
   main { max-width: 900px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; row-gap: 6px; padding: 0 60px 6px;
     grid-template-areas: "progress choices" "prompt choices" "stage choices" "msg buttons"; align-content: center; align-items: center; justify-items: center; }
-  #progress { grid-area: progress; } #prompt { grid-area: prompt; min-height: 40px; padding: 4px 12px; font-size: 1.05rem; } #stage { grid-area: stage; }
+  #progress { grid-area: progress; } #prompt { grid-area: prompt; min-height: 40px; padding: 4px 12px; font-size: 0.98rem; line-height: 1.15; } #stage { grid-area: stage; }
   #msg { grid-area: msg; font-size: 0.92rem; line-height: 1.15; } .buttons { grid-area: buttons; flex-wrap: nowrap; } #choices { grid-area: choices; }
   :root { --sign: clamp(56px, 22vh, 84px); }
-  #road { height: clamp(100px, 36vh, 170px); }
+  #road { height: clamp(96px, 31vh, 170px); }
   .choice.act { min-width: 64px; padding: 6px; font-size: 0.9rem; }
   #choices.fork { height: clamp(176px, 56vh, 260px); }
   .buttons .lbl { display: none; } .buttons .btn { min-width: 52px; }
@@ -398,7 +398,7 @@ const PHRASES = {
   "here-it-is": "Here it is!", "all-right": "You got them all! Here is your shield!",
   "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!",
   "find-the": "Find the", "what-do": "What does the car do?", "look-again": "Let's look again!",
-  "its-a": "It's a", "its-an": "It's an", 
+  "its-a": "It's a", "its-an": "It's an",
   "thats-the": "That's the", "which-way": "The road splits! Which way can the car go?",
   "arrow-way": "The road splits! Look at the arrow. Which way does the car go?",
   "road-open": "This road is open!", "follow-arrow": "The car goes the way the arrow points.",
