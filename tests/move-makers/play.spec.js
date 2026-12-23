@@ -59,6 +59,20 @@ test.describe("with a real clock", () => {
     await expect.poll(async () => (await spoken(page)).pop()).toMatch(/put me down/);
   });
 
+  test("▶ never skips Make some room!: it answers it, and the first activity is still played", async ({ page }) => {
+    await page.locator("#next").click();
+    await expect(go(page)).toBeVisible();
+    expect(await page.evaluate(() => [index, ready])).toEqual([0, true]);
+  });
+
+  test("opening the settings stops the dancing and the music", async ({ page }) => {
+    await setDeck(page, [{ type: "move", k: "stomp" }]);
+    await go(page).click();
+    expect(await moving(page)).toBe(true);
+    await toggleSettings(page);
+    expect(await page.evaluate(() => [!!run, !!music])).toEqual([false, false]);
+  });
+
   test("👍 tapped before the question was heard: it is said first, then the game goes on", async ({ page }) => {
     await page.evaluate(() => { newGame(); stopAudio(); window.__clips.length = 0; window.__spoken.length = 0; roomHeard = false; });
     await page.locator("#roomBtn").click();
@@ -117,7 +131,7 @@ test.describe("with a real clock", () => {
     await setDeck(page, [{ type: "listen", about: "speed", answer: "fast" }, { type: "dance" }]);
     await choice(page, "fast").click();
     await expect(page.locator("#stars")).toHaveText("⭐ 1");
-    await expect.poll(async () => (await spoken(page)).slice(1), { timeout: 5000 }).toEqual(["This one is fast!", "Now you! Wiggle your hands, nice and fast!"]);
+    await expect.poll(async () => (await spoken(page)).slice(1), { timeout: 8000 }).toEqual(["This one is fast!", "Put me down first!", "Now you! Wiggle your hands, nice and fast!"]);
     await expect(page.locator("#stopBtn")).toBeVisible();
     await expect(page.locator("#prompt")).toHaveText("Fast!");
     // ▶ always works at once
@@ -237,6 +251,7 @@ test.describe("with a real clock", () => {
 
   test("swipe left goes on, swipe right goes back", async ({ page, isMobile }) => {
     test.skip(!isMobile, "touch only");
+    await page.evaluate(() => { ready = true; });
     await swipe(page, -150);
     expect(await page.evaluate(() => index)).toBe(1);
     await swipe(page, 150);

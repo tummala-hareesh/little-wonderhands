@@ -78,6 +78,20 @@ test("homes: five places, and nothing is listed as both living in a place and on
   for (const p of places) expect(C.NATURE.some((n) => n.ask && n.homes.includes(p)), `someone lives in ${p}`).toBe(true);
 });
 
+test("the animal two places share is drawn in both pictures; frogs are never a wrong answer with the tundra", async ({ page }) => {
+  const out = await page.evaluate(() => {
+    level = "big"; const bad = [];
+    for (const s of SHARES) {
+      deck = [{ type: "share", s: s.k, opts: ["swing", "crab", s.thing], a: 2 }]; states = deck.map(freshState); index = 0; renderQuestion();
+      const plain = [s.a, s.b].map((k) => { const d = document.createElement("div"); d.innerHTML = scene(k); return d.innerHTML.length; });
+      [...document.querySelectorAll("#stage .pic")].forEach((p, i) => { if (!["tree", "water"].includes(s.thing) && p.innerHTML.length <= plain[i]) bad.push(`${s.k} ${i}`); });
+    }
+    for (let i = 0; i < 300; i++) { const q = makeQuestion("share"); if (q.s === "geese" && q.opts.includes("frog")) bad.push("frog with geese"); }
+    return bad;
+  });
+  expect(out).toEqual([]);
+});
+
 test("what both places have really lives in both", () => {
   uniqueKeys(C.SHARES);
   for (const s of C.SHARES) {

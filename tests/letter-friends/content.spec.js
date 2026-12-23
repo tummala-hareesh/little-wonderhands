@@ -144,6 +144,15 @@ test("generated rounds: one clear answer, fair choices, for every game, level, s
   expect(asked.filter((c) => !known.has(c))).toEqual([]);
 });
 
+test("A to Z with Mix leaves no letter out: x swaps games with a neighbour", async ({ page }) => {
+  const got = await page.evaluate(() => {
+    order = "abc"; mode = "all"; abcAt = 0;
+    return Array.from({ length: 13 }, () => makeDeck(4)).flat();
+  });
+  expect(got.map((q) => q.l).join("")).toBe("abcdefghijklmnopqrstuvwxyz".repeat(2));
+  for (const q of got) if (q.type === "sound") expect("ckqxi").not.toContain(q.l);
+});
+
 test("A to Z: letters come in order, and the next round goes on from there", async ({ page }) => {
   const got = await page.evaluate(() => {
     order = "abc"; mode = "find"; abcAt = 0;

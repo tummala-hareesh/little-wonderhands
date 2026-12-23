@@ -212,7 +212,7 @@ test("R6: ▶ through a whole story answers nothing: Let's practise, nothing log
   expect(await page.evaluate(() => localStorage.getItem("ll.plays"))).toBeNull();
 });
 
-test("R10 R14: one missed: Practise again re-reads just that part, and getting it right earns the shield", async ({ page }) => {
+test("R10 R14: one missed: Practise again reads the story up to it with no page left out, and getting it right earns the shield", async ({ page }) => {
   await page.evaluate(() => {
     start("bread"); shelf = false;
     states.forEach((s) => { s.solved = true; });
@@ -221,9 +221,10 @@ test("R10 R14: one missed: Practise again re-reads just that part, and getting i
   });
   await expect(page.locator("#msg")).toHaveText(/^Good job! You got 2 of 3\. Let's practise again!/);
   await page.locator("#practise").click();
-  expect(await page.evaluate(() => [deck.length, deck[0].type, pageNow()])).toEqual([1, "feel", 3]);
-  await next(page).click();
-  await next(page).click();
+  expect(await page.evaluate(() => [deck.length, deck[0].type, pageNow()])).toEqual([1, "feel", 0]);
+  const pages = await page.evaluate(() => deck[0].lead);
+  expect(pages).toEqual(pages.map((_, i) => i));
+  for (const _ of pages) await next(page).click();
   await face(page, "happy").click();
   await next(page).click();
   await expect(page.locator(".win .shield")).toBeVisible();

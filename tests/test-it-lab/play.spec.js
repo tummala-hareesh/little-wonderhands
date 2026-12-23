@@ -116,7 +116,7 @@ test("with motion on, the experiment plays before the question is asked", async 
 
 test("bridges: test one, try to beat it, then say which held more", async ({ page }) => {
   await setDeck(page, [BRIDGE]);
-  await expect(page.locator("#prompt")).toHaveText("Which paper bridge is the strongest?");
+  await expect(page.locator("#prompt")).toHaveText("Which paper bridge will be strong?");
   await tryOut(page, "flat");
   await expect(page.locator("#prompt")).toHaveText("It held one bear. Can you build a stronger bridge?");
   await expect(pickBtn(page, "flat")).toBeDisabled();
