@@ -231,9 +231,9 @@ test("settings: the level, the game and the round size each start a new game", a
     expect(await page.evaluate(() => [index, deck.every((q) => q.type === mode || (mode === "home" && q.type === "share"))])).toEqual([0, true]);
   }
   expect(await page.evaluate(() => deck.every((q) => q.opts.length === 2))).toBe(true);
-  await chip("level", "big").click();
+  await chip("level", "medium").click();
   expect(await page.evaluate(() => deck.every((q) => q.opts.length === 3))).toBe(true);
-  await expect(chip("level", "big")).toHaveAttribute("aria-pressed", "true");
+  await expect(chip("level", "medium")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("no missing audio (404) during play in either voice", async ({ page }) => {
@@ -284,7 +284,7 @@ for (const [w, h] of [[320, 568], [568, 320], [360, 740], [390, 844], [768, 1024
     await page.setViewportSize({ width: w, height: h });
     const problems = await page.evaluate(() => {
       const out = [], hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-      level = "big";
+      level = "medium";
       const qs = [{ type: "alive", items: ["frog", "fish", "bird", "rock", "teddy", "robot"] },
         ...EVENTS.map((e) => ({ type: "pond", ev: e.k, opts: ["reeds", "litter", "dog", "dry", "trees"].filter((k) => k !== e.k).slice(0, 2).concat(e.k), a: 2 })),
         ...NATURE.filter((n) => n.ask).map((n) => ({ type: "home", who: n.k, opts: ["forest", "tundra", n.homes[0]], a: 2 })),

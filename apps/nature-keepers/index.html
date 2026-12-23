@@ -106,6 +106,14 @@ main {
 #item.told { box-shadow: 0 0 0 5px var(--ok); }
 #tray { display: flex; flex-wrap: wrap; gap: 4px; max-width: 120px; }
 #tray .left { width: 34px; height: 34px; opacity: 0.75; }
+/* How it grows up: four places in a row. */
+#life { --spot: clamp(52px, min(18.5vw, 17vh), 130px); display: flex; align-items: center; justify-content: center; gap: 2px; }
+.spot { width: var(--spot); height: var(--spot); border-radius: 18px; border: 3px dashed var(--soft); display: grid; place-items: center; font-weight: 700; font-size: 1.4rem; color: var(--soft); padding: 3px; }
+.spot.in { border: 3px solid var(--card); background: var(--card); }
+.spot.now { border-color: var(--ink); color: var(--ink); }
+.spot.ok { border-color: var(--ok); } .spot.shown { border: 3px dashed var(--ink); }
+.then { font-size: clamp(0.7rem, 3vw, 1.3rem); }
+.pick.step { max-width: 130px; min-height: 60px; } .pick.used { visibility: hidden; }
 #msg { min-height: 1.5em; font-size: clamp(0.98rem, 3.5vw, 1.25rem); font-weight: 600; text-align: center; }
 
 /* The answers: two baskets (Is it alive?) or picture cards. */
@@ -170,6 +178,7 @@ main {
 }
 @media (max-height: 500px) and (min-width: 560px) {
   :root { --sceneh: 58vh; }
+  #life { --spot: min(25vh, 14vw); flex-wrap: wrap; width: calc(2 * var(--spot) + 34px); gap: 6px 2px; } .then:nth-child(4) { display: none; }
   #item, .asker { width: 34vh; height: 34vh; }
   .bin { min-height: 25vh; padding: 4px 6px; gap: 3px; }
   .bin .lab { font-size: 1rem; }
@@ -210,6 +219,9 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
 .tried { opacity: 0.4; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- level (the same in every game) ---------- */
+#levelNote { flex-basis: 100%; margin: 0; text-align: center; font-size: 0.95rem; color: var(--soft); }
+/* ---------- end level ---------- */
 /* ---------- settings gate (the same in every game) ---------- */
 #settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 #settingsBtn.holding { background: #ffd23f; }
@@ -262,16 +274,22 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 </header>
 
 <div id="setup" aria-label="Settings">
-  <div class="opt">
+  <!-- level (the same in every game) -->
+  <div class="opt level" role="group" aria-label="Level">
     <span>Level</span>
-    <button class="chip" data-group="level" data-val="little" aria-pressed="true">Little keeper</button>
-    <button class="chip" data-group="level" data-val="big" aria-pressed="false">Big keeper</button>
+    <button class="chip" data-group="level" data-val="easy" aria-pressed="false">Easy</button>
+    <button class="chip" data-group="level" data-val="medium" aria-pressed="false">Medium</button>
+    <button class="chip" data-group="level" data-val="hard" aria-pressed="false">Hard</button>
+    <p id="levelNote"></p>
   </div>
+  <!-- end level -->
   <div class="opt">
     <span>Game</span>
     <button class="chip" data-group="mode" data-val="alive" aria-pressed="false">Is it alive?</button>
     <button class="chip" data-group="mode" data-val="pond" aria-pressed="false">Pond keeper</button>
     <button class="chip" data-group="mode" data-val="home" aria-pressed="false">Where do I live?</button>
+    <button class="chip" data-group="mode" data-val="life" aria-pressed="false">How it grows up</button>
+    <button class="chip" data-group="mode" data-val="need" aria-pressed="false">What a plant needs</button>
     <button class="chip" data-group="mode" data-val="all" aria-pressed="true">All</button>
   </div>
   <div class="opt">
@@ -312,7 +330,7 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 <script>
 /* ---------- content ---------- */
 // Is it alive? Things to sort: k (clip i-<k>), say (with its article), alive, why (the clue it teaches, a WHY key),
-// and big: true = Big level only. Leave out anything muddled: fire, clouds, a picked apple, a dead leaf, wooden things.
+// and big: true = from Medium on. Leave out anything muddled: fire, clouds, a picked apple, a dead leaf, wooden things.
 const ITEMS = [
   { k: "frog", say: "a frog", alive: true, why: "animal" },
   { k: "bird", say: "a bird", alive: true, why: "animal" },
@@ -391,6 +409,32 @@ const SHARES = [
   { k: "geese", a: "park", b: "tundra", thing: "goose", say: "Both have Canada geese! Some fly north in spring." },
   { k: "frogs", a: "forest", b: "pond", thing: "frog", say: "Both have frogs! Frogs like damp places." },
 ];
+// How it grows up (Hard): four steps to put in order. ask = the question (clip grow-<k>); steps = [name, sentence], clip
+// st-<k><0..3>, picture DRAWN[<k><0..3>]. Checked 2026-12-23: en.wikipedia.org Butterfly (four stages: egg, caterpillar,
+// chrysalis, adult), Tadpole (back legs first, the tail is absorbed), Tree (sapling = young tree), Seedling, Common sunflower.
+const LIVES = [
+  { k: "frog", ask: "How does a frog grow up?", steps: [["frog eggs", "First, there are eggs in the pond."], ["a tadpole", "A tadpole swims out."], ["a tadpole with legs", "The tadpole grows legs."], ["a frog", "Now it is a frog!"]] },
+  { k: "butterfly", ask: "How does a butterfly grow up?", steps: [["an egg on a leaf", "First, there is a tiny egg on a leaf."], ["a caterpillar", "A caterpillar eats and eats."], ["a chrysalis", "It changes inside a chrysalis."], ["a butterfly", "A butterfly comes out!"]] },
+  { k: "sunflower", ask: "How does a sunflower grow up?", steps: [["a seed", "First, there is a seed in the soil."], ["a sprout", "A little sprout comes up."], ["a tall plant with a bud", "It grows tall, and makes a bud."], ["a sunflower", "The flower opens! It makes new seeds."]] },
+  { k: "maple", ask: "How does a maple tree grow up?", steps: [["a maple key", "First, there is a seed on the ground."], ["a seedling", "A tiny seedling grows."], ["a young tree", "It grows into a young tree."], ["a big tree", "Now it is a big tree! It makes new seeds."]] },
+];
+// What a plant needs (Hard): the picture shows one thing missing. ask (clip ask-<k>), done (clip grew-<k>), not = other
+// answers that would fit too, so they are never offered. Checked 2026-12-23: simple.wikipedia.org Plant ("Plants need
+// sunlight, soil and water"), extension.oregonstate.edu on light and water, en.wikipedia.org Tree (seedlings compete for light).
+const NEEDS = [
+  { k: "water", ask: "The sun is shining, but the soil is all dry.", done: "A drink of water! The plant stands up again.", not: [] },
+  { k: "sun", ask: "The soil is wet, but the cupboard is dark.", done: "Sunlight! Plants use it to make their food.", not: [] },
+  { k: "room", ask: "Three plants are squished in one little pot.", done: "Now each plant has room to grow.", not: ["soil"] },
+  { k: "soil", ask: "Oh! The soil fell out, and the roots are bare.", done: "Fresh soil! The roots can hold on and drink.", not: ["room", "water"] },
+];
+const NEED_CARDS = { water: "some water", sun: "some sunlight", room: "more pots", soil: "some soil", sandwich: "a sandwich", socks: "warm socks" }; // clip n-<k>
+const LEVELS = { easy: { big: false, all: ["alive", "pond", "home"] }, medium: { big: true, all: ["alive", "pond", "home"] }, hard: { big: true, all: ["life", "need", "home"] } };
+const LEVEL_NOTES = {
+  easy: "Clear living things, two answers",
+  medium: "Surprising things like seeds and robots, three answers",
+  hard: "Put a life in order, from seed to tree, and find what a plant needs",
+};
+const MODE_LEVELS = { life: ["hard"], need: ["hard"] };
 // Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
 // a right answer; pickPraise(true) is for free play, where no choice is wrong.
 const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super nature keeping!"];
@@ -400,6 +444,8 @@ const PHRASES = {
   "alive-ask": "Is it living, or not living?", "living": "Living!", "not-living": "Not living!",
   "sorted": "All sorted! Living things grow, need food and water, and make more living things.",
   "what-helps": "What will help?", "where-live": "Where do I live?", "both-ask": "What do both places have?",
+  "life-first": "What comes first? Look for the very start!", "life-next": "What comes next?", "life-again": "And then it all starts again!",
+  "need-ask": "What does it need?",
   "try-again": "Try again!", "here-it-is": "Here it is!", "all-right": "You got them all! Here is your shield!",
   "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!",
 };
@@ -410,18 +456,35 @@ const DEVICE_PHRASES = {};
 let CLIPS_RECORDED = true;
 const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff8fab"];
 const TYPES = ["alive", "pond", "home"];
-const SORT_ITEMS = { little: 4, big: 6 }; // things to sort in one question
-const CHOICES = { little: 2, big: 3 };    // answers to pick from
+const SORT_ITEMS = { easy: 4, medium: 6, hard: 6 }; // things to sort in one question
+const CHOICES = { easy: 2, medium: 3, hard: 3 };   // answers to pick from
 
 /* ---------- drawings ---------- */
 // Pictures by key, each in a 100 × 100 box: an emoji where every device has a good one, else drawn here.
 const EMOJI = {
   frog: "🐸", bird: "🐦", fish: "🐟", butterfly: "🦋", child: "🧒", tree: "🌳", ball: "⚽", spoon: "🥄", teddy: "🧸",
   robot: "🤖", car: "🚗", deer: "🦌", chipmunk: "🐿️", turtle: "🐢", crab: "🦀", duck: "🦆", dog: "🐕",
+  frog3: "🐸", butterfly3: "🦋", sun: "☀️", sandwich: "🥪", socks: "🧦",
 };
 const K = 'stroke="#1d3557" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
 const K2 = K.replace('"3"', '"2"');
 const DRAWN = {
+  frog0: `<ellipse cx="50" cy="56" rx="44" ry="34" fill="#8fd3ee" ${K}/>${[[34, 44], [52, 38], [68, 48], [40, 60], [58, 58], [48, 74], [66, 68]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9.5" fill="#fffdf8" opacity=".85" stroke="#1d3557" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="3.4" fill="#1d3557"/>`).join("")}`,
+  frog1: `<ellipse cx="50" cy="56" rx="44" ry="34" fill="#8fd3ee" ${K}/><path d="M48 56q14-14 22-2t18-6" fill="none" stroke="#1d3557" stroke-width="13" stroke-linecap="round"/><path d="M48 56q14-14 22-2t18-6" fill="none" stroke="#5d8a4a" stroke-width="7" stroke-linecap="round"/><ellipse cx="36" cy="57" rx="19" ry="15" fill="#5d8a4a" ${K}/><circle cx="28" cy="53" r="3.6" fill="#fffdf8"/><circle cx="27.5" cy="53" r="1.9" fill="#1d3557"/>`,
+  frog2: `<ellipse cx="50" cy="56" rx="44" ry="34" fill="#8fd3ee" ${K}/><path d="M56 56q12-8 18-2t12-4" fill="none" stroke="#1d3557" stroke-width="11" stroke-linecap="round"/><path d="M56 56q12-8 18-2t12-4" fill="none" stroke="#6bbf59" stroke-width="5.5" stroke-linecap="round"/><path d="M54 66q14 2 8 12h10M52 46q12-6 6-14h10M30 68q-4 8-12 8M28 46q-6-6-12-4" fill="none" stroke="#1d3557" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 66q14 2 8 12h10M52 46q12-6 6-14h10M30 68q-4 8-12 8M28 46q-6-6-12-4" fill="none" stroke="#6bbf59" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="40" cy="57" rx="21" ry="15" fill="#6bbf59" ${K}/><circle cx="29" cy="52" r="4.4" fill="#fffdf8" stroke="#1d3557" stroke-width="1.5"/><circle cx="28.4" cy="52" r="2.1" fill="#1d3557"/>`,
+  butterfly0: `<path d="M8 74Q20 16 92 22Q90 82 8 74Z" fill="#6bbf59" ${K}/><path d="M8 74Q46 56 84 28" fill="none" stroke="#3b8b4e" stroke-width="3" stroke-linecap="round"/><ellipse cx="52" cy="40" rx="8" ry="10" fill="#fffdf8" ${K}/><path d="M49 34v12M55 34v12" stroke="#d9c38a" stroke-width="2"/>`,
+  butterfly1: `<path d="M4 88Q50 72 96 88" fill="none" stroke="#3b8b4e" stroke-width="7" stroke-linecap="round"/>${[82, 68, 54, 40].map((x, i) => `<path d="M${x - 3} 76v7M${x + 3} 76v7" stroke="#1d3557" stroke-width="3" stroke-linecap="round"/><circle cx="${x}" cy="${i % 2 ? 62 : 66}" r="13" fill="${i % 2 ? "#ffe07a" : "#fffdf8"}" ${K}/><path d="M${x} ${i % 2 ? 51 : 55}v22" stroke="#1d3557" stroke-width="4"/>`).join("")}<path d="M18 40L12 28M28 38L32 27" stroke="#1d3557" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="54" r="16" fill="#ffc93c" ${K}/><circle cx="19" cy="51" r="2.6" fill="#1d3557"/><circle cx="29" cy="51" r="2.6" fill="#1d3557"/><path d="M19 59q5 5 10 0" fill="none" stroke="#1d3557" stroke-width="2.4" stroke-linecap="round"/>`,
+  butterfly2: `<path d="M6 14Q50 4 94 16" fill="none" stroke="#8a5a3b" stroke-width="8" stroke-linecap="round"/><path d="M70 14q18 8 20 26q-18-4-20-26" fill="#6bbf59" ${K}/><path d="M50 14v10" stroke="#1d3557" stroke-width="4"/><path d="M50 22C74 24 72 44 66 60C62 74 56 86 50 92C44 86 38 74 34 60C28 44 26 24 50 22Z" fill="#8fd3a0" ${K}/><path d="M33 42Q50 50 67 42M37 64Q50 70 63 64" fill="none" stroke="#4f9a5b" stroke-width="3"/><path d="M34 36h3M42 38h3M50 39h3M58 38h3" stroke="#e0a800" stroke-width="4" stroke-linecap="round"/>`,
+  sunflower0: `<path d="M4 36h92v60H4z" fill="#8a5a3b" ${K}/><path d="M4 36q23-6 46 0t46 0" fill="none" stroke="#6bbf59" stroke-width="6"/><path d="M50 50c14 6 16 22 0 34c-16-12-14-28 0-34z" fill="#53637a" ${K}/><path d="M50 56v22M43 62q-1 8 3 14M57 62q1 8-3 14" stroke="#fffdf8" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+  sunflower1: `<path d="M50 84V58" stroke="#3b8b4e" stroke-width="6" stroke-linecap="round"/><path d="M50 60q-22 2-26-16q22-4 26 16M50 60q22 2 26-16q-22-4-26 16" fill="#6bbf59" ${K}/><path d="M4 82h92v14H4z" fill="#8a5a3b" ${K}/>`,
+  sunflower2: `<path d="M50 84V24" stroke="#3b8b4e" stroke-width="6" stroke-linecap="round"/><path d="M50 72q-24 0-30-18q24-2 30 18M50 58q24 0 30-18q-24-2-30 18" fill="#6bbf59" ${K}/><path d="M36 26Q34 6 50 4Q66 6 64 26Q50 36 36 26Z" fill="#4f9a5b" ${K}/><path d="M44 8q-2 10 0 18M56 8q2 10 0 18" stroke="#ffc93c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M4 82h92v14H4z" fill="#8a5a3b" ${K}/>`,
+  sunflower3: `<path d="M50 84V40" stroke="#3b8b4e" stroke-width="6" stroke-linecap="round"/><path d="M50 78q-22 0-28-16q22-2 28 16M50 72q22 0 28-16q-22-2-28 16" fill="#6bbf59" ${K}/>${[0, 36, 72, 108, 144, 180, 216, 252, 288, 324].map(a => `<ellipse cx="50" cy="10" rx="7" ry="12" fill="#ffc93c" ${K2} transform="rotate(${a} 50 32)"/>`).join("")}<circle cx="50" cy="32" r="14" fill="#7a4a30" ${K}/><path d="M44 28h1M50 26h1M56 28h1M46 35h1M53 35h1M50 40h1" stroke="#ffe08a" stroke-width="3" stroke-linecap="round"/><path d="M4 82h92v14H4z" fill="#8a5a3b" ${K}/>`,
+  maple0: `<path d="M4 76q46-8 92 0v20H4z" fill="#8a5a3b" ${K}/><path d="M40 64C48 38 66 26 88 26C88 44 72 60 48 70Z" fill="#e6c48f" ${K}/><path d="M50 62Q66 46 82 32" fill="none" stroke="#b98d4f" stroke-width="2.5"/><ellipse cx="40" cy="67" rx="11" ry="9" fill="#a9764e" ${K}/>`,
+  maple1: `<path d="M50 84V56" stroke="#8a5a3b" stroke-width="5" stroke-linecap="round"/><path d="M50 58l-10-4-10 4 2-10-8-6 10-2 2-10 8 8 6-8 6 8 8-8 2 10 10 2-8 6 2 10-10-4z" fill="#6bbf59" ${K}/><path d="M4 82h92v14H4z" fill="#8a5a3b" ${K}/>`,
+  maple2: `<path d="M46 84V48h8v36z" fill="#8a5a3b" ${K}/><circle cx="50" cy="38" r="21" fill="#6bbf59" ${K}/><path d="M4 82h92v14H4z" fill="#8a5a3b" ${K}/>`,
+  maple3: `<path d="M41 84V52h18v32z" fill="#8a5a3b" ${K}/><path d="M50 4C68 2 78 14 76 22C92 24 94 48 78 54C68 64 32 64 22 54C6 48 8 24 24 22C22 14 32 2 50 4Z" fill="#5fae5a" ${K}/>${[[34, 30], [58, 22], [66, 42], [44, 46]].map(([x, y]) => `<path d="M${x} ${y}l-7 9M${x} ${y}l7 9" stroke="#e6c48f" stroke-width="5" stroke-linecap="round"/>`).join("")}<path d="M4 82h92v14H4z" fill="#8a5a3b" ${K}/>`,
+  room: `${[[4, 0], [36, 8], [68, 0]].map(([x, y]) => `<path d="M${x} ${42 + y}h28l-4 34h-20z" fill="#d9794f" ${K}/><path d="M${x - 1} ${40 + y}h30v8h-30z" fill="#e89a72" ${K}/>`).join("")}`,
+  soil: `<path d="M20 30q30-12 60 0l6 60q-36 8-72 0z" fill="#e6c48f" ${K}/><path d="M22 30q28-22 56 0q-28 14-56 0z" fill="#6b4329" ${K}/><path d="M38 62q12-14 24 0q-12 16-24 0z" fill="#8a5a3b" ${K}/>`,
   flower: `<path d="M50 88V42" stroke="#3b8b4e" stroke-width="6" stroke-linecap="round"/><path d="M50 74q-20-2-24-18q20 0 24 18M50 66q18-2 22-16q-18 0-22 16" fill="#6bbf59" ${K}/><path d="M14 88q36-14 72 0v8H14z" fill="#8a5a3b" ${K}/>${[0, 72, 144, 216, 288].map(a => `<ellipse cx="50" cy="16" rx="10" ry="13" fill="#ff8fab" ${K} transform="rotate(${a} 50 30)"/>`).join("")}<circle cx="50" cy="30" r="9" fill="#ffc93c" ${K}/>`,
   seed: `<path d="M8 66h84v28H8z" fill="#8a5a3b" ${K}/><path d="M50 26c20 8 24 34 0 52c-24-18-20-44 0-52z" fill="#d9a066" ${K}/><path d="M50 36v30M42 44q-3 12 2 22M58 44q3 12-2 22" stroke="#8a5a3b" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
   rock: `<path d="M12 80L22 46L44 28L70 34L90 62L86 80Z" fill="#a9b4c2" ${K}/><path d="M22 46L46 52L70 34M46 52L52 80" stroke="#7d8a9c" stroke-width="3" fill="none" stroke-linejoin="round"/>`,
@@ -514,9 +577,40 @@ const FIX_ART = {
 };
 function fixArt(k) { return `<svg class="fix" viewBox="0 0 120 80" aria-hidden="true">${FIX_ART[k]}</svg>`; }
 
+// What a plant needs (320 × 180): before, one thing is missing; after, the plants are well.
+const pot = (x, w = 60) => `<path d="M${x - w / 2} 118h${w}l-${w * .15} 44h-${w * .7}z" fill="#d9794f" ${K}/><path d="M${x - w / 2 - 4} 110h${w + 8}v12h-${w + 8}z" fill="#e89a72" ${K}/>`;
+const potted = (x, up, s = 1) => up
+  ? `<g transform="translate(${x} 110) scale(${s})"><path d="M0 0V-56" stroke="#3b8b4e" stroke-width="7" stroke-linecap="round"/><path d="M0-12q-28 0-34-22q28 0 34 22M0-22q28 0 34-22q-28 0-34 22" fill="#6bbf59" ${K}/>${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-74" rx="9" ry="12" fill="#ff8fab" ${K2} transform="rotate(${a} 0 -62)"/>`).join("")}<circle cy="-62" r="8" fill="#ffc93c" ${K2}/></g>`
+  : `<g transform="translate(${x} 110) scale(${s})"><path d="M0 0Q-2-46 24-44Q38-42 36-26" fill="none" stroke="#7d9a4e" stroke-width="7" stroke-linecap="round"/><path d="M0-14q-22 2-30 16q24 4 30-16M4-28q22 2 24 18q-20 0-24-18" fill="#b3b45a" ${K}/>${[0, 72, 144, 216, 288].map(a => `<ellipse cx="36" cy="-26" rx="6" ry="8" fill="#d9a0a8" ${K2} transform="rotate(${a} 36 -18)"/>`).join("")}<circle cx="36" cy="-18" r="5" fill="#d9b14a" ${K2}/></g>`;
+function needScene(k, ok) {
+  const sun = '<circle cx="270" cy="40" r="22" fill="#ffc93c"/><path d="M270 6v-4M270 78v-4M236 40h-4M308 40h-4M246 16l-3-3M297 67l-3-3M294 16l3-3M243 67l3-3" stroke="#ffc93c" stroke-width="5" stroke-linecap="round"/>';
+  const day = `<rect width="320" height="180" fill="#d6eefa"/><path d="M0 158h320v22H0z" fill="#9ccf7a"/>${sun}`;
+  let s;
+  if (k === "water") s = day + potted(150, ok, 1) + pot(150) + (ok ? '<path d="M128 114h44" stroke="#4a2f1e" stroke-width="5"/>' : '<path d="M132 114l8 4 8-5 8 5 10-4" stroke="#fffdf8" stroke-width="3" fill="none"/>');
+  if (k === "sun") s = (ok ? day : '<rect width="320" height="180" fill="#53556e"/><path d="M40 0h240v180H40z" fill="#3c3e55"/><path d="M40 162h240" stroke="#8a6f55" stroke-width="8"/><path d="M40 0v180M280 0v180" stroke="#8a6f55" stroke-width="10"/><path d="M196 162v-40h36v40zM238 162v-28h26v28z" fill="#6d6f8a" stroke="#1d3557" stroke-width="3"/>') + potted(130, ok, 1) + pot(130) + '<path d="M108 114h44" stroke="#4a2f1e" stroke-width="5"/>';
+  if (k === "room") s = day + (ok ? [60, 130, 200].map(x => potted(x, true, .85) + pot(x, 52)).join("") : [138, 150, 162].map((x, i) => potted(x, false, .8 + i * .08)).join("") + pot(150, 40));
+  if (k === "soil") s = day + potted(150, ok, 1) + (ok ? pot(150) + '<path d="M128 114h44" stroke="#4a2f1e" stroke-width="5"/>' : '<path d="M150 108q-4 20-20 34M150 108q0 22 4 40M150 108q8 18 24 30M150 118q-14 6-26 8M152 122q12 4 22 4" fill="none" stroke="#c9a27a" stroke-width="4" stroke-linecap="round"/><path d="M40 160q22-20 48 0z" fill="#6b4329" stroke="#1d3557" stroke-width="3"/><g transform="translate(62 20) rotate(8 170 130)">' + pot(170) + "</g>");
+  return `<svg class="scene" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>`;
+}
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
-let mode = "all", level = "little", roundSize = 6;
+/* ---------- level (the same in every game) ---------- */
+// Easy, Medium or Hard, chosen by a grown-up: here for this game (ll.level.<game>), or in the playroom's grown-ups
+// corner for every game (ll.level). This browser only. Nothing chosen yet: the game starts at its own first level.
+function savedLevel(game, first) {
+  for (const key of ["ll.level." + game, "ll.level"]) {
+    try { const v = localStorage.getItem(key); if (["easy", "medium", "hard"].includes(v)) return v; } catch (e) {}
+  }
+  return first;
+}
+function saveLevel(game, v) { try { localStorage.setItem("ll.level." + game, v); } catch (e) {} }
+function showLevel(v) {
+  document.querySelectorAll('.chip[data-group="level"]').forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === v)));
+  $("levelNote").textContent = LEVEL_NOTES[v];
+}
+/* ---------- end level ---------- */
+let level = savedLevel("nature-keepers", "easy");
+let mode = "all", roundSize = 6;
 let deck = [];       // questions in this round
 let states = [];     // per question: { solved, lost, tries, wrong: [choice indexes], placed: things sorted, taught: clues heard }
 let index = 0;       // deck.length means the finish screen
@@ -563,6 +657,9 @@ function itemOf(k) { return ITEMS.find(t => t.k === k); }
 function eventOf(k) { return EVENTS.find(e => e.k === k); }
 function placeOf(k) { return PLACES.find(p => p.k === k); }
 function natureOf(k) { return NATURE.find(n => n.k === k); }
+function lifeOf(k) { return LIVES.find(l => l.k === k); }
+function needOf(k) { return NEEDS.find(n => n.k === k); }
+function stepOf(k) { return lifeOf(k.slice(0, -1)).steps[Number(k.slice(-1))]; } // "frog0" is the first step of the frog
 function shareOf(k) { return SHARES.find(s => s.k === k); }
 function mayBeIn(n, place) { return n.homes.includes(place) || n.near.includes(place); }
 
@@ -573,15 +670,19 @@ function deal(name, list) {
   return bags[name].pop();
 }
 // alive: things for the two baskets, some of each. pond: an event and what helps. home: a creature asks which place is
-// its home. share: two places, and the one thing both have. opts are keys; a is the index of the right one.
+// its home. share: two places, and the one thing both have. life: four steps to put in order. need: what is missing. opts are keys; a is the index of the right one.
 function makeQuestion(type) {
   const n = CHOICES[level];
   if (type === "alive") {
-    const pool = shuffle(ITEMS.filter(t => level === "big" || !t.big));
-    if (level === "big") pool.sort((x, y) => !!y.big - !!x.big); // the surprising ones first
+    const pool = shuffle(ITEMS.filter(t => LEVELS[level].big || !t.big));
+    if (LEVELS[level].big) pool.sort((x, y) => !!y.big - !!x.big); // the surprising ones first
     const half = SORT_ITEMS[level] / 2;
     const some = alive => shuffle(pool.filter(t => t.alive === alive).slice(0, half + 1)).slice(0, half);
     return { type, items: shuffle(some(true).concat(some(false))).map(t => t.k) };
+  }
+  if (type === "life") {
+    const l = deal("life", LIVES);
+    return { type, l: l.k, opts: shuffle(l.steps.map((_, i) => l.k + i)) };
   }
   let right, wrong, q;
   if (type === "pond") {
@@ -589,6 +690,11 @@ function makeQuestion(type) {
     q = { type, ev: ev.k };
     right = ev.k;
     wrong = EVENTS.filter(e => e.k !== ev.k).map(e => e.k);
+  } else if (type === "need") {           // one other thing plants need, and one thing they don't
+    const x = deal("need", NEEDS), real = NEEDS.map(y => y.k), fit = Object.keys(NEED_CARDS).filter(c => c !== x.k && !x.not.includes(c));
+    q = { type, n: x.k };
+    right = x.k;
+    wrong = [pick(fit.filter(c => real.includes(c))), pick(fit.filter(c => !real.includes(c)))];
   } else if (type === "home") {
     const who = deal("home", NATURE.filter(x => x.ask));
     q = { type, who: who.k };
@@ -604,6 +710,8 @@ function makeQuestion(type) {
   q.a = q.opts.indexOf(right);
   return q;
 }
+// The answer now: in "How it grows up" it is the next step.
+function rightOf(q, st) { return q.type === "life" ? q.opts.indexOf(q.l + st.placed) : q.a; }
 function freshState() { return { solved: false, lost: false, tries: 0, wrong: [], placed: 0, taught: [] }; }
 // The thing to sort now (null when they're all done).
 function currentItem(q, st) { return st.placed < q.items.length ? itemOf(q.items[st.placed]) : null; }
@@ -625,6 +733,10 @@ function clipText(name) {
   if (kind === "fact" && placeOf(k)) return placeOf(k).fact;
   if (kind === "me" && natureOf(k)) return natureOf(k).me || "";
   if (kind === "t" && natureOf(k)) return natureOf(k).many;
+  if (kind === "grow" && lifeOf(k)) return lifeOf(k).ask;
+  if (kind === "st" && lifeOf(k.slice(0, -1))) return stepOf(k)[1];
+  if ((kind === "ask" || kind === "grew") && needOf(k)) return needOf(k)[kind === "ask" ? "ask" : "done"];
+  if (kind === "n" && NEED_CARDS[k]) return NEED_CARDS[k];
   if (kind === "both" && shareOf(k)) return shareOf(k).say;
   return PHRASES[name] || DEVICE_PHRASES[name] || "";
 }
@@ -691,22 +803,27 @@ function playBlocked() {
 ["click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, playBlocked, true));
 
 // The clip that names each answer: what helps, a place, or a thing.
-const OPT_CLIP = { pond: "fix", home: "pl", share: "t" };
+const OPT_CLIP = { pond: "fix", home: "pl", share: "t", need: "n" };
 function optClips(q) { return q.opts.map(k => `${OPT_CLIP[q.type]}-${k}`); }
-function optText(q, k) { return q.type === "pond" ? eventOf(k).fix : q.type === "home" ? placeOf(k).name : natureOf(k).many; }
+function optText(q, k) { return q.type === "life" ? stepOf(k)[0] : q.type === "need" ? NEED_CARDS[k] : q.type === "pond" ? eventOf(k).fix : q.type === "home" ? placeOf(k).name : natureOf(k).many; }
 // What is said before the answers are named, and once the question is over.
 function leadClips(q) {
+  if (q.type === "need") return [`ask-${q.n}`, "need-ask"];
   if (q.type === "pond") return [`ev-${q.ev}`, `ew-${q.ev}`, "what-helps"];
   if (q.type === "home") return [`me-${q.who}`, "where-live"];
   return [`pl-${shareOf(q.s).a}`, `pl-${shareOf(q.s).b}`, "both-ask"];
 }
 function answerClips(q) {
+  if (q.type === "life") return [...lifeOf(q.l).steps.map((_, i) => `st-${q.l}${i}`), "life-again"];
+  if (q.type === "need") return [`n-${q.n}`, `grew-${q.n}`];
   const k = q.opts[q.a];
   if (q.type === "pond") return [`fix-${k}`, `done-${k}`];
   if (q.type === "home") return [`pl-${k}`, `fact-${k}`];
   return [`both-${q.s}`];
 }
 function answerText(q) {
+  if (q.type === "life") return PHRASES["life-again"];
+  if (q.type === "need") return needOf(q.n).done;
   const k = q.opts[q.a];
   if (q.type === "pond") return eventOf(k).done;
   if (q.type === "home") return placeOf(k).fact;
@@ -714,6 +831,8 @@ function answerText(q) {
 }
 function promptText(q, st) {
   if (q.type === "alive") return st.solved ? "All sorted!" : PHRASES["alive-ask"];
+  if (q.type === "life") return lifeOf(q.l).ask;
+  if (q.type === "need") return PHRASES["need-ask"];
   if (q.type === "pond") return isLocked(st) ? `${eventOf(q.ev).fix}!` : eventOf(q.ev).ev;
   if (q.type === "home") return `${natureOf(q.who).me} ${PHRASES["where-live"]}`;
   return PHRASES["both-ask"];
@@ -765,7 +884,7 @@ function newGame() {
   logged = false;
   stopAudio();
   Object.keys(bags).forEach(k => delete bags[k]);
-  const kinds = Array.from({ length: roundSize }, (_, i) => mode === "all" ? TYPES[i % TYPES.length] : mode);
+  const kinds = Array.from({ length: roundSize }, (_, i) => mode === "all" ? LEVELS[level].all[i % LEVELS[level].all.length] : mode);
   // Every other "home" question compares two places.
   let homes = 0;
   deck = shuffle(kinds.map(t => t === "home" && homes++ % 2 ? "share" : t)).map(makeQuestion);
@@ -780,8 +899,10 @@ function sayPrompt() {
   if (telling) renderQuestion();
   if (q.type === "alive") { playSequence(st.solved ? ["sorted"] : ["alive-ask", `i-${currentItem(q, st).k}`]); return; }
   if (isLocked(st)) { playSequence(answerClips(q)); return; }
+  if (q.type === "life") { playSequence([`grow-${q.l}`, lifeAsk(st)]); return; }
   sayWithAnswers(leadClips(q));
 }
+const lifeAsk = st => st.placed ? "life-next" : "life-first";
 // Say the lead, then name each answer while its picture lights up, so a child who can't read can choose.
 function sayWithAnswers(lead) {
   const q = deck[index];
@@ -809,6 +930,12 @@ function renderStage(q, st) {
   } else if (q.type === "pond") {
     const e = eventOf(q.ev), over = isLocked(st);
     stage.innerHTML = `<div class="frame one" role="img" aria-label="${over ? e.done : `A pond. ${e.ev}`}">${scene("pond", { what: e.k, fixed: over, animals: true, ring: over ? [] : e.who })}</div>`;
+  } else if (q.type === "need") {
+    stage.innerHTML = `<div class="frame one" role="img" aria-label="${isLocked(st) ? needOf(q.n).done : needOf(q.n).ask}">${needScene(q.n, isLocked(st))}</div>`;
+  } else if (q.type === "life") {
+    const n = isLocked(st) ? 4 : st.placed;
+    stage.innerHTML = `<div id="life" role="img" aria-label="${n ? lifeOf(q.l).steps.slice(0, n).map(s => s[0]).join(", then ") : "Four empty places"}">` + lifeOf(q.l).steps.map((_, i) =>
+      `<span class="spot${i < n ? " in" : i === n ? " now" : ""}${isLocked(st) ? st.solved ? " ok" : " shown" : ""}">${i < n ? art(q.l + i) : i + 1}</span>`).join('<span class="then">➜</span>') + "</div>";
   } else if (q.type === "home") {
     // Once it is over, the creature is at home in its place.
     if (isLocked(st)) stage.innerHTML = `<div class="frame one" role="img" aria-label="${natureOf(q.who).many} in ${placeOf(q.opts[q.a]).name}">${scene(q.opts[q.a]).replace("</svg>", artAt(q.who, 128, 86, 72) + "</svg>")}</div>`;
@@ -833,13 +960,15 @@ function binButton(q, st, b, i) {
 function pickButton(q, st, k, i) {
   const el = document.createElement("button");
   const right = i === q.a, over = isLocked(st);
-  el.className = "pick" + (right && st.solved ? " done" : right && st.lost ? " answer" : !over && st.wrong.includes(i) ? " tried" : "");
+  const used = q.type === "life" && (over || Number(k.slice(-1)) < st.placed); // a step in its place leaves an empty space
+  if (q.type === "life") { el.className = "pick step" + (used ? " used" : st.wrong.includes(i) ? " tried" : ""); el.disabled = used; }
+  else el.className = "pick" + (right && st.solved ? " done" : right && st.lost ? " answer" : !over && st.wrong.includes(i) ? " tried" : "");
   el.dataset.i = i;
   el.dataset.k = k;
   el.setAttribute("aria-label", optText(q, k) + (right && st.lost ? ", the answer" : ""));
-  el.innerHTML = q.type === "pond" ? fixArt(k)
+  el.innerHTML = q.type === "life" ? art(k) : q.type === "pond" ? fixArt(k)
     : q.type === "home" ? `${scene(k)}<span class="lab" aria-hidden="true">${placeOf(k).label}</span>`
-    : `${art(k)}<span class="lab" aria-hidden="true">${optText(q, k)}</span>`;
+    : `${art(k)}<span class="lab" aria-hidden="true">${optText(q, k).replace(/^(some|a) /, "").replace(/^./, c => q.type === "need" ? c.toUpperCase() : c)}</span>`;
   return el;
 }
 function renderQuestion() {
@@ -856,7 +985,7 @@ function renderQuestion() {
   else q.opts.forEach((k, i) => box.appendChild(pickButton(q, st, k, i)));
   if (q.type === "alive") $("msg").textContent = st.solved ? "Living things grow, and need food and water." : `Where does ${currentItem(q, st).say} go?`;
   else if (isLocked(st)) $("msg").textContent = answerText(q);
-  else $("msg").textContent = q.type === "pond" ? `${eventOf(q.ev).why} ${PHRASES["what-helps"]}` : q.type === "share" ? "Look at both pictures!" : "Tap my home!";
+  else $("msg").textContent = q.type === "life" ? PHRASES[lifeAsk(st)] : q.type === "need" ? needOf(q.n).ask : q.type === "pond" ? `${eventOf(q.ev).why} ${PHRASES["what-helps"]}` : q.type === "share" ? "Look at both pictures!" : "Tap my home!";
   setNav();
   resetHint();
 }
@@ -945,7 +1074,15 @@ function focusChoice(i) { const b = $("choices").children[i]; if (b) b.focus({ p
 function answer(i, btn) {
   const q = deck[index], st = states[index];
   if (isLocked(st) || st.wrong.includes(i) || tapBusy()) return;
-  if (i === q.a) { celebrate(); return; }
+  if (i === rightOf(q, st)) {
+    if (q.type !== "life" || ++st.placed >= 4) { celebrate(); return; }
+    st.wrong = [];
+    renderQuestion();
+    focusChoice(q.opts.findIndex(k => Number(k.slice(-1)) >= st.placed));
+    beep(660, 0.2);
+    playSequence([`st-${q.l}${st.placed - 1}`, "life-next"]);
+    return;
+  }
   st.tries++;
   st.wrong.push(i);
   if (st.tries > RETRIES) { lockMissed(); return; }
@@ -953,8 +1090,10 @@ function answer(i, btn) {
   restart(btn, "wobble");
   btn.classList.add("tried");
   beep(220, 0.15, "sine");
-  $("msg").textContent = "Try again!";
-  playSequence(["try-again"]);
+  // The clue: the step before (what came first is said by the question), or what is the matter with the plant.
+  const clue = q.type === "life" ? [...(st.placed ? [`st-${q.l}${st.placed - 1}`] : []), lifeAsk(st)] : q.type === "need" ? [`ask-${q.n}`] : [];
+  $("msg").textContent = ["Try again!", ...clue.map(clipText)].join(" ");
+  playSequence(["try-again", ...clue]);
   resetHint();
 }
 function choose(i) {
@@ -970,6 +1109,7 @@ function choose(i) {
 function lockMissed() {
   const q = deck[index];
   states[index].lost = true;
+  states[index].placed = q.type === "life" ? 4 : states[index].placed;
   clearTimeout(hintTimer);
   renderQuestion();
   if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
@@ -990,7 +1130,8 @@ function celebrate(said = []) {
   } else {
     focusChoice(q.a);
     $("msg").textContent = `${PRAISE[pi]} ${answerText(q)}`;
-    playSequence([`p-${pi}`, ...(q.type === "pond" ? [`done-${q.ev}`] : answerClips(q))]);
+    playSequence([`p-${pi}`, ...(q.type === "pond" ? [`done-${q.ev}`] : q.type === "need" ? [`grew-${q.n}`] : answerClips(q))]);
+    if (q.type === "life") $("next").focus({ preventScroll: true });
   }
   fanfare();
   burst();
@@ -1018,9 +1159,9 @@ function showHint() {
   document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
   lightUp(-1);
   const t = q.type === "alive" ? currentItem(q, st) : null;
-  const at = t ? BINS.findIndex(b => b.alive === t.alive) : q.a;
+  const at = t ? BINS.findIndex(b => b.alive === t.alive) : rightOf(q, st);
   $("choices").children[at].classList.add("hint");
-  playSequence(t ? [`i-${t.k}`, `why-${t.why}`] : q.type === "home" ? [`me-${q.who}`, `fact-${q.opts[q.a]}`] : [optClips(q)[q.a]]);
+  playSequence(q.type === "life" ? [`st-${q.opts[at]}`] : t ? [`i-${t.k}`, `why-${t.why}`] : q.type === "home" ? [`me-${q.who}`, `fact-${q.opts[q.a]}`] : [optClips(q)[q.a]]);
 }
 
 /* ---------- sound effects and confetti ---------- */
@@ -1109,7 +1250,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowDown") { e.preventDefault(); moveFocus(1); return; }
   if (e.key === "ArrowUp") { e.preventDefault(); moveFocus(-1); return; }
   // 1, 2, 3 pick a choice, left to right.
-  if (/^[1-3]$/.test(e.key)) choose(Number(e.key) - 1);
+  if (/^[1-4]$/.test(e.key)) choose(Number(e.key) - 1);
 });
 // Swipe left for next question, right for previous
 let swipeX = null, swipeY = null;
@@ -1167,14 +1308,23 @@ document.addEventListener("click", e => {
   if ($("setup").contains(e.target) || $("settingsBtn").contains(e.target)) return;
   setSettings(false);
 });
+// Games that belong to one level only are offered there; leaving that level goes back to the mix.
+function showModes() {
+  const off = v => !!MODE_LEVELS[v] && !MODE_LEVELS[v].includes(level);
+  if (off(mode)) mode = "all";
+  document.querySelectorAll('.chip[data-group="mode"]').forEach(c => {
+    c.hidden = off(c.dataset.val);
+    c.setAttribute("aria-pressed", String(c.dataset.val === mode));
+  });
+}
 document.querySelectorAll(".chip[data-group]").forEach(b => {
   b.addEventListener("click", () => {
     const g = b.dataset.group;
     document.querySelectorAll(`.chip[data-group="${g}"]`).forEach(c => {
       c.setAttribute("aria-pressed", c === b ? "true" : "false");
     });
-    if (g === "level") level = b.dataset.val;
     if (g === "mode") mode = b.dataset.val;
+    if (g === "level") { level = b.dataset.val; saveLevel("nature-keepers", level); showLevel(level); showModes(); }
     if (g === "round") roundSize = Number(b.dataset.val);
     audio();
     newGame();
@@ -1184,6 +1334,8 @@ $("voice").addEventListener("change", () => { audio(); sayPrompt(); });
 
 // Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
 addEventListener("pagehide", stopAudio);
+showLevel(level);
+showModes();
 newGame();
 </script>
 </body>
