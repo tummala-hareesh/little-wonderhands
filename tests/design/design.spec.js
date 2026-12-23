@@ -15,7 +15,7 @@ const TOKENS = ["/* ---------- design tokens (the same in every page) ----------
 const EVENING = ["/* ---------- evening mode (the same in every page) ---------- */", "/* ---------- end evening mode ---------- */"];
 
 test("every screen page has the same design tokens and evening-mode code, in its head", () => {
-  expect(GAMES.length).toBe(17);
+  expect(GAMES.length).toBe(19);
   const first = { t: block(read(PAGES[0]), ...TOKENS), e: block(read(PAGES[0]), ...EVENING) };
   expect(first.t).toContain("--accent: #e05252");
   expect(first.t).toContain("--card: #fffdf8");

@@ -23,4 +23,6 @@ var EXTRAS_PRINTS = {
   "move-makers": ["whose-tracks", "mix-up-dancers", "paper-stage", "dance-score", "move-log", "sound-map", "freeze-shapes", "air-paint"],
   "sorting-bears": ["stand-up-bears", "bear-race", "whats-my-rule", "laundry-day", "food-trail", "messy-den", "toy-vote", "whose-graph"],
   "coin-buddies": ["build-a-shop", "pretend-money", "toy-shop-trail", "fold-a-wallet", "cafe-menu", "coin-riddles", "market-match", "saving-up"],
+  "healthy-heroes": ["dress-for-play", "bathroom-theatre", "mix-a-plate", "bedtime-map", "bubble-song", "pack-my-bag", "door-hanger", "brush-the-big-smile"],
+  "town-helpers": ["find-the-house", "stand-up-street", "my-safe-facts", "mail-time", "helper-hat", "guess-who", "helping-tickets", "thank-you-card"],
 };
