@@ -17,4 +17,6 @@ var EXTRAS_PRINTS = {
   "bunny-hops": ["robot-licence", "arrow-cards", "hop-board", "bug-hunt", "secret-star", "build-a-snowman"],
   "pattern-parade": ["parade-crown", "pattern-walk", "kitchen-music", "quilt-surprise", "out-of-step", "pattern-train"],
   "measure-mates": ["hands-disagree", "bookworm-ruler", "sleeping-guess", "heavier-than-my-shoe", "paper-cup-mystery", "me-today"],
+  "letter-friends": ["letter-mail", "name-train", "turn-around-letters", "follow-the-b", "letter-builder", "abc-picture-wall", "find-my-little-one", "trace-a-to-z"],
+  "story-steps": ["put-the-story-back", "stick-puppets", "fold-out-theatre", "who-said-woo-maze", "little-story-book", "story-cube", "draw-the-feeling", "spot-6-changes"],
 };
