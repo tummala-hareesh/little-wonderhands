@@ -103,13 +103,15 @@ main {
   width: min(100cqw, 160cqh); aspect-ratio: 8 / 5; margin: 0 auto; position: relative; top: 50%; transform: translateY(-50%);
   border-radius: 22px; border: 5px solid var(--card); overflow: hidden; box-shadow: 0 0 0 2px var(--edge);
 }
-/* 3, 4 or 6 pictures: in the arrangement that makes them biggest. */
+/* 3 to 6 pictures: in the arrangement that makes them biggest. */
 .cards { width: 100%; height: 100%; display: grid; gap: 14px; place-content: center; justify-items: center; align-items: center; padding: 5px; }
 .cards.n3 { --w: min(100cqw - 10px, (100cqh - 44px) / 3 * 1.6); grid-template-columns: var(--w); }
 .cards.n4 { --w: min((100cqw - 26px) / 2, (100cqh - 28px) / 2 * 1.6); grid-template-columns: repeat(2, var(--w)); }
+.cards.n5 { --w: min((100cqw - 26px) / 2, (100cqh - 44px) / 3 * 1.6); grid-template-columns: repeat(2, var(--w)); }
 .cards.n6 { --w: min((100cqw - 26px) / 2, ((100cqh - 44px) / 3 - 30px) * 1.6); grid-template-columns: repeat(2, var(--w)); }
 @container (min-aspect-ratio: 7/5) {
   .cards.n3 { --w: min((100cqw - 40px) / 3, (100cqh - 16px) * 1.6); grid-template-columns: repeat(3, var(--w)); }
+  .cards.n5 { --w: min((100cqw - 40px) / 3, (100cqh - 28px) / 2 * 1.6); grid-template-columns: repeat(3, var(--w)); }
   .cards.n6 { --w: min((100cqw - 40px) / 3, ((100cqh - 28px) / 2 - 30px) * 1.6); grid-template-columns: repeat(3, var(--w)); }
 }
 .pic {
@@ -237,6 +239,9 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .answer.right { outline: 5px solid var(--ok) !important; }  /* found by the child, not shown after a miss */
 .tried { opacity: 0.4; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- level (the same in every game) ---------- */
+#levelNote { flex-basis: 100%; margin: 0; text-align: center; font-size: 0.95rem; color: var(--soft); }
+/* ---------- end level ---------- */
 /* ---------- settings gate (the same in every game) ---------- */
 #settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 #settingsBtn.holding { background: #ffd23f; }
@@ -289,10 +294,19 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 </header>
 
 <div id="setup" aria-label="Settings">
-  <div class="opt">
+  <!-- level (the same in every game) -->
+  <div class="opt level" role="group" aria-label="Level">
     <span>Level</span>
-    <button class="chip" data-group="level" data-val="little" aria-pressed="true">Read to me</button>
-    <button class="chip" data-group="level" data-val="big" aria-pressed="false">I read it myself</button>
+    <button class="chip" data-group="level" data-val="easy" aria-pressed="false">Easy</button>
+    <button class="chip" data-group="level" data-val="medium" aria-pressed="false">Medium</button>
+    <button class="chip" data-group="level" data-val="hard" aria-pressed="false">Hard</button>
+    <p id="levelNote"></p>
+  </div>
+  <!-- end level -->
+  <div class="opt" role="group" aria-label="Reading">
+    <span>Reading</span>
+    <button class="chip" data-group="mode" data-val="listen" aria-pressed="true">Read to me</button>
+    <button class="chip" data-group="mode" data-val="read" aria-pressed="false">I read it myself</button>
   </div>
   <div class="opt">
     <span>Voice</span>
@@ -338,7 +352,9 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 //   word          one interesting new word (it is on page `page`), explained in child words
 //   feel          who the question is about, the face that fits, two faces that clearly don't, and why (from the story)
 //   next          three guesses for "What happens next?" (pictures in GUESSES). Any guess is a good guess.
-//   order         three pages (from 0) for "What happened first?"
+//   order         three pages (from 0) for "What happened first?" (Easy); order4 = four pages (Medium)
+//   cause         Hard: why something happened. page = the page that shows why, not = two pages that don't (a miss reads
+//                 that page's own line, which says so), why = the reason, said after the answer
 //   asks          when each question comes: after how many pages
 const STORIES = [
   { id: "mitten", title: "One Red Mitten", cover: "mitten1",
@@ -351,7 +367,8 @@ const STORIES = [
     ],
     word: { w: "snug", page: 3, say: "Snug means warm and cozy and just right." },
     feel: { who: "sam", ask: "How does Sam feel?", face: "sad", not: ["happy", "surprised"], why: "Sam is sad. The red mitten is gone." },
-    next: ["g-dog", "g-snowman", "g-mouse"], order: [0, 2, 4],
+    next: ["g-dog", "g-snowman", "g-mouse"], order: [0, 2, 4], order4: [0, 2, 3, 4],
+    cause: { ask: "Why can't Sam find the red mitten?", page: 3, not: [1, 2], why: "Because a mouse is snug in the mitten!" },
     asks: [{ type: "feel", after: 1 }, { type: "next", after: 3 }, { type: "order", after: 5 }] },
   { id: "puddle", title: "The Big Puddle", cover: "puddle1",
     pages: [
@@ -363,7 +380,8 @@ const STORIES = [
     ],
     word: { w: "soggy", page: 2, say: "Soggy means very, very wet, all the way through." },
     feel: { who: "maya", ask: "How does Maya feel?", face: "surprised", not: ["sad", "angry"], why: "Maya is surprised! She did not think she would land in the puddle." },
-    next: ["g-over", "g-splash", "g-boat"], order: [1, 2, 3],
+    next: ["g-over", "g-splash", "g-boat"], order: [1, 2, 3], order4: [0, 1, 3, 4],
+    cause: { ask: "Why is Dad soggy?", page: 2, not: [1, 3], why: "Because Dad landed in the puddle!" },
     asks: [{ type: "feel", after: 2 }, { type: "next", after: 3 }, { type: "order", after: 5 }] },
   { id: "loon", title: "Who Said Woo?", cover: "loon1",
     pages: [
@@ -375,7 +393,8 @@ const STORIES = [
     ],
     word: { w: "loon", page: 3, say: "A loon is a water bird. It dives for fish, and it calls at night." },
     feel: { who: "leo", ask: "How does Leo feel?", face: "scared", not: ["happy", "angry"], why: "Leo is scared. He can hear it, but he can't see it." },
-    next: ["g-owl", "g-wolf", "g-loon"], order: [0, 2, 4],
+    next: ["g-owl", "g-wolf", "g-loon"], order: [0, 2, 4], order4: [0, 2, 3, 4],
+    cause: { ask: "Why does Leo hear woo?", page: 3, not: [1, 2], why: "Because a loon is calling!" },
     asks: [{ type: "feel", after: 1 }, { type: "next", after: 3 }, { type: "order", after: 5 }] },
   { id: "seesaw", title: "Seesaw for Two", cover: "seesaw5",
     pages: [
@@ -387,7 +406,8 @@ const STORIES = [
     ],
     word: { w: "invites", page: 3, say: "Invite means to ask someone to join in." },
     feel: { who: "ben", ask: "How does Ben feel?", face: "sad", not: ["happy", "surprised"], why: "Ben is sad. He has no one to play with yet." },
-    next: ["g-friend", "g-puppy", "g-bear"], order: [1, 2, 4],
+    next: ["g-friend", "g-puppy", "g-bear"], order: [1, 2, 4], order4: [1, 2, 3, 4],
+    cause: { ask: "Why does Ben go up now?", page: 4, not: [1, 2], why: "Because Maya sits on the other side. A seesaw needs two!" },
     asks: [{ type: "feel", after: 2 }, { type: "next", after: 3 }, { type: "order", after: 5 }] },
   { id: "bread", title: "Too Much Bread", cover: "bread3",
     pages: [
@@ -399,7 +419,8 @@ const STORIES = [
     ],
     word: { w: "enormous", page: 3, say: "Enormous means very, very, very big." },
     feel: { who: "leo", ask: "How does Leo feel?", face: "happy", not: ["sad", "scared"], why: "Leo is happy. There is bread to share with all the friends." },
-    next: ["g-doughdad", "g-doughdoor", "g-doughbread"], order: [0, 2, 4],
+    next: ["g-doughdad", "g-doughdoor", "g-doughbread"], order: [0, 2, 4], order4: [0, 2, 3, 4],
+    cause: { ask: "Why did the dough land on Dad?", page: 2, not: [0, 4], why: "Because the dough got too big for the bowl!" },
     asks: [{ type: "next", after: 3 }, { type: "feel", after: 5 }, { type: "order", after: 5 }] },
 ];
 // The five feelings, each drawn on the story's own character.
@@ -440,6 +461,10 @@ const PHRASES = {
   "order-1": "What happened next?",
   "order-2": "What happened last?",
   "order-done": "That's the whole story!",
+  "order-hint": "Something else happened before that.",
+  "which-mixed": "One page is mixed up! Which one?",
+  "listen-order": "Listen to the pages.",
+  "page-home": "Now every page is in its place!",
   "try-again": "Try again!",
   "here-it-is": "Here it is!",
   "turn-page": "Tap the arrow to turn the page.",
@@ -760,9 +785,37 @@ const madePic = (m, upto) => {
   return place + at(160, 190, upto === "who" ? 1.65 : 1.4, who(upto === "who" ? "calm" : "happy"));
 };
 
+// What each level means here. order: how many pictures to put in order; 0 = find the page that is mixed up instead.
+// why: also ask why something happened (Hard). Who reads the words is its own setting (Reading), on every level.
+const LEVELS = { easy: { order: 3 }, medium: { order: 4 }, hard: { order: 0, why: true } };
+const LEVEL_NOTES = {
+  easy: "Put 3 pictures in order",
+  medium: "Put 4 pictures in order",
+  hard: "Why did it happen? Find the page that is mixed up",
+};
+// Hard, "Which page is mixed up?": the whole story with one page moved, [from, to], always 3 places or more, so its
+// place is clear from the story and nobody has to remember every page.
+const MOVES = [[0, 4], [0, 3], [4, 0], [4, 1], [3, 0]];
+
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
-let level = "little";
+/* ---------- level (the same in every game) ---------- */
+// Easy, Medium or Hard, chosen by a grown-up: here for this game (ll.level.<game>), or in the playroom's grown-ups
+// corner for every game (ll.level). This browser only. Nothing chosen yet: the game starts at its own first level.
+function savedLevel(game, first) {
+  for (const key of ["ll.level." + game, "ll.level"]) {
+    try { const v = localStorage.getItem(key); if (["easy", "medium", "hard"].includes(v)) return v; } catch (e) {}
+  }
+  return first;
+}
+function saveLevel(game, v) { try { localStorage.setItem("ll.level." + game, v); } catch (e) {} }
+function showLevel(v) {
+  document.querySelectorAll('.chip[data-group="level"]').forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === v)));
+  $("levelNote").textContent = LEVEL_NOTES[v];
+}
+/* ---------- end level ---------- */
+let level = savedLevel("story-steps", "easy");
+let mode = "listen"; // who reads the pages: "listen" (read to me) or "read" (I read it myself)
 let deck = [];       // this story's questions: { type, story, lead: [pages read before it], opts }, or one { type: "make" }
 let states = [];     // per question: { solved, lost, tries, step, tried, placed, pick, made }. step < lead.length = on a page
 let index = 0;       // deck.length means the finish screen
@@ -783,6 +836,8 @@ function shuffle(a) {
   }
   return a;
 }
+// The question to ask for the next picture in order: first, next (as often as needed), last.
+const orderAsk = (q, st) => "order-" + (st.placed.length === 0 ? 0 : st.placed.length === q.order.length - 1 ? 2 : 1);
 const storyOf = q => STORIES.find(s => s.id === q.story);
 const lineClip = (id, i) => `s-${id}-${i + 1}`;
 const wordKey = w => w.toLowerCase().replace(/[^a-z']/g, "");
@@ -821,12 +876,20 @@ function makeRound(id) {
   if (id === "make") return [{ type: "make", opts: Object.fromEntries(MAKE_STEPS.map(k => [k, MAKE[k].map(o => o.k)])) }];
   const s = STORIES.find(x => x.id === id);
   let read = 0;
-  return s.asks.map(a => {
+  // Hard: "Why?" comes after the last page, and finding the mixed-up page takes the place of putting pictures in order.
+  const asks = s.asks.flatMap(a => a.type !== "order" ? [a] : [...(LEVELS[level].why ? [{ ...a, type: "cause" }] : []), LEVELS[level].order ? a : { ...a, type: "mixed" }]);
+  return asks.map(a => {
     const lead = s.pages.map((_, i) => i).slice(read, a.after);
     read = a.after;
-    const opts = a.type === "feel" ? [s.feel.face, ...s.feel.not] : a.type === "next" ? s.next.slice() : s.order.slice();
-    do shuffle(opts); while (a.type === "order" && opts.join() === s.order.join());
-    return { type: a.type, story: id, lead, upTo: a.after, opts };
+    if (a.type === "mixed") {
+      const [from, to] = MOVES[Math.floor(Math.random() * MOVES.length)], opts = s.pages.map((_, i) => i);
+      opts.splice(to, 0, ...opts.splice(from, 1));
+      return { type: a.type, story: id, lead, upTo: a.after, opts, moved: from };
+    }
+    const order = LEVELS[level].order === 4 ? s.order4 : s.order;
+    const opts = a.type === "feel" ? [s.feel.face, ...s.feel.not] : a.type === "next" ? s.next.slice() : a.type === "cause" ? [s.cause.page, ...s.cause.not] : order.slice();
+    do shuffle(opts); while (a.type === "order" && opts.join() === order.join());
+    return { type: a.type, story: id, lead, upTo: a.after, opts, ...(a.type === "order" ? { order } : {}) };
   });
 }
 // The next story to offer: the first one not finished on this visit.
@@ -861,6 +924,8 @@ function clipText(name) {
   if (kind === "new") return s ? s.word.say : "";
   if (kind === "ask") return s ? s.feel.ask : "";
   if (kind === "why") return s ? s.feel.why : "";
+  if (kind === "cause") return s ? s.cause.ask : "";
+  if (kind === "because") return s ? s.cause.why : "";
   if (kind === "f") return FACES[id] || "";
   if (kind === "p") return PRAISE[Number(id)] || "";
   if (kind === "w") return id || "";
@@ -1049,10 +1114,12 @@ function promptClips(q, st) {
   if (p >= 0) return pageClips(p);
   if (q.type === "feel") return isLocked(st) ? ["why-" + q.story] : ["ask-" + q.story];
   if (q.type === "next") return st.solved ? ["good-guess"] : ["next-q"];
-  return isLocked(st) ? storyOf(q).order.map(i => lineClip(q.story, i)) : ["order-" + st.placed.length];
+  if (q.type === "cause") return isLocked(st) ? [lineClip(q.story, storyOf(q).cause.page), "because-" + q.story] : ["cause-" + q.story];
+  if (q.type === "mixed") return isLocked(st) ? storyOf(q).pages.map((_, i) => lineClip(q.story, i)) : ["which-mixed"];
+  return isLocked(st) ? q.order.map(i => lineClip(q.story, i)) : [orderAsk(q, st)];
 }
 // A page read aloud: its line, then the loon if it calls here, then the new word if it is on this page.
-function pageClips(p, read = level === "little") {
+function pageClips(p, read = mode === "listen") {
   const q = deck[index], s = storyOf(q), clips = [];
   if (!opened) clips.push("t-" + s.id, null);
   if (!read) return opened ? [] : [...clips, "you-read"];
@@ -1072,7 +1139,7 @@ function sayPrompt(read) {
     if (p >= 0 && /^new-/.test(clips[k] || "")) $("msg").textContent = clipText(clips[k]);
   }, () => {
     markLine(null);
-    if (p >= 0 && level === "little") $("next").classList.add("hint"); // the page has been read: time to turn it
+    if (p >= 0 && mode === "listen") $("next").classList.add("hint"); // the page has been read: time to turn it
   });
 }
 // While a line is read back, its picture is outlined (the child's own story, and the pictures in order).
@@ -1102,7 +1169,9 @@ function promptText(q, st) {
   if (pageNow() >= 0) return "";
   if (q.type === "feel") return storyOf(q).feel.ask;
   if (q.type === "next") return PHRASES["next-q"];
-  return isLocked(st) ? PHRASES["order-done"] : PHRASES["order-" + st.placed.length];
+  if (q.type === "cause") return isLocked(st) ? storyOf(q).cause.why : storyOf(q).cause.ask;
+  if (q.type === "mixed") return PHRASES[isLocked(st) ? "page-home" : "which-mixed"];
+  return PHRASES[isLocked(st) ? "order-done" : orderAsk(q, st)];
 }
 const wordSpans = t => wordsOf(t).map(w => `<span data-w>${w}</span>`).join(" ");
 // One picture to tap. o: value, picture, its name for screen readers, and how it looks now.
@@ -1127,16 +1196,30 @@ function renderPics(q, st) {
   let html;
   if (q.type === "next") {
     html = q.opts.map(k => picBtn(k, GUESSES[k].draw(), GUESSES[k].say + (st.pick === k ? ", your guess" : ""), st.pick === k ? "picked" : "", "", locked ? "disabled" : ""));
+  } else if (q.type === "cause") {
+    html = q.opts.map(i => {
+      const answer = locked && i === s.cause.page;
+      return picBtn(i, SCENES[s.pages[i].scene](), s.pages[i].t + (answer ? " The answer." : ""), answer ? (st.solved ? "answer right" : "answer") : st.tried.includes(i) ? "tried" : "", "",
+        `data-clip="${lineClip(s.id, i)}"` + (locked ? " disabled" : ""));
+    });
+  } else if (q.type === "mixed") {
+    // Locked: every page is back in its place, the one that was mixed up outlined.
+    html = (locked ? s.pages.map((_, i) => i) : q.opts).map((i, at) => {
+      const answer = locked && i === q.moved;
+      return picBtn(i, SCENES[s.pages[i].scene](), `Page ${at + 1}. ${s.pages[i].t}${answer ? " This page was mixed up." : ""}`,
+        answer ? (st.solved ? "answer right" : "answer") : !locked && st.tried.includes(i) ? "tried" : "", `<span class="n">${at + 1}</span>`,
+        `data-clip="${lineClip(s.id, i)}"` + (locked ? " disabled" : ""));
+    });
   } else {
-    // Locked: the three pictures stand in the order they happened, numbered.
-    html = (locked ? s.order : q.opts).map(i => {
-      const at = locked ? s.order.indexOf(i) : st.placed.indexOf(i);
+    // Locked: the pictures stand in the order they happened, numbered.
+    html = (locked ? q.order : q.opts).map(i => {
+      const at = locked ? q.order.indexOf(i) : st.placed.indexOf(i);
       return picBtn(i, SCENES[s.pages[i].scene](), s.pages[i].t + (at >= 0 ? ` Number ${at + 1}` + (st.lost ? ", the answer" : "") : ""),
         (st.lost ? "answer" : at >= 0 ? "placed" : st.tried.includes(i) ? "tried" : ""), at >= 0 ? `<span class="n">${at + 1}</span>` : "",
         `data-clip="${lineClip(s.id, i)}"` + (locked || at >= 0 ? " disabled" : ""));
     });
   }
-  $("stage").innerHTML = `<div class="cards n3">${html.join("")}</div>`;
+  $("stage").innerHTML = `<div class="cards n${html.length}">${html.join("")}</div>`;
 }
 function renderFeel(q, st) {
   const s = storyOf(q), locked = isLocked(st), page = s.pages[s.asks.find(a => a.type === "feel").after - 1];
@@ -1175,7 +1258,7 @@ function renderQuestion() {
   $("faces").hidden = shelf || p >= 0 || q.type !== "feel";
   let msg = "";
   if (shelf) renderShelf();
-  else if (p >= 0) { renderPage(p); if (level === "big") msg = PHRASES["you-read"]; }
+  else if (p >= 0) { renderPage(p); if (mode === "read") msg = PHRASES["you-read"]; }
   else if (q.type === "feel") { renderFeel(q, st); if (isLocked(st)) msg = storyOf(q).feel.why; }
   else if (q.type === "make") renderMake(q, st);
   else { renderPics(q, st); if (q.type === "next" && st.solved) msg = PHRASES["good-guess"]; }
@@ -1193,9 +1276,10 @@ function renderFinish() {
   $("prompt").hidden = false;
   $("play").hidden = true;
   $("finish").hidden = false;
+  const msg = $("msg"); // it may be on the finish screen already: keep it through the redraw
   $("finish").innerHTML = finishHTML();
-  $("msg").textContent = finishText();
-  $("finish").appendChild($("msg"));
+  msg.textContent = finishText();
+  $("finish").appendChild(msg);
   clearTimeout(hintTimer);
   setNav();
 }
@@ -1206,7 +1290,7 @@ function setNav() {
   $("next").classList.remove("hint");
   $("next").textContent = done ? "🔁" : last ? "🏁" : "▶";
   $("next").setAttribute("aria-label", done ? "Play again" : last ? "Finish" : shelf ? "Open this story" : pageNow() >= 0 ? "Turn the page" : "Next");
-  const hear = !done && !shelf && level === "big" && pageNow() >= 0;
+  const hear = !done && !shelf && mode === "read" && pageNow() >= 0;
   $("sayBtn").innerHTML = hear ? '👂<span class="lbl"> Hear it</span>' : '🔊<span class="lbl"> Say it</span>';
   $("sayBtn").setAttribute("aria-label", hear ? "Hear it" : "Say it");
   $("hintBtn").hidden = shelf || (!done && q.type === "make" && states[index].solved);
@@ -1275,9 +1359,13 @@ function choose(v) {
 function answer(q, v) {
   if (q.type === "make") makePick(v);
   else if (q.type === "next") guess(v);
-  else if (q.type === "feel") { if (v === storyOf(q).feel.face) celebrate(["why-" + q.story]); else missed(v, ["f-" + v]); }
+  else if (q.type === "feel") { if (v === storyOf(q).feel.face) celebrate(["why-" + q.story]); else missed(v, ["f-" + v], [lineClip(q.story, storyOf(q).asks.find(a => a.type === "feel").after - 1)]); }
+  else if (q.type === "cause") { if (v === storyOf(q).cause.page) celebrate(["because-" + q.story]); else missed(v, [lineClip(q.story, v)], ["cause-" + q.story]); }
+  else if (q.type === "mixed") { if (v === q.moved) celebrate(["page-home", ...promptClips(q, { solved: true })]); else missed(v, [], ["listen-order", ...shownLines(q), "which-mixed"]); }
   else placeNext(v);
 }
+// The pages as they stand, read one after another, so the mixed-up one can be heard.
+const shownLines = q => q.opts.map(i => lineClip(q.story, i));
 // A guess is never right or wrong: any one is a good guess, and the next page shows what happened.
 function guess(v) {
   const st = states[index];
@@ -1289,11 +1377,11 @@ function guess(v) {
   playSequence(["good-guess"], null, () => $("next").classList.add("hint"));
 }
 function placeNext(v) {
-  const q = deck[index], st = states[index], s = storyOf(q);
-  if (v !== s.order[st.placed.length]) { missed(v, []); return; }
+  const q = deck[index], st = states[index];
+  if (v !== q.order[st.placed.length]) { missed(v, [lineClip(q.story, v)], ["order-hint"]); return; }
   st.placed.push(v);
   st.tried = [];
-  if (st.placed.length === s.order.length) { celebrate(["order-done"]); return; }
+  if (st.placed.length === q.order.length) { celebrate(["order-done"]); return; }
   renderQuestion();
   beep(660, 0.15);
   sayPrompt();
@@ -1317,8 +1405,9 @@ function makePick(v) {
   playSequence(clips, i => markLine(clips[i]), () => { markLine(null); $("next").classList.add("hint"); });
 }
 const praiseClip = open => `p-${pickPraise(open)}`;
-// A miss: the first one is the retry ("Try again!"), the second locks the question (golden rules R2, R3).
-function missed(v, say) {
+// A miss: the first one is the retry (what was tapped, "Try again!", then a hint from the story), the second locks the
+// question (golden rules R2, R3).
+function missed(v, say, hint = []) {
   const st = states[index];
   st.tries++;
   if (st.tries > RETRIES) { lockMissed(); return; }
@@ -1327,7 +1416,8 @@ function missed(v, say) {
   restart(pickEl(v), "wobble");
   beep(220, 0.15, "sine");
   $("msg").textContent = PHRASES["try-again"];
-  playSequence([...say, "try-again"]);
+  const clips = [...say, "try-again", ...hint];
+  playSequence(clips, k => markLine(clips[k]), () => markLine(null));
 }
 // Second miss: lock the question, show the answer and say why, from the story.
 function lockMissed() {
@@ -1345,7 +1435,8 @@ function celebrate(after) {
   restart($("stars"), "pop");
   const p = praiseClip();
   $("msg").textContent = [clipText(p), $("msg").textContent].filter(Boolean).join(" ");
-  playSequence([p, ...after], null, () => $("next").classList.add("hint"));
+  const clips = [p, ...after];
+  playSequence(clips, k => markLine(clips[k]), () => { markLine(null); $("next").classList.add("hint"); });
   fanfare();
   burst();
 }
@@ -1373,7 +1464,8 @@ function showHint(quiet) {
     playSequence(["turn-page"]);
     return;
   }
-  const el = q.type === "feel" ? pickEl(storyOf(q).feel.face) : q.type === "order" ? pickEl(storyOf(q).order[st.placed.length]) : null;
+  const el = q.type === "feel" ? pickEl(storyOf(q).feel.face) : q.type === "order" ? pickEl(q.order[st.placed.length])
+    : q.type === "cause" ? pickEl(storyOf(q).cause.page) : q.type === "mixed" ? pickEl(q.moved) : null;
   if (el) el.classList.add("hint");
   playSequence(promptClips(q, st));
 }
@@ -1562,7 +1654,8 @@ document.querySelectorAll(".chip[data-group]").forEach(b => {
     document.querySelectorAll(`.chip[data-group="${g}"]`).forEach(c => {
       c.setAttribute("aria-pressed", c === b ? "true" : "false");
     });
-    if (g === "level") level = b.dataset.val;
+    if (g === "mode") mode = b.dataset.val;
+    if (g === "level") { level = b.dataset.val; saveLevel("story-steps", level); showLevel(level); }
     audio();
     newGame();
   });
@@ -1571,6 +1664,7 @@ $("voice").addEventListener("change", () => { audio(); sayPrompt(); });
 
 // Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
 addEventListener("pagehide", stopAudio);
+showLevel(level);
 newGame();
 </script>
 </body>
