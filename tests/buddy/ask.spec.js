@@ -103,7 +103,7 @@ test.describe("Buddy.ask", () => {
   test("asked what to build, the print is the one that goes with the project", () => {
     let seen = 0;
     for (const g of CATALOGUE) for (const c of g.crafts) {
-      const [, print, , build] = ask(`what can we build for ${g.name}? ${c.name}`).steps;
+      const [, print, , build] = ask(`what can we build for ${g.name}? ${c.name}`, CATALOGUE).steps;
       if (!g.prints.some((p) => p.name === c.from)) continue;
       expect([build.name, print.name], c.name).toEqual([c.name, c.from]);
       seen++;
