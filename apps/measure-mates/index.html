@@ -137,8 +137,8 @@ main {
 .cup .water { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); }
 .cup.full .water { transform: scaleY(1); transition: transform var(--t, 1s) linear; }
 
-/* Covers more / covers less: two things lying on the floor. Little: both the same shape, and after the answer the
-   small one slides onto the big one. Big: two rugs, and after the answer same-size square tiles cover both. */
+/* Covers more / covers less: two things lying on the floor. Easy: both the same shape, and after the answer the
+   small one slides onto the big one. Medium: two rugs, and after the answer same-size square tiles cover both. */
 .floor { display: flex; justify-content: center; align-items: center; gap: var(--matgap); max-width: 100%; }
 .mat {
   position: relative; padding: 0; width: var(--mat); height: var(--mat); display: grid; place-items: center;
@@ -238,6 +238,41 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
 .tried { opacity: 0.4; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* Hard: measure with blocks laid end to end, then say how many. The pile and the numbers are the buttons. */
+.bench { width: min(100%, 460px); border-radius: 22px; background: var(--card); padding: 10px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.2); }
+.bench svg { display: block; width: 100%; height: auto; overflow: visible; }
+.brick { fill: #ffc93c; stroke: #1d3557; stroke-width: 1.5; }
+.brick.lit { fill: var(--pink); }
+.bench text { font: 700 11px Fredoka, "Trebuchet MS", system-ui, sans-serif; fill: #1d3557; text-anchor: middle; }
+.numbers { display: flex; gap: clamp(10px, 3vw, 18px); justify-content: center; min-height: 72px; align-items: center; }
+.numbers .choice { width: 68px; height: 64px; font-size: 1.9rem; line-height: 1; }
+.pile { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 6px 22px; border: none; border-radius: 22px; background: var(--card); cursor: pointer;
+  box-shadow: 0 6px 0 rgba(29, 53, 87, 0.2); font: 700 1.15rem Fredoka, "Trebuchet MS", system-ui, sans-serif; color: var(--ink); }
+.pile:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(29, 53, 87, 0.2); }
+.pile.hint { animation: pulse 0.8s ease-in-out infinite; outline: 5px solid var(--hl); }
+.pile svg { width: 46px; height: 40px; }
+/* Hard: one thing stands, one lies, so a string is measured against one and carried to the other. */
+.two { --step: min(calc((100vw - 112px) / 9.2), 3.7vh, 32px); display: flex; align-items: flex-end; justify-content: center; gap: 12px; }
+.two .choice { padding: 4px; display: block; }
+.two .stand svg { display: block; width: calc(var(--step) * 2.2); height: calc(var(--step) * 9.2); }
+.two .lie svg { display: block; width: calc(var(--step) * 9.2); height: max(calc(var(--step) * 2.2), 44px); }
+.two .choice.done { background: #e3fcef; box-shadow: inset 0 0 0 4px var(--ok), 0 6px 0 rgba(29, 53, 87, 0.2); }
+.two .string { stroke: #7b2cbf; stroke-width: 4; stroke-linecap: round; fill: none; }
+.two .right { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 3vh, 24px); }
+@media (prefers-reduced-motion: no-preference) { .two .string { stroke-dasharray: 1; animation: draw 0.9s ease-out; } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* Low screens: blocks and string smaller, so everything stays in view. */
+@media (max-height: 480px) {
+  .bench { width: min(100%, 340px); padding: 6px 10px; }
+  .numbers { min-height: 54px; }
+  .numbers .choice { height: 50px; font-size: 1.6rem; }
+  .pile { min-height: 48px; padding: 2px 20px; }
+  .two { --step: min(calc((100vw - 220px) / 11.4), 5vh, 30px); }
+  .two .right { gap: 6px; }
+}
+/* ---------- level (the same in every game) ---------- */
+#levelNote { flex-basis: 100%; margin: 0; text-align: center; font-size: 0.95rem; color: var(--soft); }
+/* ---------- end level ---------- */
 /* ---------- settings gate (the same in every game) ---------- */
 #settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 #settingsBtn.holding { background: #ffd23f; }
@@ -290,18 +325,24 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 </header>
 
 <div id="setup" aria-label="Settings">
+  <!-- level (the same in every game) -->
+  <div class="opt level" role="group" aria-label="Level">
+    <span>Level</span>
+    <button class="chip" data-group="level" data-val="easy" aria-pressed="false">Easy</button>
+    <button class="chip" data-group="level" data-val="medium" aria-pressed="false">Medium</button>
+    <button class="chip" data-group="level" data-val="hard" aria-pressed="false">Hard</button>
+    <p id="levelNote"></p>
+  </div>
+  <!-- end level -->
   <div class="opt">
     <span>Game</span>
     <button class="chip" data-group="mode" data-val="length" aria-pressed="false">Longer?</button>
     <button class="chip" data-group="mode" data-val="mass" aria-pressed="false">Heavier?</button>
     <button class="chip" data-group="mode" data-val="capacity" aria-pressed="false">Holds more?</button>
     <button class="chip" data-group="mode" data-val="area" aria-pressed="false">Covers more?</button>
+    <button class="chip" data-group="mode" data-val="blocks" aria-pressed="false">Measure with blocks</button>
+    <button class="chip" data-group="mode" data-val="string" aria-pressed="false">Measure with a string</button>
     <button class="chip" data-group="mode" data-val="all" aria-pressed="true">Mix</button>
-  </div>
-  <div class="opt">
-    <span>Level</span>
-    <button class="chip" data-group="level" data-val="little" aria-pressed="true">Little measurer</button>
-    <button class="chip" data-group="level" data-val="big" aria-pressed="false">Big measurer</button>
   </div>
   <div class="opt">
     <span>Questions per round</span>
@@ -340,10 +381,12 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 <script>
 /* ---------- content ---------- */
 // Measure Mates: compare length, mass, capacity and area (Ontario Kindergarten 2026, A10.2; Montessori-inspired:
-// line the ends up, use a balance, pour and see). Each question shows 2 things (3 at the Big level for length and
+// line the ends up, use a balance, pour and see). Each question shows 2 things (3 on Medium for length and
 // capacity) and asks for the more or the less one.
 // COMPARE: k = clip key (q-<k> asks, a-<k> + why-<k> answer), type = which game, more = asks for the bigger one.
 // For mass the answer names the thing first: "The rock" (t-<k>) + "is heavier!"; the others point: "This one …".
+// Hard adds two ways to measure, not only to look: blocks laid end to end and counted, and a string that carries one
+// length to another thing.
 const COMPARE = [
   { k: "longer", type: "length", more: true, q: "Which one is longer?", a: "This one is longer!", why: "It goes further." },
   { k: "shorter", type: "length", more: false, q: "Which one is shorter?", a: "This one is shorter!", why: "It stops first." },
@@ -358,15 +401,17 @@ const COMPARE = [
 const LENGTHS = [
   { k: "pencil", say: "pencil" }, { k: "snake", say: "snake" }, { k: "scarf", say: "scarf" }, { k: "caterpillar", say: "caterpillar" },
 ];
+const BLOCK_STEPS = [3, 4, 5, 6, 7, 8];       // how many blocks long a thing can be on Hard
+const STRING_MAX = 8, STRING_GAP = 2;          // the longest thing for the string, and the least difference
 const LONG_STEPS = [2, 3, 4, 5, 6, 7, 8, 9, 10];
 // Containers to fill (drawn by DRAW_CUP[k]). All in one question are the same kind, in different sizes.
 const CONTAINERS = [{ k: "glass", say: "glass" }, { k: "mug", say: "mug" }, { k: "bucket", say: "bucket" }, { k: "bowl", say: "bowl" }];
 const CUP_SIZES = [0.5, 0.6, 0.72, 0.85, 1];   // drawn size; how much it holds goes with size × size
-// Things that cover the floor (drawn by DRAW_AREA[k]). Little: two of the same kind and shape, one clearly smaller, so
+// Things that cover the floor (drawn by DRAW_AREA[k]). Easy: two of the same kind and shape, one clearly smaller, so
 // longer, wider and "covers more" all agree. AREA_SIZES = drawn width; what it covers goes with size × size.
 const AREAS = [{ k: "blanket", say: "blanket" }, { k: "leaf", say: "leaf" }, { k: "rug", say: "rug" }];
 const AREA_SIZES = [0.45, 0.55, 0.65, 0.85, 1];
-// Big: a long thin rug and a wide one, as [tiles across, tiles down]. The longer one does not always cover more, so the
+// Medium: a long thin rug and a wide one, as [tiles across, tiles down]. The longer one does not always cover more, so the
 // child looks at the whole rug; same-size tiles, counted (at most MAX_TILES), show it.
 const RUG_PAIRS = [
   [[6, 1], [3, 3]], [[5, 1], [4, 2]], [[5, 1], [3, 3]], [[4, 1], [3, 2]], [[4, 2], [3, 3]],
@@ -379,8 +424,8 @@ const COLOURS = [
   { k: "orange", c: "#ff9f1c" },
 ];
 // See-saw things: key (clip t-<k> says "the <say>"), name, emoji (Unicode ≤ 13), about how many grams.
-// Little level: one is at least 4 times as heavy, and the see-saw already shows it.
-// Big level: at least 10 times, and the see-saw waits level until the child has answered.
+// Easy: one is at least 4 times as heavy, and the see-saw already shows it.
+// Medium and Hard: at least 10 times, and the see-saw waits level until the child has answered.
 const WEIGHTS = [
   { k: "feather", say: "feather", e: "🪶", g: 1 },
   { k: "leaf", say: "leaf", e: "🍃", g: 2 },
@@ -399,6 +444,18 @@ const WEIGHTS = [
   { k: "car", say: "car", e: "🚗", g: 1500000 },
   { k: "elephant", say: "elephant", e: "🐘", g: 5000000 },
 ];
+// What each level means here: the games in a mixed round.
+const LEVELS = {
+  easy: { mix: ["length", "mass", "capacity", "area"] },
+  medium: { mix: ["length", "mass", "capacity", "area"] },
+  hard: { mix: ["blocks", "string", "mass", "capacity", "area"] },
+};
+const HARD_ONLY = ["blocks", "string"];
+const LEVEL_NOTES = {
+  easy: "Two things, easy to tell apart",
+  medium: "Three things, closer in size",
+  hard: "Measure with blocks, end to end, and with a string",
+};
 // Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
 // a right answer; pickPraise(true) is for free play, where no choice is wrong.
 const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super measuring!"];
@@ -407,6 +464,9 @@ const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length 
 const PHRASES = {
   "here-it-is": "Here it is!", "all-right": "You got them all! Here is your shield!",
   "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!", "try-again": "Try again!",
+  "lay-blocks": "Measure it! Tap the blocks to lay them end to end.", "how-many-blocks": "How many blocks long?",
+  "count-blocks": "Let's count the blocks!", "blocks-long": "blocks long!",
+  "use-string": "This string is just as long as this one.", "string-over": "Now put the string next to the other one!",
   "count-tiles": "Let's count the tiles!",
   "great": "Great measuring! Can you find something longer than your hand, with a grown-up?",
 };
@@ -420,7 +480,23 @@ const TILT = 12; // degrees the see-saw tips
 
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
-let mode = "all", level = "little", roundSize = 6;
+/* ---------- level (the same in every game) ---------- */
+// Easy, Medium or Hard, chosen by a grown-up: here for this game (ll.level.<game>), or in the playroom's grown-ups
+// corner for every game (ll.level). This browser only. Nothing chosen yet: the game starts at its own first level.
+function savedLevel(game, first) {
+  for (const key of ["ll.level." + game, "ll.level"]) {
+    try { const v = localStorage.getItem(key); if (["easy", "medium", "hard"].includes(v)) return v; } catch (e) {}
+  }
+  return first;
+}
+function saveLevel(game, v) { try { localStorage.setItem("ll.level." + game, v); } catch (e) {} }
+function showLevel(v) {
+  document.querySelectorAll('.chip[data-group="level"]').forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === v)));
+  $("levelNote").textContent = LEVEL_NOTES[v];
+}
+/* ---------- end level ---------- */
+let level = savedLevel("measure-mates", "easy");
+let mode = "all", roundSize = 6;
 let deck = [];       // questions in this round: { type, cmp, items: [{ k, v, col?, s? (area), w?, h? (area, tiles) }], answer }
 let states = [];     // per question: { solved, lost, tries, missed: [indexes tapped wrong] }
 let index = 0;       // deck.length means the finish screen
@@ -466,7 +542,7 @@ function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function cmpOf(k) { return COMPARE.find(c => c.k === k); }
 function weightOf(k) { return WEIGHTS.find(w => w.k === k); }
 function colourOf(k) { return COLOURS.find(c => c.k === k); }
-function kindOf(q) { return ({ length: LENGTHS, capacity: CONTAINERS, area: AREAS })[q.type].find(x => x.k === q.items[0].k); }
+function kindOf(q) { return ({ length: LENGTHS, blocks: LENGTHS, string: LENGTHS, capacity: CONTAINERS, area: AREAS })[q.type].find(x => x.k === q.items[0].k); }
 
 // n different values from `values` where every pair passes ok(small, big). Tries until it finds some.
 function spread(values, n, ok) {
@@ -486,8 +562,20 @@ function answerIndex(q) {
 }
 let usedWeights = new Set(); // see-saw things already in this round (not repeated while others are left)
 function makeQuestion(type) {
+  if (type === "blocks") {
+    const v = pick(BLOCK_STEPS), near = [v - 1, v + 1, ...(v > 3 ? [v - 2] : [v + 2])];
+    const choices = [v, ...shuffle(near).slice(0, 2)].sort((a, b) => a - b);
+    return { type, items: [{ k: pick(LENGTHS).k, v, col: pick(COLOURS).k }], choices, answer: v };
+  }
+  if (type === "string") {
+    const vals = spread(LONG_STEPS.filter(v => v >= 3 && v <= STRING_MAX), 2, (a, b) => b - a >= STRING_GAP);
+    const cols = shuffle(COLOURS.slice()), kind = pick(LENGTHS).k;
+    const q = { type, cmp: pick(["longer", "shorter"]), items: vals.map((v, i) => ({ k: kind, v, col: cols[i].k })) };
+    q.answer = answerIndex(q);
+    return q;
+  }
   const cmp = pick(COMPARE.filter(c => c.type === type)).k;
-  const big = level === "big";
+  const big = level !== "easy";
   let items;
   if (type === "mass") {
     const ratio = big ? 10 : 4;
@@ -522,10 +610,22 @@ function makeQuestion(type) {
 // A round: the chosen game, or the four games taking turns (shuffled).
 function makeDeck(size) {
   usedWeights = new Set();
-  const kinds = mode === "all" ? shuffle(["length", "mass", "capacity", "area"]) : [mode];
-  return shuffle(Array.from({ length: size }, (_, i) => kinds[i % kinds.length])).map(makeQuestion);
+  const own = LEVELS[level].mix.filter(k => HARD_ONLY.includes(k)); // Hard's new games are always in a mixed round
+  const kinds = mode === "all" ? [...shuffle(own), ...shuffle(LEVELS[level].mix.filter(k => !own.includes(k)))] : [mode];
+  const qs = shuffle(Array.from({ length: size }, (_, i) => kinds[i % kinds.length])).map(makeQuestion);
+  // Within each game, from easy to tell to harder: the plainer difference (or the shorter thing) comes first.
+  const inOrder = {};
+  for (const q of qs) (inOrder[q.type] = inOrder[q.type] || []).push(q);
+  Object.values(inOrder).forEach(list => list.sort((a, b) => closeness(a) - closeness(b)));
+  return qs.map(q => inOrder[q.type].shift());
 }
-function freshState() { return { solved: false, lost: false, tries: 0, missed: [] }; }
+// 0 = plain to see, 1 = the same size (blocks: more to count).
+function closeness(q) {
+  if (q.type === "blocks") return q.answer / 10;
+  const v = q.items.map(x => x.v).sort((a, b) => a - b);
+  return Math.max(...v.slice(1).map((x, i) => v[i] / x));
+}
+function freshState() { return { solved: false, lost: false, tries: 0, missed: [], laid: 0, string: 0 }; }
 
 /* ---------- audio ---------- */
 function stopAudio() {
@@ -604,11 +704,13 @@ function playBlocked() {
   playSequence(names, onStep && (k => onStep(k + from)));
 }
 ["click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, playBlocked, true));
-function promptClips(q) { return [`q-${q.cmp}`]; }
+function promptClips(q) { return q.type === "blocks" ? [states[index].laid < q.answer ? "lay-blocks" : "how-many-blocks"] : [`q-${q.cmp}`]; }
 function isTiled(q) { return q.type === "area" && !!q.items[0].w; }
 // Tiles are counted on the smaller rug first, so the count ends on the one that covers more.
 function countOrder(q) { return [0, 1].sort((a, b) => q.items[a].v - q.items[b].v); }
+const countClips = n => Array.from({ length: n }, (_, i) => `n-${i + 1}`);
 function answerClips(q) {
+  if (q.type === "blocks") return [...countClips(q.answer), null, `n-${q.answer}`, "blocks-long"];
   if (isTiled(q)) {
     const counts = countOrder(q).flatMap(i => [...Array.from({ length: q.items[i].v }, (_, n) => `n-${n + 1}`), null]);
     return [`a-${q.cmp}`, "count-tiles", ...counts, `tiles-${q.cmp}`];
@@ -618,13 +720,15 @@ function answerClips(q) {
 }
 // "The rock is heavier!" / "This one is longer!"
 function answerLine(q) {
+  if (q.type === "blocks") return `${q.answer} blocks long!`;
   const c = cmpOf(q.cmp);
   return q.type === "mass" ? `The ${weightOf(q.items[q.answer].k).say} ${c.a}` : c.a;
 }
-function answerText(q) { return `${answerLine(q)} ${isTiled(q) ? cmpOf(q.cmp).tiles : cmpOf(q.cmp).why}`; }
+function answerText(q) { return q.type === "blocks" ? `The ${kindOf(q).say} is ${answerLine(q)}` : `${answerLine(q)} ${isTiled(q) ? cmpOf(q.cmp).tiles : cmpOf(q.cmp).why}`; }
 // Say the answer. With tiles, each one is laid as its number is said.
 function playAnswer(first, q) {
   const names = [...first, ...answerClips(q)];
+  if (q.type === "blocks") { playSequence(names, k => lightBlock(k >= first.length && k < first.length + q.answer ? k - first.length : -1)); return; }
   const tiles = isTiled(q) ? countOrder(q).flatMap(i => [...$("stage").querySelectorAll(`.mat[data-value="${i}"] .tile`)]) : [];
   let laid = 0;
   playSequence(names, tiles.length ? k => {
@@ -633,12 +737,17 @@ function playAnswer(first, q) {
   const floor = tiles.length && $("stage").querySelector(".floor");
   if (floor) { tiles.forEach(t => t.classList.remove("laid")); floor.classList.add("counting"); }
 }
-function promptText(q, st) { return isLocked(st) ? answerLine(q) : cmpOf(q.cmp).q; }
+function promptText(q, st) {
+  if (q.type === "blocks") return isLocked(st) ? answerLine(q) : st.laid < q.answer ? "Measure it with blocks!" : PHRASES["how-many-blocks"];
+  return isLocked(st) ? answerLine(q) : cmpOf(q.cmp).q;
+}
 function tipText(q) {
+  if (q.type === "blocks") return states[index].laid < q.answer ? "Lay the blocks end to end!" : "Count the blocks!";
+  if (q.type === "string") return "Tap the string to help!";
   if (q.type === "length") return "Look where they stop!";
   if (q.type === "capacity") return "Think about the water!";
   if (q.type === "area") return "Which one hides more floor?".replace("more", cmpOf(q.cmp).more ? "more" : "less");
-  return level === "big" ? "Think! Then tap one." : "Look at the see-saw!";
+  return level !== "easy" ? "Think! Then tap one." : "Look at the see-saw!";
 }
 
 /* ---------- game flow ---------- */
@@ -786,7 +895,7 @@ function itemLabel(q, i) {
   return `${it.col} ${kindOf(q).say}`;
 }
 function tiltOf(q, st) {
-  if (level !== "big" || isLocked(st)) return q.items[1].v > q.items[0].v ? "right" : "left";
+  if (level === "easy" || isLocked(st)) return q.items[1].v > q.items[0].v ? "right" : "left";
   return "level";
 }
 function renderStage() {
@@ -796,6 +905,12 @@ function renderStage() {
   const btn = (i, extra, inner, style = "") =>
     `<button class="choice ${extra}${cls(i)}" data-value="${i}" aria-label="${label(i)}"${style}>${inner}</button>`;
   const stage = $("stage");
+  if (q.type === "blocks") { renderBlocks(q, st, stage); return; }
+  if (q.type === "string") {
+    stage.innerHTML = `<div class="two">${btn(0, "stand", stringSVG(q, st, 0))}<div class="right">${btn(1, "lie", stringSVG(q, st, 1))}` +
+      (locked ? "" : '<button class="pile thread" aria-label="Measure with the string"><span aria-hidden="true">🧵</span><span aria-hidden="true">String</span></button>') + "</div></div>";
+    return;
+  }
   if (q.type === "length") {
     stage.innerHTML = q.items.map((it, i) => btn(i, "row", longSVG(it))).join("");
   } else if (q.type === "mass") {
@@ -821,11 +936,53 @@ function renderStage() {
         ` style="--s: ${Math.sqrt(it.v).toFixed(3)}; --t: ${(2.4 * it.v / most).toFixed(2)}s"`)).join("") + `</div>`;
   }
 }
-// After an answer: the see-saw tips (Big level) and the cups fill, from where they were.
+// The thing, and under it the blocks laid so far, one step long each, from the same start line.
+const BLOCK_ART = '<svg viewBox="0 0 46 40" aria-hidden="true"><g fill="#ffc93c" stroke="#1d3557" stroke-width="2.5" stroke-linejoin="round"><rect x="13" y="4" width="20" height="16" rx="2"/><rect x="2" y="21" width="20" height="16" rx="2"/><rect x="24" y="21" width="20" height="16" rx="2"/></g></svg>';
+function renderBlocks(q, st, stage) {
+  const it = q.items[0], locked = isLocked(st), laid = locked ? q.answer : st.laid;
+  const bricks = Array.from({ length: laid }, (_, i) => `<rect class="brick" data-i="${i}" x="${X0 + i * STEP}" y="29" width="${STEP}" height="15" rx="2"/>` +
+    (locked ? `<text x="${X0 + i * STEP + STEP / 2}" y="40.5">${i + 1}</text>` : "")).join("");
+  stage.innerHTML = `<div class="bench" role="img" aria-label="${itemLabel(q, 0)}, ${laid} ${laid === 1 ? "block" : "blocks"} laid"><svg viewBox="0 0 164 47" aria-hidden="true">` +
+    `<line x1="8.5" y1="0" x2="8.5" y2="46" stroke="#53637a" stroke-width="1.5" stroke-dasharray="3 2"/><g class="thing">${DRAW_LONG[it.k](it.v * STEP, colourOf(it.col).c)}</g>${bricks}</svg></div>` +
+    `<div class="numbers">` + (laid < q.answer ? `<button class="pile" aria-label="Lay a block">${BLOCK_ART}<span aria-hidden="true">+1</span></button>`
+      : q.choices.map(n => `<button class="choice${n === q.answer ? (st.solved ? " done" : st.lost ? " answer" : "") : !locked && st.missed.includes(n) ? " tried" : ""}" data-value="${n}" aria-label="${n}${locked && n === q.answer ? ", the answer" : ""}">${n}</button>`).join("")) + "</div>";
+}
+function lightBlock(i) { document.querySelectorAll(".brick").forEach(b => b.classList.toggle("lit", Number(b.dataset.i) === i)); }
+// Free to do: each tap lays the next block, end to end, until they reach the other end. Then: how many?
+function layBlock() {
+  const q = deck[index], st = states[index];
+  if (isLocked(st) || st.laid >= q.answer || tapBusy()) return;
+  st.laid++;
+  const all = st.laid === q.answer;
+  beep(520, 0.12, "sine");
+  renderQuestion();
+  const next = $("stage").querySelector(all ? ".numbers .choice" : ".pile");
+  if (document.activeElement === document.body) next.focus({ preventScroll: true });
+  playSequence(all ? [`n-${st.laid}`, "how-many-blocks"] : [`n-${st.laid}`]);
+}
+// A thing that stands (0) or lies (1), with room beside it for the string: first next to the standing one, then the
+// same string next to the lying one.
+function stringSVG(q, st, i) {
+  const L = q.items[i].v * STEP, S = q.items[0].v * STEP, step = isLocked(st) ? 2 : st.string;
+  const thing = `<line x1="8.5" y1="0" x2="8.5" y2="38" stroke="#53637a" stroke-width="1.5" stroke-dasharray="3 2"/><g class="thing">${DRAW_LONG[q.items[i].k](L, colourOf(q.items[i].col).c)}</g>` +
+    (step > i ? `<path class="string" pathLength="1" d="M${X0} 31H${X0 + S}"/>` : "");
+  return i ? `<svg viewBox="0 0 164 38" aria-hidden="true">${thing}</svg>` : `<svg viewBox="0 0 38 164" aria-hidden="true"><g transform="translate(0 164) rotate(-90)">${thing}</g></svg>`;
+}
+// The string is always free to use, before an answer or after a miss.
+function useString(lead = [], tail = []) {
+  const q = deck[index], st = states[index], at = index;
+  const show = n => { if (index !== at || isLocked(st)) return; st.string = n; $("stage").querySelectorAll(".two .choice").forEach((b, i) => { b.innerHTML = stringSVG(q, st, i); }); };
+  show(0);
+  playSequence([...lead, "use-string", "string-over", ...tail], k => {
+    if (k === lead.length) show(1);
+    if (k === lead.length + 1) show(2);
+  });
+}
+// After an answer: the see-saw tips (Medium and Hard) and the cups fill, from where they were.
 function reveal() {
   const q = deck[index];
   const seesaw = $("stage").querySelector(".seesaw"), plank = seesaw && seesaw.querySelector(".plank");
-  if (plank && level === "big") {
+  if (plank && level !== "easy") {
     const end = plank.style.getPropertyValue("--tilt");
     plank.style.setProperty("--tilt", "0deg");
     void plank.offsetWidth;
@@ -907,7 +1064,7 @@ function choose(value, btn) {
   if (index >= deck.length) return;
   const st = states[index];
   const q = deck[index];
-  if (!(value >= 0 && value < q.items.length)) return;
+  if (q.type === "blocks" ? st.laid < q.answer || !q.choices.includes(value) : !(value >= 0 && value < q.items.length)) return;
   if (isLocked(st) || st.missed.includes(value) || tapBusy()) return;
   if (value !== q.answer) {
     st.tries++;
@@ -917,6 +1074,18 @@ function choose(value, btn) {
     wobble(btn);
     if (btn) btn.classList.add("tried");
     beep(220, 0.15, "sine");
+    if (q.type === "blocks") {
+      $("msg").textContent = `Try again! ${PHRASES["count-blocks"]}`;
+      playSequence(["try-again", "count-blocks", ...countClips(q.answer), "how-many-blocks"], k => lightBlock(k > 1 && k < 2 + q.answer ? k - 2 : -1));
+      resetHint();
+      return;
+    }
+    if (q.type === "string") {
+      $("msg").textContent = "Try again! Look at the string!";
+      useString(["try-again"], promptClips(q));
+      resetHint();
+      return;
+    }
     $("msg").textContent = isTiled(q) ? "Try again! Count the tiles!" : "Try again!";
     playSequence(["try-again", ...promptClips(q)]);
     resetHint();
@@ -981,6 +1150,13 @@ function showHint() {
   document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
   const right = $("stage").querySelector(`.choice[data-value="${q.answer}"]`);
   if (right) right.classList.add("hint");
+  if (q.type === "string") { $("msg").textContent = "Look at the string!"; useString([], promptClips(q)); return; }
+  if (q.type === "blocks") {
+    $("msg").textContent = tipText(q);
+    if (st.laid < q.answer) { $("stage").querySelector(".pile").classList.add("hint"); playSequence(promptClips(q)); }
+    else playSequence(["count-blocks", ...countClips(q.answer), "how-many-blocks"], k => lightBlock(k > 0 && k <= q.answer ? k - 1 : -1));
+    return;
+  }
   $("msg").textContent = "Here's a clue! 💡";
   playSequence(promptClips(q));
 }
@@ -1050,12 +1226,14 @@ function setSettings(open) {
 
 /* ---------- wiring ---------- */
 $("stage").addEventListener("click", e => {
+  if (e.target.closest(".thread")) { audio(); $("msg").textContent = "Look at the string!"; useString(); resetHint(); return; }
+  if (e.target.closest(".pile")) { audio(); layBlock(); return; }
   const c = e.target.closest(".choice");
   if (c) { audio(); choose(Number(c.dataset.value), c); }
 });
 // Up/Down move between the things (Enter/Space taps, as on any button).
 function moveFocus(step) {
-  const items = [...document.querySelectorAll("#stage .choice, #stage #practise")];
+  const items = [...document.querySelectorAll("#stage .choice, #stage .pile, #stage #practise")];
   if (!items.length) return;
   const at = items.indexOf(document.activeElement);
   const to = at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length;
@@ -1072,7 +1250,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowUp") { e.preventDefault(); moveFocus(-1); return; }
   // 1, 2, 3 pick the first, second or third thing.
   if (/^[1-3]$/.test(e.key) && index < deck.length) {
-    const v = Number(e.key) - 1;
+    const q = deck[index], v = q.type === "blocks" ? q.choices[Number(e.key) - 1] : Number(e.key) - 1;
     audio();
     choose(v, $("stage").querySelector(`.choice[data-value="${v}"]`));
   }
@@ -1133,6 +1311,14 @@ document.addEventListener("click", e => {
   if ($("setup").contains(e.target) || $("settingsBtn").contains(e.target)) return;
   setSettings(false);
 });
+// The new games of the Hard level are only offered there; leaving it goes back to Mix.
+function showModes() {
+  if (level !== "hard" && HARD_ONLY.includes(mode)) mode = "all";
+  document.querySelectorAll('.chip[data-group="mode"]').forEach(c => {
+    c.hidden = level !== "hard" && HARD_ONLY.includes(c.dataset.val);
+    c.setAttribute("aria-pressed", String(c.dataset.val === mode));
+  });
+}
 document.querySelectorAll(".chip[data-group]").forEach(b => {
   b.addEventListener("click", () => {
     const g = b.dataset.group;
@@ -1140,7 +1326,7 @@ document.querySelectorAll(".chip[data-group]").forEach(b => {
       c.setAttribute("aria-pressed", c === b ? "true" : "false");
     });
     if (g === "mode") mode = b.dataset.val;
-    if (g === "level") level = b.dataset.val;
+    if (g === "level") { level = b.dataset.val; saveLevel("measure-mates", level); showLevel(level); showModes(); }
     if (g === "round") roundSize = Number(b.dataset.val);
     audio();
     newGame();
@@ -1150,6 +1336,8 @@ $("voice").addEventListener("change", () => { audio(); sayPrompt(); });
 
 // Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
 addEventListener("pagehide", stopAudio);
+showLevel(level);
+showModes();
 newGame();
 </script>
 </body>

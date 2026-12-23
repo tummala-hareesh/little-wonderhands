@@ -30,6 +30,10 @@ const SAMPLES = [
   ["q-covermore"],
   ["p-0", "a-covermore", "why-covermore"],
   ["p-4", "a-coverless", "count-tiles", "n-1", "n-2", "n-3", "n-4", "n-5", "tiles-coverless"],
+  ["n-3", "how-many-blocks"],
+  ["p-1", "n-1", "n-2", "n-3", "n-4", "n-4", "blocks-long"],
+  ["try-again", "count-blocks", "n-1", "n-2", "n-3", "how-many-blocks"],
+  ["use-string", "string-over", "q-longer"],
   ["all-right", "great"],
 ];
 

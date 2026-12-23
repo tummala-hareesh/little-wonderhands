@@ -7,7 +7,7 @@ let C;
 
 test.beforeEach(async ({ page }) => {
   await openApp(page, "pattern-parade");
-  C = await page.evaluate((names) => Object.fromEntries([...names, "CORES", "CLASH", "LENGTH", "CHOICES", "CLIPS_RECORDED"].map((n) => [n, eval(n)])), TABLES);
+  C = await page.evaluate((names) => Object.fromEntries([...names, "CORES", "LEVELS", "CLASH", "LENGTH", "CHOICES", "CLIPS_RECORDED"].map((n) => [n, eval(n)])), TABLES);
 });
 
 const allClips = () => sharedAllClips(C);
@@ -32,9 +32,10 @@ test("clashing colours name real colours (never shown in one pattern)", () => {
   for (const pair of C.CLASH) for (const k of pair) expect(C.COLOURS.map((c) => c.k)).toContain(k);
 });
 
-test("cores are A-first letter patterns, Little ones are the simplest", () => {
+test("cores are A-first letter patterns, Easy has the simplest", () => {
   expect(C.LENGTH).toBe(6);
-  for (const core of C.CORES) {
+  for (const k of C.CORES) {
+    const core = { k };
     expect(core.k).toMatch(/^A[AB][ABC]?$/);
     // letters appear in order: B only after A, C only after B
     const seen = [];
@@ -43,8 +44,9 @@ test("cores are A-first letter patterns, Little ones are the simplest", () => {
     expect(new Set(core.k).size, core.k).toBeGreaterThanOrEqual(2);
     expect(C.LENGTH % core.k.length, `${core.k} repeats whole in ${C.LENGTH}`).toBe(0);
   }
-  expect(C.CORES.filter((c) => !c.big).map((c) => c.k)).toEqual(["AB", "AAB"]);
-  expect(C.CORES.filter((c) => c.big).map((c) => c.k)).toEqual(["ABB", "ABC"]);
+  expect(C.LEVELS.easy.cores).toEqual(["AB", "AAB"]);
+  expect(C.LEVELS.medium.cores).toEqual(["AB", "AAB", "ABB", "ABC"]);
+  expect(C.LEVELS.hard.cores).toEqual(C.CORES);
 });
 
 test("five praise lines, one per p-<i> clip", () => {
@@ -72,7 +74,7 @@ test("generated questions are always answerable, for every game and level", asyn
     const out = [];
     const clash = (ks) => CLASH.some(([a, b]) => ks.includes(a) && ks.includes(b));
     for (const m of ["next", "missing", "sounds", "core", "mix"]) {
-      for (const lv of ["little", "big"]) {
+      for (const lv of ["easy", "medium"]) {
         mode = m; level = lv;
         const types = new Set(), cores = new Set(), skins = new Set(), gaps = new Set();
         const d = makeDeck(60);
@@ -80,9 +82,8 @@ test("generated questions are always answerable, for every game and level", asyn
           const tag = `${m}/${lv} ${q.type} ${q.core} ${q.skin}`;
           types.add(q.type); cores.add(q.core); skins.add(q.skin);
           if (m !== "mix" && q.type !== m) out.push(`${tag}: wrong type`);
-          const core = CORES.find((c) => c.k === q.core);
-          if (!core) out.push(`${tag}: unknown core`);
-          else if (lv === "little" && core.big) out.push(`${tag}: Big core in Little`);
+          if (!CORES.includes(q.core)) out.push(`${tag}: unknown core`);
+          else if (!LEVELS[lv].cores.includes(q.core)) out.push(`${tag}: Medium core in Easy`);
           if (q.seq.length !== LENGTH) out.push(`${tag}: length ${q.seq.length}`);
           q.seq.forEach((it, i) => { if (it !== q.items["ABC".indexOf(q.core[i % q.core.length])]) out.push(`${tag}: seq ${i}`); });
           if (new Set(q.items).size !== q.items.length) out.push(`${tag}: repeated item`);
@@ -121,7 +122,7 @@ test("generated questions are always answerable, for every game and level", asyn
         });
         if (m === "mix" && types.size !== 4) out.push(`mix/${lv}: only ${[...types]}`);
         if (m !== "sounds" && skins.size !== 3) out.push(`${m}/${lv}: skins ${[...skins]}`);
-        if (lv === "big" && !(cores.has("ABB") && cores.has("ABC"))) out.push(`${m}/big: cores ${[...cores]}`);
+        if (lv === "medium" && !(cores.has("ABB") && cores.has("ABC"))) out.push(`${m}/medium: cores ${[...cores]}`);
         if (m === "missing" && !gaps.has(0)) out.push(`missing/${lv}: the gap is never at the start`);
       }
     }
