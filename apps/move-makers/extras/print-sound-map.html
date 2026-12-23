@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound map · Move Makers</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* One printable page. Sized to fit both Letter and A4 (186 × 250 mm inside 12 mm margins). */
+@page { margin: 12mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #f1ecf7; }
+.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #f1ecf7; }
+.bar a, .bar button {
+  min-height: 44px; min-width: 44px; padding: 0 18px; border: none; border-radius: 22px; background: #fff; color: #1d3557;
+  font: inherit; font-size: 1rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+  text-decoration: none; cursor: pointer; box-shadow: 0 3px 0 rgba(29, 53, 87, 0.15);
+}
+.bar a:focus-visible, .bar button:focus-visible { outline: 4px solid #1d3557; outline-offset: 3px; }
+.sheet { width: 186mm; height: 250mm; margin: 8px auto 24px; padding: 6mm; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+@media screen { .sheet { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); } }
+@media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; zoom: 1 !important; } }
+h1 { margin: 0; font-size: 26pt; line-height: 1.1; }
+h2 { margin: 0; font-size: 14pt; line-height: 1.2; }
+.sub { margin: 1mm 0 3mm; font-size: 12.5pt; line-height: 1.3; }
+.foot { margin-top: auto; padding-top: 2mm; border-top: 0.4mm solid #999; font-size: 8.5pt; color: #444; display: flex; justify-content: space-between; gap: 4mm; }
+.tip { margin: 2.5mm 0 3mm; padding: 2mm 3mm; border: 0.4mm dashed #111; border-radius: 3mm; font-size: 10.5pt; line-height: 1.35; }
+.fill { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
+.row { display: flex; align-items: center; gap: 5mm; }
+.panel { border: 0.5mm solid #111; border-radius: 3mm; padding: 2.5mm 3.5mm; }
+.panel p, .fill p { margin: 0; font-size: 12.5pt; line-height: 1.3; }
+.cut { display: grid; border: 0.4mm dashed #111; }
+.cut > div { border: 0.4mm dashed #111; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.line { border-bottom: 0.5mm solid #111; display: inline-block; height: 7mm; }
+.ask { display: flex; gap: 3mm; align-items: flex-end; font-size: 13pt; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Page">
+  <a href="index.html" aria-label="Back to Move Makers extras">◀ Back</a>
+  <button type="button" onclick="print()">🖨 Print</button>
+</nav>
+<main class="sheet">
+  <h1>Sound map</h1>
+  <p class="sub">Sit in the middle and close your eyes. What do you hear? Draw each sound where it is.</p>
+  <div class="fill"><svg viewBox="0 0 174 186" style="width:174mm;height:186mm;" aria-hidden="true"><circle cx="87" cy="93" r="79" fill="#fff" stroke="#111" stroke-width="0.73" stroke-linejoin="round" stroke-linecap="round"/><circle cx="87" cy="93" r="50" fill="#fff" stroke="#111" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/><circle cx="87" cy="93" r="19" fill="#fff" stroke="#111" stroke-width="0.67" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(87 75.53) scale(0.21)"><g transform="translate(0 154) scale(1)"><path d="M-19 -46V-84H19V-46" fill="#d2d2d2" stroke="#111" stroke-width="2.88" stroke-linejoin="round" stroke-linecap="round"/><path d="M-19 -84H-26M19 -84H26" stroke="#111" stroke-width="5.75" stroke-linecap="round"/><rect x="-22" y="-47" width="44" height="8" rx="3" fill="#d2d2d2" stroke="#111" stroke-width="2.88" stroke-linejoin="round" stroke-linecap="round"/><path d="M-13 -40V-8M13 -40V-8" stroke="#111" stroke-width="3.45"/></g><g transform="translate(0 104) rotate(0)"><path d="M-13 -35C-16 -20 -14 -4 -13 4H13C14 -4 16 -20 13 -35C6 -38 -6 -38 -13 -35Z" fill="#fff" stroke="#111" stroke-width="2.88" stroke-linejoin="round" stroke-linecap="round"/></g><polyline points="-6.5,102 -10,113 -10,146" fill="none" stroke="#111" stroke-width="16.06" stroke-linecap="round" stroke-linejoin="round"/><polyline points="-6.5,102 -10,113 -10,146" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-13 147) rotate(0)"><ellipse cx="0" cy="0" rx="9" ry="5" fill="#d2d2d2" stroke="#111" stroke-width="2.88" stroke-linejoin="round" stroke-linecap="round"/></g><polyline points="6.5,102 10,113 10,146" fill="none" stroke="#111" stroke-width="16.06" stroke-linecap="round" stroke-linejoin="round"/><polyline points="6.5,102 10,113 10,146" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(13 147) rotate(0)"><ellipse cx="0" cy="0" rx="9" ry="5" fill="#d2d2d2" stroke="#111" stroke-width="2.88" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(0 70) rotate(0)"><circle cx="0" cy="-19" r="17" fill="#fff" stroke="#111" stroke-width="2.88" stroke-linejoin="round" stroke-linecap="round"/><path d="M-18 -10C-22 -44 22 -44 18 -10C15 -16 15 -22 13 -26C4 -24 -6 -26 -11 -29C-14 -24 -14 -16 -18 -10Z" fill="#d2d2d2" stroke="#111" stroke-width="2.88" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-19" r="2.2" fill="#111"/><circle cx="6" cy="-19" r="2.2" fill="#111"/><path d="M-5 -13Q0 -8 5 -13" fill="none" stroke="#111" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/><g fill="none" stroke="#111" stroke-width="2.07"><circle cx="-6.5" cy="-19" r="5"/><circle cx="6.5" cy="-19" r="5"/><path d="M-1.5 -19H1.5"/></g></g><polyline points="-12,75 -19.32,91.44 -1.33,92.07" fill="none" stroke="#111" stroke-width="14.06" stroke-linecap="round" stroke-linejoin="round"/><polyline points="-12,75 -19.32,91.44 -1.33,92.07" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M-17.33 96.2L-17 86.84" fill="none" stroke="#111" stroke-width="1.84" stroke-linejoin="round" stroke-linecap="round"/><polyline points="12,75 19.32,91.44 1.33,92.07" fill="none" stroke="#111" stroke-width="14.06" stroke-linecap="round" stroke-linejoin="round"/><polyline points="12,75 19.32,91.44 1.33,92.07" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 86.84L17.33 96.2" fill="none" stroke="#111" stroke-width="1.84" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(0 154) scale(1)"><g fill="none"><ellipse cx="-27" cy="-26" rx="5.5" ry="26" stroke="#111" stroke-width="5.75"/><ellipse cx="27" cy="-26" rx="5.5" ry="26" stroke="#111" stroke-width="5.75"/><ellipse cx="-27" cy="-26" rx="5" ry="25" stroke="#fff" stroke-width="1.84"/><ellipse cx="27" cy="-26" rx="5" ry="25" stroke="#fff" stroke-width="1.84"/></g><path d="M-16 -3H16" stroke="#111" stroke-width="5.75" stroke-linecap="round"/></g></g><text x="87" y="52" font-size="4.4" text-anchor="middle" font-weight="400">close to me</text><text x="87" y="23" font-size="4.4" text-anchor="middle" font-weight="400">far away</text><circle cx="17" cy="17" r="16" fill="#fff" stroke="#111" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(17 17) scale(0.5)"><path d="M-20 2Q-14 -16 4 -14Q18 -14 18 -2Q18 14 0 14Q-14 14 -26 10Z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-4 -2Q6 -6 10 4Q0 10 -8 4Z" fill="#d2d2d2" stroke="#111" stroke-width="1.12" stroke-linejoin="round" stroke-linecap="round"/><circle cx="10" cy="-6" r="1.8" fill="#111"/><path d="M17 -6L27 -3L17 1Z" fill="#d2d2d2" stroke="#111" stroke-width="1.12" stroke-linejoin="round" stroke-linecap="round"/><path d="M-2 14V22M6 13V22" fill="none" stroke="#111" stroke-width="1.12" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="157" cy="17" r="16" fill="#fff" stroke="#111" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(157 17) scale(0.5)"><rect x="-24" y="-16" width="48" height="28" rx="5" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" /><rect x="-19" y="-11" width="10" height="10" rx="1.5" fill="#d2d2d2" stroke="#111" stroke-width="1.12" stroke-linejoin="round" stroke-linecap="round" /><rect x="-5" y="-11" width="10" height="10" rx="1.5" fill="#d2d2d2" stroke="#111" stroke-width="1.12" stroke-linejoin="round" stroke-linecap="round" /><rect x="9" y="-11" width="10" height="10" rx="1.5" fill="#d2d2d2" stroke="#111" stroke-width="1.12" stroke-linejoin="round" stroke-linecap="round" /><circle cx="-12" cy="13" r="5" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="13" r="5" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="17" cy="169" r="16" fill="#fff" stroke="#111" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(17 169) scale(0.5)"><path d="M-22 -8H4Q18 -8 18 6V10H8V6Q8 2 2 2H-22Z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-8 -8V-16M-16 -16H0" fill="none" stroke="#111" stroke-width="1.68" stroke-linejoin="round" stroke-linecap="round"/><path d="M13 15Q7 24 13 27Q19 24 13 15Z" fill="#fff" stroke="#111" stroke-width="1.12" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="157" cy="169" r="16" fill="#fff" stroke="#111" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(157 169) scale(0.5)"><circle cx="0" cy="0" r="20" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 0V-12M0 0L8 5" fill="none" stroke="#111" stroke-width="1.68" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -20V-17M20 0H17M0 20V17M-20 0H-17" fill="none" stroke="#111" stroke-width="1.12" stroke-linejoin="round" stroke-linecap="round"/></g><text x="87" y="8.5" font-size="5" text-anchor="middle" font-weight="600">in front</text><text x="87" y="181.5" font-size="5" text-anchor="middle" font-weight="600">behind</text><text x="4" y="94.6" font-size="5" text-anchor="middle" font-weight="600"></text></svg></div>
+  <div class="tip">Listen for as long as it takes to breathe slowly five times. A loud sound can be a big mark, a quiet one a tiny dot. Then dance your map: how does a drip move? And a bus? Make another map outside.</div>
+  <div class="foot"><span style="display:inline-flex;align-items:center;gap:1.5mm"><svg viewBox="14 16 172 154" style="width:7mm;height:6mm" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>Little Wonderhands · Move Makers · free to print</span><span>Also a paperback: <i>Little Wonderhands Dance Builders</i></span></div>
+</main>
+<script>
+// On a phone the page is shown smaller; printing always uses the real size.
+const sheet = document.querySelector(".sheet");
+function fit() { sheet.style.zoom = ""; sheet.style.zoom = String(Math.min(1, (innerWidth - 16) / sheet.offsetWidth)); }
+addEventListener("resize", fit); addEventListener("beforeprint", () => { sheet.style.zoom = ""; }); addEventListener("afterprint", fit);
+fit();
+</script>
+</body>
+</html>
