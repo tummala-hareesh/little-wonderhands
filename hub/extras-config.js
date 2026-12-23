@@ -18,4 +18,5 @@ var EXTRAS_PRINTS = {
   "pattern-parade": ["parade-crown", "pattern-walk", "kitchen-music", "quilt-surprise", "out-of-step", "pattern-train"],
   "measure-mates": ["hands-disagree", "bookworm-ruler", "sleeping-guess", "heavier-than-my-shoe", "paper-cup-mystery", "me-today"],
   "feeling-friends": ["face-changer", "what-could-help", "kind-words-phone", "flip-puppets", "walk-to-the-lake", "calm-trail", "guess-and-peek", "my-day"],
+  "move-makers": ["whose-tracks", "mix-up-dancers", "paper-stage", "dance-score", "move-log", "sound-map", "freeze-shapes", "air-paint"],
 };

@@ -44,7 +44,7 @@ test("screens carry the colour logo, prints and books the one-colour logo, copie
   for (const f of ["index.html", "welcome/index.html"]) expect(read(f), f).toContain(`viewBox="${VIEWBOX}"`), expect(read(f), f).toContain(COLOR);
   expect(PRINTS.length).toBeGreaterThanOrEqual(40);
   for (const f of PRINTS) expect(read(f), f).toContain(MONO);
-  expect(BOOK_FILES.length).toBe(12);
+  expect(BOOK_FILES.length).toBe(13);
   for (const f of BOOK_FILES) expect(read(f), f).toContain(`const LOGO = '${MONO}';`);
 });
 
