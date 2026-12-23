@@ -18,4 +18,5 @@ var EXTRAS_PRINTS = {
   "pattern-parade": ["parade-crown", "pattern-walk", "kitchen-music", "quilt-surprise", "out-of-step", "pattern-train"],
   "measure-mates": ["hands-disagree", "bookworm-ruler", "sleeping-guess", "heavier-than-my-shoe", "paper-cup-mystery", "me-today"],
   "sorting-bears": ["stand-up-bears", "bear-race", "whats-my-rule", "laundry-day", "food-trail", "messy-den", "toy-vote", "whose-graph"],
+  "coin-buddies": ["build-a-shop", "pretend-money", "toy-shop-trail", "fold-a-wallet", "cafe-menu", "coin-riddles", "market-match", "saving-up"],
 };
