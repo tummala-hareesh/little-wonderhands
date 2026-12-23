@@ -321,8 +321,8 @@ test("keyboard: digits count back, and focus stays on the answers", async ({ pag
 
 test("settings: each new game chip has a picture and a word, and starts that kind", async ({ page }) => {
   await toggleSettings(page);
-  await expect(page.locator(".modes .chip")).toHaveCount(9);
-  for (const [kind, words] of [["make", "Make it"], ["guess", "Good guess"], ["back", "Count back"], ["quick", "Quick look"]]) {
+  await expect(page.locator(".modes .chip")).toHaveCount(10);
+  for (const [kind, words] of [["make", "Make it"], ["guess", "Good guess"], ["back", "Count back"], ["quick", "Quick look"], ["train", "Number train"]]) {
     const chip = page.locator(`.chip[data-group="mode"][data-val="${kind}"]`);
     await expect(chip).toContainText(words);
     await expect(chip.locator(".ico")).toHaveAttribute("aria-hidden", "true");

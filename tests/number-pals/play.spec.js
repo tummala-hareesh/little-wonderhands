@@ -271,7 +271,7 @@ test("swipe left goes to the next question, swipe right goes back", async ({ pag
   expect((await current(page)).index).toBe(0);
 });
 
-test("settings: game type, number range and round size each start a new game", async ({ page }) => {
+test("settings: game type, level and round size each start a new game", async ({ page }) => {
   const chip = (g, v) => page.locator(`.chip[data-group="${g}"][data-val="${v}"]`);
   await toggleSettings(page);
 
@@ -280,7 +280,7 @@ test("settings: game type, number range and round size each start a new game", a
   await expect(chip("round", 10)).toHaveAttribute("aria-pressed", "true");
   await expect(chip("round", 5)).toHaveAttribute("aria-pressed", "false");
 
-  await chip("range", 5).click();
+  await chip("level", "easy").click();
   expect(await page.evaluate(() => deck.every((q) => q.n <= 5))).toBe(true);
 
   await chip("mode", "show").click();

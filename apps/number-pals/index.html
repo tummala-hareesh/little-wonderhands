@@ -304,6 +304,28 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
 .tried { opacity: 0.4; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* Number train: an engine and five wagons. On Hard the wagons are the answers. */
+.train { display: flex; align-items: flex-end; justify-content: center; gap: 4px; --wag: clamp(44px, calc((min(100vw, 560px) - 90px) / 6), 74px); }
+.engine { width: var(--wag); font-size: calc(var(--wag) * 0.86); line-height: 1.15; text-align: center; }
+.wagon { position: relative; width: var(--wag); height: calc(var(--wag) * 1.05); margin-bottom: 12px; padding: 0; border: none; border-radius: 12px;
+  background: var(--card); box-shadow: inset 0 0 0 3px var(--blue); color: var(--ink); display: grid; place-items: center;
+  font: 700 calc(var(--wag) * 0.52)/1 Fredoka, "Trebuchet MS", system-ui, sans-serif; }
+.wagon::before, .wagon::after { content: ""; position: absolute; bottom: -9px; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); }
+.wagon::before { left: 14%; } .wagon::after { right: 14%; }
+button.wagon { cursor: pointer; }
+.wagon.gone { background: none; box-shadow: none; outline: 3px dashed var(--soft); outline-offset: -3px; }
+.wagon.ok { background: #e3fcef; box-shadow: inset 0 0 0 3px var(--ok); }
+.wagon.hint { animation: pulse 0.8s ease-in-out infinite; outline: 5px solid var(--hl); }
+.wagon.hop { animation: hop 0.45s cubic-bezier(.2, 1.6, .4, 1); }
+.wagon.wobble { animation: wobble 0.45s; }
+.modes .chip[data-val="mix"] { grid-column: 1 / -1; }
+@media (max-height: 480px) and (min-width: 540px) {
+  .train { gap: 3px; --wag: clamp(44px, calc((50vw - 60px) / 6), 66px); }
+  @media (max-width: 720px) { .engine { display: none; } } /* five wagons a finger can hit need all the room */
+}
+/* ---------- level (the same in every game) ---------- */
+#levelNote { flex-basis: 100%; margin: 0; text-align: center; font-size: 0.95rem; color: var(--soft); }
+/* ---------- end level ---------- */
 /* ---------- settings gate (the same in every game) ---------- */
 #settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 #settingsBtn.holding { background: #ffd23f; }
@@ -356,6 +378,15 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 </header>
 
 <div id="setup" aria-label="Settings">
+  <!-- level (the same in every game) -->
+  <div class="opt level" role="group" aria-label="Level">
+    <span>Level</span>
+    <button class="chip" data-group="level" data-val="easy" aria-pressed="false">Easy</button>
+    <button class="chip" data-group="level" data-val="medium" aria-pressed="false">Medium</button>
+    <button class="chip" data-group="level" data-val="hard" aria-pressed="false">Hard</button>
+    <p id="levelNote"></p>
+  </div>
+  <!-- end level -->
   <div class="opt modes" role="group" aria-label="Game">
     <button class="chip" data-group="mode" data-val="mix" aria-pressed="true"><span class="ico" aria-hidden="true">🎲</span><span>Mix</span></button>
     <button class="chip" data-group="mode" data-val="how" aria-pressed="false"><span class="ico" aria-hidden="true">🔢</span><span>How many?</span></button>
@@ -366,12 +397,7 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
     <button class="chip" data-group="mode" data-val="more" aria-pressed="false"><span class="ico" aria-hidden="true">➕</span><span>More, less</span></button>
     <button class="chip" data-group="mode" data-val="back" aria-pressed="false"><span class="ico" aria-hidden="true">🚀</span><span>Count back</span></button>
     <button class="chip" data-group="mode" data-val="share" aria-pressed="false"><span class="ico" aria-hidden="true">🐻</span><span>Share</span></button>
-  </div>
-  <div class="opt">
-    <span>Numbers</span>
-    <button class="chip" data-group="range" data-val="5" aria-pressed="false">1–5</button>
-    <button class="chip" data-group="range" data-val="10" aria-pressed="true">1–10</button>
-    <button class="chip" data-group="range" data-val="20" aria-pressed="false">1–20</button>
+    <button class="chip" data-group="mode" data-val="train" aria-pressed="false"><span class="ico" aria-hidden="true">🚂</span><span>Number train</span></button>
   </div>
   <div class="opt">
     <span>Questions per round</span>
@@ -463,6 +489,8 @@ const PHRASES = { "how-many": "How many", "show-me": "Show me", "put-in": "in th
   "guess-fewer": "Good guess! There are fewer than that.",
   "count-back": "Count back from", "what-next": "What comes next?", "blast-off": "Blast off!",
   "back-smaller": "Counting back, the numbers get smaller. Counting forward, they get bigger!",
+  "which-missing": "Which number is missing?", "wagon-mixed": "One wagon is mixed up! Which one?", "all-aboard": "All aboard!",
+  "altogether": "How many altogether?",
   "make-fair": "Let's make it fair! Each friend gets the same.", "tap-friend": "Tap a friend to give them one!",
 };
 const DEVICE_PHRASES = { "great": "Great counting! You are a super star!" };
@@ -493,9 +521,38 @@ const GUESSES = {
   20: { from: 6, to: 20, offer: [5, 10, 20] },
 };
 
+// "Quick look" on Hard: two small groups, seen as one whole (the source for the ages is IES, "Subitizing
+// Developmental Progression": up to 4 at a glance about 3-4, two groups put together later).
+const PAIR_MS = 3000;
+// "Number train": how many wagons.
+const WAGONS = 5;
+// What each level means here: the numbers go up to `to`, and at a glance up to `look`.
+const LEVELS = { easy: { to: 5, look: 4 }, medium: { to: 10, look: 5 }, hard: { to: 20, look: 5 } };
+const LEVEL_NOTES = {
+  easy: "Numbers to 5",
+  medium: "Numbers to 10",
+  hard: "Numbers to 20, two groups at a glance, fix the number train",
+};
+
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
-let mode = "mix", rangeMax = 10, roundSize = 5;
+/* ---------- level (the same in every game) ---------- */
+// Easy, Medium or Hard, chosen by a grown-up: here for this game (ll.level.<game>), or in the playroom's grown-ups
+// corner for every game (ll.level). This browser only. Nothing chosen yet: the game starts at its own first level.
+function savedLevel(game, first) {
+  for (const key of ["ll.level." + game, "ll.level"]) {
+    try { const v = localStorage.getItem(key); if (["easy", "medium", "hard"].includes(v)) return v; } catch (e) {}
+  }
+  return first;
+}
+function saveLevel(game, v) { try { localStorage.setItem("ll.level." + game, v); } catch (e) {} }
+function showLevel(v) {
+  document.querySelectorAll('.chip[data-group="level"]').forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === v)));
+  $("levelNote").textContent = LEVEL_NOTES[v];
+}
+/* ---------- end level ---------- */
+let level = savedLevel("number-pals", "medium");
+let mode = "mix", rangeMax = LEVELS[level].to, roundSize = 5;
 let deck = [];       // questions in this round
 let states = [];     // per question: { solved, counted: [object order numbers], basket: [pool indexes], plates: [[pool indexes] per friend],
                      //   peeking (Quick look: curtain open), guess + counting (Good guess), step (Count back) }
@@ -560,15 +617,20 @@ function basketTotal(q, st) { return st.basket.reduce((t, i) => t + worth(q, i),
 // "Good guess": n things in a jar; pick one of `choices`, then count to check. Never missed (a free activity, R7).
 // "Count back": from `from` down to 1, one star going out per number; `steps` holds each step's numerals (also R7).
 // "Mix" (the default): each question is any of these kinds.
-const MIX = ["how", "show", "more", "share", "quick", "make", "guess", "back"];
-const MAKERS = { more: makeMore, share: makeShare, quick: makeQuick, make: makeMake, guess: makeGuess, back: makeBack };
-const QUIZ = ["how", "more", "quick", "make"];       // one retry, then lock (R1-R5)
+// "Number train": numbers in a row. One is missing (pick it), or, on Hard, one wagon is mixed up (`fix`: tap that wagon).
+const MIX = ["how", "show", "more", "share", "quick", "make", "guess", "back", "train"];
+const MAKERS = { more: makeMore, share: makeShare, quick: makeQuick, make: makeMake, guess: makeGuess, back: makeBack, train: makeTrain };
+const QUIZ = ["how", "more", "quick", "make", "train"];       // one retry, then lock (R1-R5)
 const NUMERALS = [...QUIZ, "guess", "back"];         // answered by tapping a number
-// A round: in Mix every kind once before any comes again.
+// A round: in Mix every kind once before any comes again. Smaller numbers come first, so it gets harder step by step.
+const biggest = q => Math.max(q.n, q.from || 0, q.total || 0, ...(q.cars || []));
 function makeRound() {
   const kinds = [];
   while (mode === "mix" && kinds.length < roundSize) kinds.push(...shuffle([...MIX]));
-  return Array.from({ length: roundSize }, (_, i) => makeQuestion(kinds[i]));
+  const qs = Array.from({ length: roundSize }, (_, i) => makeQuestion(kinds[i])), out = [];
+  const part = mode === "mix" ? MIX.length : roundSize;
+  while (qs.length) out.push(...qs.splice(0, part).sort((a, b) => biggest(a) - biggest(b)));
+  return out;
 }
 function makeQuestion(type = mode === "mix" ? pick(MIX) : mode) {
   if (MAKERS[type]) return MAKERS[type]();
@@ -604,8 +666,23 @@ const numbersTo = k => Array.from({ length: k }, (_, i) => i + 1);
 // n and CHOICES - 1 others from `pool`, smallest first
 function threeOf(n, pool) { return [n, ...shuffle(pool.filter(x => x !== n)).slice(0, CHOICES - 1)].sort((a, b) => a - b); }
 function makeQuick() {
-  const n = randInt(2, QUICK_MAX), arrange = pick(ARRANGE);
+  if (level === "hard") return makePair();
+  const n = randInt(2, LEVELS[level].look), arrange = pick(ARRANGE);
   return { type: "quick", n, thing: pick(THINGS), arrange, spots: placeSpots(n, arrange), choices: threeOf(n, numbersTo(QUICK_MAX)) };
+}
+// Two groups like dice, side by side; the question is how many altogether.
+function makePair() {
+  const pair = [randInt(2, 5), randInt(2, 5)], n = pair[0] + pair[1];
+  const spots = pair.flatMap((k, side) => DICE[k].map(([x, y]) => [(side ? 75 : 25) + (x - 50) * 0.55, y]));
+  return { type: "quick", n, pair, thing: pick(THINGS), arrange: "pair", spots, choices: threeOf(n, [n - 2, n - 1, n + 1, n + 2].filter(x => x >= 2)) };
+}
+function makeTrain() {
+  const first = randInt(1, rangeMax - WAGONS + 1), right = numbersTo(WAGONS).map(i => first + i - 1);
+  const at = randInt(0, WAGONS - 1), n = right[at], cars = [...right];
+  const fix = level === "hard";
+  if (fix) cars[at] = pick(numbersTo(rangeMax).filter(x => !right.includes(x) && Math.abs(x - n) > 1));
+  return { type: "train", n, at, cars, right, fix, thing: THINGS.find(t => t.k === "car"),
+    choices: fix ? [] : threeOf(n, numbersTo(rangeMax).filter(x => Math.abs(x - n) <= 3)) };
 }
 function placeSpots(n, arrange) {
   if (arrange === "dice") return DICE[n];
@@ -733,11 +810,16 @@ function playBlocked() {
 // Spoken prompt before the child answers: "How many bugs?" / "Show me four bugs in the basket"
 // "3 bugs and one more! How many now?" / "Share six cookies with two friends"
 function moreClip(q) { return STEPS[q.by || 1][q.dir > 0 ? "more" : "less"]; }
-function partsClips(q) { return [`n-${q.from}`, "and", `n-${q.n}`, "make", `n-${q.total}`]; }
+function partsClips(q) {
+  if (q.pair) return [`n-${q.pair[0]}`, "and", `n-${q.pair[1]}`, "make", `n-${q.n}`];
+  return [`n-${q.from}`, "and", `n-${q.n}`, "make", `n-${q.total}`];
+}
+function trainClips(numbers) { return numbers.map(x => `n-${x}`); }
 // Count back: the numbers said so far, from the first to where we are.
 function backClips(q, st) { return numbersTo(st.step + 1).map(i => `n-${q.from - i + 1}`); }
 function promptClips(q) {
-  if (q.type === "quick") return ["how-many-see"];
+  if (q.type === "quick") return [q.pair ? "altogether" : "how-many-see"];
+  if (q.type === "train") return [q.fix ? "wagon-mixed" : "which-missing"];
   if (q.type === "make") return [`n-${q.from}`, thingClip(q.thing, q.from), "how-many-more", `n-${q.total}`];
   if (q.type === "guess") return ["how-many", thingClip(q.thing, 2), "make-guess"];
   if (q.type === "back") return ["count-back", ...backClips(q, states[index]), "what-next"];
@@ -747,7 +829,9 @@ function promptClips(q) {
   return ["show-me", `n-${q.n}`, thingClip(q.thing, q.n), "put-in"];
 }
 function promptHTML(q, st) {
-  if (q.type === "quick" && !isLocked(st)) return st.peeking ? "Quick look!" : "How many did you see?";
+  if (q.type === "quick" && !isLocked(st)) return st.peeking ? "Quick look!" : PHRASES[promptClips(q)[0]];
+  if (q.type === "train") return isLocked(st) ? "All aboard!" : PHRASES[promptClips(q)[0]];
+  if (q.pair) return `<span><span class="big">${q.pair[0]}</span> and <span class="big">${q.pair[1]}</span> make <span class="big">${q.n}</span>!</span>`;
   if (q.type === "make") {
     if (isLocked(st)) return `<span><span class="big">${q.from}</span> and <span class="big">${q.n}</span> make <span class="big">${q.total}</span>!</span>`;
     return `<span>${q.from} ${noun(q.thing, q.from)}. <span class="nl">How many more to make <span class="big">${q.total}</span>?</span></span>`;
@@ -766,11 +850,14 @@ function promptHTML(q, st) {
 }
 function solvedText(q) {
   if (q.type === "make") return `${q.from} and ${q.n} make ${q.total}!`;
+  if (q.pair) return `${q.pair[0]} and ${q.pair[1]} make ${q.n}!`;
+  if (q.type === "train") return `${q.right.join(", ")}!`;
   if (q.type === "back") return PHRASES["back-smaller"];
   return q.type === "share" ? `${q.each} ${noun(q.thing, q.each)} each!` : `${q.n} ${noun(q.thing, q.n)}!`;
 }
 function solvedClips(q) {
-  if (q.type === "make") return partsClips(q);
+  if (q.type === "make" || q.pair) return partsClips(q);
+  if (q.type === "train") return trainClips(q.right);
   if (q.type === "back") return ["back-smaller"];
   return q.type === "share" ? [`n-${q.each}`, thingClip(q.thing, q.each), "each"] : [`n-${q.n}`, thingClip(q.thing, q.n)];
 }
@@ -899,9 +986,19 @@ function spotsHTML(q, st) {
   }).join("");
 }
 const FRAME_ART = '<svg viewBox="0 0 100 62" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.45" aria-hidden="true"><path d="M7.5 14H92.5V48H7.5Z M7.5 31H92.5 M24.5 14V48 M41.5 14V48 M58.5 14V48 M75.5 14V48"/></svg>';
+const PAIR_ART = '<svg viewBox="0 0 100 62" aria-hidden="true"><rect x="3" y="3" width="44" height="56" rx="7" fill="#fff3c4"/><rect x="53" y="3" width="44" height="56" rx="7" fill="#cdeefb"/></svg>';
+function renderTrain(q, st, stage) {
+  const locked = isLocked(st);
+  stage.innerHTML = '<div class="train" role="group" aria-label="Number train"><span class="engine" aria-hidden="true">🚂</span>' + q.cars.map((x, i) => {
+    const here = i === q.at, shown = locked ? q.right[i] : x;
+    if (q.fix && !locked) return `<button class="wagon${st.wrong.includes(i) ? " tried" : ""}" data-i="${i}" aria-label="Wagon ${x}">${x}</button>`;
+    if (here && !locked) return `<div class="wagon gone" data-i="${i}" role="img" aria-label="missing number">?</div>`;
+    return `<div class="wagon${here ? (st.solved ? " ok" : " answer") : ""}" data-i="${i}" role="img" aria-label="Wagon ${shown}">${shown}</div>`;
+  }).join("") + "</div>";
+}
 function renderQuick(q, st, stage) {
   const open = st.peeking || isLocked(st);
-  stage.innerHTML = `<div class="scene quick${open ? " open" : ""}" style="--s:15">${q.arrange === "frame" ? FRAME_ART : ""}` +
+  stage.innerHTML = `<div class="scene quick${open ? " open" : ""}" style="--s:${q.pair ? 13 : 15}">${q.arrange === "frame" ? FRAME_ART : q.pair ? PAIR_ART : ""}` +
     `<div class="look"${open ? "" : ' aria-hidden="true"'}>${spotsHTML(q, st)}</div>` +
     (isLocked(st) ? "" : '<button class="curtain" aria-label="Look again"><span class="eyes" aria-hidden="true">👀</span></button>') + "</div>";
 }
@@ -977,7 +1074,7 @@ function renderPlates(q, st) {
     box.appendChild(row);
   });
 }
-const SCENES = { quick: renderQuick, make: renderMake, guess: renderGuess, back: renderBack };
+const SCENES = { quick: renderQuick, make: renderMake, guess: renderGuess, back: renderBack, train: renderTrain };
 function renderStage() {
   const q = deck[index], st = states[index];
   const stage = $("stage");
@@ -1070,6 +1167,7 @@ function renderQuestion() {
   else if (st.lost) $("msg").textContent = `Here it is! ${solvedText(q)}`;
   else if (q.type === "quick") $("msg").textContent = "Tap the curtain to look again!";
   else if (q.type === "make") $("msg").textContent = "Count the empty spaces!";
+  else if (q.type === "train") $("msg").textContent = q.fix ? "Tap that wagon!" : "Say the numbers in order!";
   else if (q.type === "back") $("msg").textContent = "What comes next?";
   else if (q.type === "share") $("msg").textContent = "Tap a friend to give them one!";
   else if (q.type === "show") $("msg").textContent = `Tap the ${q.thing.many} to put them in the basket!`;
@@ -1187,12 +1285,37 @@ function chooseNumber(value, btn) {
     if (btn) btn.classList.add("tried");
     beep(220, 0.15, "sine");
     if (q.type === "quick") { peek("look-again"); return; }
+    if (q.type === "train") { sayTrain(["count-again"]); return; }
     $("msg").textContent = "Let's count again!";
     countAlong(["count-again"]);
     resetHint();
     return;
   }
   celebrate();
+}
+
+/* ---------- Number train (a quiz; on Hard the wagons are the answers) ---------- */
+// Say the numbers along the train, each wagon hopping: up to the missing one, or as they are, so the mixed-up one is heard.
+function sayTrain(lead) {
+  const q = deck[index], at = index, say = q.fix ? q.cars : q.cars.slice(0, q.at);
+  $("msg").textContent = lead.length ? "Let's count again!" : "Listen to the numbers!";
+  playSequence([...lead, ...trainClips(say), ...promptClips(q)], k => {
+    const j = k - lead.length;
+    if (index === at && j >= 0 && j < say.length) hop($("stage").querySelector(`.wagon[data-i="${j}"]`));
+  });
+  resetHint();
+}
+function tapWagon(btn) {
+  const q = deck[index], st = states[index], i = Number(btn.dataset.i);
+  if (isLocked(st) || st.wrong.includes(i) || tapBusy()) return;
+  if (i === q.at) { celebrate(); return; }
+  st.tries++;
+  st.wrong.push(i);
+  if (st.tries > RETRIES) { lockMissed(); return; }
+  btn.classList.add("tried");
+  wobble(btn);
+  beep(220, 0.15, "sine");
+  sayTrain(["count-again"]);
 }
 
 /* ---------- Quick look (a quiz; looking again is always free) ---------- */
@@ -1221,7 +1344,7 @@ function peek(clip, glow = false) {
     if (!glow) resetHint(); // pointing at the answer happens once, like the other games' hint
     else $("choices").querySelector(`.choice[data-value="${q.n}"]`).classList.add("hint");
   };
-  playSequence([clip], () => { clearTimeout(peekTimer); peekTimer = setTimeout(close, PEEK_MS); });
+  playSequence([clip], () => { clearTimeout(peekTimer); peekTimer = setTimeout(close, q.pair ? PAIR_MS : PEEK_MS); });
 }
 
 /* ---------- Good guess (a free activity: every guess is a good one, then we count) ---------- */
@@ -1383,7 +1506,7 @@ function lockMissed() {
   clearTimeout(hintTimer);
   renderQuestion();
   if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
-  playSequence(["here-it-is", ...(q.type === "make" ? partsClips(q) : [...countFrom(q), thingClip(q.thing, q.n)])]);
+  playSequence(["here-it-is", ...(q.type === "make" || q.pair ? partsClips(q) : q.type === "train" ? trainClips(q.right) : [...countFrom(q), thingClip(q.thing, q.n)])]);
 }
 function celebrate() {
   states[index].solved = true;
@@ -1391,12 +1514,19 @@ function celebrate() {
   renderQuestion();
   const done = $("choices").querySelector(".done");
   if (done) { done.classList.add("grow"); done.focus(); }
+  else if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped wagon is gone
   const pi = pickPraise();
   const q = deck[index];
   $("msg").textContent = `${PRAISE[pi]} ${solvedText(q)}`;
   const at = index;
   if (q.type === "back") {
     playSequence(["n-1", "blast-off", `p-${pi}`, "back-smaller"]);
+  } else if (q.type === "train") {
+    playSequence([`p-${pi}`, ...trainClips(q.right), "all-aboard"], k => {
+      if (index === at && k > 0 && k <= WAGONS) hop($("stage").querySelector(`.wagon[data-i="${k - 1}"]`));
+    });
+  } else if (q.pair) {
+    playSequence([`p-${pi}`, ...partsClips(q)]);
   } else if (q.type === "make") {
     // "Amazing! six and four make ten", each part hopping
     playSequence([`p-${pi}`, ...partsClips(q)], k => {
@@ -1460,6 +1590,13 @@ function showHint(auto = false) {
   if (q.type === "back") {
     $("choices").querySelector(`.choice[data-value="${q.from - st.step - 1}"]`).classList.add("hint");
     playSequence(promptClips(q));
+    return;
+  }
+  if (q.type === "train" && !st.lost) {
+    sayTrain([]);
+    const el = q.fix ? $("stage").querySelector(`.wagon[data-i="${q.at}"]`) : $("choices").querySelector(`.choice[data-value="${q.n}"]`);
+    clearTimeout(hintTimer);
+    el.classList.add("hint");
     return;
   }
   if (st.lost && q.type !== "how" && q.type !== "more") { playSequence(solvedClips(q)); return; }
@@ -1577,6 +1714,8 @@ function setSettings(open) {
 /* ---------- wiring ---------- */
 $("stage").addEventListener("click", e => {
   if (e.target.closest(".curtain")) { audio(); peek("look-again"); return; }
+  const wagon = e.target.closest("button.wagon");
+  if (wagon) { audio(); tapWagon(wagon); return; }
   const b = e.target.closest(".obj");
   if (!b || index >= deck.length) return;
   audio();
@@ -1600,7 +1739,7 @@ $("choices").addEventListener("click", e => {
 });
 // Up/Down move between the things and the answers (Enter/Space taps, as on any button).
 function moveFocus(step) {
-  const items = [...document.querySelectorAll("#stage .obj:not(.gone), #stage .curtain, #basket .obj, #plates button, #choices button")]
+  const items = [...document.querySelectorAll("#stage .obj:not(.gone), #stage .curtain, #stage button.wagon, #basket .obj, #plates button, #choices button")]
     .filter(b => !(states[index] && states[index].peeking && b.closest("#stage, #choices"))); // curtain open: only looking
   if (!items.length) return;
   const at = items.indexOf(document.activeElement);
@@ -1688,7 +1827,7 @@ document.querySelectorAll(".chip[data-group]").forEach(b => {
       c.setAttribute("aria-pressed", c === b ? "true" : "false");
     });
     if (g === "mode") mode = b.dataset.val;
-    if (g === "range") rangeMax = Number(b.dataset.val);
+    if (g === "level") { level = b.dataset.val; rangeMax = LEVELS[level].to; saveLevel("number-pals", level); showLevel(level); }
     if (g === "round") roundSize = Number(b.dataset.val);
     audio();
     newGame();
@@ -1698,6 +1837,7 @@ $("voice").addEventListener("change", () => { audio(); sayPrompt(); });
 
 // Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
 addEventListener("pagehide", stopAudio);
+showLevel(level);
 newGame();
 </script>
 </body>

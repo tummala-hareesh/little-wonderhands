@@ -268,3 +268,14 @@ test("works when opened straight from disk (file://)", async ({ page }) => {
   await expect(page).toHaveURL(hrefRe(app));
   await expect(page.locator("h1")).toHaveText(app.name);
 });
+
+test("grown-ups corner: a level for every game, with its message, still fits small phones without scrolling", async ({ page }) => {
+  await openHub(page);
+  await page.evaluate(() => { localStorage.setItem("ll.level.bunny-hops", "hard"); document.getElementById("panel").hidden = false; });
+  await page.locator('#levels [data-level="medium"]').click();
+  expect(await page.evaluate(() => [localStorage.getItem("ll.level"), localStorage.getItem("ll.level.bunny-hops")])).toEqual(["medium", null]);
+  for (const [width, height] of [[360, 640], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    expect(await page.locator("#panel .card").evaluate((c) => c.scrollHeight - c.clientHeight), `${width}×${height}`).toBeLessThanOrEqual(0);
+  }
+});

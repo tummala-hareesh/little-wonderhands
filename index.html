@@ -146,6 +146,15 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 80
 #panel .way svg { flex: none; width: 24px; height: 24px; margin-left: auto; }
 #panel .way:focus-visible { outline: 4px solid var(--accent-dark); outline-offset: 2px; }
 #panel .note { margin: 16px 0 0; font-size: 1rem; color: #4a4a4a; }
+#panel #levelSay { margin-top: 6px; }
+#levelSay:empty { display: none; }
+@media (max-height: 700px) { /* short phones: everything in the corner fits without scrolling */
+  #panel h3 { margin-top: 9px; margin-bottom: 4px; }
+  #panel .note { margin-top: 8px; font-size: 0.92rem; line-height: 1.3; }
+  #panel .way.main { min-height: 64px; }
+  #panel { padding: 8px; }
+  #panel .card { max-height: 96vh; padding: 12px 16px; }
+}
 .voice-select {
   font-family: inherit; font-size: 1rem; font-weight: 600; padding: 8px 12px; max-width: 100%;
   border-radius: 999px; border: none; background: var(--slot); color: var(--ink); min-height: 44px;
@@ -208,6 +217,9 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 80
       <option value="girl">Girl</option>
       <option value="boy">Boy</option>
     </select>
+    <h3>Level in every game</h3>
+    <div class="evening" id="levels" role="group" aria-label="Level in every game"><button class="chip" data-level="easy" aria-pressed="false">Easy</button><button class="chip" data-level="medium" aria-pressed="false">Medium</button><button class="chip" data-level="hard" aria-pressed="false">Hard</button></div>
+    <p class="note" id="levelSay" aria-live="polite"></p>
     <h3>Evening colours</h3>
     <div class="evening"><button class="chip" data-evening-choice="off" aria-pressed="true">Off</button><button class="chip" data-evening-choice="on" aria-pressed="false">On</button><button class="chip" data-evening-choice="auto" aria-pressed="false">Match device</button></div>
     <p class="note">No accounts. No tracking. Nothing leaves this device.</p>
@@ -580,6 +592,21 @@ gu.addEventListener("contextmenu", e => e.preventDefault());
 $("closePanel").addEventListener("click", closePanel);
 $("panel").addEventListener("click", e => { if (e.target === $("panel")) closePanel(); });
 $("voice").addEventListener("change", () => { save(VOICE_KEY, $("voice").value); });
+// Level in every game (ll.level). Each game reads it when it opens; a game's own later choice (ll.level.<game>) wins,
+// so choosing here clears those: the last thing a grown-up chose is what counts.
+function showLevels() {
+  const v = load("ll.level");
+  document.querySelectorAll("#levels [data-level]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.level === v)));
+}
+$("levels").addEventListener("click", e => {
+  const b = e.target.closest("[data-level]");
+  if (!b) return;
+  save("ll.level", b.dataset.level);
+  try { APPS.forEach(a => localStorage.removeItem("ll.level." + a.id)); } catch (err) {}
+  showLevels();
+  $("levelSay").textContent = `${b.textContent} it is! Any game can change its own.`;
+});
+showLevels();
 // Keep Tab inside the grown-ups corner while it is open (the page behind it is inert).
 $("panel").addEventListener("keydown", e => {
   if (e.key !== "Tab") return;

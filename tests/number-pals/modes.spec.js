@@ -1,4 +1,4 @@
-// Number Pals to 20: the 1–20 range (teen numbers as a ten bar plus ones), "One more / take one away"
+// Number Pals to 20: the Hard level (teen numbers as a ten bar plus ones), "One more / take one away"
 // and "Share fairly". Golden rules R1–R14 (quiz vs free activity), C1, C4, C5, A1, A3, V7.
 const { test, expect } = require("@playwright/test");
 const TAP_GAP = 400; // ms, longer than the game's one-tap window (golden rule R1)
@@ -45,13 +45,13 @@ test.beforeEach(async ({ page }) => {
   await openApp(page, "number-pals", { seed: 5 });
 });
 
-/* ---------- 1–20 ---------- */
+/* ---------- Hard: numbers to 20 ---------- */
 
-test("the 1–20 range gives numbers up to 20, teens among them", async ({ page }) => {
+test("Hard gives numbers up to 20, teens among them", async ({ page }) => {
   await toggleSettings(page);
   await page.locator('.chip[data-group="round"][data-val="10"]').click();
-  await page.locator('.chip[data-group="range"][data-val="20"]').click();
-  await expect(page.locator('.chip[data-group="range"][data-val="20"]')).toHaveAttribute("aria-pressed", "true");
+  await page.locator('.chip[data-group="level"][data-val="hard"]').click();
+  await expect(page.locator('.chip[data-group="level"][data-val="hard"]')).toHaveAttribute("aria-pressed", "true");
   const ns = await page.evaluate(() => { const out = []; for (let i = 0; i < 200; i++) out.push(makeQuestion().n); return out; });
   expect(Math.max(...ns)).toBe(20);
   expect(ns.some((n) => n > 10 && n < 20)).toBe(true);
@@ -260,12 +260,12 @@ test("Share fairly: tapping a thing in the pile says to tap a friend; ▶ leaves
 
 /* ---------- settings, audio, layout ---------- */
 
-test("Mix is the default and mixes all eight kinds of question; a round of 5 has 5 different kinds", async ({ page }) => {
+test("Mix is the default and mixes all nine kinds of question; a round of 5 has 5 different kinds", async ({ page }) => {
   await expect(page.locator('.chip[data-group="mode"][data-val="mix"]')).toContainText("Mix");
   await expect(page.locator('.chip[data-group="mode"][data-val="mix"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator('.chip[data-group="mode"][data-val="both"]')).toHaveCount(0);
   const types = await page.evaluate(() => { const s = new Set(); for (let i = 0; i < 200; i++) s.add(makeQuestion().type); return [...s].sort(); });
-  expect(types).toEqual(["back", "guess", "how", "make", "more", "quick", "share", "show"]);
+  expect(types).toEqual(["back", "guess", "how", "make", "more", "quick", "share", "show", "train"]);
   expect(await page.evaluate(() => new Set(deck.map((q) => q.type)).size)).toBe(5);
 });
 
