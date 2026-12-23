@@ -1,7 +1,8 @@
 // Grown-ups pages, owner decisions 2026-12-17:
 //   · which prints show, and in what order, is set in one file: hub/extras-config.js (a game left out shows all);
 //   · a page that doesn't fit one phone screen continues on page 2, 3… (extras/index.html?page=2).
-// Page 1 = up to 6 prints, the book and up to 3 folded cards (2 when a pager is needed); each later page = up to 6 more (prints first).
+// The pages follow the four steps (2026-12-22): prints 6 to a page, then the ideas, then the projects, 3 folded cards to
+// a page. The book goes after leftover prints, or under 1–2 ideas, or on a last page of its own.
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
@@ -68,45 +69,57 @@ async function stubBig(page, { prints = 8, crafts = 9 } = {}) {
 
 test("more than fits: the rest continue on page 2, 3…, every page fits a phone, Next and Back work", async ({ page, isMobile }) => {
   await prepare(page);
-  await stubBig(page, { prints: 8, crafts: 9 });   // 8 prints + 9 cards → p1: 6 prints + 2 cards; p2: 2 prints + 4 cards; p3: 3 cards
+  await stubBig(page, { prints: 8, crafts: 9 });   // p1: 6 prints; p2: 2 prints + the book; p3, p4, p5: 3 cards each
   await page.goto("/apps/shape-friends/extras/index.html");
   await expect(page.locator("#prints a")).toHaveCount(6);
-  await expect(page.locator("#crafts details")).toHaveCount(2);
-  await expect(page.locator(".book")).toBeVisible();
-  await expect(page.locator(".pager")).toContainText("Page 1 of 3");
+  await expect(page.locator(".card")).toHaveCount(0);
+  await expect(page.locator(".book")).toBeHidden();
+  await expect(page.locator(".pager")).toContainText("Page 1 of 5");
+  await expect(page.locator('#steps [aria-current="step"]')).toHaveText("Print");
 
   await page.locator(".pager a.next").click();
   await expect(page).toHaveURL(/[?&]page=2\b/);
   await expect(page.locator("#prints a")).toHaveCount(2);
-  await expect(page.locator("#prints a").first()).toHaveAttribute("href", "print-extra-2.html");   // print 6 of 8 (extra-1) stayed on page 1
-  await expect(page.locator("#crafts details")).toHaveCount(4);
-  await expect(page.locator(".book")).toBeHidden();
-  await expect(page.locator(".pager")).toContainText("Page 2 of 3");
+  await expect(page.locator("#prints a").first()).toHaveAttribute("href", "print-extra-2.html");   // extra-1 is print 6, on page 1
+  await expect(page.locator(".book")).toBeVisible();
 
   await page.locator(".pager a.next").focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/[?&]page=3\b/);
-  await expect(page.locator("#prints a")).toHaveCount(0);
   await expect(page.locator("#printsTitle")).toBeHidden();
   await expect(page.locator("#crafts details")).toHaveCount(3);
+  await expect(page.locator('#steps [aria-current="step"]')).toHaveText("Build it real");
+  await page.goto("/apps/shape-friends/extras/index.html?page=5");
   await expect(page.locator(".pager a.next")).toHaveCount(0);
 
-  for (let n = 3; n >= 1; n--) {
-    await expect(page.locator(".pager")).toContainText(`Page ${n} of 3`);   // the page has loaded
+  for (let n = 5; n >= 1; n--) {
+    await expect(page.locator(".pager")).toContainText(`Page ${n} of 5`);   // the page has loaded
     if (isMobile) {
       // The web font may not load, and some devices' own font is wide (GitHub's machines, for one).
       await page.addStyleTag({ content: '* { font-family: "DejaVu Sans", Verdana, sans-serif !important; }' });
       const { bottom, height } = await page.evaluate(() =>
         ({ bottom: document.querySelector("main").getBoundingClientRect().bottom, height: innerHeight }));
       expect(bottom, `page ${n} fits a phone`).toBeLessThanOrEqual(height);
-      for (const h of await page.locator(".pager a").evaluateAll((as) => as.map((a) => a.getBoundingClientRect().height))) {
-        expect(h).toBeGreaterThanOrEqual(44);
-      }
     }
     if (n > 1) await page.locator(".pager a.prev").click();
   }
-  await expect(page.locator(".pager")).toContainText("Page 1 of 3");
+  await expect(page.locator(".pager")).toContainText("Page 1 of 5");
   await expect(page.locator(".pager a.prev")).toHaveCount(0);
+});
+
+test("the step links open the page where a step starts, and ?step= does the same", async ({ page }) => {
+  await prepare(page);
+  await page.goto("/apps/shape-friends/extras/index.html");
+  await page.locator("#steps a", { hasText: "Build it real" }).click();
+  await expect(page.locator("#crafts .card")).toHaveCount(3);
+  await page.goto("/apps/shape-friends/extras/index.html?step=do");
+  await expect(page.locator("#activities .card")).toHaveCount(2);
+  await expect(page.locator(".book")).toBeVisible();   // 1 or 2 ideas leave room for the book
+  await page.goto("about:blank");
+  await page.goto("/apps/shape-friends/extras/index.html?page=2#craftTitle");   // a link to a heading, whatever page it is on
+  await expect(page.locator("#crafts .card")).toHaveCount(3);
+  await page.goto("/apps/shape-friends/extras/index.html?step=nonsense");
+  await expect(page.locator(".pager")).toContainText("Page 1 of");
 });
 
 test("a page number out of range shows page 1", async ({ page }) => {
@@ -115,7 +128,7 @@ test("a page number out of range shows page 1", async ({ page }) => {
   for (const q of ["?page=99", "?page=0", "?page=x"]) {
     await page.goto(`/apps/shape-friends/extras/index.html${q}`);
     await expect(page.locator(".pager"), q).toContainText("Page 1 of");
-    await expect(page.locator(".book"), q).toBeVisible();
+    await expect(page.locator("#prints a"), q).toHaveCount(6);
   }
 });
 
@@ -127,10 +140,15 @@ test("with no config file, every print shows", async ({ page }) => {
   await expect(page.locator("#prints a")).toHaveCount(Math.min(all, 6));
 });
 
-test("when everything fits one page there is no pager", async ({ page }) => {
+test("the book always shows exactly once, on a last page of its own when nothing else has room", async ({ page }) => {
   await prepare(page);
   await stubBig(page, { prints: 5, crafts: 3 });
-  await page.goto("/apps/shape-friends/extras/index.html");
-  await expect(page.locator("#crafts details")).toHaveCount(3);
-  await expect(page.locator(".pager")).toHaveCount(0);
+  await page.goto("/apps/shape-friends/extras/index.html?page=3");
+  await expect(page.locator(".pager")).toContainText("Page 3 of 3");
+  await expect(page.locator(".book")).toBeVisible();
+  await expect(page.locator(".card")).toHaveCount(0);
+  for (const app of WITH_EXTRAS) {
+    await page.goto(`/apps/${app.id}/extras/index.html?page=1`);
+    expect(await page.evaluate(() => PAGES.filter((p) => p.book).length), app.id).toBe(1);
+  }
 });

@@ -14,4 +14,7 @@ var EXTRAS_PRINTS = {
   "cloud-makers": ["water-cycle", "label-the-cycle", "weather-chart", "cloud-spotter", "rain-gauge"],
   "animal-detectives": ["groups-poster", "clue-match", "animal-sort", "frog-life-cycle", "tricky-twins"],
   "world-explorer": ["colour-the-continents", "where-from", "colour-the-flags", "my-passport", "food-hunt"],
+  "bunny-hops": ["robot-licence", "arrow-cards", "hop-board", "bug-hunt", "secret-star", "build-a-snowman"],
+  "pattern-parade": ["parade-crown", "pattern-walk", "kitchen-music", "quilt-surprise", "out-of-step", "pattern-train"],
+  "measure-mates": ["hands-disagree", "bookworm-ruler", "sleeping-guess", "heavier-than-my-shoe", "paper-cup-mystery", "me-today"],
 };

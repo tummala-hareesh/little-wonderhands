@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Town Helpers</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- design tokens (the same in every page) ---------- */
+:root {
+  --ink: #1d3557; --soft: #53637a; --card: #fffdf8; --cream: #fbf7f0;
+  --accent: #e05252; --accent-dark: #b23b3b; --ok: #06d6a0; --hl: #ffd23f;
+  --pink: #ff8a9e; --blue: #3fb8e6; --yel: #ffc93c;
+}
+/* Evening mode: dimmer, warmer colours for the whole page, pictures and emoji included. */
+html[data-evening] { filter: brightness(0.8) sepia(0.08) saturate(0.9); }
+/* ---------- end design tokens ---------- */
+:root {
+  --bg: #e8f0fa; --slot: #eef3fa; --slot-edge: #7d93b2; --grass: #cfe8b8; --road: #8d97a5;
+  --stageh: clamp(140px, 30vh, 320px); --cardw: clamp(84px, min(28vw, 19vh), 160px); --placew: clamp(118px, min(43vw, 24vh), 210px);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  display: flex; flex-direction: column; align-items: center;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+header { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; }
+h1 { margin: 0; font-size: clamp(1.2rem, 4vw, 1.7rem); font-weight: 700; }
+.head-right { display: flex; gap: 8px; align-items: center; }
+.head-left { display: flex; gap: 10px; align-items: center; flex: 1; min-width: 0; }
+.head-left h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#stars { white-space: nowrap; }
+@media (max-width: 360px) {
+  header { padding: 8px 10px; gap: 6px; }
+  .head-left { gap: 6px; }
+  .home { width: 44px; height: 44px; font-size: 1.3rem; }
+  .head-left h1 { font-size: 1.1rem; }
+}
+.home {
+  width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: var(--card); font-size: 1.5rem; text-decoration: none; box-shadow: 0 4px 0 rgba(29, 53, 87, 0.15);
+}
+.home:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+.home:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 53, 87, 0.15); }
+#stars {
+  background: var(--card); border-radius: 999px; padding: 6px 14px; font-size: 1.05rem; font-weight: 600;
+  box-shadow: 0 4px 0 rgba(29, 53, 87, 0.15);
+}
+#stars.pop { animation: pop 0.5s cubic-bezier(.2, 1.6, .4, 1); }
+.chip {
+  font-family: inherit; font-size: 1.05rem; font-weight: 600; min-width: 48px; min-height: 44px; padding: 6px 12px;
+  border: none; border-radius: 999px; background: var(--slot); color: var(--ink); cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+main {
+  flex: 1; min-height: 0; width: 100%; max-width: 720px;
+  padding: 0 60px 8px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(6px, 1.4vh, 14px);
+}
+#setup {
+  max-height: calc(100vh - 72px); overflow-y: auto;
+  position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8;
+  width: min(94vw, 480px); display: none; flex-wrap: wrap; gap: 12px 20px; justify-content: center;
+  background: var(--card); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
+}
+#setup.open { display: flex; }
+.opt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.opt > span { font-weight: 600; }
+.voice-select {
+  font-family: inherit; font-size: 1rem; font-weight: 600; padding: 8px 12px; max-width: 240px;
+  border-radius: 999px; border: none; background: var(--slot); color: var(--ink); min-height: 44px;
+}
+#progress { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; min-height: 18px; }
+.dot { width: 14px; height: 14px; border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 2px var(--slot-edge); }
+.dot.lost { background: #c9d6e6; box-shadow: none; }
+.dot.on { background: var(--ok); box-shadow: none; }
+.dot.cur { outline: 3px solid var(--ink); outline-offset: 2px; }
+#prompt {
+  min-height: clamp(44px, 8vh, 64px); display: flex; align-items: center; justify-content: center;
+  background: var(--card); border-radius: 24px; padding: 6px 18px; text-align: center;
+  font-size: clamp(1.25rem, min(5.5vw, 4.5vh), 2rem); font-weight: 700;
+  box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
+}
+
+/* The picture of the question: who needs help, a helper on the way to work, or a child who wants to help. */
+#stage { display: flex; align-items: center; justify-content: center; min-height: 0; width: 100%; }
+#stage > svg { height: var(--stageh); width: auto; max-width: 100%; border-radius: 22px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.15); }
+#stage.short { --stageh: clamp(78px, 17vh, 190px); }
+#stage.mid { --stageh: clamp(124px, 24vh, 300px); }
+#msg { min-height: 1.5em; font-size: clamp(1rem, 3.5vw, 1.3rem); font-weight: 600; text-align: center; }
+
+/* What the child can tap. */
+#choices { display: flex; flex-wrap: wrap; gap: clamp(8px, 2vw, 14px); justify-content: center; max-width: calc(3 * var(--cardw) + 32px); }
+#choices.four { --cardw: clamp(80px, min(28vw, 15vh), 150px); max-width: calc(2 * var(--cardw) + 16px); }
+@media (min-width: 640px) { #choices.four { max-width: calc(4 * var(--cardw) + 48px); } }
+.card {
+  width: var(--cardw); height: var(--cardw); padding: 4px; border: none; border-radius: 20px; cursor: pointer;
+  background: var(--card); box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); transition: transform 0.12s; overflow: hidden;
+}
+.card svg, .place svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+/* The town map: four blocks with the roads between them. */
+#choices.map {
+  display: grid; grid-template-columns: repeat(2, var(--placew)); gap: 22px; max-width: none; position: relative;
+  background: var(--road); border-radius: 22px; padding: 6px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.15);
+}
+#choices.map::before, #choices.map::after { content: ""; position: absolute; pointer-events: none; }
+#choices.map::before { left: 0; right: 0; top: calc(50% - 1.5px); height: 3px; background: repeating-linear-gradient(90deg, #ffe08a 0 12px, transparent 12px 24px); }
+#choices.map::after { top: 0; bottom: 0; left: calc(50% - 1.5px); width: 3px; background: repeating-linear-gradient(0deg, #ffe08a 0 12px, transparent 12px 24px); }
+.place {
+  width: var(--placew); height: calc(var(--placew) * 0.72); padding: 0; border: none; border-radius: 18px; cursor: pointer; z-index: 1;
+  background: var(--grass); transition: transform 0.12s; overflow: hidden;
+}
+.card.done, .place.done { box-shadow: inset 0 0 0 5px var(--ok); background: #e3fcef; }
+.place.done { outline: 5px solid var(--ok); }
+.card:active, .place:active { transform: translateY(4px); }
+.card.wobble, .place.wobble { animation: wobble 0.45s; }
+.card.hint, .place.hint { animation: pulse 0.8s ease-in-out infinite; outline: 5px solid var(--hl); }
+.buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.btn {
+  font-family: inherit; font-size: 1.1rem; font-weight: 600; border: none; border-radius: 999px;
+  padding: 10px 16px; min-height: 44px; background: var(--card); color: var(--ink);
+  box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); cursor: pointer;
+}
+.btn:disabled { opacity: 0.4; cursor: default; }
+.arrow {
+  position: fixed; top: 50%; transform: translateY(-50%); z-index: 5;
+  width: 52px; height: 52px; border-radius: 50%; border: none;
+  display: grid; place-items: center; background: var(--card); color: var(--ink); font-size: 1.5rem;
+  box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); cursor: pointer;
+}
+#back { left: 4px; }
+#next { right: 4px; }
+.arrow.primary { background: var(--accent); color: var(--card); box-shadow: 0 5px 0 var(--accent-dark); }
+.arrow:disabled { opacity: 0.3; cursor: default; box-shadow: none; }
+/* Narrow phones: the pictures need the full width, so the arrows move to the bottom corners. */
+@media (max-width: 479px) {
+  main { padding: 0 8px 64px; justify-content: safe center; }
+  .arrow { top: auto; bottom: 6px; transform: none; }
+  /* 🔊 and 💡 join the arrows in a bottom bar, as icons */
+  .buttons { position: fixed; bottom: 6px; left: 50%; transform: translateX(-50%); z-index: 5; flex-wrap: nowrap; }
+  .buttons .btn { min-width: 52px; min-height: 52px; padding: 6px 12px; font-size: 1.4rem; }
+  .buttons .lbl { display: none; }
+}
+@media (max-width: 360px) {
+  .head-left h1 { font-size: 1rem; }
+  #stars { padding: 6px 8px; font-size: 1rem; }
+}
+@media (max-width: 374px) { #prompt { font-size: 1.05rem; padding: 6px 12px; } }
+/* Phones on their side: the question on the left, the choices on the right. */
+@media (max-height: 500px) and (min-width: 560px) {
+  :root { --stageh: 40vh; --cardw: clamp(72px, min(12vw, 30vh), 110px); --placew: min(19vw, 36vh); }
+  #stage.short, #stage.mid { --stageh: 38vh; }
+  #prompt { min-height: 40px; font-size: 1.1rem; padding: 4px 14px; }
+  #msg { font-size: 1.05rem; }
+  #choices.four { --cardw: clamp(72px, min(12vw, 28vh), 110px); max-width: calc(2 * var(--cardw) + 14px); }
+  main {
+    max-width: 960px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 18px; row-gap: 6px;
+    grid-template-areas: "progress choices" "prompt choices" "stage choices" "msg buttons";
+    align-content: center; align-items: center; justify-items: center; padding: 0 64px 6px;
+  }
+  #progress { grid-area: progress; } #prompt { grid-area: prompt; } #stage { grid-area: stage; }
+  #msg { grid-area: msg; } .buttons { grid-area: buttons; } #choices { grid-area: choices; }
+  #choices.map { gap: 16px; }
+}
+/* Other small phones on their side: room for the longest answer under the picture. */
+@media (max-height: 400px) and (min-width: 560px) {
+  :root { --stageh: 31vh; } #stage.short, #stage.mid { --stageh: 30vh; }
+  #prompt { line-height: 1.15; } #msg { font-size: 0.95rem; line-height: 1.15; }
+}
+/* The very smallest phones on their side (568 × 320): smaller words and pictures, buttons as icons. */
+@media (max-height: 340px) and (min-width: 560px) {
+  header { padding: 2px 16px; }
+  :root { --stageh: 22vh; --cardw: clamp(72px, min(12vw, 28vh), 110px); }
+  #stage.short, #stage.mid { --stageh: 21vh; }
+  main { row-gap: 4px; padding-bottom: 4px; }
+  #progress { min-height: 12px; } .dot { width: 10px; height: 10px; }
+  #prompt { min-height: 32px; padding: 3px 12px; font-size: 0.95rem; line-height: 1.15; border-radius: 18px; }
+  #msg { min-height: 1.12em; font-size: 0.82rem; line-height: 1.12; }
+  .buttons .lbl { display: none; } .buttons .btn { min-width: 52px; }
+}
+canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+@keyframes pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes hop { 0% { transform: translateY(0); } 40% { transform: translateY(-14px) scale(1.12); } 100% { transform: none; } }
+@keyframes wobble { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px) rotate(-4deg); } 75% { transform: translateX(8px) rotate(4deg); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* round rules: the victory shield, Practise again, a locked answer */
+.win { display: grid; place-items: center; }
+.win .shield { width: clamp(120px, min(36vw, 24vh), 200px); height: auto; animation: shieldIn 0.7s ease-out both; }
+@keyframes shieldIn { from { transform: scale(0.4) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.practise { min-height: 60px; padding: 0 28px; border-radius: 999px; border: 3px solid #1d3557; background: #ffd23f;
+  color: #1d3557; font: 700 clamp(1.1rem, 4.5vw, 1.5rem) Fredoka, "Trebuchet MS", system-ui, sans-serif; cursor: pointer; box-shadow: 0 5px 0 #1d3557; }
+.practise:active { transform: translateY(3px); box-shadow: 0 2px 0 #1d3557; }
+.practise:focus-visible { outline: 4px solid #1d3557; outline-offset: 4px; }
+.answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
+.tried { opacity: 0.4; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- settings gate (the same in every game) ---------- */
+#settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+#settingsBtn.holding { background: #ffd23f; }
+#settingsBtn.holding::after { content: ""; position: absolute; inset: -5px; border-radius: inherit; border: 4px solid #1d3557;
+  pointer-events: none; animation: gate-fill 2s linear forwards; }
+@keyframes gate-fill { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+#settingsBtn.nudge { animation: gate-nudge 0.4s; }
+@keyframes gate-nudge { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #settingsBtn.holding::after { animation: none; }
+  #settingsBtn.nudge { animation: none; outline: 4px dashed #1d3557; }
+}
+/* ---------- end settings gate ---------- */
+</style>
+<script>
+/* ---------- evening mode (the same in every page) ---------- */
+// Grown-ups choose Off, On or Match device (follows the device's dark mode) in the grown-ups corner or a game's
+// settings. Saved on this browser only (ll.evening). Runs in <head> so a page never flashes bright first.
+(() => {
+  const KEY = "ll.evening", dark = matchMedia("(prefers-color-scheme: dark)");
+  const get = () => { try { return localStorage.getItem(KEY) || "off"; } catch (e) { return "off"; } };
+  const apply = () => {
+    const m = get();
+    document.documentElement.toggleAttribute("data-evening", m === "on" || (m === "auto" && dark.matches));
+    document.querySelectorAll("[data-evening-choice]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.eveningChoice === m)));
+  };
+  window.setEvening = m => { try { localStorage.setItem(KEY, m); } catch (e) {} apply(); };
+  apply();
+  if (dark.addEventListener) dark.addEventListener("change", apply);
+  addEventListener("storage", e => { if (e.key === KEY) apply(); });
+  document.addEventListener("DOMContentLoaded", apply);
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-evening-choice]");
+    if (b) setEvening(b.dataset.eveningChoice);
+  });
+})();
+/* ---------- end evening mode ---------- */
+</script>
+</head>
+<body>
+<header>
+  <div class="head-left">
+    <a class="home" href="../../index.html" aria-label="Home">🏠</a>
+    <h1>Town Helpers</h1>
+  </div>
+  <div class="head-right">
+    <div id="stars" aria-label="Stars">⭐ 0</div>
+    <button class="chip" id="settingsBtn" aria-expanded="false" aria-label="Settings (grown-ups: press and hold)">⚙️</button>
+  </div>
+</header>
+
+<div id="setup" aria-label="Settings">
+  <div class="opt">
+    <span>Game</span>
+    <button class="chip" data-group="mode" data-val="help" aria-pressed="false">Who can help?</button>
+    <button class="chip" data-group="mode" data-val="place" aria-pressed="false">Where do they work?</button>
+    <button class="chip" data-group="mode" data-val="me" aria-pressed="false">I help too</button>
+    <button class="chip" data-group="mode" data-val="all" aria-pressed="true">All</button>
+  </div>
+  <div class="opt">
+    <span>Questions per round</span>
+    <button class="chip" data-group="round" data-val="3" aria-pressed="false">3</button>
+    <button class="chip" data-group="round" data-val="5" aria-pressed="true">5</button>
+    <button class="chip" data-group="round" data-val="10" aria-pressed="false">10</button>
+  </div>
+  <div class="opt">
+    <span>Voice</span>
+    <select id="voice" class="voice-select" aria-label="Voice">
+      <option value="girl">Girl</option>
+      <option value="boy">Boy</option>
+    </select>
+  </div>
+  <div class="opt">
+    <span>Evening colours</span>
+    <button class="chip" data-evening-choice="off" aria-pressed="true">Off</button><button class="chip" data-evening-choice="on" aria-pressed="false">On</button><button class="chip" data-evening-choice="auto" aria-pressed="false">Match device</button>
+  </div>
+</div>
+
+<main>
+  <div id="progress" aria-label="Round progress"></div>
+  <div id="prompt" aria-live="polite"></div>
+  <div id="stage"></div>
+  <div id="msg" aria-live="polite"></div>
+  <div id="choices" aria-label="Choices"></div>
+  <div class="buttons">
+    <button class="btn" id="sayBtn" aria-label="Say it">🔊<span class="lbl"> Say it</span></button>
+    <button class="btn" id="hintBtn" aria-label="Help me">💡<span class="lbl"> Help me</span></button>
+  </div>
+</main>
+
+<button class="arrow" id="back" aria-label="Previous question">◀</button>
+<button class="arrow primary" id="next" aria-label="Next question">▶</button>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ---------- content ---------- */
+// The people: key (picture HELPER_ART[<k>]) and name. need = what somebody says when they need this helper (clip
+// n-<k>, picture needScene(<k>)); can = how the helper helps (clip y-<k>); not = helpers who could also do it, so they
+// are never offered beside this one. place = where they work on the map (clip where-<k>); far = places they might work
+// at too, so they are never offered. A helper without a place works all over town.
+const HELPERS = [
+  { k: "firefighter", name: "firefighter", need: "The cat is stuck in the tree!", can: "The firefighter has a tall ladder to reach the cat!", not: ["vet"], place: "firehall", far: [] },
+  { k: "dentist", name: "dentist", need: "My tooth hurts!", can: "The dentist takes care of our teeth!", not: ["nurse", "paramedic"] },
+  { k: "plumber", name: "plumber", need: "Oh no! The pipe is leaking!", can: "The plumber can fix the pipe!", not: ["custodian"] },
+  { k: "librarian", name: "librarian", need: "I would like a book to read!", can: "The librarian helps us find books!", not: ["teacher"], place: "library", far: ["school", "community"] },
+  { k: "snowplow", name: "snowplow operator", need: "There is so much snow on the road!", can: "The snowplow operator clears the road!", not: ["custodian", "farmer"] },
+  { k: "vet", name: "vet", need: "My puppy has a sore paw!", can: "The vet takes care of animals!", not: ["nurse", "paramedic", "farmer"] },
+  { k: "paramedic", name: "paramedic", need: "Grandpa fell and hurt his leg!", can: "Tell a grown-up, or call 9-1-1! The paramedic helps people who are hurt.", not: ["nurse", "firefighter", "vet"] },
+  { k: "busdriver", name: "bus driver", need: "We want to go across town!", can: "The bus driver takes us where we need to go!", not: [], place: "bus", far: ["school"] },
+  { k: "letter", name: "letter carrier", need: "This letter is for Grandma!", can: "The letter carrier brings our letters and parcels!", not: ["busdriver"] },
+  { k: "baker", name: "baker", need: "We need bread for lunch!", can: "The baker makes fresh bread!", not: ["farmer"] },
+  { k: "nurse", name: "nurse", need: "It's time for my check-up!", can: "The nurse helps us stay well!", not: ["dentist", "paramedic", "vet"], place: "clinic", far: ["school", "community"] },
+  { k: "custodian", name: "custodian", need: "There is a big spill on the school floor!", can: "The custodian keeps our school clean and safe!", not: ["teacher", "plumber"] },
+  { k: "teacher", name: "teacher", need: "We want to learn something new!", can: "The teacher helps us learn!", not: ["librarian", "baker", "farmer"], place: "school", far: ["library", "community"] },
+  { k: "farmer", name: "farmer", need: "The pumpkins are ready to pick!", can: "The farmer grows food for all of us!", not: ["baker"], place: "farm", far: ["park"] },
+  { k: "lifeguard", name: "lifeguard", place: "community", far: ["park", "school"] },
+  { k: "gardener", name: "gardener", place: "park", far: ["farm", "school", "community", "library"] },
+];
+// The places on the map (picture PLACE_ART[<k>]) and what each one is for (clip at-<k>).
+const PLACES = [
+  { k: "firehall", name: "fire hall", say: "The fire trucks are ready to go at the fire hall!" },
+  { k: "library", name: "library", say: "We borrow books at the library!" },
+  { k: "clinic", name: "clinic", say: "The clinic helps us get well and stay well!" },
+  { k: "school", name: "school", say: "We learn together at school!" },
+  { k: "farm", name: "farm", say: "Food grows at the farm!" },
+  { k: "community", name: "community centre", say: "We swim and play at the community centre!" },
+  { k: "park", name: "park", say: "We play outside at the park!" },
+  { k: "bus", name: "bus station", say: "We catch the bus at the bus station!" },
+];
+// Ways a child can help (clip m-<k>, pictures WAY_ART[<k>] and wayScene(<k>)). Every one is a right answer.
+const WAYS = [
+  { k: "table", label: "Set the table", say: "You set the table!" }, { k: "plant", label: "Water the plant", say: "You watered the plant!" },
+  { k: "door", label: "Hold the door", say: "You held the door open!" }, { k: "toys", label: "Pick up the toys", say: "You picked up the toys!" },
+  { k: "recycle", label: "Recycle", say: "You put the recycling in the bin!" }, { k: "pet", label: "Give the dog some water", say: "You gave the dog some water!" },
+];
+// Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
+// a right answer; pickPraise(true) is for free play, where no choice is wrong.
+const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super helper!"];
+const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
+// Spoken text for the device voices (the clip files use the same words)
+const PHRASES = {
+  "who": "Who can help?", "find-place": "Find it on the map!", "how": "How will you help today?", "pick": "Pick one!",
+  "thanks": "Thank you for helping!", "try-again": "Try again!", "here-it-is": "Here it is!", "here-who": "This is who can help!",
+  "all-right": "You got them all! Here is your shield!",
+  "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!",
+};
+const DEVICE_PHRASES = {};
+// The girl/boy clips (audio/, audio-m/) are made with Kokoro (tools/voices) from clipText(), so they say
+// the same words as the device voice. false = the built-in voices use the device voice instead
+// (tests/town-helpers/content.spec.js fails if this is out of date either way).
+let CLIPS_RECORDED = true;
+const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff8fab"];
+const TYPES = ["help", "place", "me"];
+const MAP_PLACES = 4; // places on the map in one question
+
+/* ---------- drawing people ---------- */
+const INK = "#1d3557";
+// One person. The middle of the head is (0, 0) and the feet are at y = 76; x, y, s place and size the whole drawing.
+// arms: where each hand is. legs: the points of each leg from the hip. on: what they wear for the job or game.
+const LEGS = {
+  stand: [[[-6, 46], [-7, 74]], [[6, 46], [7, 74]]],
+  sit: [[[-3, 46], [18, 50], [19, 70]], [[4, 46], [24, 50], [25, 70]]],
+};
+function hairBack(style, c) {
+  if (style === "long") return `<path d="M-16 -2C-18 14 -17 24 -14 28H14C17 24 18 14 16 -2Z" fill="${c}"/>`;
+  if (style === "braids") return `<path d="M-14 4C-20 12 -17 20 -19 28M14 4C20 12 17 20 19 28" stroke="${c}" stroke-width="7" stroke-linecap="round" fill="none"/>`;
+  if (style === "puffs") return `<circle cx="-14" cy="-11" r="9" fill="${c}"/><circle cx="14" cy="-11" r="9" fill="${c}"/>`;
+  if (style === "bun") return `<circle cx="0" cy="-19" r="8" fill="${c}"/>`;
+  if (style === "hijab") return `<path d="M-18 0C-19 -26 19 -26 18 0C19 12 22 22 17 28H-17C-22 22 -19 12 -18 0Z" fill="${c}" stroke="${INK}" stroke-width="2"/>`;
+  return "";
+}
+function hairFront(style, c) {
+  if (style === "hijab") return "";
+  if (style === "turban") return `<path d="M-17 -3C-20 -28 20 -28 17 -3C10 -10 4 -12 0 -14C-4 -12 -10 -10 -17 -3Z" fill="${c}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M-13 -13C-4 -19 6 -18 14 -8M-6 -20C2 -20 9 -17 13 -13" stroke="${INK}" stroke-width="1.3" fill="none" opacity="0.6"/>`;
+  if (style === "curls") return [[-13, -6], [-10, -13], [-3, -17], [5, -16], [11, -12], [14, -5]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="${c}"/>`).join("");
+  if (style === "bald") return `<path d="M-15 2C-17 -2 -16 -6 -14 -8M15 2C17 -2 16 -6 14 -8" stroke="${c}" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+  return `<path d="M-16 0C-18 -21 18 -21 16 0C12 -8 6 -10 -2 -9C-8 -8 -13 -6 -16 0Z" fill="${c}"/>`;
+}
+function person(o) {
+  const { x = 0, y = 0, s = 1, skin = "#c98f62", hair = "#3a2a20", style = "short", top = "#3fb8e6", pants = "#4a6285",
+    arms = [[-19, 42], [19, 42]], legs = LEGS.stand, shoes = "#e05252", under = "", over = "", front = "", beard = "", glasses = false } = o;
+  const line = (pts, c, w) => `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const limb = (pts, c, w) => line(pts, INK, w + 3) + line(pts, c, w);
+  const leg = legs.map(l => limb(l, pants, 8) + `<ellipse cx="${l[l.length - 1][0] + 2}" cy="${l[l.length - 1][1] + 3}" rx="8" ry="4.5" fill="${shoes}" stroke="${INK}" stroke-width="2"/>`).join("");
+  const arm = arms.map((a, i) => limb([[i ? 11 : -11, 23], a], top, 7) + `<circle cx="${a[0]}" cy="${a[1]}" r="4.6" fill="${skin}" stroke="${INK}" stroke-width="2"/>`).join("");
+  return `<g transform="translate(${x} ${y}) scale(${s})">${under}${style === "hijab" ? "" : hairBack(style, hair)}${leg}` +
+    `<path d="M-11 17C-15 28 -14 40 -13 49H13C14 40 15 28 11 17Z" fill="${top}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>${front}` +
+    `${style === "hijab" ? hairBack(style, hair) : `<rect x="-4" y="11" width="8" height="8" fill="${skin}"/>`}` +
+    `<circle r="${style === "hijab" ? 13 : 15}" fill="${skin}" stroke="${INK}" stroke-width="2"/>` +
+    (beard ? `<path d="M-14 3C-13 20 13 20 14 3C8 8 -8 8 -14 3Z" fill="${beard}"/>` : "") +
+    `<circle cx="-5" cy="-1" r="1.9" fill="${INK}"/><circle cx="5" cy="-1" r="1.9" fill="${INK}"/>` +
+    (glasses ? `<g fill="none" stroke="${INK}" stroke-width="1.5"><circle cx="-5" cy="-1" r="4.4"/><circle cx="5" cy="-1" r="4.4"/></g>` : "") +
+    `<path d="M-5 6Q0 11 5 6" fill="none" stroke="${beard ? "#fffdf8" : INK}" stroke-width="2" stroke-linecap="round"/>` +
+    `${hairFront(style, hair)}${arm}${over}</g>`;
+}
+// A wheelchair to sit in: use it as under, with legs: LEGS.sit.
+const WHEELCHAIR = `<g stroke="${INK}" fill="none" stroke-width="3" stroke-linecap="round"><path d="M-15 22V54H20L26 72M-15 26H-24" stroke-width="4"/><circle cx="-6" cy="60" r="19" fill="#fffdf8" fill-opacity="0.6"/><circle cx="-6" cy="60" r="3" fill="${INK}"/><path d="M-6 41V79M-25 60H13"/><circle cx="24" cy="75" r="5" fill="#fffdf8"/></g>`;
+
+/* ---------- drawings ---------- */
+const svg = (box, body) => `<svg viewBox="${box}" aria-hidden="true" focusable="false">${body}</svg>`;
+const O = `stroke="${INK}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`; // the outline every picture uses
+const cap = c => `<path d="M-15 -7C-15 -23 15 -23 15 -7Z" fill="${c}" ${O}/><path d="M-3 -8C4 -13 20 -11 23 -5L15 -6Z" fill="${c}" ${O}/>`;
+const book = (x, y, c, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-9" y="-12" width="18" height="24" rx="2" fill="${c}" ${O}/><path d="M-5 -12V12M0 -5H5" stroke="#fffdf8" stroke-width="2"/></g>`;
+const letterArt = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-12" y="-8" width="24" height="16" rx="2" fill="#fffdf8" ${O}/><path d="M-12 -7L0 3L12 -7" fill="none" ${O}/></g>`;
+const loaf = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-17 7C-20 -9 -10 -10 0 -10C10 -10 20 -9 17 7Z" fill="#d9964f" ${O}/><path d="M-8 -8L-5 -1M1 -9L4 -2M10 -8L12 -2" stroke="#8a5429" stroke-width="2.4" stroke-linecap="round"/></g>`;
+const puppy = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M14 10C22 6 22 0 19 -4" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M14 10C22 6 22 0 19 -4" fill="none" stroke="#d9a066" stroke-width="3" stroke-linecap="round"/><ellipse cx="4" cy="12" rx="14" ry="10" fill="#d9a066" ${O}/><path d="M-6 20V24M12 20V24" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><circle cx="-7" cy="-2" r="11" fill="#e8bd8a" ${O}/><path d="M-16 -9C-23 -8 -22 5 -17 5C-14 3 -15 -5 -16 -9ZM2 -9C9 -8 8 5 3 5C0 3 1 -5 2 -9Z" fill="#8a5a3c" ${O}/><circle cx="-11" cy="-3" r="1.7" fill="${INK}"/><circle cx="-3" cy="-3" r="1.7" fill="${INK}"/><ellipse cx="-7" cy="2" rx="2.6" ry="2" fill="${INK}"/></g>`;
+const tooth = (x, y, s = 1) => `<path transform="translate(${x} ${y}) scale(${s})" d="M-10 -8C-8 -13 -2 -10 0 -9C2 -10 8 -13 10 -8C12 -1 8 3 7 12C5 13 3 12 2 5H-2C-3 12 -5 13 -7 12C-8 3 -12 -1 -10 -8Z" fill="#fffdf8" ${O}/>`;
+const heart = (x, y, s = 1, c = "#ff8a9e") => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 9C-12 1 -11 -9 -5 -9C-2 -9 0 -7 0 -4C0 -7 2 -9 5 -9C11 -9 12 1 0 9Z" fill="${c}" ${O}/>`;
+const apron = c => `<path d="M-8 20H8L11 48H-11Z" fill="${c}" ${O}/>`;
+const mop = `<path d="M22 -14V64" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M22 -14V64" stroke="#c98f5a" stroke-width="3.5" stroke-linecap="round"/><path d="M12 78C12 66 32 66 32 78Z" fill="#cfe0ee" ${O}/>`;
+const PEOPLE = {
+  firefighter: { skin: "#8d5a3b", hair: "#2b2320", style: "bun", top: "#e0b25c", pants: "#c99a45", shoes: "#3a4659",
+    front: `<path d="M-14 31H14M-13 43H13" stroke="#fff04d" stroke-width="4"/><path d="M0 18V48" ${O}/>`,
+    over: `<path d="M-15 -7C-15 -26 15 -26 15 -7Z" fill="#e05252" ${O}/><path d="M-22 -6C-12 -12 12 -12 22 -6C12 -3 -12 -3 -22 -6Z" fill="#e05252" ${O}/><path d="M0 -20L6 -17V-11L0 -8L-6 -11V-17Z" fill="#ffc93c" ${O}/>` },
+  dentist: { skin: "#f0cba4", hair: "#1f1a1a", style: "long", top: "#fffdf8", arms: [[-21, 34], [21, 32]],
+    front: `<path d="M-5 17L0 27L5 17" fill="#7fd0c4" ${O}/>`, over: tooth(21, 22, 1) + `<path d="M-21 34V12" stroke="${INK}" stroke-width="3"/><circle cx="-21" cy="9" r="5" fill="#d5eefa" ${O}/>` },
+  plumber: { skin: "#f1c7a3", hair: "#c2622d", style: "braids", top: "#6fb7e8", pants: "#3f6fb5", arms: [[-19, 42], [22, 28]],
+    front: `<path d="M-9 28H9V49H-9ZM-8 28L-9 18M8 28L9 18" fill="#3f6fb5" ${O}/>`,
+    over: cap("#3f6fb5") + `<path d="M22 40V14" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M22 40V14" stroke="#b9c5d3" stroke-width="4" stroke-linecap="round"/><path d="M16 14C12 6 16 0 20 0V8H25V0C30 1 32 8 28 14Z" fill="#b9c5d3" ${O}/>` },
+  librarian: { skin: "#d9a273", hair: "#7a5cc0", style: "hijab", glasses: true, top: "#ff8a9e", pants: "#7a5cc0", arms: [[-13, 38], [15, 40]],
+    over: book(-3, 32, "#3f8fd0", 0.95) + book(9, 34, "#43aa8b", 0.95) },
+  snowplow: { skin: "#c08457", hair: "#e05252", style: "turban", beard: "#2b2320", top: "#3a5f8a", pants: "#33507e", shoes: "#5b4636",
+    front: `<path d="M-13 18L-6 17L0 28L6 17L13 18L14 48H-14Z" fill="#ff9f1c" ${O}/><path d="M-9 20V48M9 20V48M-14 40H14" stroke="#fff04d" stroke-width="3.6"/>` },
+  vet: { skin: "#5f3b28", hair: "#1f1815", style: "curls", top: "#43aa8b", pants: "#43aa8b", arms: [[-14, 42], [16, 42]], over: puppy(2, 28, 0.78) },
+  paramedic: { skin: "#e8b98d", hair: "#5a3a26", style: "bun", top: "#2f4a73", pants: "#2f4a73", shoes: "#2b2320", arms: [[-19, 42], [20, 40]],
+    front: `<path d="M-14 36H14" stroke="#dfe6ee" stroke-width="4.5"/>`, over: `<path d="M13 42C13 34 27 34 27 42" fill="none" ${O}/><rect x="6" y="41" width="28" height="20" rx="4" fill="#e05252" ${O}/>` + heart(20, 51, 0.62, "#fffdf8") },
+  busdriver: { skin: "#f1c7a3", hair: "#b9bec6", style: "short", glasses: true, top: "#3f8fd0", pants: "#33507e", shoes: "#2b2320", arms: [[-14, 36], [14, 36]],
+    front: `<path d="M-4 17L0 22L4 17M0 22L-3 36H3Z" fill="#e05252" ${O}/>`, over: `<circle cx="0" cy="37" r="14" fill="none" stroke="${INK}" stroke-width="5"/><path d="M-13 37H13M0 37V50" stroke="${INK}" stroke-width="3.5"/>` + [[-14, 36], [14, 36]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4.6" fill="#f1c7a3" stroke="${INK}" stroke-width="2"/>`).join("") },
+  letter: { skin: "#8d5a3b", hair: "#2b2320", style: "short", top: "#8fc1e6", pants: "#33507e", arms: [[-19, 42], [22, 28]],
+    over: `<path d="M-11 18L14 44" stroke="${INK}" stroke-width="4.5"/><path d="M-4 38H20V57H-4Z" transform="translate(-14 0)" fill="#c98f5a" ${O}/><path d="M-18 38L-6 47L6 38" fill="none" ${O}/>` + cap("#33507e") + letterArt(24, 21, 0.85) },
+  baker: { skin: "#e8b98d", hair: "#1f1a1a", style: "short", top: "#fffdf8", pants: "#53637a", arms: [[-15, 38], [15, 38]],
+    front: apron("#f6d9b5"), over: `<path d="M-13 -8C-25 -12 -19 -28 -9 -25C-5 -34 7 -34 10 -25C20 -28 25 -12 13 -8Z" fill="#fffdf8" ${O}/><path d="M-13 -8H13" stroke="${INK}" stroke-width="3"/>` + loaf(0, 32, 0.95) },
+  nurse: { skin: "#c98f62", hair: "#2b2320", style: "short", beard: "#3a2a20", top: "#5cc0c7", pants: "#5cc0c7", shoes: "#fffdf8", arms: [[-19, 42], [19, 34]],
+    front: `<path d="M-8 17C-9 28 -3 32 0 32C3 32 9 28 8 17M0 32V38" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="0" cy="41" r="4" fill="#dfe6ee" ${O}/>`,
+    over: `<rect x="12" y="20" width="19" height="24" rx="2.5" fill="#d9a066" ${O}/><path d="M15 25H28V41H15Z" fill="#fffdf8"/><path d="M17 30H26M17 35H24" stroke="${INK}" stroke-width="2"/>` },
+  custodian: { skin: "#5f3b28", hair: "#d5d9df", style: "bald", top: "#7fa870", pants: "#4f6b46", arms: [[-19, 42], [21, 26]],
+    front: `<rect x="-10" y="24" width="8" height="7" rx="1.5" fill="#fffdf8" ${O}/>`, under: mop },
+  teacher: { skin: "#a86d45", hair: "#2b2320", style: "long", glasses: true, top: "#ffc93c", pants: "#7a5cc0", legs: LEGS.sit, arms: [[-12, 46], [24, 26]], under: WHEELCHAIR,
+    over: book(26, 18, "#e05252", 0.85) },
+  farmer: { skin: "#f1c7a3", hair: "#c9ced6", style: "braids", top: "#e05252", pants: "#3f6fb5", shoes: "#5b4636", arms: [[-14, 40], [14, 40]],
+    front: `<path d="M-9 28H9V49H-9ZM-8 28L-9 18M8 28L9 18" fill="#3f6fb5" ${O}/>`,
+    over: `<path d="M-12 -9C-12 -25 12 -25 12 -9Z" fill="#e8c06a" ${O}/><ellipse cx="0" cy="-9" rx="25" ry="5" fill="#e8c06a" ${O}/><g><circle cx="-7" cy="33" r="6" fill="#e05252" ${O}/><circle cx="6" cy="33" r="6" fill="#ff9f1c" ${O}/><circle cx="0" cy="31" r="6" fill="#58b368" ${O}/></g><path d="M-17 36H17L13 50H-13Z" fill="#c98f5a" ${O}/>` },
+  lifeguard: { skin: "#8d5a3b", hair: "#2b2320", style: "short", top: "#e05252", pants: "#e05252", shoes: "#8d5a3b", arms: [[-19, 42], [20, 40]],
+    front: `<path d="M-7 17L0 32L7 17" fill="none" stroke="#ffc93c" stroke-width="3"/><circle cx="0" cy="33" r="3.5" fill="#ffc93c" ${O}/>`,
+    over: `<circle cx="22" cy="50" r="13" fill="none" stroke="${INK}" stroke-width="12"/><circle cx="22" cy="50" r="13" fill="none" stroke="#fffdf8" stroke-width="7.5"/><circle cx="22" cy="50" r="13" fill="none" stroke="#e05252" stroke-width="7.5" stroke-dasharray="10.2 10.2"/>` },
+  gardener: { skin: "#f0cba4", hair: "#1f1a1a", style: "bun", top: "#8cc152", pants: "#7a5a3c", shoes: "#43aa8b", arms: [[-19, 42], [20, 38]],
+    over: `<path d="M-12 -9C-12 -23 12 -23 12 -9Z" fill="#a9d18e" ${O}/><ellipse cx="0" cy="-9" rx="22" ry="4.5" fill="#a9d18e" ${O}/><path d="M12 40H28V55H12Z" fill="#3fb8e6" ${O}/><path d="M28 46L40 36M36 33L44 40M14 40C14 32 26 32 26 40" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>` + `<g transform="translate(-20 30)"><path d="M0 12V0" stroke="#3f9e57" stroke-width="3"/>${[0, 72, 144, 216, 288].map(a => `<circle cx="${(5.5 * Math.sin(a * Math.PI / 180)).toFixed(1)}" cy="${(-5 - 5.5 * Math.cos(a * Math.PI / 180)).toFixed(1)}" r="3.6" fill="#ff8a9e" stroke="${INK}" stroke-width="1.2"/>`).join("")}<circle cx="0" cy="-5" r="3" fill="#ffc93c"/></g>` },
+};
+const helperAt = (k, x, y, s = 1) => person({ ...PEOPLE[k], x, y, s });
+// The cards show head and shoulders, so a tool carried low is held up there: the mop's head and the first aid bag.
+const CARD_POSE = {
+  custodian: { under: `<path d="M24 -20V64" stroke="${INK}" stroke-width="7"/><path d="M24 -20V64" stroke="#c98f5a" stroke-width="3.5"/>` + [[INK, 8], ["#eaf2f8", 4]].map(l =>
+    `<path d="M24 -24C16 -24 12 -14 13 -4M24 -24C20 -20 19 -10 20 0M24 -24C28 -20 29 -10 28 0M24 -24C32 -24 36 -14 35 -4" fill="none" stroke="${l[0]}" stroke-width="${l[1]}" stroke-linecap="round"/>`).join("") + `<path d="M17 -27H31V-21H17Z" fill="#3f8fd0" ${O}/>`, arms: [[-19, 42], [24, 26]] },
+  paramedic: { arms: [[-19, 42], [20, 24]], over: `<g transform="translate(0 -20)">${PEOPLE.paramedic.over}</g>` },
+};
+const HELPER_ART = Object.fromEntries(HELPERS.map(h => [h.k, svg("-40 -34 80 80", person({ ...PEOPLE[h.k], ...CARD_POSE[h.k] }))]));
+
+// Scenery for the wide pictures: 220 by 140, the ground at about y = 122. A helper stands on the right when they come.
+const outdoors = (sky = "#cdeefb", ground = "#bfe3a6") => `<rect width="220" height="140" fill="${sky}"/><path d="M0 112C60 105 150 105 220 112V140H0Z" fill="${ground}"/>`;
+const room = (wall = "#fdebd3", floor = "#d9b48a") => `<rect width="220" height="140" fill="${wall}"/><path d="M0 108H220V140H0Z" fill="${floor}"/><path d="M0 108H220" stroke="#fffdf8" stroke-width="4"/>`;
+const windowArt = (x, y) => `<rect x="${x}" y="${y}" width="36" height="32" rx="3" fill="#cdeefb" stroke="#fffdf8" stroke-width="5"/><path d="M${x + 18} ${y}V${y + 32}M${x} ${y + 16}H${x + 36}" stroke="#fffdf8" stroke-width="3"/>`;
+const tree = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0V-28" stroke="#8a5a3c" stroke-width="9"/><circle cx="0" cy="-42" r="22" fill="#58b368"/><circle cx="-14" cy="-32" r="12" fill="#58b368"/><circle cx="14" cy="-32" r="12" fill="#58b368"/></g>`;
+const house = (x, y, c, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-22" y="-32" width="44" height="32" fill="${c}" ${O}/><path d="M-28 -31L0 -54L28 -31Z" fill="#c4553a" ${O}/><rect x="-6" y="-18" width="12" height="18" fill="#8a5a3c" ${O}/><rect x="-18" y="-25" width="9" height="9" fill="#cdeefb" ${O}/><rect x="9" y="-25" width="9" height="9" fill="#cdeefb" ${O}/></g>`;
+const cat = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M10 14C20 14 22 4 18 -2" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M10 14C20 14 22 4 18 -2" fill="none" stroke="#ff9f1c" stroke-width="3.4" stroke-linecap="round"/><ellipse cx="2" cy="12" rx="11" ry="9" fill="#ff9f1c" ${O}/><path d="M-10 -4L-9 -15L-2 -10H3L10 -15L11 -4C11 7 -10 7 -10 -4Z" fill="#ffb347" ${O}/><circle cx="-4" cy="-4" r="1.8" fill="${INK}"/><circle cx="5" cy="-4" r="1.8" fill="${INK}"/><path d="M-2 1L0.5 3L3 1" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/></g>`;
+const pumpkin = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="-7" cy="0" rx="9" ry="10" fill="#ff8c1a" ${O}/><ellipse cx="7" cy="0" rx="9" ry="10" fill="#ff8c1a" ${O}/><ellipse cx="0" cy="0" rx="8" ry="11" fill="#ff9f1c" ${O}/><path d="M0 -11C0 -15 3 -17 5 -17" fill="none" stroke="#3f7a3f" stroke-width="4" stroke-linecap="round"/></g>`;
+const busArt = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-40" y="-40" width="80" height="36" rx="7" fill="#3f8fd0" ${O}/><path d="M-34 -34H-18V-20H-34ZM-13 -34H3V-20H-13ZM8 -34H18V-20H8Z" fill="#e3f4fb" ${O}/><path d="M23 -34H36V-6H23Z" fill="#e3f4fb" ${O}/><path d="M-40 -13H20" stroke="#fffdf8" stroke-width="4"/><circle cx="-23" cy="-3" r="8" fill="#3a4659" ${O}/><circle cx="17" cy="-3" r="8" fill="#3a4659" ${O}/></g>`;
+const KID = {
+  a: { skin: "#c98f62", hair: "#2b2320", style: "braids", top: "#ff8a9e", pants: "#4a6285" },
+  b: { skin: "#5f3b28", hair: "#1f1815", style: "curls", top: "#ffc93c", pants: "#3f6fb5" },
+  c: { skin: "#f1c7a3", hair: "#d9a441", style: "short", top: "#43aa8b", pants: "#4a6285" },
+  d: { skin: "#f0cba4", hair: "#1f1a1a", style: "short", top: "#b388ff", pants: "#33507e" },
+};
+const kid = (n, x, y, s, more = {}) => person({ ...KID[n], x, y, s, ...more });
+const NEED_ART = {
+  firefighter: on => outdoors() + `<path d="M74 122V58M74 82L104 62" stroke="#8a5a3c" stroke-width="13" stroke-linecap="round" fill="none"/><g fill="#58b368"><circle cx="50" cy="40" r="27"/><circle cx="78" cy="26" r="25"/><circle cx="34" cy="58" r="17"/></g>` + cat(106, 44, 1) +
+    (on ? `<path d="M124 122L108 62M140 122L124 62" stroke="#c4553a" stroke-width="4" stroke-linecap="round"/><path d="M121 110H137M118 98H134M115 86H131M112 74H128" stroke="#c4553a" stroke-width="3.5"/>` + helperAt("firefighter", 180, 48, 1) : ""),
+  dentist: on => room("#e3f1f5", "#b8cdd6") + windowArt(20, 20) + `<path d="M58 118V104H104V118M50 104H112V94H50Z" fill="#7fb7c9" ${O}/><path d="M50 96C44 70 46 48 56 48C62 48 62 70 64 94Z" fill="#7fb7c9" ${O}/>` +
+    kid("b", 82, 42, 0.95, { legs: [[[-3, 46], [18, 52], [20, 68]], [[4, 46], [26, 52], [28, 68]]], arms: [[-16, 42], [13, 10]] }) + `<path d="M100 30L110 24M102 40H113M99 50L108 56" stroke="#e05252" stroke-width="3.5" stroke-linecap="round"/>` + (on ? helperAt("dentist", 172, 46, 1) : tooth(170, 60, 2)),
+  plumber: on => room("#e6f3ea", "#c9b18f") + `<path d="M22 60H126V72H22Z" fill="#fffdf8" ${O}/><path d="M30 72H118V122H30Z" fill="#a9c9b8" ${O}/><path d="M42 80H106V122H42Z" fill="#5c7a6b"/><path d="M62 60V44H84V52" fill="none" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/><path d="M62 60V44H84V52" fill="none" stroke="#c9d6e6" stroke-width="5" stroke-linejoin="round"/><path d="M74 72V96H98V122" fill="none" stroke="${INK}" stroke-width="13" stroke-linejoin="round"/><path d="M74 72V96H98V122" fill="none" stroke="#c9d6e6" stroke-width="8" stroke-linejoin="round"/><path d="M68 90H80V102H68Z" fill="#9fb0c4" ${O}/>` +
+    (on ? "" : `<path d="M68 96C54 92 48 100 46 112M66 100C58 100 55 108 55 116M80 104C84 108 84 114 82 120" stroke="#3fb8e6" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="66" cy="126" rx="48" ry="8" fill="#6cc9ea"/>` + kid("c", 160, 48, 0.95, { arms: [[-15, 4], [15, 4]] })) + (on ? helperAt("plumber", 166, 46, 1) : ""),
+  librarian: on => room("#f3e6f7", "#c9b18f") + `<path d="M12 16H92V110H12Z" fill="#a87548" ${O}/><path d="M18 22H86V46H18ZM18 52H86V76H18ZM18 82H86V106H18Z" fill="#6e4a2c"/>` + [[22, 30, "#e05252"], [31, 28, "#3fb8e6"], [40, 31, "#ffc93c"], [58, 28, "#43aa8b"], [67, 30, "#b388ff"], [22, 60, "#ffc93c"], [40, 59, "#ff8a9e"], [49, 61, "#3fb8e6"], [76, 59, "#e05252"], [31, 90, "#43aa8b"], [40, 89, "#b388ff"], [67, 90, "#ff9f1c"], [76, 88, "#3fb8e6"]].map(b => `<rect x="${b[0]}" y="${b[1]}" width="7.5" height="${b[1] < 50 ? 46 - b[1] : b[1] < 80 ? 76 - b[1] : 106 - b[1]}" fill="${b[2]}" stroke="${INK}" stroke-width="1.3"/>`).join("") +
+    kid("a", 118, 48, 0.92, { arms: on ? [[-14, 38], [14, 38]] : [[-26, 14], [19, 42]], over: on ? book(0, 34, "#ffc93c", 0.95) : "" }) + (on ? helperAt("librarian", 176, 46, 1) : ""),
+  snowplow: on => outdoors("#d7ebf7", "#fffdf8") + house(34, 100, "#ffd9a8", 0.9) + `<path d="M0 118H220" stroke="${on ? "#8d97a5" : "#fffdf8"}" stroke-width="26"/>` +
+    (on ? `<path d="M0 118H220" stroke="#ffe08a" stroke-width="2.5" stroke-dasharray="14 12"/><g transform="translate(94 116)"><path d="M-34 -8V-26H4V-44H30V-8Z" fill="#ff9f1c" ${O}/><path d="M9 -39H25V-24H9Z" fill="#e3f4fb" ${O}/><path d="M34 -22C46 -20 50 -8 50 2H34C38 -6 38 -14 34 -22Z" fill="#ffc93c" ${O}/><circle cx="-20" cy="-5" r="9" fill="#3a4659" ${O}/><circle cx="18" cy="-5" r="9" fill="#3a4659" ${O}/><circle cx="16" cy="-48" r="4" fill="#e05252" ${O}/></g>` + helperAt("snowplow", 184, 46, 0.98)
+      : `<path d="M0 116C20 92 46 104 62 98C84 84 108 102 128 94C152 84 180 104 220 92V140H0Z" fill="#fffdf8"/><path d="M0 116C20 92 46 104 62 98C84 84 108 102 128 94C152 84 180 104 220 92" fill="none" stroke="#a9c4d8" stroke-width="2.5"/><g transform="translate(134 98)"><path d="M-30 2C-32 -10 -22 -12 -18 -12L-10 -24H14L24 -12C32 -10 32 -4 31 2Z" fill="#e05252" ${O}/><path d="M-10 -13L-5 -20H11L17 -13Z" fill="#e3f4fb" ${O}/><path d="M-12 -24C-4 -32 8 -32 16 -24Z" fill="#fffdf8" ${O}/><path d="M-40 6C-20 -4 20 -4 42 6V14H-40Z" fill="#fffdf8"/></g>`) +
+    `<g fill="#fffdf8" stroke="#a9c4d8" stroke-width="1">${[[16, 20], [66, 30], [96, 12], [128, 34], [156, 16], [204, 24], [84, 58]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.4"/>`).join("")}</g>`,
+  vet: on => room("#e9f3df", "#c9b18f") + windowArt(20, 20) + kid("d", 52, 46, 0.95, { arms: [[-19, 42], [26, 30]] }) + `<path d="M76 84H146V92H76ZM84 92V122M138 92V122" fill="#fffdf8" ${O}/>` + puppy(110, 60, 1) + (on ? `<path d="M116 79H126V85H116Z" fill="#fffdf8" ${O}/>` + person({ ...PEOPLE.vet, over: "", arms: [[-34, 34], [19, 42]], front: `<path d="M-8 17C-9 28 -3 32 0 32C3 32 9 28 8 17M0 32V38" fill="none" stroke="${INK}" stroke-width="3"/>`, x: 180, y: 46 }) : `<path d="M134 76L144 70M136 82H147" stroke="#e05252" stroke-width="3.5" stroke-linecap="round"/>`),
+  paramedic: on => outdoors() + tree(24, 114, 0.9) + (on ? `<g transform="translate(100 66) scale(0.9)"><path d="M-42 0V-38H18V-26H34L46 -10V0Z" fill="#fffdf8" ${O}/><path d="M-42 -12H45" stroke="#e05252" stroke-width="5"/><path d="M22 -21H32L39 -12H22Z" fill="#cdeefb" ${O}/><rect x="-6" y="-46" width="14" height="7" rx="2" fill="#e05252" ${O}/>${heart(-16, -25, 0.8, "#e05252")}<circle cx="-24" cy="1" r="8" fill="#3a4659" ${O}/><circle cx="28" cy="1" r="8" fill="#3a4659" ${O}/></g>` : "") +
+    person({ x: 74, y: 72, s: 0.95, skin: "#c98f62", hair: "#d5d9df", style: "bald", beard: "#d5d9df", glasses: true, top: "#7fa870", pants: "#53637a", arms: [[-16, 44], [22, 40]], legs: [[[-3, 46], [32, 48]], [[4, 44], [22, 30], [40, 46]]] }) + `<path d="M112 92L122 84M116 102H128" stroke="#e05252" stroke-width="3.5" stroke-linecap="round"/>` + (on ? helperAt("paramedic", 172, 48, 1) : kid("a", 150, 52, 0.85, { arms: [[-26, 30], [19, 42]] })),
+  busdriver: on => outdoors() + house(30, 98, "#ffd9a8", 0.75) + `<path d="M0 126H220" stroke="#8d97a5" stroke-width="22"/>` + (on ? busArt(84, 124, 1.45) + helperAt("busdriver", 182, 46, 1) : house(186, 98, "#cfe3f5", 0.75) + `<path d="M142 118V46" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><rect x="128" y="30" width="28" height="26" rx="5" fill="#3f8fd0" ${O}/><path d="M133 36H151V46H133ZM136 50H137M147 50H148" fill="#fffdf8" stroke="#fffdf8" stroke-width="3" stroke-linecap="round"/>` + person({ x: 78, y: 40, s: 1.05, skin: "#c98f62", hair: "#2b2320", style: "long", top: "#e05252", arms: [[-19, 42], [21, 38]] }) + kid("a", 108, 58, 0.8, { arms: [[-14, 26], [19, 42]] })),
+  letter: on => outdoors() + house(186, 104, "#ffd9f0", 0.95) + (on ? "" : letterArt(118, 34, 1.5) + `<path d="M140 36C152 38 160 44 166 54M160 52L167 56L168 47" fill="none" stroke="#e05252" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>`) + `<path d="M30 122V92" stroke="#8a5a3c" stroke-width="6"/><path d="M12 92V76C12 66 26 66 32 66H48V92Z" fill="#e05252" ${O}/><path d="M12 92V76C12 66 28 66 28 76V92Z" fill="#fffdf8" ${O}/>` + kid("b", 76, 46, 0.95, { arms: on ? [[-19, 42], [24, 14]] : [[-19, 42], [26, 26]], over: on ? "" : letterArt(30, 22, 0.9) }) + (on ? helperAt("letter", 132, 46, 1) : ""),
+  baker: on => room("#fdebd3", "#c9a070") + windowArt(22, 18) + `<path d="M14 88H146V98H14ZM24 98V124M136 98V124" fill="#fffdf8" ${O}/>` + (on ? loaf(42, 78, 1.1) + loaf(84, 78, 1.1) + loaf(64, 60, 1.1) + helperAt("baker", 180, 46, 1) : `<ellipse cx="46" cy="85" rx="20" ry="5" fill="#cdeefb" ${O}/><ellipse cx="90" cy="85" rx="20" ry="5" fill="#cdeefb" ${O}/><circle cx="122" cy="80" r="7" fill="#e05252" ${O}/>` + kid("d", 178, 48, 0.95, { arms: [[-26, 20], [26, 20]] })),
+  nurse: on => room("#e3f5f3", "#b8cdd6") + `<rect x="18" y="14" width="26" height="88" rx="3" fill="#fffdf8" ${O}/><path d="M24 26H34M24 40H38M24 54H34M24 68H38M24 82H34" stroke="#e05252" stroke-width="3"/>` + heart(182, 34, on ? 0 : 1.6) + `<path d="M62 92H134V104H62ZM72 104V122M124 104V122" fill="#7fb7c9" ${O}/>` + kid("c", 98, 46, 0.95, { legs: [[[-6, 46], [-7, 66]], [[6, 46], [7, 66]]], arms: on ? [[-20, 40], [28, 26]] : [[-20, 42], [20, 42]] }) + (on ? helperAt("nurse", 172, 46, 1) : ""),
+  custodian: on => room("#e6eefb", "#cdb892") + `<path d="M14 22H34V106H14ZM36 22H56V106H36ZM58 22H78V106H58Z" fill="#6fa3d8" ${O}/><path d="M20 32H28M42 32H50M64 32H72M20 38H28M42 38H50M64 38H72" stroke="${INK}" stroke-width="2"/><path d="M30 66V74M52 66V74M74 66V74" stroke="${INK}" stroke-width="3"/>` + (on ? `<path d="M50 126L56 114L62 126M118 122H150M124 130H146" stroke="#fffdf8" stroke-width="4" stroke-linecap="round" fill="none"/>` + helperAt("custodian", 160, 46, 1) : `<path d="M54 126C44 114 78 116 92 112C112 108 142 112 148 122C152 134 118 134 98 134C80 136 58 134 54 126Z" fill="#ff9f1c" stroke="#d97a00" stroke-width="2.5"/><g transform="translate(118 114) rotate(78)"><path d="M-8 -12H8L6 12H-6Z" fill="#fffdf8" ${O}/></g>` + kid("a", 180, 48, 0.95, { arms: [[-15, 5], [15, 5]] })),
+  teacher: on => room("#fff1d6", "#c9b18f") + `<rect x="30" y="12" width="96" height="50" rx="4" fill="#3f7a63" stroke="#a87548" stroke-width="5"/>` + (on ? `<path d="M46 48L58 24L70 48M50 40H66M82 48V24H92C98 24 98 35 92 35H82H93C100 35 100 48 93 48Z" fill="none" stroke="#fffdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>` : "") + kid("b", 46, 68, 0.78, on ? { arms: [[-19, 42], [20, 2]] } : {}) + kid("d", 86, 68, 0.78) + (on ? "" : kid("c", 126, 68, 0.78)) + (on ? helperAt("teacher", 164, 48, 0.98) : `<text x="172" y="70" font-size="54" font-weight="700" fill="#e05252" font-family="Fredoka, sans-serif">?</text>`),
+  farmer: on => outdoors("#fde8c8", "#a9cf7f") + `<circle cx="196" cy="22" r="13" fill="#ffc93c"/><path d="M0 126C40 116 90 116 220 124M0 136C60 128 120 128 220 136" stroke="#7da85a" stroke-width="3" fill="none"/><path d="M26 100V66L46 50L66 66V100Z" fill="#c4553a" ${O}/><path d="M38 100V80H54V100M38 80L54 100M54 80L38 100" fill="none" stroke="#fffdf8" stroke-width="2.5"/>` + pumpkin(36, 118, 1) + pumpkin(74, 122, 1.25) + pumpkin(114, 116, 1.05) + (on ? helperAt("farmer", 174, 44, 1) : pumpkin(150, 124, 1.2) + pumpkin(188, 118, 0.95)),
+};
+function needScene(k, on) { return svg("0 0 220 140", NEED_ART[k](on)); }
+// A helper on the way to work.
+function walkScene(k) {
+  return svg("0 0 220 100", `<rect width="220" height="100" fill="#cdeefb"/><circle cx="194" cy="20" r="11" fill="#ffc93c"/><path d="M0 70C50 60 170 60 220 70V100H0Z" fill="#bfe3a6"/><path d="M0 91H220" stroke="#e4dccb" stroke-width="18"/>${tree(30, 78, 0.8)}${house(182, 80, "#ffd9a8", 0.7)}${helperAt(k, 108, 26, 0.8)}`);
+}
+
+// The places on the map: 100 by 72, on grass.
+const sign = (x, y, body) => `<circle cx="${x}" cy="${y}" r="9.5" fill="#fffdf8" ${O}/>${body}`;
+const PLACE_BODY = {
+  firehall: `<path d="M12 62V24H72V62Z" fill="#d9655a" ${O}/><path d="M74 62V8H90V62Z" fill="#d9655a" ${O}/><path d="M72 9L82 1L92 9Z" fill="#7a3b34" ${O}/><path d="M18 62V34H66V62Z" fill="#fff1d6" ${O}/><path d="M22 60V46H46V40H60V60Z" fill="#e05252" ${O}/><path d="M50 43H57V50H50Z" fill="#cdeefb" stroke="${INK}" stroke-width="1.5"/><path d="M24 42H46M28 39V45M34 39V45M40 39V45" stroke="${INK}" stroke-width="2"/><circle cx="29" cy="60" r="4.5" fill="#3a4659" ${O}/><circle cx="53" cy="60" r="4.5" fill="#3a4659" ${O}/><circle cx="82" cy="20" r="4.5" fill="#ffc93c" ${O}/>`,
+  library: `<path d="M14 62V30H86V62Z" fill="#f0d9b0" ${O}/><path d="M8 30L50 8L92 30Z" fill="#a8763e" ${O}/><path d="M22 34V60M34 34V60M66 34V60M78 34V60" stroke="#fffdf8" stroke-width="6"/><path d="M43 62V44H57V62Z" fill="#8a5a3c" ${O}/><path d="M50 20C46 16 40 16 37 17V27C41 26 46 26 50 30C54 26 59 26 63 27V17C60 16 54 16 50 20Z" fill="#fffdf8" stroke="${INK}" stroke-width="1.8"/><path d="M50 20V29" stroke="${INK}" stroke-width="1.6"/>`,
+  clinic: `<path d="M12 62V22H88V62Z" fill="#e3f5f3" ${O}/><path d="M12 22H88V30H12Z" fill="#43b3a8" ${O}/><path d="M42 62V44H58V62M50 44V62" fill="#cdeefb" ${O}/><path d="M18 38H34V50H18ZM66 38H82V50H66Z" fill="#cdeefb" ${O}/>${sign(50, 18, heart(50, 18, 0.6, "#e05252"))}`,
+  school: `<path d="M10 62V34H90V62Z" fill="#e8a35c" ${O}/><path d="M34 62V26L50 12L66 26V62Z" fill="#f0b673" ${O}/><path d="M43 62V46H57V62Z" fill="#8a5a3c" ${O}/><path d="M16 42H28V52H16ZM72 42H84V52H72Z" fill="#cdeefb" ${O}/><circle cx="50" cy="32" r="7" fill="#fffdf8" ${O}/><path d="M50 28V32L53 34" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="M84 34V6" stroke="${INK}" stroke-width="2.5"/><path d="M62 7H84V20H62Z" fill="#fffdf8" ${O}/><path d="M62 7H67.5V20H62ZM78.500 7H84V20H78.500Z" fill="#e05252"/><path d="M73 9L74.500 12L77 11.500L76 14L73.500 15.500V18H72.500V15.500L70 14L69 11.500L71.500 12Z" fill="#e05252"/>`,
+  farm: `<path d="M14 62V32L38 12L62 32V62Z" fill="#c4553a" ${O}/><path d="M28 62V42H48V62M28 42L48 62M48 42L28 62" fill="none" stroke="#fffdf8" stroke-width="3"/><circle cx="38" cy="28" r="4.5" fill="#fffdf8" ${O}/><path d="M68 62V22C68 12 86 12 86 22V62Z" fill="#cfd8e2" ${O}/><path d="M68 34H86M68 46H86" stroke="${INK}" stroke-width="1.8"/>${pumpkin(12, 60, 0.6)}<path d="M92 62V46M92 56L87 50M92 54L97 48" stroke="#3f9e57" stroke-width="3.5" stroke-linecap="round"/>`,
+  community: `<path d="M10 44V20C30 8 70 8 90 20V44Z" fill="#8fb8e0" ${O}/><path d="M18 26H34V38H18ZM66 26H82V38H66Z" fill="#fff1d6" ${O}/><circle cx="50" cy="28" r="10" fill="#ff9f1c" ${O}/><path d="M40 28H60M50 18V38M43 21C47 25 47 31 43 35M57 21C53 25 53 31 57 35" fill="none" stroke="${INK}" stroke-width="1.6"/><path d="M8 46H92V66H8Z" fill="#5fc0dd" ${O}/><path d="M12 60Q17 56 22 60T32 60T42 60T52 60T62 60T72 60T82 60T90 60" fill="none" stroke="#fffdf8" stroke-width="2.5"/><circle cx="38" cy="53" r="5" fill="#8d5a3b" ${O}/><path d="M44 57L55 50" stroke="#8d5a3b" stroke-width="4" stroke-linecap="round"/>`,
+  park: `${tree(19, 60, 0.72)}${tree(88, 40, 0.55)}<path d="M36 62V26M66 62V26M33 26H69" stroke="#7a5cc0" stroke-width="4.5" stroke-linecap="round"/><path d="M45 26V50M57 26V50" stroke="${INK}" stroke-width="2"/><path d="M42 50H60" stroke="#e05252" stroke-width="5" stroke-linecap="round"/><path d="M74 62V44M74 44L94 62" stroke="#ff9f1c" stroke-width="5" stroke-linecap="round"/><g fill="#ff8a9e" stroke="${INK}" stroke-width="1"><circle cx="30" cy="66" r="3"/><circle cx="50" cy="67" r="3"/><circle cx="68" cy="67" r="3"/></g>`,
+  bus: `<path d="M6 60H94V70H6Z" fill="#8d97a5"/><path d="M8 62V16M92 62V16" stroke="${INK}" stroke-width="3.5"/><path d="M2 18L10 8H90L98 18Z" fill="#43aa8b" ${O}/>${busArt(48, 64, 0.88)}`,
+};
+const PLACE_ART = Object.fromEntries(PLACES.map(p => [p.k, on => svg("0 0 100 72", `<rect width="100" height="72" fill="#cfe8b8"/>${PLACE_BODY[p.k]}${on ? `<circle cx="80" cy="50" r="19" fill="#fffdf8" ${O}/><svg x="63" y="33" width="34" height="34" viewBox="-25 -27 50 50">${helperAt(on, 0, 0)}</svg>` : ""}`)]));
+
+// Ways to help: a small picture for each card and the child doing it.
+const wateringCan = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-10 -8H8V12H-10Z" fill="#3fb8e6" ${O}/><path d="M8 4L22 -8M18 -12L26 -4M-8 -8C-8 -18 6 -18 6 -8" fill="none" ${O}/></g>`;
+const plantPot = (x, y, s = 1, flower = true) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0V-24M0 -10C-10 -10 -14 -16 -14 -22C-6 -22 0 -18 0 -10ZM0 -6C10 -6 14 -12 14 -18C6 -18 0 -14 0 -6Z" fill="#58b368" ${O}/>${flower ? `<circle cx="0" cy="-30" r="8" fill="#ff8a9e" ${O}/><circle cx="0" cy="-30" r="3" fill="#ffc93c"/>` : ""}<path d="M-12 0H12L9 18H-9Z" fill="#c4754a" ${O}/></g>`;
+const plateFork = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><circle r="15" fill="#fffdf8" ${O}/><circle r="9" fill="#d5eefa"/><path d="M-24 -12V12M-28 -12V-5C-28 -1 -20 -1 -20 -5V-12M24 -12V12" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></g>`;
+const teddy = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><circle cx="-8" cy="-13" r="5" fill="#b9793f" ${O}/><circle cx="8" cy="-13" r="5" fill="#b9793f" ${O}/><ellipse cx="0" cy="11" rx="11" ry="10" fill="#b9793f" ${O}/><circle cx="0" cy="-5" r="11" fill="#c98f5a" ${O}/><circle cx="-4" cy="-7" r="1.6" fill="${INK}"/><circle cx="4" cy="-7" r="1.6" fill="${INK}"/><ellipse cx="0" cy="-1" rx="3" ry="2.2" fill="${INK}"/></g>`;
+const toyBox = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-22 -10H22V14H-22Z" fill="#ffc93c" ${O}/><path d="M-25 -14H25V-7H-25Z" fill="#ff9f1c" ${O}/></g>`;
+const ball = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#e05252" ${O}/><path d="M${x - r} ${y}Q${x} ${y - r * 0.7} ${x + r} ${y}" fill="none" stroke="#fffdf8" stroke-width="3"/>`;
+const blueBin = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-20 -14H20L16 16H-16Z" fill="#3f7fd0" ${O}/><path d="M-7 2L0 -9L7 2ZM-11 9H11" fill="none" stroke="#fffdf8" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/></g>`;
+const carton = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-8 -8L0 -16L8 -8V14H-8Z" fill="#fffdf8" ${O}/><path d="M-8 -8H8M-8 0H8V8H-8Z" fill="#8cc152" ${O}/></g>`;
+const doorArt = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-18 -46H18V28H-18Z" fill="#fff1d6" ${O}/><path d="M-18 -46L6 -38V34L-18 28Z" fill="#43aa8b" ${O}/><circle cx="1" cy="-3" r="2.6" fill="#ffc93c" ${O}/></g>`;
+const dogBowl = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="-4" rx="15" ry="5" fill="#6cc9ea" ${O}/><path d="M-15 -4L-19 8H19L15 -4C10 2 -10 2 -15 -4Z" fill="#e05252" ${O}/></g>`;
+const WAY_ART = {
+  table: svg("0 0 64 64", plateFork(32, 32, 1)),
+  plant: svg("0 0 64 64", plantPot(42, 42, 0.95) + wateringCan(15, 18, 0.8) + `<path d="M35 17V20M32 24V27" stroke="#3a8fb5" stroke-width="3" stroke-linecap="round"/>`),
+  door: svg("0 0 64 64", doorArt(32, 38, 0.74)),
+  toys: svg("0 0 64 64", teddy(24, 25, 1) + ball(45, 28, 9) + toyBox(32, 46, 1)),
+  recycle: svg("0 0 64 64", carton(32, 20, 1) + blueBin(32, 43, 1.05)),
+  pet: svg("0 0 64 64", puppy(35, 24, 1.05) + dogBowl(21, 54, 0.85)),
+};
+const helpKid = (n, more) => kid(n, 96, 46, 1, more);
+const WAY_SCENE = {
+  table: () => room() + windowArt(18, 18) + helpKid("b", { arms: [[-19, 40], [26, 34]] }) + `<path d="M112 86H212V96H112ZM124 96V126M200 96V126" fill="#c98f5a" ${O}/><g transform="translate(162 82) scale(1.5 0.62)">${plateFork(0, 0, 0.85)}</g><path d="M190 84V68H202V84Z" fill="#cdeefb" ${O}/>`,
+  plant: () => room("#e6f3ea") + windowArt(154, 16) + helpKid("a", { arms: [[-19, 42], [27, 30]], over: wateringCan(42, 26, 0.95) }) + `<path d="M163 62V66M168 70V74M161 76V80" stroke="#3a8fb5" stroke-width="3.5" stroke-linecap="round"/>` + plantPot(168, 108, 1.15),
+  door: () => outdoors() + `<rect x="118" y="8" width="102" height="114" fill="#e8b98a" ${O}/><path d="M146 26H198V122H146Z" fill="#fff1d6" ${O}/><path d="M146 26L122 20V132L146 122Z" fill="#43aa8b" ${O}/><circle cx="127" cy="78" r="3" fill="#ffc93c" ${O}/>` + helpKid("c", { arms: [[-19, 42], [29, 28]] }) + person({ x: 174, y: 48, s: 0.98, skin: "#8d5a3b", hair: "#d5d9df", style: "bun", glasses: true, top: "#b388ff", pants: "#7a5cc0", arms: [[-14, 40], [14, 40]], over: `<path d="M-13 36H13V54H-13Z" fill="#c98f5a" ${O}/><path d="M-7 36V26M0 36V24M7 36V27" stroke="#58b368" stroke-width="5" stroke-linecap="round"/>` }),
+  toys: () => room("#e6eefb") + windowArt(18, 18) + toyBox(168, 106, 1.5) + ball(154, 78, 9) + helpKid("d", { arms: [[-14, 36], [27, 30]], over: teddy(34, 20, 0.95) }) + `<path d="M190 76H204V90H190Z" fill="#43aa8b" ${O}/>`,
+  recycle: () => outdoors() + house(34, 104, "#ffd9a8", 0.9) + helpKid("a", { arms: [[-19, 42], [30, 28]], over: carton(37, 18, 0.95) }) + blueBin(162, 104, 1.5) + carton(150, 76, 0.9) + blueBin(162, 104, 1.5),
+  pet: () => room("#fdebd3") + windowArt(18, 18) + puppy(172, 98, 1.25) + dogBowl(134, 122, 1) + helpKid("b", { arms: [[-19, 42], [26, 40]], over: `<path d="M24 32H40L37 52H27Z" fill="#cdeefb" ${O}/>` }),
+};
+function wayScene(k) {
+  if (k) return svg("0 0 220 140", WAY_SCENE[k]() + heart(66, 24, 0.9) + heart(48, 40, 0.6));
+  return svg("0 0 220 140", outdoors() + house(38, 112, "#ffd9a8", 1.1) + house(186, 110, "#cfe3f5", 1) + kid("a", 92, 50, 0.92, { arms: [[-24, 6], [19, 42]] }) + kid("c", 134, 50, 0.92, { arms: [[-19, 42], [24, 6]] }) + heart(113, 24, 1.3));
+}
+
+/* ---------- state ---------- */
+const $ = id => document.getElementById(id);
+let mode = "all", roundSize = 5;
+let deck = [];       // questions in this round
+let states = [];     // per question: { solved, lost, tries, wrong: [choice indexes], way: the way to help the child picked }
+let index = 0;       // deck.length means the finish screen
+let hintTimer = null;
+let seq = 0;         // changes whenever audio is stopped, so old callbacks do nothing
+// One audio element for every clip: iOS only keeps letting a page play through an element a touch started.
+const player = new Audio();
+let blocked = null;  // what the browser refused to play before the child touched the page
+
+/* ---------- helpers ---------- */
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function randInt(lo, hi) { return lo + Math.floor(Math.random() * (hi - lo + 1)); }
+function solvedCount() { return states.filter(s => s.solved).length; }
+
+/* ---------- play log: finished rounds, on this device only (shown in the hub's grown-ups corner) ---------- */
+const PLAYS_KEY = "ll.plays";
+let logged = false; // this round's finish is already in the log
+function dayKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function recordRound(app, stars) {
+  try {
+    let log = null;
+    try { log = JSON.parse(localStorage.getItem(PLAYS_KEY)); } catch (e) {}
+    if (!log || log.v !== 1 || typeof log.days !== "object" || !log.days) log = { v: 1, days: {} };
+    const cut = new Date(); cut.setDate(cut.getDate() - 30);
+    const oldest = dayKey(cut);
+    Object.keys(log.days).forEach(k => { if (k < oldest) delete log.days[k]; });
+    const today = dayKey(new Date());
+    const day = log.days[today] = log.days[today] || {};
+    const entry = day[app] = day[app] || { rounds: 0, stars: 0 };
+    entry.rounds += 1; entry.stars += stars;
+    localStorage.setItem(PLAYS_KEY, JSON.stringify(log));
+  } catch (e) {} // storage blocked or full: play goes on
+}
+function helperOf(k) { return HELPERS.find(h => h.k === k); }
+function placeOf(k) { return PLACES.find(p => p.k === k); }
+
+// Help: somebody needs help, and 3 helpers. Place: a helper, and a map with MAP_PLACES places. Me: 4 ways to help.
+function makeQuestion(type, k) {
+  if (type === "me") return { type, choices: shuffle(WAYS.map(w => w.k)).slice(0, 4) };
+  const h = helperOf(k) || pick(HELPERS.filter(x => type === "help" ? x.need : x.place));
+  if (type === "help") {
+    const others = shuffle(HELPERS.filter(x => x.need && x.k !== h.k && !h.not.includes(x.k)).map(x => x.k)).slice(0, 2);
+    return { type, helper: h.k, choices: shuffle([h.k, ...others]) };
+  }
+  const others = shuffle(PLACES.map(p => p.k).filter(p => p !== h.place && !h.far.includes(p))).slice(0, MAP_PLACES - 1);
+  return { type: "place", helper: h.k, choices: shuffle([h.place, ...others]) };
+}
+// A round: the chosen game, or all three in turn, going through every helper before one comes back.
+function makeRound() {
+  const types = mode === "all" ? shuffle(Array.from({ length: roundSize }, (_, i) => TYPES[i % TYPES.length])) : Array(roundSize).fill(mode);
+  const bag = { help: [], place: [], me: [] };
+  const from = { help: HELPERS.filter(h => h.need), place: HELPERS.filter(h => h.place), me: [] };
+  return types.map(t => {
+    if (!bag[t].length) bag[t] = shuffle(from[t].map(x => x.k));
+    return makeQuestion(t, bag[t].pop());
+  });
+}
+function answerOf(q) { return q.type === "me" ? -1 : q.choices.indexOf(q.type === "help" ? q.helper : helperOf(q.helper).place); }
+function freshState() { return { solved: false, lost: false, tries: 0, wrong: [], way: null }; }
+
+/* ---------- audio ---------- */
+function stopAudio() {
+  seq++;
+  blocked = null;
+  try { player.pause(); } catch (e) {}
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
+}
+function whereText(h) { return `Where does the ${h.name} work?`; }
+function clipText(name) {
+  const m = name.match(/^([a-z]+)-([a-z0-9]+)$/);
+  if (m) {
+    const of = (list, text) => { const x = list.find(o => o.k === m[2]); return x ? text(x) || "" : ""; };
+    if (m[1] === "p") return PRAISE[Number(m[2])] || "";
+    if (m[1] === "n") return of(HELPERS, h => h.need);
+    if (m[1] === "y") return of(HELPERS, h => h.can);
+    if (m[1] === "h") return of(HELPERS, h => `the ${h.name}`);
+    if (m[1] === "where") return of(HELPERS, h => h.place && whereText(h));
+    if (m[1] === "at") return of(PLACES, p => p.say);
+    if (m[1] === "m") return of(WAYS, w => w.say);
+  }
+  return PHRASES[name] || DEVICE_PHRASES[name] || "";
+}
+function speakDevice(text, done, pitch = 1.2) {
+  let fired = false;
+  const fin = () => { if (!fired) { fired = true; setTimeout(done, 300); } };
+  try {
+    if (!("speechSynthesis" in window) || !text) return fin();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.85; u.pitch = pitch;
+    u.onend = fin; u.onerror = fin;
+    window.__utter = u;
+    speechSynthesis.resume();
+    speechSynthesis.speak(u);
+    setTimeout(fin, 4000);
+  } catch (e) { fin(); }
+}
+// Play one clip with the chosen voice, then call done exactly once.
+// Built-in voices without recorded clips (or a clip that fails to play) use the device voice.
+// If the browser refuses to play before the first touch, call refused instead (no device voice: it would be refused too).
+function playOne(name, done, refused) {
+  let fired = false;
+  const d = () => { if (!fired) { fired = true; done(); } };
+  if (name === null) { setTimeout(d, 450); return; }
+  const voice = $("voice").value;
+  const pitch = voice === "boy" ? 0.95 : 1.25;
+  if (!CLIPS_RECORDED) { speakDevice(clipText(name), d, pitch); return; }
+  const token = seq;
+  let fell = false;
+  const fallback = () => {
+    if (fell || fired) return;
+    fell = true;
+    if (token === seq) speakDevice(clipText(name), d, pitch); else d();
+  };
+  player.onended = d;
+  player.onerror = fallback;
+  player.src = (voice === "boy" ? "audio-m/" : "audio/") + name + ".wav";
+  const p = player.play();
+  if (p && typeof p.catch === "function") p.catch(e => {
+    if (e && e.name === "NotAllowedError" && refused && !fired && token === seq) { fired = true; refused(); }
+    else fallback();
+  });
+}
+// Play clips in order. onStep(i) runs as clip i starts (used to light up what is being said).
+function playSequence(names, onStep) {
+  stopAudio();
+  const token = seq;
+  let i = 0;
+  const next = () => {
+    if (token !== seq) return;
+    if (i >= names.length) return;
+    const k = i++;
+    if (onStep) onStep(k);
+    playOne(names[k], next, () => { blocked = { names: names.slice(k), onStep, from: k }; });
+  };
+  next();
+}
+// The first touch or key press anywhere: play what the browser refused before it.
+function playBlocked() {
+  if (!blocked) return;
+  const { names, onStep, from } = blocked;
+  playSequence(names, onStep && (k => onStep(k + from)));
+}
+["click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, playBlocked, true));
+
+// Spoken prompt: "My tooth hurts! Who can help?" / "Where does the librarian work? Find it on the map!" / "How will you help today? Pick one!"
+function promptClips(q) {
+  if (q.type === "help") return [`n-${q.helper}`, "who"];
+  if (q.type === "place") return [`where-${q.helper}`, "find-place"];
+  return ["how", "pick"];
+}
+function promptText(q) { return clipText(promptClips(q)[0]); }
+// What is said about a finished question.
+function doneClips(q, st) {
+  if (q.type === "help") return [`y-${q.helper}`];
+  if (q.type === "place") return [`at-${helperOf(q.helper).place}`];
+  return st.way ? [`m-${st.way}`, "thanks"] : ["thanks"];
+}
+function lostClip(q) { return q.type === "help" ? "here-who" : "here-it-is"; }
+function msgText(q, st) {
+  if (isLocked(st)) return (st.lost ? clipText(lostClip(q)) + " " : "") + doneClips(q, st).map(clipText).join(" ");
+  return clipText(promptClips(q)[1]);
+}
+
+/* ---------- game flow ---------- */
+/* ---------- round rules (the same block is in every Little Wonderhands game; golden rules R1-R15) ---------- */
+// Pick-one questions: a burst of taps counts once; 1st wrong tap = "Try again!", 2nd wrong tap locks the
+// question as missed and shows + says the right answer. Right on either tap counts. The victory shield
+// shows only when every question is right; otherwise "Good job! Let's practise again" replays the missed ones.
+const SHIELD = '<svg class="shield" viewBox="0 -6 120 128" role="img" aria-label="Victory shield"><path d="M60 14L102 28V62C102 90 84 108 60 118C36 108 18 90 18 62V28Z" fill="#3f8fd0" stroke="#1d3557" stroke-width="5" stroke-linejoin="round"/><path d="M60 24L92 35V62C92 84 78 98 60 106C42 98 28 84 28 62V35Z" fill="#fff8e6" stroke="#1d3557" stroke-width="3" stroke-linejoin="round" opacity="0.95"/><path d="M35 78V58H51V78M69 78V58H85V78" fill="#3fb8e6" stroke="#1d3557" stroke-width="3" stroke-linejoin="round"/><path d="M32 59L43 48L54 59ZM66 59L77 48L88 59Z" fill="#ffc93c" stroke="#1d3557" stroke-width="3" stroke-linejoin="round"/><path d="M48 80V50L60 38L72 50V80Z" fill="#ff8a9e" stroke="#1d3557" stroke-width="3" stroke-linejoin="round"/><path d="M60 66C51 60 52 53 56 53C58 53 60 55 60 57C60 55 62 53 64 53C68 53 69 60 60 66Z" fill="#fff8e6" stroke="#1d3557" stroke-width="2.4" stroke-linejoin="round"/><path d="M31 80H89M40 88H80" stroke="#1d3557" stroke-width="3.5" stroke-linecap="round"/><polygon points="60.0,-7.0 64.1,2.3 74.3,3.4 66.7,10.2 68.8,20.1 60.0,15.0 51.2,20.1 53.3,10.2 45.7,3.4 55.9,2.3" fill="#ffd23f" stroke="#1d3557" stroke-width="4" stroke-linejoin="round"/></svg>';
+const RETRIES = 1;                         // wrong taps allowed before the question locks
+const TAP_GAP = 350;                       // ms: a double tap or a mash inside this counts once
+let tapLock = 0, tapOn = null;
+function tapBusy() {                       // true for a second tap on the same question within TAP_GAP
+  const t = Date.now(), st = states[index];
+  if (tapOn === st && t < tapLock) return true;
+  tapOn = st;
+  tapLock = t + TAP_GAP;
+  return false;
+}
+function isLocked(st) { return !!(st.solved || st.lost); }
+function rightCount() { return states.filter(s => s.solved).length; }
+function allRight() { return deck.length > 0 && rightCount() === deck.length; }
+function anyAnswered() { return states.some(s => s.solved || s.lost || s.tries); }
+function finishClips() { return [allRight() ? "all-right" : anyAnswered() ? "practise-again" : "lets-practise"]; }
+function finishText() {
+  const n = rightCount(), stars = n ? " " + "⭐".repeat(n) : "";
+  if (!anyAnswered()) return "Let's practise!";
+  return allRight() ? `You got ${n} of ${n}! Here is your shield!${stars}` : `Good job! You got ${n} of ${deck.length}. Let's practise again!${stars}`;
+}
+function finishHTML() {
+  return allRight()
+    ? `<div class="win">${SHIELD}</div>`
+    : '<button id="practise" class="practise" type="button">🔁 Practise again</button>';
+}
+function practiseAgain() {                 // a short round of just the missed and skipped ones
+  logged = false;
+  stopAudio();
+  deck = deck.filter((_, i) => !states[i].solved);
+  states = deck.map(freshState);
+  index = 0;
+  renderQuestion();
+  sayPrompt();
+}
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#practise")) practiseAgain(); });
+
+function newGame() {
+  logged = false;
+  stopAudio();
+  deck = makeRound();
+  states = deck.map(freshState);
+  index = 0;
+  renderQuestion();
+  sayPrompt();
+}
+function sayPrompt() {
+  if (index >= deck.length) return;
+  const q = deck[index], st = states[index];
+  playSequence(isLocked(st) ? doneClips(q, st) : promptClips(q));
+}
+function renderDots() {
+  const box = $("progress");
+  box.innerHTML = "";
+  deck.forEach((_, i) => {
+    const d = document.createElement("span");
+    d.className = "dot" + (states[i] && states[i].solved ? " on" : "") + (states[i] && states[i].lost ? " lost" : "") + (i === index ? " cur" : "");
+    box.appendChild(d);
+  });
+  box.setAttribute("aria-label", `Question ${Math.min(index + 1, deck.length)} of ${deck.length}`);
+}
+function pictureHTML(q, st) {
+  if (q.type === "help") return needScene(q.helper, isLocked(st));
+  return q.type === "place" ? walkScene(q.helper) : wayScene(st.way);
+}
+function renderChoices(q, st) {
+  const box = $("choices");
+  box.innerHTML = "";
+  box.className = q.type === "place" ? "map" : q.type === "me" ? "four" : "";
+  box.setAttribute("aria-label", q.type === "place" ? "Town map" : "Choices");
+  if (q.type === "me" && st.solved) return;
+  q.choices.forEach((k, i) => {
+    const b = document.createElement("button"), right = i === answerOf(q);
+    b.type = "button";
+    b.className = (q.type === "place" ? "place" : "card") + (right ? (st.solved ? " done" : st.lost ? " answer" : "") : (st.wrong.includes(i) ? " tried" : ""));
+    b.dataset.k = k;
+    b.innerHTML = q.type === "help" ? HELPER_ART[k] : q.type === "place" ? PLACE_ART[k](right && isLocked(st) ? q.helper : null) : WAY_ART[k];
+    const name = q.type === "help" ? helperOf(k).name : q.type === "place" ? placeOf(k).name : WAYS.find(w => w.k === k).label;
+    b.setAttribute("aria-label", name + (right && st.lost ? ", the answer" : ""));
+    box.appendChild(b);
+  });
+}
+function renderQuestion() {
+  if (index >= deck.length) { renderFinish(); return; }
+  const q = deck[index], st = states[index];
+  renderDots();
+  $("stars").textContent = "⭐ " + solvedCount();
+  $("prompt").textContent = promptText(q);
+  const stage = $("stage");
+  stage.className = q.type === "place" ? "short" : q.type === "me" ? "mid" : "";
+  stage.innerHTML = pictureHTML(q, st);
+  stage.setAttribute("role", "img");
+  stage.setAttribute("aria-label", q.type === "help" ? helperOf(q.helper).need : q.type === "place" ? `The ${helperOf(q.helper).name}` : "Helping at home");
+  renderChoices(q, st);
+  $("msg").textContent = msgText(q, st);
+  setNav();
+  resetHint();
+}
+function renderFinish() {
+  const n = solvedCount();
+  if (!logged && anyAnswered()) { logged = true; recordRound("town-helpers", n); }
+  $("progress").innerHTML = "";
+  $("progress").setAttribute("aria-label", "All done");
+  $("stars").textContent = "⭐ " + n;
+  $("prompt").textContent = "All done!";
+  const stage = $("stage");
+  stage.removeAttribute("aria-label");
+  stage.innerHTML = finishHTML();
+  $("choices").innerHTML = "";
+  $("choices").className = "";
+  stage.className = "";
+  stage.removeAttribute("role");
+  $("msg").textContent = finishText();
+  clearTimeout(hintTimer);
+  setNav();
+}
+function setNav() {
+  const finished = index >= deck.length;
+  $("back").disabled = index === 0;
+  $("next").textContent = finished ? "🔁" : (index === deck.length - 1 ? "🏁" : "▶");
+  $("next").setAttribute("aria-label", finished ? "Play again" : (index === deck.length - 1 ? "Finish" : "Next question"));
+  $("sayBtn").disabled = finished;
+  $("hintBtn").disabled = finished;
+}
+function goNext() {
+  if (index >= deck.length) { newGame(); return; }
+  index++;
+  renderQuestion();
+  if (index < deck.length) sayPrompt();
+  else playSequence(finishClips());
+}
+function goBack() {
+  if (index === 0) return;
+  index = Math.min(index, deck.length) - 1;
+  renderQuestion();
+  sayPrompt();
+}
+function restart(el, cls) {
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+/* ---------- Who can help? and Where do they work? (quiz questions: one retry, then lock) ---------- */
+function chooseAnswer(i, btn) {
+  const q = deck[index], st = states[index];
+  if (isLocked(st) || st.wrong.includes(i) || tapBusy()) return;
+  if (i !== answerOf(q)) {
+    st.tries++;
+    st.wrong.push(i);
+    if (st.tries > RETRIES) { lockMissed(); return; }
+    restart(btn, "wobble");
+    btn.classList.add("tried");
+    beep(220, 0.15, "sine");
+    $("msg").textContent = "Try again!";
+    playSequence(["try-again"]);
+    resetHint();
+    return;
+  }
+  celebrate();
+}
+/* ---------- I help too (a free activity: every way to help is right, golden rule R7) ---------- */
+function chooseWay(k) {
+  const st = states[index];
+  if (st.solved || tapBusy()) return;
+  st.way = k;
+  celebrate();
+}
+function choose(i) {
+  if (index >= deck.length) return;
+  const btn = $("choices").children[i];
+  if (!btn) return;
+  audio();
+  if (deck[index].type === "me") chooseWay(btn.dataset.k); else chooseAnswer(i, btn);
+}
+
+/* ---------- success ---------- */
+// Second wrong tap: lock the question, show the helper or the place and say it. Never "wrong".
+function lockMissed() {
+  states[index].lost = true;
+  clearTimeout(hintTimer);
+  renderQuestion();
+  if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
+  playSequence([lostClip(deck[index]), ...doneClips(deck[index], states[index])]);
+}
+function celebrate() {
+  const q = deck[index], st = states[index];
+  st.solved = true;
+  clearTimeout(hintTimer);
+  renderQuestion();
+  restart($("stars"), "pop");
+  const pi = pickPraise(q.type === "me");
+  $("msg").textContent = `${PRAISE[pi]} ${msgText(q, st)}`;
+  ($("choices").querySelector(".done") || $("next")).focus();
+  playSequence([`p-${pi}`, ...doneClips(q, st)]);
+  fanfare();
+  burst();
+}
+
+/* ---------- help ---------- */
+function resetHint() {
+  clearTimeout(hintTimer);
+  document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
+  if (index < deck.length && !isLocked(states[index])) {
+    hintTimer = setTimeout(autoHint, 10000);
+  }
+}
+function autoHint() {
+  if (index >= deck.length || isLocked(states[index])) return;
+  if ($("setup").classList.contains("open") || document.hidden) { hintTimer = setTimeout(autoHint, 10000); return; }
+  showHint();
+}
+// Light up the helper (and say who it is), the right place (and say what it is for), or every way to help.
+function showHint() {
+  if (index >= deck.length) return;
+  const q = deck[index], st = states[index];
+  if (isLocked(st)) { sayPrompt(); return; }
+  document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
+  const cards = [...$("choices").children];
+  (q.type === "me" ? cards : [cards[answerOf(q)]]).forEach(b => b.classList.add("hint"));
+  playSequence(q.type === "me" ? ["pick"] : [q.type === "help" ? `h-${q.helper}` : `at-${helperOf(q.helper).place}`]);
+}
+
+/* ---------- sound effects and confetti ---------- */
+let ac = null;
+function audio() {
+  try {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+  } catch (e) { ac = null; }
+  return ac;
+}
+function beep(freq, dur = 0.2, type = "triangle", when = 0) {
+  const a = audio();
+  if (!a) return;
+  try {
+    const o = a.createOscillator(), g = a.createGain();
+    const t = a.currentTime + when;
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.25, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  } catch (e) {}
+}
+function fanfare() { [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.3, "triangle", i * 0.13)); }
+
+const cv = $("confetti");
+const cx = cv.getContext ? cv.getContext("2d") : null;
+let parts = [], running = false;
+function sizeCanvas() { cv.width = innerWidth; cv.height = innerHeight; }
+sizeCanvas();
+addEventListener("resize", sizeCanvas);
+function burst() {
+  if (!cx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < 140; i++) {
+    parts.push({
+      x: innerWidth / 2 + (Math.random() - 0.5) * 120, y: innerHeight * 0.35,
+      vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 16 - 4,
+      s: Math.random() * 8 + 6, c: TILE_COLORS[i % TILE_COLORS.length],
+      r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, life: 0
+    });
+  }
+  if (!running) { running = true; requestAnimationFrame(tick); }
+}
+function tick() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts.forEach(p => {
+    p.vy += 0.35; p.vx *= 0.99;
+    p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life++;
+    cx.save();
+    cx.translate(p.x, p.y); cx.rotate(p.r);
+    cx.fillStyle = p.c;
+    cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+    cx.restore();
+  });
+  parts = parts.filter(p => p.y < cv.height + 20 && p.life < 100);
+  if (parts.length) requestAnimationFrame(tick); else running = false;
+}
+
+/* ---------- settings panel ---------- */
+function setSettings(open) {
+  $("setup").classList.toggle("open", open);
+  $("settingsBtn").setAttribute("aria-expanded", String(open));
+}
+
+/* ---------- wiring ---------- */
+$("choices").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b) choose([...$("choices").children].indexOf(b));
+});
+// Up/Down move between the choices (Enter/Space taps, as on any button).
+function moveFocus(step) {
+  const items = [...document.querySelectorAll("#choices button, #practise")];
+  if (!items.length) return;
+  const at = items.indexOf(document.activeElement);
+  const to = at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length;
+  items[to].focus();
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { setSettings(false); return; }
+  if (e.target.closest && e.target.closest("#setup")) return; // keys inside settings belong to the controls
+  if (e.altKey || e.ctrlKey || e.metaKey) return; // browser shortcuts (Alt+← is Back)
+  if (e.repeat && (e.key === "ArrowRight" || e.key === "ArrowLeft")) return; // a held key must not race past the finish
+  if (e.key === "ArrowRight") { audio(); goNext(); return; }
+  if (e.key === "ArrowLeft") { audio(); goBack(); return; }
+  if (e.key === "ArrowDown") { e.preventDefault(); moveFocus(1); return; }
+  if (e.key === "ArrowUp") { e.preventDefault(); moveFocus(-1); return; }
+  // Digits pick a choice, in reading order.
+  if (/^[1-9]$/.test(e.key)) choose(Number(e.key) - 1);
+});
+// Swipe left for next question, right for previous
+let swipeX = null, swipeY = null;
+document.addEventListener("touchstart", e => {
+  const t = e.changedTouches[0];
+  swipeX = t.clientX; swipeY = t.clientY;
+}, { passive: true });
+document.addEventListener("touchend", e => {
+  if (swipeX === null) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - swipeX, dy = t.clientY - swipeY;
+  swipeX = null;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    audio();
+    if (dx < 0) goNext(); else goBack();
+  }
+}, { passive: true });
+$("sayBtn").addEventListener("click", () => { audio(); sayPrompt(); });
+$("hintBtn").addEventListener("click", () => { audio(); showHint(); });
+$("next").addEventListener("click", () => { audio(); goNext(); });
+$("back").addEventListener("click", () => { audio(); goBack(); });
+/* ---------- settings gate (the same in every game) ---------- */
+// Changing a setting starts a new game, so a child can't open settings by accident: hold ⚙ for SETTINGS_HOLD ms
+// (or hold Enter/Space on it). A quick tap only nudges it. Once open, one tap closes them.
+const SETTINGS_HOLD = 2000;
+const gate = { timer: null, opened: false, key: false };
+const setupOpen = () => $("setup").classList.contains("open");
+function gateStart() {
+  if (gate.timer || setupOpen()) return;
+  gate.opened = false;
+  $("settingsBtn").classList.add("holding");
+  gate.timer = setTimeout(() => { gateStop(); gate.opened = true; setSettings(true); }, SETTINGS_HOLD);
+}
+function gateStop() { clearTimeout(gate.timer); gate.timer = null; $("settingsBtn").classList.remove("holding"); }
+function gateNudge() { const b = $("settingsBtn"); b.classList.remove("nudge"); void b.offsetWidth; b.classList.add("nudge"); }
+$("settingsBtn").addEventListener("pointerdown", () => { if (setupOpen()) gate.opened = false; else gateStart(); });
+["pointerup", "pointerleave", "pointercancel"].forEach(ev => $("settingsBtn").addEventListener(ev, gateStop));
+$("settingsBtn").addEventListener("contextmenu", e => e.preventDefault());
+$("settingsBtn").addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  if (gate.key || !setupOpen()) e.preventDefault();
+  if (!setupOpen() && !e.repeat) { gate.key = true; gateStart(); }
+});
+$("settingsBtn").addEventListener("keyup", e => {
+  if ((e.key === "Enter" || e.key === " ") && gate.key) { e.preventDefault(); gate.key = false; gate.opened = false; gateStop(); }
+});
+$("settingsBtn").addEventListener("blur", () => { gate.key = false; gateStop(); });
+$("settingsBtn").addEventListener("click", () => {
+  if (gate.opened) { gate.opened = false; return; }
+  if (setupOpen()) setSettings(false); else gateNudge();
+});
+/* ---------- end settings gate ---------- */
+document.addEventListener("click", e => {
+  if (!$("setup").classList.contains("open")) return;
+  if ($("setup").contains(e.target) || $("settingsBtn").contains(e.target)) return;
+  setSettings(false);
+});
+document.querySelectorAll(".chip[data-group]").forEach(b => {
+  b.addEventListener("click", () => {
+    const g = b.dataset.group;
+    document.querySelectorAll(`.chip[data-group="${g}"]`).forEach(c => {
+      c.setAttribute("aria-pressed", c === b ? "true" : "false");
+    });
+    if (g === "mode") mode = b.dataset.val;
+    if (g === "round") roundSize = Number(b.dataset.val);
+    audio();
+    newGame();
+  });
+});
+$("voice").addEventListener("change", () => { audio(); sayPrompt(); });
+
+// Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
+addEventListener("pagehide", stopAudio);
+newGame();
+</script>
+</body>
+</html>

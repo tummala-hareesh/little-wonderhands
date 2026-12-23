@@ -52,7 +52,7 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 }
 #grownups.wiggle { animation: wiggle 0.4s; }
 
-main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 48px; display: flex; flex-direction: column; gap: 14px; }
+main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 80px; display: flex; flex-direction: column; gap: 14px; }
 
 /* Go-bar: shows the picked friend and the big play button; never covers the grid. */
 #gobar {
@@ -107,6 +107,21 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 48
 .tile[aria-pressed="true"] { outline: 6px solid var(--ink); outline-offset: 2px; transform: scale(1.04); }
 .tile:active { transform: translateY(4px); box-shadow: 0 3px 0 rgba(29, 53, 87, 0.22); }
 
+/* The buddy (hub/buddy.js): bottom corner under the tiles, or beside the ⚙ button on a sideways phone. */
+#buddyBtn {
+  position: fixed; bottom: max(8px, env(safe-area-inset-bottom)); right: max(16px, calc((100vw - 720px) / 2 + 16px)); z-index: 4;
+  display: flex; align-items: center; gap: 10px; height: 68px; padding: 0; border: none; background: none; cursor: pointer;
+}
+#buddyBtn[hidden] { display: none; }
+#buddyBtn .bd-face { width: 64px; height: 64px; }
+#buddyBtn .bubble { background: var(--card); border: 3px solid var(--ink); border-radius: 20px; padding: 6px 14px; font-size: 1.05rem; font-weight: 600; }
+@media (orientation: landscape) and (max-height: 500px) {
+  #buddyBtn { top: 6px; bottom: auto; right: calc(max(16px, calc((100vw - 720px) / 2 + 16px)) + 64px); height: 56px; }
+  #buddyBtn .bd-face, #buddyBtn .bd-svg { width: 52px; height: 52px; }
+  #buddyBtn .bubble { font-size: 1rem; padding: 4px 12px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 700px) { #buddyBtn .bubble { display: none; } }
+
 /* Grown-ups corner */
 #panel[hidden] { display: none; }
 #panel {
@@ -119,16 +134,18 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 48
   user-select: text; -webkit-user-select: text;
 }
 #panel h2 { margin: 0 0 8px; font-size: 1.3rem; }
-#panel h3 { margin: 14px 0 6px; font-size: 1.05rem; }
-#panel ul { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 6px; }
-#panel .close { float: right; width: 44px; height: 44px; border: none; border-radius: 50%; background: var(--slot); font-size: 1.2rem; cursor: pointer; }
-#panel .clear { min-height: 44px; margin-top: 8px; padding: 0 16px; border: none; border-radius: 22px; background: var(--slot); font: inherit; font-size: 1rem; cursor: pointer; }
-#panel .extras {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; margin-top: 4px; border-radius: 22px;
-  background: var(--slot); color: var(--ink); font-weight: 600; text-decoration: none;
+#panel h3 { margin: 16px 0 6px; font-size: 1.05rem; }
+#panel .close { float: right; margin-bottom: 12px; width: 44px; height: 44px; border: none; border-radius: 50%; background: var(--slot); font-size: 1.2rem; cursor: pointer; }
+/* A few big ways in; everything else lives on the grown-ups page. */
+#panel .way {
+  clear: both; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 14px; margin-top: 10px; border-radius: 18px;
+  background: var(--slot); color: var(--ink); font-size: 1.1rem; font-weight: 600; line-height: 1.2; text-decoration: none;
 }
-#panel .extras:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; }
-#panel .note { margin-top: 14px; font-size: 1rem; color: #4a4a4a; }
+#panel .way.main { min-height: 76px; background: var(--ink); color: #fff; font-size: 1.2rem; }
+#panel .way small { display: block; margin-top: 3px; font-size: 1rem; font-weight: 400; }
+#panel .way svg { flex: none; width: 24px; height: 24px; margin-left: auto; }
+#panel .way:focus-visible { outline: 4px solid var(--accent-dark); outline-offset: 2px; }
+#panel .note { margin: 16px 0 0; font-size: 1rem; color: #4a4a4a; }
 .voice-select {
   font-family: inherit; font-size: 1rem; font-weight: 600; padding: 8px 12px; max-width: 100%;
   border-radius: 999px; border: none; background: var(--slot); color: var(--ink); min-height: 44px;
@@ -169,13 +186,14 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 48
   <h1><svg class="logo" viewBox="14 16 172 154" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#3fb8e6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#ff8a9e" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#ffc93c"/></svg>Little Wonderhands</h1>
 </header>
 
-<!-- Source order = Tab order: tiles, then ▶, then ⚙. CSS keeps the go-bar above the grid and ⚙ top-right. -->
+<!-- Source order = Tab order: tiles, then ▶, then the buddy, then ⚙. CSS keeps the go-bar above the grid and ⚙ top-right. -->
 <main>
   <div id="grid" role="group" aria-label="Games"></div>
   <div id="gobar" aria-live="polite">
     <span class="hintline">👆 Pick a friend!</span>
     <button id="go" hidden aria-label="Play">▶</button>
   </div>
+  <button id="buddyBtn" hidden><span class="bubble" aria-hidden="true">Need an idea?</span><span class="bd-face" aria-hidden="true"></span></button>
 </main>
 <button id="grownups" aria-label="Grown-ups corner (press and hold)"><span class="ring" aria-hidden="true"></span>⚙️</button>
 
@@ -183,23 +201,21 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 48
   <div class="card">
     <button class="close" id="closePanel" aria-label="Close">✕</button>
     <h2 id="panelTitle">Grown-ups corner</h2>
+    <a class="way main" href="grownups/index.html"><span>Games, prints and ideas<small>Find something to do together</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L17 12L9 20"/></svg></a>
+    <a class="way" href="welcome/index.html"><span>How to use it at home</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L17 12L9 20"/></svg></a>
     <h3>Voice on this screen</h3>
     <select id="voice" class="voice-select" aria-label="Voice">
-      <option value="girl">Girl voice (built in)</option>
-      <option value="boy">Boy voice (built in)</option>
+      <option value="girl">Girl</option>
+      <option value="boy">Boy</option>
     </select>
     <h3>Evening colours</h3>
     <div class="evening"><button class="chip" data-evening-choice="off" aria-pressed="true">Off</button><button class="chip" data-evening-choice="on" aria-pressed="false">On</button><button class="chip" data-evening-choice="auto" aria-pressed="false">Match device</button></div>
-    <h3>Games</h3>
-    <ul id="appInfo"></ul>
-    <h3>This week on this device</h3>
-    <div id="plays" aria-live="polite"></div>
-    <button id="clearPlays" class="clear">Clear play log</button>
-    <a class="extras" href="welcome/index.html">💡 How to use Little Wonderhands at home</a>
     <p class="note">No accounts. No tracking. Nothing leaves this device.</p>
   </div>
 </div>
 
+<script src="hub/catalogue.js"></script>
+<script src="hub/buddy.js"></script>
 <script>
 /* ---------- registry ---------- */
 // Every micro app gets one entry. Adding an app = new folder + one entry here (+ its two name clips).
@@ -207,55 +223,123 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 48
 // Name clips hub/audio/app-<id>.wav (girl) and hub/audio-m/app-<id>.wav (boy) say `say`; they are made with
 // Kokoro (node tools/voices/manifest.js hub && make_clips.py hub). A new app without its clips yet gets
 // clips: false, and the hub speaks `say` with the device voice instead.
+// k: the Ontario Kindergarten (2026) expectations the game practises (docs/ontario-kindergarten-checklist.md).
+// find: plain words a parent or child might use for the topic. After changing any entry or an extras page's tables,
+// run `node tools/catalogue.js` (it writes hub/catalogue.js, which the buddy and the grown-ups pages read).
 // extras: the app's grown-ups page (free prints, the paperback's previews, craft projects). It is linked only from the
 // grown-ups corner, never from a tile.
 const APPS = [
   { id: "shape-friends", href: "apps/shape-friends/index.html", e: "🔺", name: "Shape Friends",
-    say: "Shape Friends! Meet and build!", ages: "3–6", skills: "Shape names, what makes each shape, building pictures",
+    say: "Shape Friends! Meet and build!", ages: "3–6", skills: "Shape names, what makes each shape, building pictures, matching halves",
+    k: ["A9.1", "A9.2", "A9.4", "A9.5"],
+    find: ["shape", "circle", "square", "triangle", "rectangle", "cube", "sphere", "cone", "geometry", "build picture", "halves", "symmetry", "fold"],
     extras: "apps/shape-friends/extras/index.html" },
   { id: "word-pictures", href: "apps/word-pictures/index.html", e: "🐱", name: "Word Pictures",
     say: "Word Pictures! Spell the word!", ages: "4–6", skills: "Phonics, spelling 2–6 letters",
+    k: ["A2.3", "A2.4", "A2.5"],
+    find: ["spell", "spelling", "phonics", "sound", "sounds", "word", "words", "read", "reading", "letters"],
     extras: "apps/word-pictures/extras/index.html" },
   { id: "number-pals", href: "apps/number-pals/index.html", e: "🐞", name: "Number Pals",
-    say: "Number Pals! Let's count!", ages: "3–6", skills: "Counting to 20, one more and one less, fair shares",
+    say: "Number Pals! Let's count!", ages: "3–6", skills: "Counting to 20, seeing how many, parts of 10, adding and taking away, fair shares",
+    k: ["A6.2", "A6.3", "A6.4", "A6.5", "A6.7", "A6.8", "A6.9", "A6.10", "A6.11", "A6.12"],
+    find: ["count", "counting", "number", "numbers", "math", "add", "adding", "take away", "subtract", "share", "fair shares",
+      "guess", "estimate", "count back", "countdown", "make ten", "dots"],
     extras: "apps/number-pals/extras/index.html" },
   { id: "sign-spotters", href: "apps/sign-spotters/index.html", e: "🚦", name: "Sign Spotters",
     say: "Sign Spotters! Find the road signs!", ages: "3–6", skills: "Road signs, shapes, road safety",
+    k: ["B12.6"],
+    find: ["road", "sign", "signs", "traffic", "traffic light", "street", "crossing", "road safety", "car"],
     extras: "apps/sign-spotters/extras/index.html" },
   { id: "animal-explorers", href: "apps/animal-explorers/index.html", e: "🦔", name: "Animal Explorers",
     say: "Animal Explorers! What do animals do in winter?", ages: "3–6", skills: "Hibernation, migration, animal groups",
+    k: ["B13.1"],
+    find: ["animal", "animals", "winter", "hibernate", "hibernation", "migrate", "migration", "bear", "bird", "snow"],
     extras: "apps/animal-explorers/extras/index.html" },
   { id: "cloud-makers", href: "apps/cloud-makers/index.html", e: "☁️", name: "Cloud Makers",
     say: "Cloud Makers! Let's make it rain!", ages: "4–6", skills: "Water cycle: evaporation, condensation, precipitation",
+    k: ["B13.1"],
+    find: ["cloud", "clouds", "rain", "weather", "water", "water cycle", "sky"],
     extras: "apps/cloud-makers/extras/index.html" },
   { id: "animal-detectives", href: "apps/animal-detectives/index.html", e: "🐸", name: "Animal Detectives",
     say: "Animal Detectives! Look for the clues!", ages: "4–6", skills: "Animal groups: mammals, birds, fish, reptiles, amphibians",
+    k: ["B13.1"],
+    find: ["animal", "animals", "mammal", "bird", "fish", "reptile", "amphibian", "frog", "animal groups"],
     extras: "apps/animal-detectives/extras/index.html" },
   { id: "world-explorer", href: "apps/world-explorer/index.html", e: "🌍", name: "World Explorer",
     say: "World Explorer! Where in the world?", ages: "3–6", skills: "Continents, where foods and animals come from, countries, a round Earth",
+    k: ["D23.1"],
+    find: ["world", "map", "continent", "continents", "country", "countries", "flag", "flags", "travel", "globe", "geography"],
     extras: "apps/world-explorer/extras/index.html" },
   { id: "pattern-parade", href: "apps/pattern-parade/index.html", e: "🦓", name: "Pattern Parade",
-    say: "Pattern Parade! What comes next?", ages: "3–6", skills: "Repeating patterns in colours, shapes and sounds: what comes next, what's missing",
-    extras: false },
+    say: "Pattern Parade! What comes next?", ages: "3–6", skills: "Repeating patterns in colours, shapes and sounds: what comes next, what's missing, which part repeats",
+    k: ["A7.1", "A7.2", "A7.3", "A7.4"],
+    find: ["pattern", "patterns", "repeat", "what comes next", "clap", "beat"],
+    extras: "apps/pattern-parade/extras/index.html" },
   { id: "measure-mates", href: "apps/measure-mates/index.html", e: "📏", name: "Measure Mates",
-    say: "Measure Mates! Which one is longer?", ages: "3–6", skills: "Longer and shorter, heavier and lighter, holds more and less",
-    extras: false },
+    say: "Measure Mates! Which one is longer?", ages: "3–6", skills: "Longer and shorter, heavier and lighter, holds more and less, covers more and less",
+    k: ["A10.2"],
+    find: ["measure", "measuring", "long", "short", "heavy", "light", "length", "weight", "holds more", "covers more", "area", "compare"],
+    extras: "apps/measure-mates/extras/index.html" },
   { id: "sorting-bears", href: "apps/sorting-bears/index.html", e: "🐻", name: "Sorting Bears",
-    say: "Sorting Bears! Let's sort and count!", ages: "3–6", skills: "Sorting by one attribute, picture graphs, more and fewer",
+    say: "Sorting Bears! Let's sort and count!", ages: "3–6", skills: "Sorting by one attribute, picture graphs, more and fewer, will it happen?",
+    k: ["A8.1", "A8.2", "A8.3", "A8.4"],
+    find: ["sort", "sorting", "graph", "graphs", "data", "more", "fewer", "group", "chance", "likely", "might happen"],
     extras: false },
   { id: "coin-buddies", href: "apps/coin-buddies/index.html", e: "🪙", name: "Coin Buddies",
     say: "Coin Buddies! Let's go shopping!", ages: "4–6", skills: "Canadian coins, which is worth more, paying to $10",
+    k: ["A6.13"],
+    find: ["coin", "coins", "money", "shop", "shopping", "dollar", "cents", "pay"],
     extras: false },
   { id: "bunny-hops", href: "apps/bunny-hops/index.html", e: "🐰", name: "Bunny Hops",
     say: "Bunny Hops! Help Bunny find the carrot!", ages: "4–6", skills: "Directions (up, down, left, right), first coding: step-by-step paths, testing and fixing a step",
+    k: ["A9.7", "B11.1", "B11.2", "B11.3"],
+    find: ["code", "coding", "directions", "arrow", "arrows", "left", "right", "path", "steps"],
+    extras: "apps/bunny-hops/extras/index.html" },
+  { id: "feeling-friends", href: "apps/feeling-friends/index.html", e: "🧸", name: "Feeling Friends",
+    say: "Feeling Friends! How do they feel?", ages: "3–6", skills: "Naming feelings, kind words and turns, solving problems with friends, calming down",
+    k: ["A1.2", "C14.1", "C14.2", "C14.3", "C14.4", "C15.2", "C15.4", "C15.5", "C16.4", "C16.5", "D20.3", "D21.1", "D21.2"],
+    find: ["feeling", "feelings", "emotion", "emotions", "happy", "sad", "mad", "angry", "scared", "worried", "shy", "calm", "calm down", "breathe", "friend", "friends", "kind", "take turns", "sorry", "fair"],
+    extras: false },
+  { id: "nature-keepers", href: "apps/nature-keepers/index.html", e: "🌱", name: "Nature Keepers",
+    say: "Nature Keepers! Let's look after nature!", ages: "3–6", skills: "Living and not living, looking after a pond, who lives where",
+    k: ["B13.2", "D23.1", "D23.2", "D23.3"],
+    find: ["nature", "living", "alive", "not living", "plants", "seed", "tree", "pond", "habitat", "home", "forest", "beach", "arctic", "litter", "environment", "earth day"],
+    extras: false },
+  { id: "test-it-lab", href: "apps/test-it-lab/index.html", e: "🔬", name: "Test It Lab",
+    say: "Test It Lab! Guess, test, and find out!", ages: "4–6", skills: "Guess, test and find out: sink or float, ramps, soaking up, paper bridges",
+    k: ["B12.1", "B12.2", "B12.3", "B12.4", "B12.5"],
+    find: ["science", "experiment", "test", "guess", "predict", "sink", "float", "ramp", "bridge", "sponge", "absorb", "engineering", "stem"],
+    extras: false },
+  { id: "letter-friends", href: "apps/letter-friends/index.html", e: "✏️", name: "Letter Friends",
+    say: "Letter Friends! Find and trace letters!", ages: "3–6", skills: "Names of big and little letters, how to print them, first sounds",
+    k: ["A2.1", "A2.2", "A2.4"],
+    find: ["letter", "letters", "alphabet", "abc", "trace", "tracing", "printing", "uppercase", "lowercase", "first sound", "phonics"],
+    extras: false },
+  { id: "story-steps", href: "apps/story-steps/index.html", e: "📖", name: "Story Steps",
+    say: "Story Steps! Let's read a story!", ages: "4–6", skills: "Following a story, new words, feelings, guessing what happens next, first reading, making a story",
+    k: ["A1.1", "A1.3", "A2.6", "A3.2", "A3.3", "A3.4", "A3.5", "A4.1"],
+    find: ["story", "stories", "book", "books", "read", "reading", "words", "sentence", "listen", "predict", "make a story"],
+    extras: false },
+  { id: "move-makers", href: "apps/move-makers/index.html", e: "💃", name: "Move Makers",
+    say: "Move Makers! Let's dance and freeze!", ages: "3–6", skills: "Moving to music, balance, freeze dance, fast and slow, making a dance",
+    k: ["C16.1", "C17.1", "C17.2", "C18.1", "C18.2", "C18.3", "D24.3", "D25.1", "D25.4"],
+    find: ["move", "dance", "dancing", "music", "freeze", "exercise", "balance", "stretch", "wiggle", "fast and slow", "loud and quiet", "active"],
+    extras: false },
+  { id: "healthy-heroes", href: "apps/healthy-heroes/index.html", e: "🥦", name: "Healthy Heroes",
+    say: "Healthy Heroes! Let's take care of our bodies!", ages: "3–6", skills: "Handwashing, brushing teeth and bedtime, filling a plate, gear that keeps us safe",
+    k: ["C16.2", "C16.3", "B12.6"],
+    find: ["healthy", "food", "eat", "plate", "wash hands", "handwashing", "brush teeth", "teeth", "bedtime", "helmet", "sunscreen", "safety"],
+    extras: false },
+  { id: "town-helpers", href: "apps/town-helpers/index.html", e: "🚒", name: "Town Helpers",
+    say: "Town Helpers! Who can help?", ages: "3–6", skills: "People who help in our town, where they work, ways I can help too",
+    k: ["D22.1", "D22.2"],
+    find: ["town", "community", "helper", "helpers", "firefighter", "nurse", "dentist", "librarian", "jobs", "library", "fire hall", "map"],
     extras: false },
 ];
 const TILE_COLORS = ["#ffd23f", "#4cc9f0", "#06d6a0", "#ff9f1c", "#c6a8ff", "#ffa8bd"];
 const HOLD_MS = 2000;
 const IDLE_MS = 8000;
 const VOICE_KEY = "ll.hub.voice";
-const PLAYS_KEY = "ll.plays";       // finished rounds per day and game, written by each game; never leaves the device
-const CLEAR_CONFIRM_MS = 3000;      // second press within this clears the play log
 const CONFIRM_GAP_MS = 600; // a second tap sooner than this after picking is a double-tap, not "open it"
 
 /* ---------- state ---------- */
@@ -276,12 +360,10 @@ function stopAudio() {
   if (playing) { try { playing.pause(); } catch (e) {} playing = null; }
   try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
 }
-function speakDevice(text, voiceName) {
+function speakDevice(text) {
   try {
     if (!("speechSynthesis" in window) || !text) return;
     const u = new SpeechSynthesisUtterance(text);
-    const v = voiceName && speechSynthesis.getVoices().find(x => x.name === voiceName);
-    if (v) u.voice = v;
     u.rate = 0.85; u.pitch = 1.2;
     window.__utter = u; // keep a reference so the browser does not drop it
     speechSynthesis.resume();
@@ -292,7 +374,6 @@ function speakDevice(text, voiceName) {
 function sayApp(app) {
   stopAudio();
   const voice = $("voice").value;
-  if (voice.startsWith("dev:")) { speakDevice(app.say, voice.slice(4)); return; }
   if (app.clips === false) { speakDevice(app.say); return; }
   const token = seq;
   const a = new Audio((voice === "boy" ? "hub/audio-m/" : "hub/audio/") + "app-" + app.id + ".wav");
@@ -320,22 +401,8 @@ function renderTiles() {
     b.innerHTML = `<span class="emo" aria-hidden="true">${app.e}</span><span class="lbl">${app.name}</span>`;
     grid.appendChild(b);
   });
-  const info = $("appInfo");
-  info.innerHTML = "";
-  APPS.forEach(app => {
-    const li = document.createElement("li");
-    li.textContent = `${app.e} ${app.name} · ages ${app.ages} · ${app.skills}`;
-    if (app.extras) {
-      const a = document.createElement("a");
-      a.className = "extras";
-      a.href = app.extras;
-      a.textContent = "🖨 Prints, book & crafts";
-      a.setAttribute("aria-label", `${app.name}: prints, book and crafts`);
-      li.append(" ", a);
-    }
-    info.appendChild(li);
-  });
 }
+
 function renderGobar() {
   const bar = $("gobar");
   const go = $("go");
@@ -428,58 +495,6 @@ function focusTile(i) {
   ts[i].focus();
 }
 
-/* ---------- grown-ups corner: play log ---------- */
-function dayKey(d) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-function readPlays() {
-  try {
-    const log = JSON.parse(load(PLAYS_KEY));
-    if (log && log.v === 1 && log.days && typeof log.days === "object") return log.days;
-  } catch (e) {}
-  return {};
-}
-const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
-function renderPlays() {
-  const days = readPlays();
-  const week = [];
-  for (let i = 0; i < 7; i++) { const d = new Date(); d.setDate(d.getDate() - i); week.push(dayKey(d)); }
-  const box = $("plays");
-  box.innerHTML = "";
-  let any = false;
-  const ul = document.createElement("ul");
-  APPS.forEach(app => {
-    let rounds = 0, stars = 0, played = 0;
-    week.forEach(k => {
-      const e = days[k] && days[k][app.id];
-      const r = e && Number(e.rounds) > 0 ? Number(e.rounds) : 0;
-      if (r) { rounds += r; stars += Number(e.stars) || 0; played++; }
-    });
-    if (rounds) any = true;
-    const li = document.createElement("li");
-    li.textContent = `${app.e} ${app.name} · ` +
-      (rounds ? `${plural(rounds, "round")} · ${plural(played, "day")} · ⭐ ${stars}` : "0 rounds");
-    ul.appendChild(li);
-  });
-  if (any) box.appendChild(ul);
-  else box.textContent = "No rounds finished yet on this device.";
-}
-let clearArmed = null;
-function disarmClear() {
-  clearTimeout(clearArmed); clearArmed = null;
-  $("clearPlays").textContent = "Clear play log";
-}
-function pressClear() {
-  if (!clearArmed) {
-    $("clearPlays").textContent = "Tap again to clear";
-    clearArmed = setTimeout(disarmClear, CLEAR_CONFIRM_MS);
-    return;
-  }
-  disarmClear();
-  try { localStorage.removeItem(PLAYS_KEY); } catch (e) {}
-  renderPlays();
-}
-
 /* ---------- grown-ups corner: press and hold ---------- */
 let holdStart = 0, holdTimer = null, holdRaf = 0, openedByHold = false;
 function setRing(p) { $("grownups").style.setProperty("--p", String(p)); }
@@ -513,8 +528,6 @@ function setBackgroundInert(on) {
 }
 function openPanel() {
   clearSelection();
-  disarmClear();
-  renderPlays();
   $("panel").hidden = false;
   setBackgroundInert(true);
   $("closePanel").focus();
@@ -524,28 +537,6 @@ function closePanel() {
   $("panel").hidden = true;
   setBackgroundInert(false);
   $("grownups").focus();
-}
-
-/* ---------- voices ---------- */
-let pickedVoice = null; // chosen in this visit; otherwise the saved choice is retried on every refresh
-function fillVoices() {
-  const sel = $("voice");
-  const want = pickedVoice || load(VOICE_KEY) || "girl";
-  if ("speechSynthesis" in window) {
-    const keep = [...sel.querySelectorAll("option")].filter(o => !o.value.startsWith("dev:"));
-    sel.innerHTML = "";
-    keep.forEach(o => sel.appendChild(o));
-    speechSynthesis.getVoices()
-      .filter(v => /^en/i.test(v.lang))
-      .forEach(v => {
-        const o = document.createElement("option");
-        o.value = "dev:" + v.name;
-        o.textContent = "Device: " + v.name;
-        sel.appendChild(o);
-      });
-  }
-  // A saved device voice that isn't on this device: use Girl for now, keep the saved choice.
-  sel.value = [...sel.options].some(o => o.value === want) ? want : "girl";
 }
 
 /* ---------- wiring ---------- */
@@ -587,9 +578,8 @@ gu.addEventListener("click", () => { if (!openedByHold) wiggle(); openedByHold =
 gu.addEventListener("contextmenu", e => e.preventDefault());
 
 $("closePanel").addEventListener("click", closePanel);
-$("clearPlays").addEventListener("click", pressClear);
 $("panel").addEventListener("click", e => { if (e.target === $("panel")) closePanel(); });
-$("voice").addEventListener("change", () => { pickedVoice = $("voice").value; save(VOICE_KEY, pickedVoice); });
+$("voice").addEventListener("change", () => { save(VOICE_KEY, $("voice").value); });
 // Keep Tab inside the grown-ups corner while it is open (the page behind it is inert).
 $("panel").addEventListener("keydown", e => {
   if (e.key !== "Tab") return;
@@ -614,13 +604,19 @@ window.addEventListener("pageshow", e => {
 
 renderTiles();
 renderGobar();
+// The buddy helps a child pick a game. Without its script the playroom works just the same.
+if (typeof Buddy !== "undefined") {
+  $("buddyBtn").hidden = false;
+  Buddy.mountPlayroom($("buddyBtn"), {
+    games: APPS, voice: () => $("voice").value, onOpen: clearSelection,
+    open: id => { const app = APPS.find(a => a.id === id); if (app) window.location.href = app.href; },
+  });
+}
 fitGrid();
 // Re-fit on rotate/resize and when the go-bar changes height (the grid's own box changes either way).
 if ("ResizeObserver" in window) new ResizeObserver(() => fitGrid()).observe($("grid"));
 else window.addEventListener("resize", fitGrid);
-fillVoices();
-[300, 1000, 2500].forEach(t => setTimeout(fillVoices, t));
-if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = fillVoices;
+{ const v = load(VOICE_KEY); if (v === "boy") $("voice").value = v; }   // anything else, or nothing saved: Girl
 </script>
 </body>
 </html>

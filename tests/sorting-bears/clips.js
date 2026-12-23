@@ -3,7 +3,7 @@
 // tests always agree on the list).
 
 /** Globals of apps/sorting-bears/index.html that allClips() reads. */
-const TABLES = ["NUMBERS", "ITEMS", "BINS", "PRAISE", "PHRASES", "DEVICE_PHRASES"];
+const TABLES = ["NUMBERS", "ITEMS", "BINS", "CHANCES", "EVENTS", "PRAISE", "PHRASES", "DEVICE_PHRASES"];
 
 /** Clip names from the content tables C (an object holding the TABLES). */
 function allClips(C) {
@@ -12,6 +12,8 @@ function allClips(C) {
   for (const x of C.NUMBERS) names.add(`n-${x.n}`);
   for (const t of C.ITEMS) { names.add(`i-${t.k}-one`); names.add(`i-${t.k}-many`); }
   for (const by of Object.keys(C.BINS)) for (const b of C.BINS[by]) names.add(`b-${b.k}`);
+  for (const c of C.CHANCES) names.add(`c-${c.k}`);
+  for (const e of C.EVENTS) { names.add(`ev-${e.k}`); names.add(`why-${e.k}`); }
   return [...names];
 }
 
@@ -24,6 +26,8 @@ const SAMPLES = [
   ["make-graph", "i-fish-one", "where-go"],
   ["p-0", "graph-done", "n-3", "i-apple-many", "n-1", "i-fish-one"],
   ["which-more"], ["which-fewest"],
+  ["ev-fish", "will-it", "c-will", "c-might", "c-wont"],
+  ["p-1", "c-might", "why-six"],
   ["here-it-is", "n-4", "i-chick-many"],
 ];
 

@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Letter Friends</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- design tokens (the same in every page) ---------- */
+:root {
+  --ink: #1d3557; --soft: #53637a; --card: #fffdf8; --cream: #fbf7f0;
+  --accent: #e05252; --accent-dark: #b23b3b; --ok: #06d6a0; --hl: #ffd23f;
+  --pink: #ff8a9e; --blue: #3fb8e6; --yel: #ffc93c;
+}
+/* Evening mode: dimmer, warmer colours for the whole page, pictures and emoji included. */
+html[data-evening] { filter: brightness(0.8) sepia(0.08) saturate(0.9); }
+/* ---------- end design tokens ---------- */
+:root {
+  --bg: #efeafa; --slot: #f1edf8; --slot-edge: #8874b8;
+  /* friend = one letter friend's width (it is 1.4 times as tall); pic = one picture card */
+  --friend: min(calc((100vw - 200px) / 4), 24vh, 142px); --small: min(calc((100vw - 200px) / 5), 15vh, 116px);
+  --pic: min(calc((100vw - 200px) / 3), 26vh, 170px); --pad: calc(100vh - 290px);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  display: flex; flex-direction: column; align-items: center;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+header { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; }
+h1 { margin: 0; font-size: clamp(1.2rem, 4vw, 1.7rem); font-weight: 700; }
+.head-right { display: flex; gap: 8px; align-items: center; }
+.head-left { display: flex; gap: 10px; align-items: center; flex: 1; min-width: 0; }
+.head-left h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#stars { white-space: nowrap; }
+@media (max-width: 360px) {
+  header { padding: 8px 10px; gap: 6px; }
+  .head-left { gap: 6px; }
+  .home { width: 44px; height: 44px; font-size: 1.3rem; }
+  .head-left h1 { font-size: 0.86rem; letter-spacing: -0.02em; } /* fits in a device's own wide font too */
+  #stars { padding: 6px 9px; font-size: 1rem; }
+}
+.home {
+  width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: var(--card); font-size: 1.5rem; text-decoration: none; box-shadow: 0 4px 0 rgba(29, 53, 87, 0.15);
+}
+.home:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+.home:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 53, 87, 0.15); }
+#stars {
+  background: var(--card); border-radius: 999px; padding: 6px 14px; font-size: 1.05rem; font-weight: 600;
+  box-shadow: 0 4px 0 rgba(29, 53, 87, 0.15);
+}
+#stars.pop { animation: pop 0.5s cubic-bezier(.2, 1.6, .4, 1); }
+.chip {
+  font-family: inherit; font-size: 1.05rem; font-weight: 600; min-width: 48px; min-height: 44px; padding: 6px 12px;
+  border: none; border-radius: 999px; background: var(--slot); color: var(--ink); cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+main {
+  flex: 1; min-height: 0; width: 100%; max-width: 780px;
+  padding: 0 60px 8px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(6px, 1.4vh, 14px);
+}
+#setup {
+  max-height: calc(100vh - 72px); overflow-y: auto;
+  position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8;
+  width: min(94vw, 480px); display: none; flex-wrap: wrap; gap: 12px 20px; justify-content: center;
+  background: var(--card); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
+  max-height: calc(100vh - 72px); overflow-y: auto; /* a phone held sideways scrolls the settings */
+}
+#setup.open { display: flex; }
+.opt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.opt > span { font-weight: 600; }
+.voice-select {
+  font-family: inherit; font-size: 1rem; font-weight: 600; padding: 8px 12px; max-width: 240px;
+  border-radius: 999px; border: none; background: var(--slot); color: var(--ink); min-height: 44px;
+}
+#progress { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; min-height: 18px; }
+.dot { width: 14px; height: 14px; border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 2px var(--slot-edge); }
+.dot.lost { background: #c9d6e6; box-shadow: none; }
+.dot.on { background: var(--ok); box-shadow: none; }
+.dot.cur { outline: 3px solid var(--ink); outline-offset: 2px; }
+#prompt {
+  min-height: clamp(44px, 8vh, 70px); display: flex; align-items: center; justify-content: center; gap: 0.3em;
+  background: var(--card); border-radius: 24px; padding: 8px 18px; text-align: center;
+  font-size: clamp(1.15rem, min(5vw, 4.2vh), 1.9rem); font-weight: 700;
+  box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
+}
+#msg { min-height: 1.5em; font-size: clamp(1rem, 3.5vw, 1.3rem); font-weight: 600; text-align: center; }
+
+/* The stage holds the letter friends, the picture cards or the tracing pad. */
+#stage { width: 100%; display: flex; flex-direction: column; align-items: center; gap: clamp(6px, 1.4vh, 14px); }
+.choices { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(8px, 2vw, 16px); }
+.choice {
+  border: none; border-radius: 22px; background: var(--card); cursor: pointer; padding: 5px;
+  box-shadow: 0 6px 0 rgba(29, 53, 87, 0.2); transition: transform 0.12s, opacity 0.2s;
+  color: var(--ink); font-family: inherit; font-weight: 700; min-width: 44px; min-height: 44px;
+}
+.choice:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(29, 53, 87, 0.2); }
+.choice.wobble { animation: wobble 0.45s; }
+.choice.hint { animation: pulse 0.8s ease-in-out infinite; outline: 5px solid var(--hl); opacity: 1; }
+.choice.done { background: #e3fcef; box-shadow: inset 0 0 0 4px var(--ok), 0 6px 0 rgba(29, 53, 87, 0.2); opacity: 1; }
+.choice.done.grow { animation: grow 0.6s cubic-bezier(.2, 1.4, .4, 1) both; }
+/* The picture whose name is being said. */
+.choice.saying { background: #fff1b8; transform: translateY(-4px); }
+.friend { display: block; width: var(--w, var(--friend)); height: calc(var(--w, var(--friend)) * 1.4); }
+.pic { width: var(--pic); height: var(--pic); display: grid; place-items: center; }
+.pic span { font-size: calc(var(--pic) * 0.62); line-height: 1; }
+/* Who is looking for a match, or whose sound it is; once it is answered the two friends stand together. */
+.parent { display: flex; align-items: flex-end; justify-content: center; gap: 4px; --w: var(--small); }
+.parent .heart { align-self: center; font-size: clamp(1.2rem, 4vw, 2rem); }
+.match .choices { --w: var(--small); }
+
+/* Trace: a wide path to follow with a finger. The pad never scrolls or swipes the page. */
+#pad {
+  display: block; width: min(100%, 460px); height: clamp(130px, var(--pad), 460px); border-radius: 26px; background: var(--card);
+  box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12); touch-action: none; cursor: pointer;
+}
+#pad path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#pad .way { stroke: #d5daf0; }
+#pad .mid { stroke: #7a86b8; stroke-width: 1.4; stroke-dasharray: 0.1 4.5; }
+#pad .ink { stroke: var(--trace, #6a4fc0); }
+#pad.done .ink { stroke: #0a8f6c; }
+#pad.pulse .spot { animation: spot 0.8s ease-in-out 3; transform-box: fill-box; transform-origin: center; }
+@keyframes spot { 50% { transform: scale(1.5); } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+#finish { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-weight: 600; font-size: clamp(1rem, 3.6vw, 1.3rem); }
+.buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.btn {
+  font-family: inherit; font-size: 1.1rem; font-weight: 600; border: none; border-radius: 999px;
+  padding: 10px 16px; min-height: 44px; background: var(--card); color: var(--ink);
+  box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); cursor: pointer;
+}
+.btn:disabled { opacity: 0.4; cursor: default; }
+.arrow {
+  position: fixed; top: 50%; transform: translateY(-50%); z-index: 5;
+  width: 52px; height: 52px; border-radius: 50%; border: none;
+  display: grid; place-items: center; background: var(--card); color: var(--ink); font-size: 1.5rem;
+  box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); cursor: pointer;
+}
+#back { left: 4px; }
+#next { right: 4px; }
+.arrow.primary { background: var(--accent); color: #fff; box-shadow: 0 5px 0 var(--accent-dark); }
+.arrow:disabled { opacity: 0.3; cursor: default; box-shadow: none; }
+/* Phones held upright: the friends need the full width, so the arrows move to the bottom corners. */
+@media (max-width: 399px), (max-width: 599px) and (orientation: portrait) {
+  :root {
+    --friend: min(calc((100vw - 76px) / 3), 26vh, 150px); --small: min(calc((100vw - 90px) / 4), 14vh, 110px);
+    --pic: min(calc((100vw - 48px) / 3), 170px); --pad: calc(100vh - 310px);
+  }
+  main { padding: 0 10px 64px; justify-content: safe center; }
+  /* Up and down there is room: the one who is looking stands taller, and three little ones share the width. */
+  .match .parent { --w: min(calc((100vw - 90px) / 3), 15vh, 130px); }
+  .match .choices:not(.many) { --w: min(calc((100vw - 76px) / 3), 16vh, 140px); }
+  .four { --w: min(calc((100vw - 90px) / 2), 17vh, 150px); max-width: calc(var(--w) * 2 + 60px); }
+  .arrow { top: auto; bottom: 6px; transform: none; }
+  .buttons { position: fixed; bottom: 6px; left: 50%; transform: translateX(-50%); z-index: 5; flex-wrap: nowrap; }
+  .buttons .btn { min-width: 52px; min-height: 52px; padding: 6px 12px; font-size: 1.4rem; }
+  .buttons .lbl { display: none; }
+}
+/* Short screens (phones sideways): everything in one row so the question still fits one screen. */
+@media (max-height: 480px) {
+  :root { --friend: min(calc((100vw - 200px) / 4), 30vh); --small: min(calc((100vw - 250px) / 6.4), 30vh);
+    --pic: min(calc((100vw - 220px) / 5), 40vh); --pad: calc(100vh - 160px); }
+  header { padding: 4px 16px; }
+  .home { width: 44px; height: 44px; font-size: 1.3rem; }
+  main { gap: 4px; padding-bottom: 4px; }
+  #stage { gap: 4px; }
+  #stage.match, #stage.sound { flex-direction: row; justify-content: center; gap: 16px; }
+  #stage.match .choices, #stage.sound .choices { flex-wrap: nowrap; }
+  #stage.sound .parent { --w: calc(var(--small) * 0.75); }
+  #prompt { min-height: 44px; padding: 4px 16px; }
+  #progress { min-height: 0; }
+  #finish .shield { width: 90px; }
+}
+/* Short and wide (phones sideways): 🔊 and 💡 go under the ◀ ▶ arrows, as icons. */
+@media (max-height: 480px) and (min-width: 400px) {
+  .buttons { display: contents; }
+  .buttons .btn { position: fixed; z-index: 5; top: calc(50% + 36px); min-width: 52px; min-height: 52px; padding: 6px; font-size: 1.4rem; }
+  #sayBtn { left: 4px; }
+  #hintBtn { right: 4px; }
+  .buttons .lbl { display: none; }
+}
+canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+@keyframes pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes grow { from { transform: scale(0.85); } to { transform: scale(1.04); } }
+@keyframes wobble { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px) rotate(-3deg); } 75% { transform: translateX(8px) rotate(3deg); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+/* Reduced motion: no animation; "Show me" fills in one stroke at a time. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* round rules: the victory shield, Practise again, a locked answer */
+.win { display: grid; place-items: center; }
+.win .shield { width: clamp(120px, min(36vw, 24vh), 200px); height: auto; animation: shieldIn 0.7s ease-out both; }
+@keyframes shieldIn { from { transform: scale(0.4) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.practise { min-height: 60px; padding: 0 28px; border-radius: 999px; border: 3px solid #1d3557; background: #ffd23f;
+  color: #1d3557; font: 700 clamp(1.1rem, 4.5vw, 1.5rem) Fredoka, "Trebuchet MS", system-ui, sans-serif; cursor: pointer; box-shadow: 0 5px 0 #1d3557; }
+.practise:active { transform: translateY(3px); box-shadow: 0 2px 0 #1d3557; }
+.practise:focus-visible { outline: 4px solid #1d3557; outline-offset: 4px; }
+.answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
+.tried { opacity: 0.4; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- settings gate (the same in every game) ---------- */
+#settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+#settingsBtn.holding { background: #ffd23f; }
+#settingsBtn.holding::after { content: ""; position: absolute; inset: -5px; border-radius: inherit; border: 4px solid #1d3557;
+  pointer-events: none; animation: gate-fill 2s linear forwards; }
+@keyframes gate-fill { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+#settingsBtn.nudge { animation: gate-nudge 0.4s; }
+@keyframes gate-nudge { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #settingsBtn.holding::after { animation: none; }
+  #settingsBtn.nudge { animation: none; outline: 4px dashed #1d3557; }
+}
+/* ---------- end settings gate ---------- */
+</style>
+<script>
+/* ---------- evening mode (the same in every page) ---------- */
+// Grown-ups choose Off, On or Match device (follows the device's dark mode) in the grown-ups corner or a game's
+// settings. Saved on this browser only (ll.evening). Runs in <head> so a page never flashes bright first.
+(() => {
+  const KEY = "ll.evening", dark = matchMedia("(prefers-color-scheme: dark)");
+  const get = () => { try { return localStorage.getItem(KEY) || "off"; } catch (e) { return "off"; } };
+  const apply = () => {
+    const m = get();
+    document.documentElement.toggleAttribute("data-evening", m === "on" || (m === "auto" && dark.matches));
+    document.querySelectorAll("[data-evening-choice]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.eveningChoice === m)));
+  };
+  window.setEvening = m => { try { localStorage.setItem(KEY, m); } catch (e) {} apply(); };
+  apply();
+  if (dark.addEventListener) dark.addEventListener("change", apply);
+  addEventListener("storage", e => { if (e.key === KEY) apply(); });
+  document.addEventListener("DOMContentLoaded", apply);
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-evening-choice]");
+    if (b) setEvening(b.dataset.eveningChoice);
+  });
+})();
+/* ---------- end evening mode ---------- */
+</script>
+</head>
+<body>
+<header>
+  <div class="head-left">
+    <a class="home" href="../../index.html" aria-label="Home">🏠</a>
+    <h1>Letter Friends</h1>
+  </div>
+  <div class="head-right">
+    <div id="stars" aria-label="Stars">⭐ 0</div>
+    <button class="chip" id="settingsBtn" aria-expanded="false" aria-label="Settings (grown-ups: press and hold)">⚙️</button>
+  </div>
+</header>
+
+<div id="setup" aria-label="Settings">
+  <div class="opt">
+    <span>Game</span>
+    <button class="chip" data-group="mode" data-val="find" aria-pressed="false">Find</button>
+    <button class="chip" data-group="mode" data-val="match" aria-pressed="false">Match</button>
+    <button class="chip" data-group="mode" data-val="trace" aria-pressed="false">Trace</button>
+    <button class="chip" data-group="mode" data-val="sound" aria-pressed="false">First sound</button>
+    <button class="chip" data-group="mode" data-val="all" aria-pressed="true">Mix</button>
+  </div>
+  <div class="opt">
+    <span>Level</span>
+    <button class="chip" data-group="level" data-val="little" aria-pressed="true">Little pal</button>
+    <button class="chip" data-group="level" data-val="big" aria-pressed="false">Big pal</button>
+  </div>
+  <div class="opt">
+    <span>Letters</span>
+    <button class="chip" data-group="order" data-val="mixed" aria-pressed="true">Mixed up</button>
+    <button class="chip" data-group="order" data-val="abc" aria-pressed="false">A to Z</button>
+  </div>
+  <div class="opt">
+    <span>Questions per round</span>
+    <button class="chip" data-group="round" data-val="4" aria-pressed="false">4</button>
+    <button class="chip" data-group="round" data-val="8" aria-pressed="true">8</button>
+    <button class="chip" data-group="round" data-val="12" aria-pressed="false">12</button>
+  </div>
+  <div class="opt">
+    <span>Voice</span>
+    <select id="voice" class="voice-select" aria-label="Voice">
+      <option value="girl">Girl</option>
+      <option value="boy">Boy</option>
+    </select>
+  </div>
+  <div class="opt">
+    <span>Evening colours</span>
+    <button class="chip" data-evening-choice="off" aria-pressed="true">Off</button><button class="chip" data-evening-choice="on" aria-pressed="false">On</button><button class="chip" data-evening-choice="auto" aria-pressed="false">Match device</button>
+  </div>
+</div>
+
+<main>
+  <div id="progress" aria-label="Round progress"></div>
+  <div id="prompt" aria-live="polite"></div>
+  <div id="stage" aria-label="Letters"></div>
+  <div id="msg" aria-live="polite"></div>
+  <div class="buttons">
+    <button class="btn" id="sayBtn" aria-label="Say it">🔊<span class="lbl"> Say it</span></button>
+    <button class="btn" id="hintBtn" aria-label="Help me"><span id="hintIcon">💡</span><span class="lbl" id="hintLbl"> Help me</span></button>
+  </div>
+</main>
+
+<button class="arrow" id="back" aria-label="Previous question">◀</button>
+<button class="arrow primary" id="next" aria-label="Next question">▶</button>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ---------- content ---------- */
+// Letter Friends: knowing letters (Ontario Kindergarten 2026, A2.1 name big and little letters, A2.2 form them,
+// A2.4 match a letter to its sound). Every letter on screen is drawn from STROKES, so the letter a child finds is
+// the same one they trace, and it never depends on a font.
+const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
+// Letters whose name the voices need written out. Z is "zed" in Canada.
+const LETTER_SAY = { z: "Zed" };
+// How each printed letter is made: strokes in order, each drawn in the direction a pencil goes. Lines: top 10,
+// middle 50, bottom 90, and tails go down to 130. A stroke of (almost) no length is a dot to tap.
+// The order and directions follow "Printing Like a Pro!" (Sunny Hill Health Centre, BC Children's Hospital),
+// Upper Case and Lower Case Level 1/Kindergarten sheets: start at the top, C and O go around to the left.
+const STROKES = {
+  A: ["M50 10L18 90", "M50 10L82 90", "M30 60H70"],
+  B: ["M26 10V90", "M26 10H48A20 20 0 0 1 48 50H26H52A20 20 0 0 1 52 90H26"],
+  C: ["M79 26A36 40 0 1 0 79 74"],
+  D: ["M24 10V90", "M24 10H40A40 40 0 0 1 40 90H24"],
+  E: ["M28 10V90", "M28 10H74", "M28 50H66", "M28 90H74"],
+  F: ["M28 10V90", "M28 10H74", "M28 50H66"],
+  G: ["M79 26A36 40 0 1 0 86 54H58"],
+  H: ["M22 10V90", "M78 10V90", "M22 50H78"],
+  I: ["M50 10V90", "M30 10H70", "M30 90H70"],
+  J: ["M60 10V68A20 22 0 0 1 20 68", "M40 10H80"],
+  K: ["M26 10V90", "M74 10L26 54L76 90"],
+  L: ["M30 10V90H74"],
+  M: ["M18 10V90", "M18 10L50 70L82 10V90"],
+  N: ["M22 10V90", "M22 10L78 90V10"],
+  O: ["M80.4 26A38 40 0 0 0 19.6 74A38 40 0 0 0 80.4 26"],
+  P: ["M28 10V90", "M28 10H50A22 22 0 0 1 50 54H28"],
+  Q: ["M80.4 26A38 40 0 0 0 19.6 74A38 40 0 0 0 80.4 26", "M58 64L82 90"],
+  R: ["M28 10V90", "M28 10H50A21 21 0 0 1 50 52H28L74 90"],
+  S: ["M74 25C66 6 28 6 28 30C28 52 76 46 76 70C76 96 32 96 24 75"],
+  T: ["M50 10V90", "M18 10H82"],
+  U: ["M22 10V62A28 28 0 0 0 78 62V10"],
+  V: ["M18 10L50 90L82 10"],
+  W: ["M10 10L30 90L50 30L70 90L90 10"],
+  X: ["M22 10L78 90", "M78 10L22 90"],
+  Y: ["M20 10L50 50", "M80 10L50 50V90"],
+  Z: ["M22 10H78L22 90H78"],
+  a: ["M66 61.3A20 20 0 1 0 68 70V50V90"],
+  b: ["M32 10V90V70A20 20 0 1 1 34 78.7"],
+  c: ["M66 58A20 20 0 1 0 66 82"],
+  d: ["M66 61.3A20 20 0 1 0 68 70V10V90"],
+  e: ["M30 70H70A20 20 0 1 0 64 84.3"],
+  f: ["M68 22A12 12 0 0 0 44 22V90", "M30 50H60"],
+  g: ["M66 61.3A20 20 0 1 0 68 70V50V112A19 18 0 0 1 30 112"],
+  h: ["M32 10V90V70A19 20 0 0 1 70 70V90"],
+  i: ["M50 50V90", "M50 30V30.1"],
+  j: ["M58 50V112A17 18 0 0 1 24 112", "M58 30V30.1"],
+  k: ["M34 10V90", "M66 50L34 72L68 90"],
+  l: ["M50 10V90"],
+  m: ["M18 50V90V66A16 16 0 0 1 50 66V90V66A16 16 0 0 1 82 66V90"],
+  n: ["M32 50V90V70A19 20 0 0 1 70 70V90"],
+  o: ["M66 58A20 20 0 0 0 34 82A20 20 0 0 0 66 58"],
+  p: ["M32 50V130V70A20 20 0 1 1 34 78.7"],
+  q: ["M66 61.3A20 20 0 1 0 68 70V50V130L80 120"],
+  r: ["M38 50V90V68C40 54 52 47 64 53"],
+  s: ["M66 58C60 46 34 47 34 60C34 73 68 66 68 79C68 94 38 94 32 82"],
+  t: ["M50 10V90", "M34 50H66"],
+  u: ["M31 50V70A19 20 0 0 0 69 70V50V90"],
+  v: ["M30 50L50 90L70 50"],
+  w: ["M16 50L33 90L50 54L67 90L84 50"],
+  x: ["M32 50L68 90", "M68 50L32 90"],
+  y: ["M30 50L50 90", "M70 50L30 130"],
+  z: ["M32 50H68L32 90H68"],
+};
+// Letters that look alike, and letter names that sound alike. Little pals never choose between two from one group;
+// for Big pals the little look-alikes are what the question is about.
+const LOOK_BIG = ["CGOQD", "MNWVH", "EFLH", "PRBD", "IJLT", "UVY", "KXY", "SZ", "AVH"].map(s => s.toLowerCase());
+const LOOK_LITTLE = ["bdpq", "adgqo", "numhr", "ceos", "iljtf", "vwyx", "sz", "gyj", "hbk"];
+const SOUND_ALIKE = ["bcdegptv", "ajk", "fsx", "iy", "quw", "mn"];
+// First sounds: what each letter says at the start of a word (short vowels). No c, k or q (one sound, three
+// letters), no x, and no i (its easy pictures aren't clear). Clips s-<letter> are Word Pictures'
+// hand-recorded phonics, made louder (tests/letter-friends/clips.js); the text is for device voices.
+const SOUNDS = {
+  a: "ah", b: "buh", d: "duh", e: "eh", f: "fff", g: "guh", h: "huh", j: "juh", l: "lll", m: "mmm", n: "nnn",
+  o: "ah", p: "puh", r: "rrr", s: "sss", t: "tuh", u: "uh", v: "vvv", w: "wuh", y: "yuh", z: "zzz",
+};
+// Pictures whose name starts with that plain sound (not ship, giraffe or truck). not = letters this picture is never
+// offered for, because the word starts like that letter's NAME ("elephant" and "el", "yo-yo" and "you").
+const WORDS = [
+  { k: "apple", say: "apple", e: "🍎", l: "a", not: "" },
+  { k: "bear", say: "bear", e: "🐻", l: "b", not: "" },
+  { k: "dog", say: "dog", e: "🐶", l: "d", not: "w" },
+  { k: "elephant", say: "elephant", e: "🐘", l: "e", not: "lmnfs" },
+  { k: "fish", say: "fish", e: "🐟", l: "f", not: "" },
+  { k: "goat", say: "goat", e: "🐐", l: "g", not: "" },
+  { k: "horse", say: "horse", e: "🐴", l: "h", not: "" },
+  { k: "juice", say: "juice", e: "🧃", l: "j", not: "g" },
+  { k: "lion", say: "lion", e: "🦁", l: "l", not: "" },
+  { k: "moon", say: "moon", e: "🌙", l: "m", not: "" },
+  { k: "nose", say: "nose", e: "👃", l: "n", not: "" },
+  { k: "octopus", say: "octopus", e: "🐙", l: "o", not: "r" },
+  { k: "pig", say: "pig", e: "🐷", l: "p", not: "" },
+  { k: "rainbow", say: "rainbow", e: "🌈", l: "r", not: "" },
+  { k: "sun", say: "sun", e: "☀️", l: "s", not: "" },
+  { k: "turtle", say: "turtle", e: "🐢", l: "t", not: "" },
+  { k: "umbrella", say: "umbrella", e: "☂️", l: "u", not: "" },
+  { k: "van", say: "van", e: "🚐", l: "v", not: "" },
+  { k: "watermelon", say: "watermelon", e: "🍉", l: "w", not: "y" },
+  { k: "yoyo", say: "yo-yo", e: "🪀", l: "y", not: "u" },
+  { k: "zebra", say: "zebra", e: "🦓", l: "z", not: "" },
+];
+const VOWELS = "aeou";                                   // never two in one question (they sound close)
+const NEAR_SOUNDS = ["bdpt", "dgj", "mn", "fvsz", "vb", "wrl", "jy"]; // close sounds: Big pals only
+// Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
+// a right answer; pickPraise(true) is for free play, where no choice is wrong.
+const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super letters!"];
+const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
+// Spoken text for the device voices (the clip files use the same words)
+const PHRASES = {
+  "find-the": "Find the letter", "this-is": "This is", "find-little": "Find its little letter!",
+  "find-big": "Find its big letter!", "they-match": "They match!", "trace-the": "Let's trace the letter",
+  "start-dot": "Start at the dot, and follow the arrow.", "says": "says",
+  "which-starts": "Which one starts with that sound?", "starts-with": "starts with",
+  "here-it-is": "Here it is!", "all-right": "You got them all! Here is your shield!",
+  "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!", "try-again": "Try again!",
+  "great": "Great letters! Can you find the first letter of your name, with a grown-up?",
+};
+const DEVICE_PHRASES = {};
+// The girl/boy clips (audio/, audio-m/) are made with Kokoro (tools/voices) from clipText(), so they say
+// the same words as the device voice; the letter sounds s-* are hand recordings (see SOUNDS). false = the built-in
+// voices use the device voice instead (tests/letter-friends/content.spec.js fails if this is out of date either way).
+let CLIPS_RECORDED = true;
+const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff8fab"];
+const FRIEND_COLORS = ["#ffb3c1", "#9bdcf5", "#ffd97a", "#a5e3c5"]; // by place, never a clue
+
+/* ---------- state ---------- */
+const $ = id => document.getElementById(id);
+let mode = "all", level = "little", order = "mixed", roundSize = 8;
+let abcAt = 0;       // where the next A-to-Z round starts in LETTERS
+let deck = [];       // questions in this round: { type, l, upper, choices, answer } (see makeQuestion)
+let states = [];     // per question: { solved, lost, tries, missed: [indexes tapped wrong], stroke, at } (stroke, at: how far a trace is)
+let index = 0;       // deck.length means the finish screen
+let hintTimer = null;
+let seq = 0;         // changes whenever audio is stopped, so old callbacks do nothing
+// One audio element for every clip: iOS only keeps letting a page play through an element a touch started.
+const player = new Audio();
+let blocked = null;  // what the browser refused to play before the child touched the page
+
+/* ---------- helpers ---------- */
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function solvedCount() { return states.filter(s => s.solved).length; }
+
+/* ---------- play log: finished rounds, on this device only (shown in the hub's grown-ups corner) ---------- */
+const PLAYS_KEY = "ll.plays";
+let logged = false; // this round's finish is already in the log
+function dayKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function recordRound(app, stars) {
+  try {
+    let log = null;
+    try { log = JSON.parse(localStorage.getItem(PLAYS_KEY)); } catch (e) {}
+    if (!log || log.v !== 1 || typeof log.days !== "object" || !log.days) log = { v: 1, days: {} };
+    const cut = new Date(); cut.setDate(cut.getDate() - 30);
+    const oldest = dayKey(cut);
+    Object.keys(log.days).forEach(k => { if (k < oldest) delete log.days[k]; });
+    const today = dayKey(new Date());
+    const day = log.days[today] = log.days[today] || {};
+    const entry = day[app] = day[app] || { rounds: 0, stars: 0 };
+    entry.rounds += 1; entry.stars += stars;
+    localStorage.setItem(PLAYS_KEY, JSON.stringify(log));
+  } catch (e) {} // storage blocked or full: play goes on
+}
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function wordOf(k) { return WORDS.find(w => w.k === k); }
+function clash(groups, a, b) { return groups.some(g => g.includes(a) && g.includes(b)); }
+function glyph(l, upper) { return upper ? l.toUpperCase() : l; }
+
+// Letters to choose from beside the right one: far apart for Little pals, look-alikes first for Big pals.
+function otherLetters(l, n, upper) {
+  const look = upper ? LOOK_BIG : LOOK_LITTLE;
+  const rest = shuffle(LETTERS.filter(x => x !== l));
+  if (level === "big") {
+    const alike = rest.filter(x => clash(look, l, x));
+    const out = alike.slice(0, 2);
+    return out.concat(rest.filter(x => !out.includes(x)).slice(0, n - out.length));
+  }
+  const got = [];
+  for (const x of rest) {
+    if (got.length < n && [l, ...got].every(y => !clash(look, x, y) && !clash(SOUND_ALIKE, x, y))) got.push(x);
+  }
+  return got.length === n ? got : otherLetters(l, n, upper);
+}
+// Pictures to choose from beside the right one; each starts with a clearly different sound.
+function otherWords(w, n) {
+  const got = [];
+  for (const x of shuffle(WORDS.filter(x => x.l !== w.l && !x.not.includes(w.l)))) {
+    if (got.length < n && [w, ...got].every(y => x.l !== y.l && !clash([VOWELS], x.l, y.l) &&
+      (level === "big" || !clash(NEAR_SOUNDS, x.l, y.l)))) got.push(x);
+  }
+  return got.length === n ? got : otherWords(w, n);
+}
+// One question about letter l. upper = the choices (or the letter to trace) are big letters.
+// choices: letters (find, match) or picture keys (sound); answer = the place of the right one.
+function makeQuestion(type, l) {
+  const big = level === "big";
+  if (type === "trace") return { type, l, upper: !big, choices: [], answer: -1 };
+  let right = l, others, upper = !big;
+  if (type === "sound") {
+    const w = pick(WORDS.filter(x => x.l === l));
+    right = w.k;
+    others = otherWords(w, 2).map(x => x.k);
+  } else {
+    if (type === "match") upper = big && Math.random() < 0.5; // Big pals also look for the big one
+    others = otherLetters(l, big ? 3 : 2, upper);
+  }
+  const choices = shuffle([right, ...others]);
+  return { type, l, upper, choices, answer: choices.indexOf(right) };
+}
+// A round: the chosen game, or the four games in equal turns; letters mixed up (none twice while others are left)
+// or from A to Z, going on where the last round stopped.
+function makeDeck(size) {
+  const kinds = mode === "all" ? ["find", "match", "trace", "sound"] : [mode];
+  let types = Array.from({ length: size }, (_, i) => kinds[i % kinds.length]);
+  const fits = (type, l) => type !== "sound" || l in SOUNDS;
+  if (order === "abc") {
+    const letters = types.map(() => {
+      while (mode === "sound" && !fits("sound", LETTERS[abcAt])) abcAt = (abcAt + 1) % LETTERS.length;
+      const l = LETTERS[abcAt];
+      abcAt = (abcAt + 1) % LETTERS.length;
+      return l;
+    });
+    // A letter with no first sound here (like x) isn't left out: its turn swaps games with the nearest letter that has one.
+    letters.forEach((l, i) => {
+      if (fits(types[i], l)) return;
+      const to = letters.map((m, j) => j).filter(j => types[j] !== "sound" && fits("sound", letters[j]))
+        .sort((a, b) => Math.abs(a - i) - Math.abs(b - i))[0];
+      [types[i], types[to]] = [types[to], types[i]];
+    });
+    return types.map((type, i) => makeQuestion(type, letters[i]));
+  }
+  types = shuffle(types);
+  const left = shuffle(LETTERS.slice());
+  const forSound = types.map(t => t === "sound" ? left.splice(left.findIndex(l => l in SOUNDS), 1)[0] : null);
+  return types.map((type, i) => makeQuestion(type, forSound[i] || left.pop()));
+}
+function freshState() { return { solved: false, lost: false, tries: 0, missed: [], stroke: 0, at: 0 }; }
+
+/* ---------- audio ---------- */
+function stopAudio() {
+  seq++;
+  blocked = null;
+  nowSaying(null);
+  try { player.pause(); } catch (e) {}
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
+}
+function clipText(name) {
+  let m;
+  if ((m = name.match(/^l-(.)$/))) return LETTERS.includes(m[1]) ? (LETTER_SAY[m[1]] || m[1].toUpperCase()) + "." : "";
+  if ((m = name.match(/^s-(.)$/))) return SOUNDS[m[1]] || "";
+  if ((m = name.match(/^w-(.+)$/))) { const w = wordOf(m[1]); return w ? w.say : ""; }
+  if (name.startsWith("p-")) return PRAISE[Number(name.slice(2))] || "";
+  return PHRASES[name] || DEVICE_PHRASES[name] || "";
+}
+function speakDevice(text, done, pitch = 1.2) {
+  let fired = false;
+  const fin = () => { if (!fired) { fired = true; setTimeout(done, 300); } };
+  try {
+    if (!("speechSynthesis" in window) || !text) return fin();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.85; u.pitch = pitch;
+    u.onend = fin; u.onerror = fin;
+    window.__utter = u;
+    speechSynthesis.resume();
+    speechSynthesis.speak(u);
+    setTimeout(fin, 5000);
+  } catch (e) { fin(); }
+}
+// Play one clip with the chosen voice, then call done exactly once.
+// Built-in voices without recorded clips (or a clip that fails to play) use the device voice.
+// If the browser refuses to play before the first touch, call refused instead (no device voice: it would be refused too).
+function playOne(name, done, refused) {
+  let fired = false;
+  const d = () => { if (!fired) { fired = true; done(); } };
+  if (name === null) { setTimeout(d, 450); return; }
+  const voice = $("voice").value;
+  const pitch = voice === "boy" ? 0.95 : 1.25;
+  if (!CLIPS_RECORDED) { speakDevice(clipText(name), d, pitch); return; }
+  const token = seq;
+  let fell = false;
+  const fallback = () => {
+    if (fell || fired) return;
+    fell = true;
+    if (token === seq) speakDevice(clipText(name), d, pitch); else d();
+  };
+  player.onended = d;
+  player.onerror = fallback;
+  player.src = (voice === "boy" ? "audio-m/" : "audio/") + name + ".wav";
+  const p = player.play();
+  if (p && typeof p.catch === "function") p.catch(e => {
+    if (e && e.name === "NotAllowedError" && refused && !fired && token === seq) { fired = true; refused(); }
+    else fallback();
+  });
+}
+// Play clips in order.
+function playSequence(names) {
+  stopAudio();
+  const token = seq;
+  let i = 0;
+  const next = () => {
+    if (token !== seq) return;
+    nowSaying(names[i] || null);
+    if (i >= names.length) return;
+    const k = i++;
+    playOne(names[k], next, () => { blocked = names.slice(k); });
+  };
+  next();
+}
+// The first touch or key press anywhere: play what the browser refused before it.
+function playBlocked() {
+  if (!blocked) return;
+  playSequence(blocked);
+}
+["click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, playBlocked, true));
+function promptClips(q) {
+  const l = `l-${q.l}`;
+  if (q.type === "find") return ["find-the", l];
+  if (q.type === "match") return ["this-is", l, q.upper ? "find-big" : "find-little"];
+  if (q.type === "trace") return ["trace-the", l, "start-dot"];
+  return [l, "says", `s-${q.l}`, "which-starts", ...q.choices.map(k => `w-${k}`)];
+}
+function answerClips(q) {
+  if (q.type === "sound") return [`w-${q.choices[q.answer]}`, "starts-with", `s-${q.l}`];
+  return ["this-is", `l-${q.l}`, ...(q.type === "match" ? ["they-match"] : [])];
+}
+// While a picture's name is said, its card lights up, so a child knows which one is which.
+function nowSaying(name) {
+  document.querySelectorAll(".saying").forEach(c => c.classList.remove("saying"));
+  const st = states[index];
+  if (!name || !name.startsWith("w-") || !st || isLocked(st)) return;
+  const card = document.querySelector(`#stage .choice[data-word="${name.slice(2)}"]`);
+  if (card) card.classList.add("saying");
+}
+// "This is M!" / "Moon starts with M!"
+function answerLine(q) {
+  const L = q.l.toUpperCase();
+  return q.type === "sound" ? `${cap(wordOf(q.choices[q.answer]).say)} starts with ${L}!` : `This is ${L}!`;
+}
+function answerText(q) { return answerLine(q) + (q.type === "match" ? " They match!" : ""); }
+// Finding a letter is about its name, so the prompt doesn't show the letter: a child listens (🔊 says it again).
+// Screen readers get the name too, as the voice does.
+function promptHTML(q, st) {
+  if (isLocked(st)) return answerLine(q);
+  const L = q.l.toUpperCase();
+  if (q.type === "find") return `<span>Find the letter <span class="sr">${L}</span><span aria-hidden="true">👂</span></span>`;
+  if (q.type === "match") return q.upper ? "Find its big letter!" : "Find its little letter!";
+  if (q.type === "trace") return `Let's trace the letter ${L}!`;
+  return `Which one starts like ${L}?`;
+}
+function tipText(q) {
+  if (q.type === "find") return "Listen, then tap the letter.";
+  if (q.type === "match") return `This is ${q.l.toUpperCase()}.`;
+  if (q.type === "trace") return "Start at the dot. Follow the arrow!";
+  return "Listen, then tap a picture.";
+}
+
+/* ---------- game flow ---------- */
+/* ---------- round rules (the same block is in every Little Wonderhands game; golden rules R1-R15) ---------- */
+// Pick-one questions: a burst of taps counts once; 1st wrong tap = "Try again!", 2nd wrong tap locks the
+// question as missed and shows + says the right answer. Right on either tap counts. The victory shield
+// shows only when every question is right; otherwise "Good job! Let's practise again" replays the missed ones.
+const SHIELD = '<svg class="shield" viewBox="0 -6 120 128" role="img" aria-label="Victory shield"><path d="M60 14L102 28V62C102 90 84 108 60 118C36 108 18 90 18 62V28Z" fill="#e05252" stroke="#1d3557" stroke-width="5" stroke-linejoin="round"/><path d="M60 24L92 35V62C92 84 78 98 60 106C42 98 28 84 28 62V35Z" fill="#fff8e6" stroke="#1d3557" stroke-width="3" stroke-linejoin="round" opacity="0.95"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M46 40L34 72M46 40L58 72M38.500 61H53.500" stroke="#1d3557" stroke-width="10"/><path d="M46 40L34 72M46 40L58 72M38.500 61H53.500" stroke="#ff8a9e" stroke-width="5"/><path d="M83 59A8.500 8.500 0 1 0 83 67M84 54V72" stroke="#1d3557" stroke-width="10"/><path d="M83 59A8.500 8.500 0 1 0 83 67M84 54V72" stroke="#3fb8e6" stroke-width="5"/></g><g stroke="#1d3557" stroke-width="2.500" stroke-linejoin="round"><rect x="42" y="82" width="28" height="9" fill="#ffc93c"/><path d="M70 82L81 86.500L70 91Z" fill="#f6d7a7"/><rect x="36" y="82" width="6" height="9" fill="#ff8a9e"/></g><polygon points="60.0,-7.0 64.1,2.3 74.3,3.4 66.7,10.2 68.8,20.1 60.0,15.0 51.2,20.1 53.3,10.2 45.7,3.4 55.9,2.3" fill="#ffd23f" stroke="#1d3557" stroke-width="4" stroke-linejoin="round"/></svg>';
+const RETRIES = 1;                         // wrong taps allowed before the question locks
+const TAP_GAP = 350;                       // ms: a double tap or a mash inside this counts once
+let tapLock = 0, tapOn = null;
+function tapBusy() {                       // true for a second tap on the same question within TAP_GAP
+  const t = Date.now(), st = states[index];
+  if (tapOn === st && t < tapLock) return true;
+  tapOn = st;
+  tapLock = t + TAP_GAP;
+  return false;
+}
+function isLocked(st) { return !!(st.solved || st.lost); }
+function rightCount() { return states.filter(s => s.solved).length; }
+function allRight() { return deck.length > 0 && rightCount() === deck.length; }
+function anyAnswered() { return states.some(s => s.solved || s.lost || s.tries); }
+function finishClips() { return [allRight() ? "all-right" : anyAnswered() ? "practise-again" : "lets-practise"]; }
+function finishText() {
+  const n = rightCount(), stars = n ? " " + "⭐".repeat(n) : "";
+  if (!anyAnswered()) return "Let's practise!";
+  return allRight() ? `You got ${n} of ${n}! Here is your shield!${stars}` : `Good job! You got ${n} of ${deck.length}. Let's practise again!${stars}`;
+}
+function finishHTML() {
+  return allRight()
+    ? `<div class="win">${SHIELD}</div>`
+    : '<button id="practise" class="practise" type="button">🔁 Practise again</button>';
+}
+function practiseAgain() {                 // a short round of just the missed and skipped ones
+  logged = false;
+  stopAudio();
+  deck = deck.filter((_, i) => !states[i].solved);
+  states = deck.map(freshState);
+  index = 0;
+  renderQuestion();
+  sayPrompt();
+}
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#practise")) practiseAgain(); });
+
+function newGame() {
+  logged = false;
+  stopAudio();
+  deck = makeDeck(roundSize);
+  states = deck.map(freshState);
+  index = 0;
+  renderQuestion();
+  sayPrompt();
+}
+function sayPrompt() {
+  if (index >= deck.length) return;
+  const q = deck[index];
+  playSequence(isLocked(states[index]) ? answerClips(q) : promptClips(q));
+}
+function renderDots() {
+  const box = $("progress");
+  box.innerHTML = "";
+  deck.forEach((_, i) => {
+    const d = document.createElement("span");
+    d.className = "dot" + (states[i] && states[i].solved ? " on" : "") + (states[i] && states[i].lost ? " lost" : "") + (i === index ? " cur" : "");
+    box.appendChild(d);
+  });
+  box.setAttribute("aria-label", `Question ${Math.min(index + 1, deck.length)} of ${deck.length}`);
+}
+
+/* ---------- drawings ---------- */
+// A letter from STROKES as SVG paths, w thick.
+function letterPaths(ch, w, attrs = "") {
+  return STROKES[ch].map(d => `<path d="${d}" stroke-width="${w}"${attrs}/>`).join("");
+}
+// A letter friend: a round fellow with the letter on its tummy, sitting on printing lines.
+function friendSVG(ch, color) {
+  const big = ch !== ch.toLowerCase();
+  const lines = `<path d="M0 90H100" stroke="#b9c4dc" stroke-width="1.5"/><path d="M0 50H100" stroke="#b9c4dc" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  return `<svg class="friend" viewBox="0 0 120 168" aria-hidden="true">` +
+    `<g stroke="#1d3557" stroke-width="3"><ellipse cx="40" cy="159" rx="15" ry="7" fill="${color}"/><ellipse cx="80" cy="159" rx="15" ry="7" fill="${color}"/>` +
+    `<rect x="4" y="18" width="112" height="140" rx="30" fill="${color}"/>` +
+    `<circle cx="44" cy="17" r="13" fill="#fffdf8"/><circle cx="76" cy="17" r="13" fill="#fffdf8"/></g>` +
+    `<circle cx="46" cy="19" r="5.5" fill="#1d3557"/><circle cx="74" cy="19" r="5.5" fill="#1d3557"/>` +
+    `<rect x="13" y="34" width="94" height="116" rx="20" fill="#fffdf8"/>` +
+    `<svg x="15" y="35" width="90" height="114" viewBox="${big ? "2 0 96 100" : "8 2 84 136"}">${lines}` +
+    `<g fill="none" stroke="#1d3557" stroke-linecap="round" stroke-linejoin="round">${letterPaths(ch, big ? 10 : 9.5)}</g></svg></svg>`;
+}
+function itemLabel(q, i) {
+  const c = q.choices[i];
+  return q.type === "sound" ? wordOf(c).say : `${q.upper ? "big" : "little"} ${glyph(c, q.upper)}`;
+}
+// The friend a question is about: the one looking for its match, or the pair whose sound it is.
+function parentHTML(q, locked) {
+  if (q.type !== "match" && q.type !== "sound") return "";
+  const L = friendSVG(glyph(q.l, true), "#c9b8f2"), l = friendSVG(glyph(q.l, false), "#c9b8f2");
+  if (q.type === "sound" || locked) {
+    return `<div class="parent" role="img" aria-label="big ${q.l.toUpperCase()} and little ${q.l}">${L}` +
+      (q.type === "match" ? '<span class="heart" aria-hidden="true">💛</span>' : "") + `${l}</div>`;
+  }
+  return `<div class="parent" role="img" aria-label="${q.upper ? "little " + q.l : "big " + q.l.toUpperCase()}">${q.upper ? l : L}</div>`;
+}
+function renderStage() {
+  const q = deck[index], st = states[index], locked = isLocked(st), stage = $("stage");
+  stage.className = q.type;
+  if (q.type === "trace") { renderPad(); return; }
+  const cls = i => i === q.answer ? (st.solved ? " done" : st.lost ? " answer" : "") : (!locked && st.missed.includes(i) ? " tried" : "");
+  stage.innerHTML = parentHTML(q, locked) + `<div class="choices${q.choices.length < 4 ? "" : q.type === "find" ? " four" : " many"}">` + q.choices.map((c, i) =>
+    `<button class="choice${q.type === "sound" ? " pic" : ""}${cls(i)}" data-value="${i}"${q.type === "sound" ? ` data-word="${c}"` : ""}` +
+    ` aria-label="${itemLabel(q, i)}${i === q.answer && locked ? ", the answer" : ""}">` +
+    (q.type === "sound" ? `<span aria-hidden="true">${wordOf(c).e}</span>` : friendSVG(glyph(c, q.upper), FRIEND_COLORS[i])) + `</button>`).join("") + `</div>`;
+}
+
+/* ---------- tracing pad ---------- */
+// Each stroke as points 1 unit apart, so the game knows how far along it a finger is.
+const strokePoints = {};
+function pointsOf(d) {
+  if (!strokePoints[d]) {
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", d);
+    const len = p.getTotalLength(), n = Math.max(1, Math.round(len));
+    strokePoints[d] = Array.from({ length: n + 1 }, (_, i) => { const a = p.getPointAtLength(len * i / n); return [a.x, a.y]; });
+  }
+  return strokePoints[d];
+}
+function polyline(pts) { return "M" + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L"); }
+function renderPad() {
+  const q = deck[index], st = states[index], ch = glyph(q.l, q.upper);
+  const all = STROKES[ch].flatMap(pointsOf), xs = all.map(p => p[0]), ys = all.map(p => p[1]);
+  // Zoom in on the letter: a small "a" gets as big a path as a tall "b".
+  const x0 = Math.min(...xs) - 18, y0 = Math.min(...ys) - 14, w = Math.max(...xs) + 18 - x0, h = Math.max(...ys) + 14 - y0;
+  const way = q.upper ? 14 : 11;
+  const line = (y, dash) => y < y0 || y > y0 + h ? "" : `<path d="M-300 ${y}H400" stroke="#b9c4dc" stroke-width="1"${dash ? ' stroke-dasharray="4 3"' : ""}/>`;
+  $("stage").innerHTML = `<svg id="pad" viewBox="${x0} ${y0} ${w} ${h}" role="img" aria-label="${q.upper ? "big" : "little"} ${ch} to trace"${st.solved ? ' class="done"' : ""}>` +
+    line(10) + line(50, true) + line(90) + STROKES[ch].map(d => `<path class="way" d="${d}" stroke-width="${way}"/>`).join("") +
+    `<path class="mid"/><path class="ink" id="inkDone" stroke-width="${way * 0.72}"/><path class="ink" id="inkNow" stroke-width="${way * 0.72}"/><g id="guide"></g></svg>`;
+  drawTrace();
+}
+// What is traced so far, the dotted rest of this stroke, and the dot with its arrow.
+function drawTrace() {
+  const q = deck[index], st = states[index], strokes = STROKES[glyph(q.l, q.upper)], pad = $("pad");
+  const done = st.solved ? strokes : strokes.slice(0, st.stroke);
+  pad.querySelector("#inkDone").setAttribute("d", done.join(""));
+  const now = pad.querySelector("#inkNow"), mid = pad.querySelector(".mid"), guide = pad.querySelector("#guide");
+  if (st.solved || st.stroke >= strokes.length) { now.removeAttribute("d"); mid.removeAttribute("d"); guide.innerHTML = ""; return; }
+  const pts = pointsOf(strokes[st.stroke]);
+  if (st.at) now.setAttribute("d", polyline(pts.slice(0, st.at + 1))); else now.removeAttribute("d");
+  mid.setAttribute("d", polyline(pts.slice(st.at)));
+  const [x, y] = pts[st.at], r = q.upper ? 5.5 : 4.4;
+  // The arrow shows the way from here, a little ahead of the dot; near the end of a stroke there is none.
+  const ahead = pts.slice(st.at, st.at + Math.round(r * 3.2) + 1), tip = ahead[ahead.length - 1];
+  let arrow = "";
+  if (ahead.length > r * 2.4) {
+    const back = ahead[Math.max(0, ahead.length - 5)], deg = Math.atan2(tip[1] - back[1], tip[0] - back[0]) * 180 / Math.PI;
+    arrow = `<polygon class="arrowhead" points="${-r},${-r * 0.9} ${r * 0.9},0 ${-r},${r * 0.9}" transform="translate(${tip[0].toFixed(1)} ${tip[1].toFixed(1)}) rotate(${deg.toFixed(0)})" fill="#ffd23f" stroke="#1d3557" stroke-width="1.2" stroke-linejoin="round"/>`;
+  }
+  guide.innerHTML = arrow + `<circle class="spot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="#06d6a0" stroke="#1d3557" stroke-width="1.4"/>`;
+}
+function renderQuestion() {
+  stopDemo();
+  if (index >= deck.length) { renderFinish(); return; }
+  const q = deck[index];
+  const st = states[index];
+
+  renderDots();
+  $("stars").textContent = "⭐ " + solvedCount();
+  $("prompt").innerHTML = promptHTML(q, st);
+  renderStage();
+
+  if (st.solved) $("msg").textContent = answerText(q);
+  else if (st.lost) $("msg").textContent = `Here it is! ${answerText(q)}`;
+  else $("msg").textContent = tipText(q);
+  setNav();
+  resetHint();
+}
+function renderFinish() {
+  const n = solvedCount();
+  if (!logged && anyAnswered()) { logged = true; recordRound("letter-friends", n); }
+  $("progress").innerHTML = "";
+  $("progress").setAttribute("aria-label", "All done");
+  $("stars").textContent = "⭐ " + n;
+  $("prompt").textContent = "All done!";
+  stopDemo();
+  $("stage").className = "";
+  $("stage").innerHTML = '<div id="finish">' + finishHTML() +
+    "<span>Can you find the first letter of your name, with a grown-up? 🔎</span></div>";
+  $("msg").textContent = finishText();
+  clearTimeout(hintTimer);
+  setNav();
+}
+function setNav() {
+  const finished = index >= deck.length;
+  $("back").disabled = index === 0;
+  $("next").textContent = finished ? "🔁" : (index === deck.length - 1 ? "🏁" : "▶");
+  $("next").setAttribute("aria-label", finished ? "Play again" : (index === deck.length - 1 ? "Finish" : "Next question"));
+  $("sayBtn").disabled = finished;
+  $("hintBtn").disabled = finished;
+  const trace = !finished && deck[index].type === "trace";
+  $("hintIcon").textContent = trace ? "✏️" : "💡";
+  $("hintLbl").textContent = trace ? " Show me" : " Help me";
+  $("hintBtn").setAttribute("aria-label", trace ? "Show me" : "Help me");
+}
+function goNext() {
+  if (index >= deck.length) { newGame(); return; }
+  index++;
+  renderQuestion();
+  if (index < deck.length) sayPrompt();
+  else playSequence(anyAnswered() ? [...finishClips(), "great"] : finishClips());
+}
+function goBack() {
+  if (index === 0) return;
+  index = Math.min(index, deck.length) - 1;
+  renderQuestion();
+  sayPrompt();
+}
+function wobble(el) {
+  if (!el) return;
+  el.classList.remove("wobble");
+  void el.offsetWidth;
+  el.classList.add("wobble");
+}
+
+/* ---------- answering ---------- */
+// A wrong answer wobbles and dims ("Try again!"); a second wrong one locks the question and shows the answer.
+function choose(value, btn) {
+  if (index >= deck.length) return;
+  const st = states[index];
+  const q = deck[index];
+  if (!(value >= 0 && value < q.choices.length)) return;
+  if (isLocked(st) || st.missed.includes(value) || tapBusy()) return;
+  if (value !== q.answer) {
+    st.tries++;
+    st.missed.push(value);
+    if (st.tries > RETRIES) { lockMissed(); return; }
+    wobble(btn);
+    if (btn) btn.classList.add("tried");
+    beep(220, 0.15, "sine");
+    $("msg").textContent = "Try again!";
+    playSequence(["try-again", ...promptClips(q)]);
+    resetHint();
+    return;
+  }
+  celebrate();
+}
+
+// Second wrong tap: lock the question, show the right answer and say it. Never "wrong".
+function lockMissed() {
+  const q = deck[index];
+  states[index].lost = true;
+  clearTimeout(hintTimer);
+  renderQuestion();
+  if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
+  playSequence(["here-it-is", ...answerClips(q)]);
+}
+
+/* ---------- success ---------- */
+function celebrate() {
+  states[index].solved = true;
+  clearTimeout(hintTimer);
+  const q = deck[index];
+  renderQuestion();
+  const stars = $("stars");
+  stars.classList.remove("pop");
+  void stars.offsetWidth;
+  stars.classList.add("pop");
+  const done = $("stage").querySelector(".choice.done");
+  if (done) { done.classList.add("grow"); done.focus(); }
+  const pi = pickPraise(q.type === "trace");   // tracing has no wrong answer, so never "Correct!"
+  $("msg").textContent = `${PRAISE[pi]} ${answerText(q)}`;
+  playSequence([`p-${pi}`, ...answerClips(q)]);
+  fanfare();
+  burst();
+}
+
+/* ---------- help ---------- */
+function resetHint() {
+  clearTimeout(hintTimer);
+  document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
+  if (index < deck.length && !isLocked(states[index])) {
+    hintTimer = setTimeout(autoHint, 10000);
+  }
+}
+function autoHint() {
+  if (index >= deck.length || isLocked(states[index])) return;
+  if ($("setup").classList.contains("open") || document.hidden) { hintTimer = setTimeout(autoHint, 10000); return; }
+  if (demo) return;
+  showHint();
+}
+// Make the right answer (or a trace's starting dot) glow and ask again.
+function showHint() {
+  if (index >= deck.length) return;
+  const st = states[index];
+  if (isLocked(st)) {
+    $("msg").textContent = st.solved ? "You already got this one! 🎉" : `Here it is! ${answerText(deck[index])}`;
+    return;
+  }
+  const q = deck[index];
+  if (q.type === "trace") { nudgeDot(); return; }
+  document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
+  const right = $("stage").querySelector(`.choice[data-value="${q.answer}"]`);
+  if (right) right.classList.add("hint");
+  $("msg").textContent = "Here's a clue! 💡";
+  playSequence(promptClips(q));
+}
+
+/* ---------- sound effects and confetti ---------- */
+let ac = null;
+function audio() {
+  try {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+  } catch (e) { ac = null; }
+  return ac;
+}
+function beep(freq, dur = 0.2, type = "triangle", when = 0) {
+  const a = audio();
+  if (!a) return;
+  try {
+    const o = a.createOscillator(), g = a.createGain();
+    const t = a.currentTime + when;
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.25, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  } catch (e) {}
+}
+function fanfare() { [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.3, "triangle", i * 0.13)); }
+
+const cv = $("confetti");
+const cx = cv.getContext ? cv.getContext("2d") : null;
+let parts = [], running = false;
+function sizeCanvas() { cv.width = innerWidth; cv.height = innerHeight; }
+sizeCanvas();
+addEventListener("resize", sizeCanvas);
+function burst() {
+  if (!cx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < 120; i++) {
+    parts.push({
+      x: innerWidth / 2 + (Math.random() - 0.5) * 120, y: innerHeight * 0.35,
+      vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 16 - 4,
+      s: Math.random() * 8 + 6, c: TILE_COLORS[i % TILE_COLORS.length],
+      r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, life: 0
+    });
+  }
+  if (!running) { running = true; requestAnimationFrame(tick); }
+}
+function tick() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts.forEach(p => {
+    p.vy += 0.35; p.vx *= 0.99;
+    p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life++;
+    cx.save();
+    cx.translate(p.x, p.y); cx.rotate(p.r);
+    cx.fillStyle = p.c;
+    cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+    cx.restore();
+  });
+  parts = parts.filter(p => p.y < cv.height + 20 && p.life < 300);
+  if (parts.length) requestAnimationFrame(tick); else running = false;
+}
+
+/* ---------- settings panel ---------- */
+function setSettings(open) {
+  $("setup").classList.toggle("open", open);
+  $("settingsBtn").setAttribute("aria-expanded", String(open));
+}
+
+/* ---------- wiring ---------- */
+$("stage").addEventListener("click", e => {
+  const c = e.target.closest(".choice");
+  if (c) { audio(); choose(Number(c.dataset.value), c); }
+});
+/* ---------- tracing ---------- */
+// A free activity (R7): the ink follows a finger along the path. Wobbles are fine, lifting the finger is fine (go on
+// from the dot), and leaving the path only means the ink waits there. Nothing is ever undone.
+const REACH_PX = 30;      // how far from the path a finger may be, at least (screen pixels)
+const REACH = 11;         // … or this many letter units, whichever is more
+let pen = null;           // the pointer that is tracing: { id, x, y } in letter units
+let demo = 0;             // "Show me" is drawing (a timer or animation frame id)
+let nudgedAt = 0;
+function padPoint(e) {
+  const m = $("pad").getScreenCTM(), i = m.inverse();
+  return { x: i.a * e.clientX + i.c * e.clientY + i.e, y: i.b * e.clientX + i.d * e.clientY + i.f, reach: Math.max(REACH, REACH_PX / m.a) };
+}
+function near(p) {
+  const st = states[index], pts = pointsOf(STROKES[glyph(deck[index].l, deck[index].upper)][st.stroke]), [x, y] = pts[st.at];
+  return Math.hypot(p.x - x, p.y - y) <= p.reach * 1.3;
+}
+// Move the ink on to the closest place just ahead of it, if the finger is close enough to the path.
+function follow(p) {
+  const q = deck[index], st = states[index], strokes = STROKES[glyph(q.l, q.upper)];
+  const pts = pointsOf(strokes[st.stroke]);
+  let best = -1, dist = p.reach;
+  for (let i = st.at; i <= Math.min(pts.length - 1, st.at + Math.ceil(p.reach)); i++) {
+    const d = Math.hypot(p.x - pts[i][0], p.y - pts[i][1]);
+    if (d < dist - 0.001) { best = i; dist = d; }
+  }
+  if (best < 0) return;
+  st.at = best;
+  if (st.at >= pts.length - 4) strokeDone();
+}
+function strokeDone() {
+  const q = deck[index], st = states[index], n = STROKES[glyph(q.l, q.upper)].length;
+  st.stroke++; st.at = 0;
+  pen = null;             // the next stroke starts with a new touch
+  if (st.stroke >= n) { stopDemo(); celebrate(); }
+  else beep(440 + 110 * st.stroke, 0.18);
+}
+function tracing() { return index < deck.length && deck[index].type === "trace" && !isLocked(states[index]) && !demo; }
+$("stage").addEventListener("pointerdown", e => {
+  if (!e.target.closest("#pad") || !tracing() || pen) return;
+  audio();
+  const p = padPoint(e);
+  if (!near(p)) { nudgeDot(); return; }
+  try { $("pad").setPointerCapture(e.pointerId); } catch (err) {}
+  pen = { id: e.pointerId, x: p.x, y: p.y };
+  resetHint();
+  follow(p);
+  if (tracing()) drawTrace();
+});
+$("stage").addEventListener("pointermove", e => {
+  if (!pen || e.pointerId !== pen.id || !tracing()) return;
+  // A quick finger jumps between events: walk the line from the last place in small steps.
+  const p = padPoint(e), from = pen, steps = Math.max(1, Math.ceil(Math.hypot(p.x - from.x, p.y - from.y) / 3));
+  for (let i = 1; i <= steps && pen; i++) follow({ x: from.x + (p.x - from.x) * i / steps, y: from.y + (p.y - from.y) * i / steps, reach: p.reach });
+  if (pen) { pen.x = p.x; pen.y = p.y; }
+  if (tracing()) { drawTrace(); resetHint(); }
+});
+["pointerup", "pointercancel"].forEach(ev => document.addEventListener(ev, e => { if (pen && e.pointerId === pen.id) pen = null; }));
+// Point out where to go on: the dot pulses and the voice says how (not over and over for a mashing hand).
+function nudgeDot() {
+  const pad = $("pad");
+  pad.classList.remove("pulse"); void pad.getBoundingClientRect(); pad.classList.add("pulse");
+  $("msg").textContent = "Start at the dot. Follow the arrow!";
+  if (Date.now() - nudgedAt > 3000) { nudgedAt = Date.now(); playSequence(["start-dot"]); }
+  resetHint();
+}
+// "Show me" draws the rest of the letter, stroke by stroke, and counts as done (also the way to play by keyboard).
+function showMe() {
+  if (demo) return;
+  pen = null;
+  clearTimeout(hintTimer);
+  const q = deck[index], st = states[index], strokes = STROKES[glyph(q.l, q.upper)];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  playSequence(["trace-the", `l-${q.l}`]);
+  $("msg").textContent = "Watch how it goes!";
+  let last = performance.now(), wait = 300;
+  const step = () => {
+    const now = performance.now(), dt = Math.min(60, now - last);
+    last = now;
+    const pts = pointsOf(strokes[st.stroke]);
+    if (calm) st.at = pts.length - 1;
+    else if (wait > 0) wait -= dt;
+    else st.at = Math.min(pts.length - 1, st.at + Math.max(1, Math.round(dt * 0.09)));
+    if (st.at >= pts.length - 1) {
+      wait = 300;
+      strokeDone();
+      if (isLocked(st)) return;
+    }
+    drawTrace();
+    demo = calm ? setTimeout(step, 350) : requestAnimationFrame(step);
+  };
+  demo = calm ? setTimeout(step, 350) : requestAnimationFrame(step);
+}
+function stopDemo() { clearTimeout(demo); cancelAnimationFrame(demo); demo = 0; pen = null; }
+
+// Up/Down move between the choices (Enter/Space taps, as on any button); when tracing, to "Show me".
+function moveFocus(step) {
+  const items = [...document.querySelectorAll(index < deck.length && deck[index].type === "trace" ? "#hintBtn" : "#stage .choice, #stage #practise")];
+  if (!items.length) return;
+  const at = items.indexOf(document.activeElement);
+  const to = at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length;
+  items[to].focus();
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { setSettings(false); return; }
+  if (e.target.closest && e.target.closest("#setup")) return; // keys inside settings belong to the controls
+  if (e.altKey || e.ctrlKey || e.metaKey) return; // browser shortcuts (Alt+← is Back)
+  if (e.repeat && (e.key === "ArrowRight" || e.key === "ArrowLeft")) return; // a held key must not race past the finish
+  if (e.key === "ArrowRight") { audio(); goNext(); return; }
+  if (e.key === "ArrowLeft") { audio(); goBack(); return; }
+  if (e.key === "ArrowDown") { e.preventDefault(); moveFocus(1); return; }
+  if (e.key === "ArrowUp") { e.preventDefault(); moveFocus(-1); return; }
+  // 1 to 4 pick that choice.
+  if (/^[1-4]$/.test(e.key) && index < deck.length) {
+    const v = Number(e.key) - 1;
+    audio();
+    choose(v, $("stage").querySelector(`.choice[data-value="${v}"]`));
+  }
+});
+// Swipe left for next question, right for previous
+let swipeX = null, swipeY = null;
+document.addEventListener("touchstart", e => {
+  if (e.target.closest && e.target.closest("#pad")) { swipeX = null; return; } // tracing is not a swipe
+  const t = e.changedTouches[0];
+  swipeX = t.clientX; swipeY = t.clientY;
+}, { passive: true });
+document.addEventListener("touchend", e => {
+  if (swipeX === null) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - swipeX, dy = t.clientY - swipeY;
+  swipeX = null;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    audio();
+    if (dx < 0) goNext(); else goBack();
+  }
+}, { passive: true });
+$("sayBtn").addEventListener("click", () => { audio(); sayPrompt(); });
+$("hintBtn").addEventListener("click", () => {
+  audio();
+  const st = states[index];
+  if (index < deck.length && deck[index].type === "trace" && !isLocked(st)) showMe(); else showHint();
+});
+$("next").addEventListener("click", () => { audio(); goNext(); });
+$("back").addEventListener("click", () => { audio(); goBack(); });
+/* ---------- settings gate (the same in every game) ---------- */
+// Changing a setting starts a new game, so a child can't open settings by accident: hold ⚙ for SETTINGS_HOLD ms
+// (or hold Enter/Space on it). A quick tap only nudges it. Once open, one tap closes them.
+const SETTINGS_HOLD = 2000;
+const gate = { timer: null, opened: false, key: false };
+const setupOpen = () => $("setup").classList.contains("open");
+function gateStart() {
+  if (gate.timer || setupOpen()) return;
+  gate.opened = false;
+  $("settingsBtn").classList.add("holding");
+  gate.timer = setTimeout(() => { gateStop(); gate.opened = true; setSettings(true); }, SETTINGS_HOLD);
+}
+function gateStop() { clearTimeout(gate.timer); gate.timer = null; $("settingsBtn").classList.remove("holding"); }
+function gateNudge() { const b = $("settingsBtn"); b.classList.remove("nudge"); void b.offsetWidth; b.classList.add("nudge"); }
+$("settingsBtn").addEventListener("pointerdown", () => { if (setupOpen()) gate.opened = false; else gateStart(); });
+["pointerup", "pointerleave", "pointercancel"].forEach(ev => $("settingsBtn").addEventListener(ev, gateStop));
+$("settingsBtn").addEventListener("contextmenu", e => e.preventDefault());
+$("settingsBtn").addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  if (gate.key || !setupOpen()) e.preventDefault();
+  if (!setupOpen() && !e.repeat) { gate.key = true; gateStart(); }
+});
+$("settingsBtn").addEventListener("keyup", e => {
+  if ((e.key === "Enter" || e.key === " ") && gate.key) { e.preventDefault(); gate.key = false; gate.opened = false; gateStop(); }
+});
+$("settingsBtn").addEventListener("blur", () => { gate.key = false; gateStop(); });
+$("settingsBtn").addEventListener("click", () => {
+  if (gate.opened) { gate.opened = false; return; }
+  if (setupOpen()) setSettings(false); else gateNudge();
+});
+/* ---------- end settings gate ---------- */
+document.addEventListener("click", e => {
+  if (!$("setup").classList.contains("open")) return;
+  if ($("setup").contains(e.target) || $("settingsBtn").contains(e.target)) return;
+  setSettings(false);
+});
+document.querySelectorAll(".chip[data-group]").forEach(b => {
+  b.addEventListener("click", () => {
+    const g = b.dataset.group;
+    document.querySelectorAll(`.chip[data-group="${g}"]`).forEach(c => {
+      c.setAttribute("aria-pressed", c === b ? "true" : "false");
+    });
+    if (g === "mode") mode = b.dataset.val;
+    if (g === "level") level = b.dataset.val;
+    if (g === "order") { order = b.dataset.val; abcAt = 0; }
+    if (g === "round") roundSize = Number(b.dataset.val);
+    audio();
+    newGame();
+  });
+});
+$("voice").addEventListener("change", () => { audio(); sayPrompt(); });
+
+// Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
+addEventListener("pagehide", stopAudio);
+newGame();
+</script>
+</body>
+</html>

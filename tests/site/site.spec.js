@@ -12,7 +12,7 @@ const { test, expect } = require("@playwright/test");
 const { prepare, ROOT } = require("../helpers");
 
 const SCRIPT = path.join(ROOT, "tools", "build-site.sh");
-const ALLOWED_TOP = new Set(["index.html", "apps", "hub", "welcome", ".nojekyll"]); // must match tools/build-site.sh
+const ALLOWED_TOP = new Set(["index.html", "apps", "hub", "grownups", "welcome", ".nojekyll"]); // must match tools/build-site.sh
 
 const tmp = (prefix) => fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 const run = (script, args, env = {}) =>
@@ -60,7 +60,7 @@ test.describe("built site", () => {
   test.beforeAll(() => { out = tmp("ll-site-"); run(SCRIPT, [out]); });
   test.afterAll(() => { if (out) fs.rmSync(out, { recursive: true, force: true }); });
 
-  test("contains only the site: index.html, apps/, hub/ and .nojekyll", () => {
+  test("contains only the site: index.html, apps/, hub/, grownups/, welcome/ and .nojekyll", () => {
     const top = fs.readdirSync(out);
     expect(top.filter((n) => !ALLOWED_TOP.has(n))).toEqual([]);
     expect(top).toContain("index.html");
@@ -68,7 +68,7 @@ test.describe("built site", () => {
   });
 
   test("has every tracked app file and clip from the repo, byte for byte", () => {
-    for (const dir of ["apps", "hub", "welcome"].filter((d) => fs.existsSync(path.join(ROOT, d)))) {
+    for (const dir of ["apps", "hub", "grownups", "welcome"].filter((d) => fs.existsSync(path.join(ROOT, d)))) {
       const want = tracked(ROOT, dir);
       expect(files(path.join(out, dir)), dir).toEqual(want);
       for (const f of want) {
@@ -102,6 +102,14 @@ test.describe("built site", () => {
       await page.locator("a.home").click();
       await expect(page).toHaveURL(home);
     }
+  });
+
+  test("works from the built folder: grown-ups page, a game's extras, a printable card", async ({ page }) => {
+    await prepare(page);
+    await page.goto("file://" + path.join(out, "grownups", "index.html"));
+    await page.locator('.game[data-id="shape-friends"] a[href$="?step=do"]').click();
+    await page.locator(".print-card").first().click();
+    await expect(page.locator(".sheet h1")).toHaveText("Mystery shape bag");
   });
 });
 
@@ -159,8 +167,8 @@ test.describe("build-site.sh safety (throwaway fake repo only)", () => {
     fs.rmSync(o, { recursive: true, force: true });
   });
 
-  test("the real repo has no symlinks under apps/ or hub/", () => {
-    const links = ["apps", "hub"].filter((d) => fs.existsSync(path.join(ROOT, d)))
+  test("the real repo has no symlinks under apps/, hub/ or grownups/", () => {
+    const links = ["apps", "hub", "grownups"].filter((d) => fs.existsSync(path.join(ROOT, d)))
       .flatMap((d) => tracked(ROOT, d).map((f) => path.join(d, f)))
       .filter((f) => fs.lstatSync(path.join(ROOT, f)).isSymbolicLink());
     expect(links).toEqual([]);

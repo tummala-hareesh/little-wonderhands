@@ -65,6 +65,7 @@ main {
   gap: clamp(5px, 1.2vh, 12px);
 }
 #setup {
+  max-height: calc(100vh - 72px); overflow-y: auto;
   position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8;
   width: min(94vw, 500px); display: none; flex-wrap: wrap; gap: 12px 20px; justify-content: center;
   background: var(--card); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
@@ -303,8 +304,8 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
   <div class="opt">
     <span>Voice</span>
     <select id="voice" class="voice-select" aria-label="Voice">
-      <option value="girl">Girl voice (built in)</option>
-      <option value="boy">Boy voice (built in)</option>
+      <option value="girl">Girl</option>
+      <option value="boy">Boy</option>
     </select>
   </div>
   <div class="opt">
@@ -587,7 +588,10 @@ const FLIGHT = {
 // The games of each level (Settings shows only these).
 const MODES = { little: ["meet", "find", "home", "puzzle", "mix"], big: ["countries", "fly", "find", "puzzle", "mix"] };
 const PLANE_START = [160, 62]; // over the Atlantic Ocean
-const PRAISE = ["Amazing!", "You found it!", "Super explorer!", "Wow, you're a star!", "Hooray!"];
+// Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
+// a right answer; pickPraise(true) is for free play, where no choice is wrong.
+const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super explorer!"];
+const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
 // Spoken text for the device voices (the clip files use the same words)
 const PHRASES = {
   "here-it-is": "Here it is!", "all-right": "You got them all! Here is your shield!",
@@ -818,14 +822,12 @@ function clipText(name) {
   if (name.startsWith("p-")) return PRAISE[Number(name.slice(2))] || "";
   return PHRASES[name] || DEVICE_PHRASES[name] || "";
 }
-function speakDevice(text, voiceName, done, pitch = 1.2) {
+function speakDevice(text, done, pitch = 1.2) {
   let fired = false;
   const fin = () => { if (!fired) { fired = true; setTimeout(done, 300); } };
   try {
     if (!("speechSynthesis" in window) || !text) return fin();
     const u = new SpeechSynthesisUtterance(text);
-    const v = voiceName && speechSynthesis.getVoices().find(x => x.name === voiceName);
-    if (v) u.voice = v;
     u.rate = 0.85; u.pitch = pitch;
     u.onend = fin; u.onerror = fin;
     window.__utter = u;
@@ -841,15 +843,14 @@ function playOne(name, done, refused) {
   let fired = false;
   const d = () => { if (!fired) { fired = true; done(); } };
   const voice = $("voice").value;
-  if (voice.startsWith("dev:")) { speakDevice(clipText(name), voice.slice(4), d); return; }
   const pitch = voice === "boy" ? 0.95 : 1.25;
-  if (!CLIPS_RECORDED) { speakDevice(clipText(name), null, d, pitch); return; }
+  if (!CLIPS_RECORDED) { speakDevice(clipText(name), d, pitch); return; }
   const token = seq;
   let fell = false;
   const fallback = () => {
     if (fell || fired) return;
     fell = true;
-    if (token === seq) speakDevice(clipText(name), null, d, pitch); else d();
+    if (token === seq) speakDevice(clipText(name), d, pitch); else d();
   };
   player.onended = d;
   player.onerror = fallback;
@@ -1330,7 +1331,7 @@ function tapLand(k) {
   if (st.solved || st.lost) { if (!praising()) playSequence([`c-${k}`]); return; }
   if (st.missed.includes(k) || tapBusy()) return;
   if (k === answerOf(q)) {
-    const pi = Math.floor(Math.random() * PRAISE.length);
+    const pi = pickPraise();
     const said = q.type === "find" ? [`p-${pi}`, `c-${k}`] : [`p-${pi}`, `home-${q.a}`];
     if (q.type === "home") freshPin = q.a;
     win();
@@ -1357,6 +1358,7 @@ function lockMissed() {
   states[index].lost = true;
   clearTimeout(hintTimer);
   renderQuestion();
+  if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
   playSequence(["here-it-is", q.type === "find" ? `c-${q.k}` : `home-${q.a}`]);
   holdPraise();
 }
@@ -1641,25 +1643,6 @@ function tick() {
   if (parts.length) requestAnimationFrame(tick); else running = false;
 }
 
-/* ---------- voices ---------- */
-function fillVoices() {
-  const sel = $("voice");
-  if (!("speechSynthesis" in window)) return;
-  const prev = sel.value;
-  const keep = [...sel.querySelectorAll("option")].filter(o => !o.value.startsWith("dev:"));
-  sel.innerHTML = "";
-  keep.forEach(o => sel.appendChild(o));
-  speechSynthesis.getVoices()
-    .filter(v => /^en/i.test(v.lang))
-    .forEach(v => {
-      const o = document.createElement("option");
-      o.value = "dev:" + v.name;
-      o.textContent = "Device: " + v.name;
-      sel.appendChild(o);
-    });
-  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
-}
-
 /* ---------- settings panel ---------- */
 function setSettings(open) {
   $("setup").classList.toggle("open", open);
@@ -1806,9 +1789,6 @@ function showModes() {
 addEventListener("pagehide", stopAudio);
 migratePlays();
 showModes();
-fillVoices();
-[300, 1000, 2500].forEach(t => setTimeout(fillVoices, t));
-if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = fillVoices;
 newGame();
 </script>
 </body>

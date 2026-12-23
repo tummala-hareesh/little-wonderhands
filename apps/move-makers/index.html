@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Move Makers</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- design tokens (the same in every page) ---------- */
+:root {
+  --ink: #1d3557; --soft: #53637a; --card: #fffdf8; --cream: #fbf7f0;
+  --accent: #e05252; --accent-dark: #b23b3b; --ok: #06d6a0; --hl: #ffd23f;
+  --pink: #ff8a9e; --blue: #3fb8e6; --yel: #ffc93c;
+}
+/* Evening mode: dimmer, warmer colours for the whole page, pictures and emoji included. */
+html[data-evening] { filter: brightness(0.8) sepia(0.08) saturate(0.9); }
+/* ---------- end design tokens ---------- */
+:root {
+  --bg: #f1ecf7; --slot: #f3eee4; --slot-edge: #8a7fb8;
+  --card-w: clamp(64px, 11vh, 88px); --sceneh: clamp(110px, 32vh, 290px);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  display: flex; flex-direction: column; align-items: center;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+header { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; }
+h1 { margin: 0; font-size: clamp(1.2rem, 4vw, 1.7rem); font-weight: 700; }
+.head-right { display: flex; gap: 8px; align-items: center; }
+.head-left { display: flex; gap: 10px; align-items: center; flex: 1; min-width: 0; }
+.head-left h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#stars { white-space: nowrap; }
+@media (max-width: 360px) {
+  header { padding: 8px 10px; gap: 6px; }
+  .head-left { gap: 6px; }
+  .home { width: 44px; height: 44px; font-size: 1.3rem; }
+  .head-left h1 { font-size: 1.1rem; }
+}
+.home {
+  width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: var(--card); font-size: 1.5rem; text-decoration: none; box-shadow: 0 4px 0 rgba(29, 53, 87, 0.15);
+}
+.home:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+.home:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 53, 87, 0.15); }
+#stars {
+  background: var(--card); border-radius: 999px; padding: 6px 14px; font-size: 1.05rem; font-weight: 600;
+  box-shadow: 0 4px 0 rgba(29, 53, 87, 0.15);
+}
+#stars.pop { animation: pop 0.5s cubic-bezier(.2, 1.6, .4, 1); }
+.chip {
+  font-family: inherit; font-size: 1.05rem; font-weight: 600; min-width: 48px; min-height: 44px; padding: 6px 12px;
+  border: none; border-radius: 999px; background: var(--slot); color: var(--ink); cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+main {
+  flex: 1; min-height: 0; width: 100%; max-width: 600px;
+  padding: 0 56px 8px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(6px, 1.4vh, 14px);
+}
+#setup {
+  max-height: calc(100vh - 72px); overflow-y: auto;
+  position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8;
+  width: min(94vw, 500px); display: none; flex-wrap: wrap; gap: 12px 20px; justify-content: center;
+  background: var(--card); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
+  max-height: calc(100vh - 70px); overflow-y: auto;
+}
+#setup.open { display: flex; }
+.opt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.opt > span { font-weight: 600; }
+.voice-select {
+  font-family: inherit; font-size: 1rem; font-weight: 600; padding: 8px 12px; max-width: 240px;
+  border-radius: 999px; border: none; background: var(--slot); color: var(--ink); min-height: 44px;
+}
+#progress { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; min-height: 18px; }
+.dot { width: 14px; height: 14px; border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 2px var(--slot-edge); }
+.dot.lost { background: #c9d6e6; box-shadow: none; }
+.dot.on { background: var(--ok); box-shadow: none; }
+.dot.cur { outline: 3px solid var(--ink); outline-offset: 2px; }
+#prompt {
+  min-height: clamp(40px, 8vh, 70px); display: flex; align-items: center; justify-content: center; gap: 0.3em;
+  background: var(--card); border-radius: 24px; padding: 6px 18px; text-align: center;
+  font-size: clamp(1.3rem, min(5.5vw, 4.5vh), 2.2rem); font-weight: 700;
+  box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
+}
+
+/* The dancers: an animal in the middle, one child standing and one sitting, all making the same move. */
+#stage { width: 100%; display: flex; flex-direction: column; align-items: center; gap: clamp(6px, 1.4vh, 12px); }
+.scene {
+  --ratio: 2.09; display: block; width: min(100%, calc(var(--sceneh) * var(--ratio))); height: auto; aspect-ratio: var(--ratio); border-radius: 24px; background: #dfeee6;
+  box-shadow: 0 6px 0 rgba(29, 53, 87, 0.15); cursor: pointer; overflow: hidden;
+}
+.scene.frozen { background: #cfe6fb; }
+.scene .frost { visibility: hidden; }
+.scene.frozen .frost { visibility: visible; }
+.rowed { --sceneh: clamp(110px, min(32vh, 100vh - 535px), 290px); }
+.moving { --sceneh: calc(100vh - 300px); }
+.moving.rowed { --sceneh: calc(100vh - 390px); }
+.moving main { max-width: 1100px; }
+.moving .buttons, .moving #msg, .moving #progress { visibility: hidden; }
+.moving #prompt { font-size: clamp(1.8rem, min(9vw, 9vh), 3.6rem); padding: 4px 28px; }
+
+/* Make a dance: the row of moves */
+#row { display: flex; gap: 8px; justify-content: center; }
+#row[hidden] { display: none; }
+.slot {
+  position: relative; width: var(--card-w); height: var(--card-w); border: none; border-radius: 18px; padding: 0; background: var(--slot);
+  outline: 3px dashed var(--slot-edge); outline-offset: -3px; color: var(--soft); font: 700 1.4rem Fredoka, "Trebuchet MS", system-ui, sans-serif;
+  display: grid; place-items: center;
+}
+.slot.full { background: var(--card); outline: none; box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); cursor: pointer; }
+.slot.lit { background: var(--hl); outline: 4px solid var(--ink); outline-offset: 0; }
+.fig { width: 88%; height: 88%; display: block; }
+
+#msg { min-height: 1.5em; font-size: clamp(1rem, 3.5vw, 1.4rem); font-weight: 600; text-align: center; }
+#choices { display: flex; gap: clamp(8px, 2vw, 14px); flex-wrap: wrap; justify-content: center; }
+.choice {
+  border: none; border-radius: 22px; background: var(--card); cursor: pointer; padding: 4px;
+  box-shadow: 0 6px 0 rgba(29, 53, 87, 0.2); transition: transform 0.12s;
+  color: var(--ink); font-family: inherit; font-weight: 600; font-size: 1.05rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.choice.move { width: var(--card-w); height: var(--card-w); }
+.choice.hear { width: clamp(92px, min(29vw, 24vh), 150px); padding: 6px 6px 8px; }
+.choice.hear svg { width: 100%; height: auto; display: block; border-radius: 16px; }
+.choice .name { line-height: 1.1; }
+@media (prefers-reduced-motion: no-preference) { .choice:hover { transform: translateY(-3px); } } /* no lift with calm motion: at its edge it would flicker */
+.choice:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(29, 53, 87, 0.2); }
+.choice.wobble { animation: wobble 0.45s; }
+.choice.hint, .go.hint { animation: pulse 0.8s ease-in-out infinite; outline: 5px solid var(--hl); }
+.choice.lit { background: var(--hl); }
+.choice.done { background: var(--ok); }
+.choice.done.grow { animation: grow 0.7s cubic-bezier(.2, 1.4, .4, 1) both; }
+.go {
+  min-width: 150px; min-height: clamp(56px, 11vh, 84px); padding: 6px 30px; border: none; border-radius: 999px; cursor: pointer;
+  background: #1f7a4d; color: var(--card); font: 700 clamp(1.4rem, 6vw, 2rem) Fredoka, "Trebuchet MS", system-ui, sans-serif;
+  box-shadow: 0 6px 0 #14573a;
+}
+.go:active { transform: translateY(4px); box-shadow: 0 2px 0 #14573a; }
+.go.again { min-height: 56px; font-size: 1.3rem; }
+.go.stop { background: var(--card); color: var(--ink); min-width: 110px; min-height: 52px; font-size: 1.2rem; box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); }
+.buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.btn {
+  font-family: inherit; font-size: 1.1rem; font-weight: 600; border: none; border-radius: 999px;
+  padding: 10px 16px; min-height: 44px; background: var(--card); color: var(--ink);
+  box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); cursor: pointer;
+}
+.btn:disabled { opacity: 0.4; cursor: default; }
+.arrow {
+  position: fixed; top: 50%; transform: translateY(-50%); z-index: 5;
+  width: 52px; height: 52px; border-radius: 50%; border: none;
+  display: grid; place-items: center; background: var(--card); color: var(--ink); font-size: 1.5rem;
+  box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); cursor: pointer;
+}
+#back { left: 4px; }
+#next { right: 4px; }
+.arrow.primary { background: var(--accent); color: var(--card); box-shadow: 0 5px 0 var(--accent-dark); }
+.arrow:disabled { opacity: 0.3; cursor: default; box-shadow: none; }
+/* Narrow phones: the picture needs the full width, so the arrows move to the bottom corners. */
+@media (max-width: 499px) {
+  :root { --card-w: clamp(54px, calc((100vw - 60px) / 5), 72px); }
+  main { padding: 0 10px 68px; justify-content: safe center; }
+  .arrow { top: auto; bottom: 6px; transform: none; }
+  /* 🔊 and 💡 join the arrows in a bottom bar, as icons */
+  .buttons { position: fixed; bottom: 6px; left: 50%; transform: translateX(-50%); z-index: 5; flex-wrap: nowrap; }
+  .buttons .btn { min-width: 52px; min-height: 52px; padding: 6px 12px; font-size: 1.4rem; }
+  .buttons .lbl { display: none; }
+}
+/* Phones on their side: little height, so 🔊 and 💡 stack in the bottom right corner. */
+@media (min-width: 500px) and (max-height: 480px) {
+  header { padding: 4px 16px; }
+  main { gap: 5px; padding-bottom: 4px; max-width: 700px; }
+  :root { --card-w: 54px; --sceneh: calc(100vh - 262px); }
+  .rowed #msg { display: none; }
+  .moving { --sceneh: calc(100vh - 165px); }
+  .moving.rowed { --sceneh: calc(100vh - 228px); }
+  #prompt { min-height: 38px; padding: 2px 16px; }
+  .moving #prompt { padding: 0 24px; font-size: 1.7rem; }
+  .moving #progress, .moving #msg { display: none; }
+  .rowed { --sceneh: calc(100vh - 262px); }
+  .choice.hear { width: 128px; padding: 4px; }
+  .choice.hear svg { width: auto; height: 46px; }
+  .choice { font-size: 0.95rem; }
+  .go { min-height: 52px; }
+  .go.stop { min-height: 44px; }
+  .buttons { position: fixed; right: 4px; bottom: 6px; z-index: 5; flex-direction: column; gap: 8px; }
+  .buttons .btn { min-width: 48px; min-height: 48px; padding: 4px 10px; font-size: 1.3rem; }
+  .buttons .lbl { display: none; }
+}
+canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+@keyframes pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes grow { from { transform: scale(0.4); } to { transform: scale(1.1); } }
+@keyframes wobble { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px) rotate(-4deg); } 75% { transform: translateX(8px) rotate(4deg); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* round rules: the victory shield, Practise again, a locked answer */
+.win { display: grid; place-items: center; }
+.win .shield { width: clamp(120px, min(36vw, 24vh), 200px); height: auto; animation: shieldIn 0.7s ease-out both; }
+@keyframes shieldIn { from { transform: scale(0.4) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.practise { min-height: 60px; padding: 0 28px; border-radius: 999px; border: 3px solid #1d3557; background: #ffd23f;
+  color: #1d3557; font: 700 clamp(1.1rem, 4.5vw, 1.5rem) Fredoka, "Trebuchet MS", system-ui, sans-serif; cursor: pointer; box-shadow: 0 5px 0 #1d3557; }
+.practise:active { transform: translateY(3px); box-shadow: 0 2px 0 #1d3557; }
+.practise:focus-visible { outline: 4px solid #1d3557; outline-offset: 4px; }
+.answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
+.tried { opacity: 0.4; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- settings gate (the same in every game) ---------- */
+#settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+#settingsBtn.holding { background: #ffd23f; }
+#settingsBtn.holding::after { content: ""; position: absolute; inset: -5px; border-radius: inherit; border: 4px solid #1d3557;
+  pointer-events: none; animation: gate-fill 2s linear forwards; }
+@keyframes gate-fill { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+#settingsBtn.nudge { animation: gate-nudge 0.4s; }
+@keyframes gate-nudge { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #settingsBtn.holding::after { animation: none; }
+  #settingsBtn.nudge { animation: none; outline: 4px dashed #1d3557; }
+}
+/* ---------- end settings gate ---------- */
+</style>
+<script>
+/* ---------- evening mode (the same in every page) ---------- */
+// Grown-ups choose Off, On or Match device (follows the device's dark mode) in the grown-ups corner or a game's
+// settings. Saved on this browser only (ll.evening). Runs in <head> so a page never flashes bright first.
+(() => {
+  const KEY = "ll.evening", dark = matchMedia("(prefers-color-scheme: dark)");
+  const get = () => { try { return localStorage.getItem(KEY) || "off"; } catch (e) { return "off"; } };
+  const apply = () => {
+    const m = get();
+    document.documentElement.toggleAttribute("data-evening", m === "on" || (m === "auto" && dark.matches));
+    document.querySelectorAll("[data-evening-choice]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.eveningChoice === m)));
+  };
+  window.setEvening = m => { try { localStorage.setItem(KEY, m); } catch (e) {} apply(); };
+  apply();
+  if (dark.addEventListener) dark.addEventListener("change", apply);
+  addEventListener("storage", e => { if (e.key === KEY) apply(); });
+  document.addEventListener("DOMContentLoaded", apply);
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-evening-choice]");
+    if (b) setEvening(b.dataset.eveningChoice);
+  });
+})();
+/* ---------- end evening mode ---------- */
+</script>
+</head>
+<body>
+<header>
+  <div class="head-left">
+    <a class="home" href="../../index.html" aria-label="Home">🏠</a>
+    <h1>Move Makers</h1>
+  </div>
+  <div class="head-right">
+    <div id="stars" aria-label="Stars">⭐ 0</div>
+    <button class="chip" id="settingsBtn" aria-expanded="false" aria-label="Settings (grown-ups: press and hold)">⚙️</button>
+  </div>
+</header>
+
+<div id="setup" aria-label="Settings">
+  <div class="opt">
+    <span>Game</span>
+    <button class="chip" data-group="mode" data-val="move" aria-pressed="false">Move like…</button>
+    <button class="chip" data-group="mode" data-val="listen" aria-pressed="false">Listen and move</button>
+    <button class="chip" data-group="mode" data-val="freeze" aria-pressed="false">Freeze dance</button>
+    <button class="chip" data-group="mode" data-val="dance" aria-pressed="false">Make a dance</button>
+    <button class="chip" data-group="mode" data-val="mix" aria-pressed="true">Mix</button>
+  </div>
+  <div class="opt">
+    <span>Level</span>
+    <button class="chip" data-group="level" data-val="little" aria-pressed="true">Little (5 moves)</button>
+    <button class="chip" data-group="level" data-val="big" aria-pressed="false">Big (7 moves, longer dances)</button>
+  </div>
+  <div class="opt">
+    <span>Activities per round</span>
+    <button class="chip" data-group="round" data-val="2" aria-pressed="false">2</button>
+    <button class="chip" data-group="round" data-val="4" aria-pressed="true">4</button>
+    <button class="chip" data-group="round" data-val="6" aria-pressed="false">6</button>
+  </div>
+  <div class="opt">
+    <span>Voice</span>
+    <select id="voice" class="voice-select" aria-label="Voice">
+      <option value="girl">Girl</option>
+      <option value="boy">Boy</option>
+    </select>
+  </div>
+  <div class="opt">
+    <span>Evening colours</span>
+    <button class="chip" data-evening-choice="off" aria-pressed="true">Off</button><button class="chip" data-evening-choice="on" aria-pressed="false">On</button><button class="chip" data-evening-choice="auto" aria-pressed="false">Match device</button>
+  </div>
+</div>
+
+<main>
+  <div id="progress" aria-label="Round progress"></div>
+  <div id="prompt" aria-live="polite"></div>
+  <div id="stage"></div>
+  <div id="msg" aria-live="polite"></div>
+  <div id="choices" aria-label="Choices"></div>
+  <div class="buttons">
+    <button class="btn" id="sayBtn" aria-label="Say it">🔊<span class="lbl"> Say it</span></button>
+    <button class="btn" id="hintBtn" aria-label="Help me">💡<span class="lbl"> Help me</span></button>
+  </div>
+</main>
+
+<button class="arrow" id="back" aria-label="Previous activity">◀</button>
+<button class="arrow primary" id="next" aria-label="Next activity">▶</button>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ---------- content ---------- */
+// Music makes us move (Ontario Kindergarten 2026: C16.1, C17, C18, D24.3, D25). The screen starts things off, then
+// the child puts it down and moves. Nothing watches the child: no camera, microphone or motion sensor, no score.
+//
+// A pose is joint angles in degrees. Arms a / legs l (or aL aR lL lR for one side): [upper, lower], 0 = straight down,
+// 90 = out to the side, 180 = up; the lower part bends from the upper one. lean, head: tilt. toe: up on the toes.
+// tuck: head down. rest: a pose in between (left out when motion is reduced).
+// Each move has poses to stand and to sit, one every `step` beats.
+const MOVES = [
+  { k: "stomp", who: "bear", call: "Stomp!", say: "Stomp like a bear!", like: "Freeze like a bear!", bpm: 72, step: 0.5, show: 1,
+    how: "Stomp your feet, or sit and pat your knees!",
+    stand: [{ a: [30, 10], rest: 1 }, { lL: [72, -72], aL: [40, 20], aR: [75, 40], lean: 5 }, { a: [30, 10], rest: 1 }, { lR: [72, -72], aR: [40, 20], aL: [75, 40], lean: -5 }],
+    sit: [{ a: [8, -14], rest: 1 }, { aL: [48, 62], aR: [8, -14] }, { a: [8, -14], rest: 1 }, { aR: [48, 62], aL: [8, -14] }] },
+  { k: "flap", who: "goose", call: "Flap!", say: "Flap like a goose!", like: "Freeze like a goose!", bpm: 76, step: 1, show: 0,
+    how: "Flap your arms, standing or sitting!",
+    stand: [{ a: [118, 14] }, { a: [48, -12], l: [16, -32] }],
+    sit: [{ a: [118, 14] }, { a: [48, -12] }] },
+  { k: "balance", who: "heron", call: "Balance!", say: "Balance like a heron!", like: "Freeze like a heron!", bpm: 60, step: 1, show: 0,
+    how: "Stand on one foot, or sit with your arms out wide. Wobbling is fine!",
+    stand: [{ lL: [56, -118], a: [82, 6] }, { lL: [56, -118], a: [86, 6], lean: 2 }, { lL: [56, -118], a: [82, 6] }, { a: [50, 0], rest: 1 },
+      { lR: [56, -118], a: [82, 6] }, { lR: [56, -118], a: [86, 6], lean: -2 }, { lR: [56, -118], a: [82, 6] }, { a: [50, 0], rest: 1 }],
+    sit: [{ a: [88, 0], lean: -7 }, { a: [88, 0], lean: -8 }, { a: [88, 0], lean: -7 }, { a: [88, 0], rest: 1 },
+      { a: [88, 0], lean: 7 }, { a: [88, 0], lean: 8 }, { a: [88, 0], lean: 7 }, { a: [88, 0], rest: 1 }] },
+  { k: "stretch", who: "tree", call: "Stretch!", say: "Stretch up like a tree!", like: "Freeze like a tree!", bpm: 60, step: 1, show: 2,
+    how: "Reach up high, standing or sitting!",
+    stand: [{ a: [28, -20], l: [38, -76] }, { a: [92, 24], l: [18, -36] }, { a: [138, 30], toe: 1 }, { a: [142, 30], toe: 1 }],
+    sit: [{ a: [28, -20] }, { a: [92, 24] }, { a: [138, 30] }, { a: [142, 30] }] },
+  { k: "tiptoe", who: "cat", call: "Tiptoe!", say: "Tiptoe like a cat!", like: "Freeze like a cat!", bpm: 84, step: 1, show: 0,
+    how: "Walk on your toes, or sit and tiptoe your fingers!",
+    stand: [{ toe: 1, lL: [34, -62], aL: [26, -98], aR: [40, -120], lean: 3 }, { toe: 1, lR: [34, -62], aR: [26, -98], aL: [40, -120], lean: -3 }],
+    sit: [{ aL: [14, -30], aR: [30, -78] }, { aR: [14, -30], aL: [30, -78] }] },
+  { k: "waddle", who: "beaver", call: "Waddle!", say: "Waddle like a beaver!", like: "Freeze like a beaver!", bpm: 80, step: 1, show: 0, big: true,
+    how: "Rock from side to side, standing or sitting!",
+    stand: [{ lean: -12, lR: [30, -26], a: [38, 14] }, { lean: 12, lL: [30, -26], a: [38, 14] }],
+    sit: [{ lean: -14, a: [38, 14] }, { lean: 14, a: [38, 14] }] },
+  { k: "curl", who: "fox", call: "Curl up!", say: "Curl up small like a fox!", like: "Freeze like a sleepy fox!", bpm: 60, step: 1, show: 2, big: true,
+    how: "Get low and small, or hug yourself in your seat!",
+    stand: [{ a: [40, 10], rest: 1 }, { l: [36, -72], a: [32, -96], tuck: 4 }, { l: [58, -116], a: [26, -128], tuck: 10, head: 10 }, { l: [58, -116], a: [26, -128], tuck: 10, head: 10 }],
+    sit: [{ a: [40, 10], rest: 1 }, { a: [32, -96], tuck: 4 }, { a: [26, -128], tuck: 10, head: 10 }, { a: [26, -128], tuck: 10, head: 10 }] },
+];
+// Poses that aren't a move to choose: free dancing, quick hands, stretching out to check the room, a big breath, a bow.
+const EXTRA_MOVES = {
+  groove: { step: 1, show: 0, stand: [{ a: [112, 40], lean: 6, lL: [18, -30] }, { a: [44, 70], lean: -6, lR: [18, -30] }, { aL: [150, 10], aR: [50, 60], lean: 4 }, { aR: [150, 10], aL: [50, 60], lean: -4 }],
+    sit: [{ a: [112, 40], lean: 6 }, { a: [44, 70], lean: -6 }, { aL: [150, 10], aR: [50, 60], lean: 4 }, { aR: [150, 10], aL: [50, 60], lean: -4 }] },
+  wiggle: { step: 0.5, show: 0, stand: [{ aL: [62, 88], aR: [78, 56] }, { aL: [78, 56], aR: [62, 88] }], sit: [{ aL: [62, 88], aR: [78, 56] }, { aL: [78, 56], aR: [62, 88] }] },
+  room: { step: 1, show: 0, stand: [{ a: [90, 0] }], sit: [{ a: [90, 0] }] },
+  breathe: { step: 2, show: 0, stand: [{ a: [105, 20] }, { a: [18, 0] }], sit: [{ a: [105, 20] }, { a: [18, 0] }] },
+  bow: { step: 1, show: 0, stand: [{ a: [24, -112], tuck: 9, l: [10, -20] }], sit: [{ a: [24, -112], tuck: 9 }] },
+};
+// The children. Two of them are in every picture: one standing, one sitting (in a wheelchair or on a chair).
+const KIDS = [
+  { skin: "#8d5a3a", hair: "curls", hairC: "#2b1d18", top: "#e8a33d", legs: "#3d5a80", seat: "wheel" },
+  { skin: "#e0ac85", hair: "hijab", hairC: "#7a5bb0", top: "#9f7fd1", legs: "#4a4e69", seat: "chair" },
+  { skin: "#f0c4a0", hair: "bob", hairC: "#8a4b2a", top: "#4f9d69", legs: "#2f4b7c", seat: "wheel", glasses: true },
+  { skin: "#b97f56", hair: "patka", hairC: "#2f6f73", top: "#e07a5f", legs: "#3d405b", seat: "chair" },
+  { skin: "#eec39a", hair: "tails", hairC: "#201a1a", top: "#d1495b", legs: "#355070", seat: "wheel" },
+];
+// Tunes made up for this game, played by the browser (no files). lead / bass: [beat, MIDI note]; drum / shake: beats.
+const TUNES = {
+  stomp: { len: 8, lead: [[0, 60], [1, 60], [2, 63], [3, 58], [4, 65], [5, 63], [6, 58], [7, 60]], bass: [[0, 48], [2, 43], [4, 46], [6, 48]], drum: [0, 1, 2, 3, 4, 5, 6, 7], shake: [] },
+  flap: { len: 8, lead: [[0, 65], [0.5, 69], [1, 76], [2, 67], [2.5, 71], [3, 74], [4, 65], [4.5, 72], [5, 77], [6, 74], [7, 71]], bass: [[0, 53], [2, 55], [4, 57], [6, 55]], drum: [0, 4], shake: [1, 3, 5, 7] },
+  balance: { len: 8, lead: [[0, 79], [1.5, 74], [2, 76], [4, 81], [5.5, 72], [6, 74]], bass: [[0, 60], [4, 57]], drum: [], shake: [] },
+  stretch: { len: 8, lead: [[0, 60], [0.5, 65], [1, 67], [1.5, 72], [2, 77], [3, 79], [4, 62], [4.5, 65], [5, 70], [5.5, 74], [6, 81], [7, 77]], bass: [[0, 53], [4, 58]], drum: [], shake: [] },
+  tiptoe: { len: 8, lead: [[0, 76], [1, 80], [2, 75], [2.5, 76], [3, 71], [4, 73], [5, 80], [6, 78], [6.5, 75], [7, 71]], bass: [], drum: [], shake: [0.5, 2.5, 4.5, 6.5] },
+  waddle: { len: 8, lead: [[0, 64], [0.5, 67], [1, 62], [2, 69], [2.5, 64], [3, 60], [4, 65], [4.5, 69], [5, 64], [6, 62], [6.5, 59], [7, 60]], bass: [[0, 48], [1, 55], [2, 48], [3, 55], [4, 53], [5, 48], [6, 55], [7, 48]], drum: [0, 2, 4, 6], shake: [] },
+  curl: { len: 8, lead: [[0, 77], [1, 72], [1.5, 74], [2, 69], [4, 72], [5, 65], [5.5, 67], [6, 60]], bass: [[0, 53], [4, 48]], drum: [], shake: [] },
+  party: { len: 16, lead: [[0, 72], [0.5, 76], [1.5, 74], [2, 79], [3, 69], [3.5, 74], [4.5, 72], [5, 67], [6, 71], [6.5, 74], [8, 77], [8.5, 72], [9.5, 81], [10, 79], [11, 74], [11.5, 76], [12.5, 69], [13, 71], [14, 74], [15, 67]],
+    bass: [[0, 48], [2, 55], [4, 57], [6, 55], [8, 53], [10, 48], [12, 50], [14, 55]], drum: [0, 2, 4, 6, 8, 10, 12, 14], shake: [1, 3, 5, 7, 9, 11, 13, 15] },
+  sunny: { len: 16, lead: [[0, 69], [1, 65], [1.5, 72], [2.5, 70], [3, 77], [4, 74], [5, 70], [5.5, 67], [6, 72], [7.5, 69], [8, 74], [8.5, 69], [9.5, 77], [10.5, 76], [11, 72], [12, 70], [12.5, 74], [13.5, 67], [14, 64], [15, 65]],
+    bass: [[0, 53], [2, 48], [4, 58], [6, 48], [8, 50], [10, 57], [12, 55], [14, 48]], drum: [0, 2, 4, 6, 8, 10, 12, 14], shake: [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5, 10.5, 11.5, 12.5, 13.5, 14.5, 15.5] },
+  listen: { len: 8, lead: [[0, 72], [1, 67], [1.5, 74], [2, 76], [3, 69], [4, 74], [4.5, 71], [5, 79], [6, 72], [7, 67]], bass: [[0, 48], [2, 53], [4, 55], [6, 48]], drum: [0, 2, 4, 6], shake: [] },
+  climb: { len: 12, lead: [[0, 53], [1, 57], [2, 55], [3, 60], [4, 64], [5, 62], [6, 67], [7, 72], [8, 71], [9, 76], [10, 79], [11, 86]], bass: [], drum: [], shake: [] },
+};
+// Listen: three things music can do. Little: the first two answers; Big: also the one that changes as it goes.
+// play = how the tune sounds; move = what we do afterwards, the same way.
+const HEAR = {
+  speed: { say: "Is it fast, or slow?", big: "Is it fast, slow, or getting faster?", ks: ["fast", "slow", "faster"] },
+  loud: { say: "Is it loud, or quiet?", big: "Is it loud, quiet, or getting louder?", ks: ["loud", "quiet", "louder"] },
+  pitch: { say: "Is it high, or low?", big: "Is it high, low, or climbing higher?", ks: ["high", "low", "higher"] },
+};
+const SOUNDS = [
+  { k: "fast", say: "fast", is: "This one is fast!", now: "Now you! Wiggle your hands, nice and fast!", play: { tune: "listen", beats: 16, bpm: 190 }, move: "wiggle", moveBpm: 110 },
+  { k: "slow", say: "slow", is: "This one is slow!", now: "Now you! Move slowly, like a turtle!", play: { tune: "listen", beats: 6, bpm: 58 }, move: "groove", moveBpm: 40 },
+  { k: "faster", say: "getting faster", is: "This one is getting faster!", now: "Now you! Start slowly, then flap faster!", play: { tune: "listen", beats: 16, bpm: 66, bpmEnd: 250 }, move: "flap", moveBpm: 45, moveBpmEnd: 100 },
+  { k: "loud", say: "loud", is: "This one is loud!", now: "Now you! Make big, strong moves!", play: { tune: "listen", beats: 8, bpm: 110, vol: 1.7 }, move: "stomp", moveBpm: 72 },
+  { k: "quiet", say: "quiet", is: "This one is quiet!", now: "Now you! Make small, soft moves!", play: { tune: "listen", beats: 8, bpm: 110, vol: 0.3, soft: true }, move: "tiptoe", moveBpm: 72 },
+  { k: "louder", say: "getting louder", is: "This one is getting louder!", now: "Now you! Start small, then grow big!", play: { tune: "listen", beats: 12, bpm: 110, vol: 0.2, volEnd: 1.8 }, move: "stretch", moveBpm: 50 },
+  { k: "high", say: "high", is: "This one is high!", now: "Now you! Reach up high!", play: { tune: "listen", beats: 8, bpm: 110, shift: 14, soft: true }, move: "stretch", moveBpm: 60 },
+  { k: "low", say: "low", is: "This one is low!", now: "Now you! Get low, or curl up small!", play: { tune: "listen", beats: 8, bpm: 110, shift: -20, soft: true }, move: "curl", moveBpm: 60 },
+  { k: "higher", say: "climbing higher", is: "This one is climbing higher!", now: "Now you! Start low, then reach up high!", play: { tune: "climb", beats: 12, bpm: 140 }, move: "stretch", moveBpm: 50 },
+];
+const SOUND_ART = {
+  fast: '<rect width="100" height="70" fill="#e6f2d8"/><path d="M4 26H26M2 38H20M6 50H24" stroke="#7a8fb8" stroke-width="4" stroke-linecap="round"/><g fill="#b98a63" stroke="#1d3557" stroke-width="2.5" stroke-linejoin="round"><path d="M66 27C58 14 50 9 46 12C44 17 52 26 61 32Z"/><path d="M72 26C68 11 62 5 57 8C56 14 61 24 67 30Z"/><ellipse cx="50" cy="42" rx="20" ry="12" transform="rotate(-12 50 42)"/><circle cx="74" cy="34" r="11"/><path d="M36 48L24 60M44 52L36 63M62 47L78 55M66 44L84 49" fill="none" stroke-width="5" stroke-linecap="round"/></g><circle cx="30" cy="43" r="5.5" fill="#fff8e6" stroke="#1d3557" stroke-width="2"/><circle cx="78" cy="32" r="2.2" fill="#1d3557"/>',
+  slow: '<rect width="100" height="70" fill="#e6f2d8"/><path d="M6 60H94" stroke="#a9c48f" stroke-width="4" stroke-linecap="round"/><g stroke="#1d3557" stroke-width="2.5" stroke-linejoin="round"><circle cx="80" cy="40" r="9" fill="#8fbf6b"/><path d="M28 50V59M40 52V59M56 52V59M66 50V59" stroke="#1d3557" stroke-width="10" stroke-linecap="round"/><path d="M28 50V58M40 52V58M56 52V58M66 50V58" stroke="#8fbf6b" stroke-width="6" stroke-linecap="round"/><path d="M18 51C18 28 32 17 47 17C62 17 76 28 76 51Z" fill="#5f8f4e"/><path d="M38 24L47 33L57 24M47 33V49M47 33L28 38M47 33L68 38" fill="none"/></g><circle cx="83" cy="38" r="2" fill="#1d3557"/><path d="M80 44Q84 46 87 43" fill="none" stroke="#1d3557" stroke-width="2" stroke-linecap="round"/>',
+  faster: '<rect width="100" height="70" fill="#e6f2d8"/><path d="M8 60H92" stroke="#a9c48f" stroke-width="4" stroke-linecap="round"/><g fill="none" stroke="#e05252" stroke-linecap="round" stroke-linejoin="round"><path d="M8 38H16M12 33L17 38L12 43" stroke-width="4"/><path d="M27 38H42M36 30L44 38L36 46" stroke-width="5.5"/><path d="M54 38H84M74 25L88 38L74 51" stroke-width="8"/></g>',
+  loud: '<rect width="100" height="70" fill="#fde7c9"/><g stroke="#1d3557" stroke-width="2.5" stroke-linejoin="round"><path d="M32 34V54C32 62 68 62 68 54V34Z" fill="#e05252"/><ellipse cx="50" cy="34" rx="18" ry="7" fill="#fff8e6"/><path d="M34 40L42 58L50 42L58 58L66 40" fill="none" stroke="#fff8e6"/></g><path d="M44 30L30 12M56 30L70 12" stroke="#8a5a3b" stroke-width="4" stroke-linecap="round"/><g fill="none" stroke="#1d3557" stroke-width="4" stroke-linecap="round"><path d="M25 32Q18 44 25 56M16 26Q6 44 16 62M75 32Q82 44 75 56M84 26Q94 44 84 62"/></g>',
+  quiet: '<rect width="100" height="70" fill="#e4ecf8"/><g stroke="#1d3557" stroke-width="2.5" stroke-linejoin="round"><path d="M36 56C22 60 16 50 8 56" fill="none" stroke="#c78a8a" stroke-width="3" stroke-linecap="round"/><path d="M30 58C30 40 44 34 56 38L74 52C72 58 66 58 62 58Z" fill="#a9b3c4"/><circle cx="50" cy="34" r="8" fill="#f2c4c4"/><circle cx="60" cy="36" r="7" fill="#f2c4c4"/></g><circle cx="64" cy="48" r="2.2" fill="#1d3557"/><circle cx="74" cy="52" r="2.6" fill="#e05252"/><path d="M82 48Q85 52 82 56" fill="none" stroke="#1d3557" stroke-width="2.5" stroke-linecap="round"/>',
+  louder: '<rect width="100" height="70" fill="#fde7c9"/><g fill="none" stroke="#1d3557" stroke-linecap="round"><path d="M12 32Q15 36 12 40" stroke-width="3"/><path d="M24 27Q30 36 24 45" stroke-width="4"/><path d="M39 21Q48 36 39 51" stroke-width="5"/><path d="M56 14Q69 36 56 58" stroke-width="6.5"/><path d="M75 7Q92 36 75 65" stroke-width="8"/></g>',
+  high: '<rect width="100" height="70" fill="#cfe6fb"/><path d="M0 70L26 38L44 58L62 34L100 70Z" fill="#9bb7a0" stroke="#1d3557" stroke-width="2.5" stroke-linejoin="round"/><g stroke="#1d3557" stroke-width="2.5" stroke-linejoin="round"><path d="M34 16C40 8 56 8 62 18L72 20L62 25C54 34 38 30 30 20L22 14Z" fill="#e8a33d"/><path d="M44 18C40 6 48 0 54 3C54 10 52 16 50 20Z" fill="#fff8e6"/></g><circle cx="60" cy="17" r="2" fill="#1d3557"/><path d="M86 34V12M79 19L86 11L93 19" fill="none" stroke="#e05252" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  low: '<rect width="100" height="70" fill="#cfe6fb"/><rect y="18" width="100" height="52" fill="#a27a58"/><path d="M0 18H100" stroke="#5f8f4e" stroke-width="7"/><path d="M10 22V34M24 22V30M72 22V32" stroke="#7d5b3f" stroke-width="3" stroke-linecap="round"/><path d="M22 56C30 44 38 44 44 54C50 64 58 62 64 50" fill="none" stroke="#1d3557" stroke-width="14" stroke-linecap="round"/><path d="M22 56C30 44 38 44 44 54C50 64 58 62 64 50" fill="none" stroke="#ef9a9a" stroke-width="9" stroke-linecap="round"/><circle cx="64" cy="49" r="1.9" fill="#1d3557"/><path d="M86 34V58M79 51L86 59L93 51" fill="none" stroke="#fff8e6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  higher: '<rect width="100" height="70" fill="#cfe6fb"/><path d="M8 70V56H28V44H48V32H68V20H92V70Z" fill="#e8c27a" stroke="#1d3557" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 42L58 11M46 9L60 9L54 21" fill="none" stroke="#e05252" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="12" r="6" fill="#ffd23f" stroke="#1d3557" stroke-width="2.5"/>',
+};
+const TYPES = ["move", "listen", "freeze", "dance"];   // Mix goes round in this order: move, sit and listen, dance, make one
+// Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
+// a right answer; pickPraise(true) is for free play, where no choice is wrong.
+const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super moving!"];
+const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
+// Spoken text for the device voices (the clip files use the same words). "Take a bow" comes out like "bow tie": say "Let's bow".
+const PHRASES = {
+  "room": "Make some room!", "room-check": "Stretch out your arms. Is there space all around you?",
+  "tap-go": "Tap the big green button. Then put me down, and move with me!",
+  "ready": "Ready?", "and-freeze": "And, freeze!", "again": "Let's do it again!", "breathe": "And rest. Big breath in, and out.",
+  "freeze-how": "Freeze dance! Dance any way you like. When the music stops, freeze!",
+  "freeze-big": "Freeze dance! When the music stops, freeze like the animal I say!",
+  "dance": "Dance!", "freeze": "Freeze!", "froze": "That was a freeze dance!",
+  "listen": "Listen!", "put-down": "Put me down first!", "both-great": "Standing or sitting, both are great!",
+  "make-3": "Make a dance! Pick three moves.", "make-4": "Make a dance! Pick four moves.",
+  "dance-ready": "Your dance is ready!", "bow": "What a dance! Let's bow!",
+  "try-again": "Try again!", "all-right": "You did them all! Here is your shield!",
+  "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!",
+};
+// The girl/boy clips (audio/, audio-m/) are made with Kokoro (tools/voices) from clipText(), so they say
+// the same words as the device voice. false = the built-in voices use the device voice instead
+// (tests/move-makers/content.spec.js fails if this is out of date either way).
+let CLIPS_RECORDED = true;
+const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff8fab"];
+
+/* ---------- state ---------- */
+const $ = id => document.getElementById(id);
+let mode = "mix", level = "little", roundSize = 4;
+let deck = [];       // activities in this round
+let states = [];     // per activity: { solved, lost, tries, wrong: [sound keys], row: [move keys] }
+let index = 0;       // deck.length means the finish screen
+let ready = false;   // the child has made some room (asked at the start of every new game)
+let roomHeard = false;
+let hintTimer = null;
+let seq = 0;         // changes whenever audio is stopped, so old callbacks do nothing
+let run = null;      // the moving part that is going on now: { timer }. The child is away from the screen.
+let cast = [];       // the dancers in the picture
+// One audio element for every clip: iOS only keeps letting a page play through an element a touch started.
+const player = new Audio();
+let blocked = null;  // what the browser refused to play before the child touched the page
+
+/* ---------- helpers ---------- */
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function solvedCount() { return states.filter(s => s.solved).length; }
+function moveOf(k) { return MOVES.find(m => m.k === k) || EXTRA_MOVES[k]; }
+function soundOf(k) { return SOUNDS.find(s => s.k === k); }
+function myMoves() { return MOVES.filter(m => level === "big" || !m.big); }
+
+/* ---------- play log: finished rounds, on this device only (shown in the hub's grown-ups corner) ---------- */
+const PLAYS_KEY = "ll.plays";
+let logged = false; // this round's finish is already in the log
+function dayKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function recordRound(app, stars) {
+  try {
+    let log = null;
+    try { log = JSON.parse(localStorage.getItem(PLAYS_KEY)); } catch (e) {}
+    if (!log || log.v !== 1 || typeof log.days !== "object" || !log.days) log = { v: 1, days: {} };
+    const cut = new Date(); cut.setDate(cut.getDate() - 30);
+    const oldest = dayKey(cut);
+    Object.keys(log.days).forEach(k => { if (k < oldest) delete log.days[k]; });
+    const today = dayKey(new Date());
+    const day = log.days[today] = log.days[today] || {};
+    const entry = day[app] = day[app] || { rounds: 0, stars: 0 };
+    entry.rounds += 1; entry.stars += stars;
+    localStorage.setItem(PLAYS_KEY, JSON.stringify(log));
+  } catch (e) {} // storage blocked or full: play goes on
+}
+
+/* ---------- activities ---------- */
+//   move:   { k, times }            do one animal's move, freeze, and again
+//   listen: { about, answer, choices } a pick-one question, then move that way
+//   freeze: { tune, stops: [beats], likes: [move keys] }
+//   dance:  { size, tray }          put moves in a row; they are danced to the beat
+// kids: who is standing and who is sitting.
+function buildQuestion(q) {
+  const big = level === "big";
+  q = { kids: shuffle(KIDS.map((_, i) => i)).slice(0, 2), ...q };
+  if (q.type === "move") q.times = big ? 3 : 2;
+  if (q.type === "listen") q.choices = q.choices || shuffle(HEAR[q.about].ks.slice(0, big ? 3 : 2));
+  if (q.type === "freeze") {
+    q.tune = q.tune || shuffle(["party", "sunny"])[0];
+    q.stops = q.stops || Array.from({ length: big ? 4 : 3 }, () => 8 + Math.floor(Math.random() * 9)); // beats, at random: about 4 to 9 s
+    q.likes = shuffle(myMoves().map(m => m.k)).slice(0, q.stops.length);
+    q.like = big;
+  }
+  if (q.type === "dance") { q.size = big ? 4 : 3; q.tray = myMoves().map(m => m.k); }
+  return q;
+}
+function makeDeck(n) {
+  let moves = [], abouts = [];
+  return Array.from({ length: n }, (_, i) => {
+    const type = mode === "mix" ? TYPES[i % TYPES.length] : mode;
+    if (type === "move") {
+      if (!moves.length) moves = shuffle(myMoves().map(m => m.k));
+      return buildQuestion({ type, k: moves.pop() });
+    }
+    if (type === "listen") {
+      if (!abouts.length) abouts = shuffle(Object.keys(HEAR));
+      const about = abouts.pop();
+      return buildQuestion({ type, about, answer: shuffle(HEAR[about].ks.slice(0, level === "big" ? 3 : 2))[0] });
+    }
+    return buildQuestion({ type });
+  });
+}
+function freshState() { return { solved: false, lost: false, tries: 0, wrong: [], row: [] }; }
+
+/* ---------- the dancers ---------- */
+const INK = "#1d3557", GROUND = 154;
+// Animals stand up on two feet to show the move. sw/hw: shoulder and hip width; th: body height; ul/ll: leg; ua/la: arm.
+const eye = (x, y, r = 2.2) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/>`;
+const smile = (y, w = 5) => `<path d="M${-w} ${y}Q0 ${y + w} ${w} ${y}" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
+const out = `stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"`;
+const ANIMALS = {
+  bear: { arm: "#8a5a3b", leg: "#8a5a3b", aw: 15, lw: 17, sw: 18, hw: 11, th: 44, ul: 16, ll: 16, ua: 21, la: 19,
+    body: `<path d="M-20 -42C-30 -20 -28 6 0 6C28 6 30 -20 20 -42Z" fill="#8a5a3b" ${out}/><ellipse cx="0" cy="-16" rx="15" ry="18" fill="#c99b72"/>`,
+    head: `<circle cx="-16" cy="-35" r="8" fill="#8a5a3b" ${out}/><circle cx="16" cy="-35" r="8" fill="#8a5a3b" ${out}/><circle cx="0" cy="-19" r="22" fill="#8a5a3b" ${out}/><ellipse cx="0" cy="-12" rx="11" ry="9" fill="#e2c19c"/><ellipse cx="0" cy="-16" rx="4.5" ry="3.2" fill="${INK}"/>${eye(-8, -24)}${eye(8, -24)}${smile(-10, 5)}` },
+  goose: { wing: "#8b7355", arm: "#8b7355", leg: "#3b3b45", aw: 8, lw: 6, sw: 17, hw: 8, th: 36, ul: 14, ll: 14, ua: 24, la: 24, web: true,
+    body: `<path d="M-17 -36C-28 -16 -24 8 0 8C24 8 28 -16 17 -36Z" fill="#a68f70" ${out}/><path d="M-13 -30C-19 -14 -15 4 0 4C15 4 19 -14 13 -30Z" fill="#eadfcb"/>`,
+    head: `<path d="M-7 4L-6 -24H6L7 4Z" fill="#2b2d3a" ${out}/><circle cx="0" cy="-30" r="13" fill="#2b2d3a" ${out}/><path d="M-12 -28C-10 -17 10 -17 12 -28C7 -23 -7 -23 -12 -28Z" fill="#fff8e6"/><path d="M-5 -29H5L0 -20Z" fill="#53637a" ${out}/><circle cx="-6" cy="-33" r="2.6" fill="#fff8e6"/><circle cx="6" cy="-33" r="2.6" fill="#fff8e6"/>${eye(-6, -33, 1.6)}${eye(6, -33, 1.6)}` },
+  heron: { wing: "#6f8fae", arm: "#6f8fae", leg: "#8a6f4e", aw: 8, lw: 4.5, sw: 13, hw: 6, th: 32, ul: 27, ll: 27, ua: 22, la: 22, web: true,
+    body: `<path d="M-13 -32C-22 -12 -17 8 0 10C17 8 22 -12 13 -32Z" fill="#8aa7c2" ${out}/><path d="M-5 -32L-3 -8M0 -32V-6M5 -32L3 -8" stroke="#fff8e6" stroke-width="2.5" stroke-linecap="round"/>`,
+    head: `<path d="M-5 4C-10 -8 8 -12 -1 -26H7C14 -10 0 -8 5 4Z" fill="#dfe6ee" ${out}/><path d="M9 -34L36 -28L9 -26Z" fill="#e8a33d" ${out}/><ellipse cx="3" cy="-31" rx="11" ry="8.5" fill="#fff8e6" ${out}/><path d="M8 -37C0 -41 -10 -38 -24 -29C-12 -32 -4 -33 4 -34Z" fill="#2b2d3a"/>${eye(6, -31)}` },
+  tree: { branch: "#8a5a3b", arm: "#8a5a3b", leg: "#8a5a3b", aw: 8, lw: 15, sw: 11, hw: 7, th: 40, ul: 14, ll: 14, ua: 20, la: 20,
+    body: `<path d="M-12 -42C-10 -20 -15 0 -15 6H15C15 0 10 -20 12 -42Z" fill="#8a5a3b" ${out}/><path d="M-4 -26C-6 -14 -4 -8 -6 0M5 -30C4 -20 7 -10 5 -2" stroke="#6b4329" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    head: `<g fill="#5f9f58" ${out}><circle cx="-19" cy="-13" r="13"/><circle cx="19" cy="-13" r="13"/><circle cx="-13" cy="-31" r="14"/><circle cx="13" cy="-31" r="14"/><circle cx="0" cy="-41" r="12"/></g><circle cx="0" cy="-20" r="21" fill="#5f9f58"/><circle cx="0" cy="-17" r="13" fill="#e2c19c"/>${eye(-5, -19)}${eye(5, -19)}${smile(-13, 4.5)}` },
+  cat: { arm: "#e39a4f", leg: "#e39a4f", aw: 10, lw: 10, sw: 13, hw: 7, th: 38, ul: 18, ll: 18, ua: 18, la: 17,
+    body: `<path d="M8 0C34 6 38 -14 30 -30" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M8 0C34 6 38 -14 30 -30" fill="none" stroke="#e39a4f" stroke-width="6.5" stroke-linecap="round"/><path d="M-13 -38C-18 -18 -18 5 0 5C18 5 18 -18 13 -38Z" fill="#e39a4f" ${out}/><path d="M-7 -34C-10 -16 -9 1 0 1C9 1 10 -16 7 -34Z" fill="#fff0d9"/>`,
+    head: `<path d="M-18 -22L-17 -44L-4 -34ZM18 -22L17 -44L4 -34Z" fill="#e39a4f" ${out}/><circle cx="0" cy="-19" r="18" fill="#e39a4f" ${out}/><path d="M-5 -36L-3 -28M5 -36L3 -28M0 -37V-29" stroke="#a8652a" stroke-width="2.5" stroke-linecap="round"/><path d="M-3 -16H3L0 -12Z" fill="#c25b6a"/>${smile(-11, 4)}${eye(-7, -21)}${eye(7, -21)}<path d="M-12 -14L-26 -17M-12 -11L-25 -9M12 -14L26 -17M12 -11L25 -9" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>` },
+  beaver: { arm: "#7a4f33", leg: "#5e3b26", aw: 11, lw: 11, sw: 16, hw: 10, th: 40, ul: 11, ll: 11, ua: 17, la: 15, web: true,
+    body: `<g transform="translate(24 -2) rotate(62)"><ellipse cx="0" cy="-14" rx="11" ry="22" fill="#5b4a45" ${out}/><path d="M-9 -20L9 -8M-10 -8L7 4M-6 -30L10 -20M9 -20L-9 -8M10 -8L-7 4M6 -30L-10 -20" stroke="#87736b" stroke-width="1.6"/></g><path d="M-16 -40C-28 -16 -26 7 0 7C26 7 28 -16 16 -40Z" fill="#7a4f33" ${out}/><ellipse cx="0" cy="-13" rx="14" ry="16" fill="#b98a63"/>`,
+    head: `<circle cx="-14" cy="-33" r="5.5" fill="#7a4f33" ${out}/><circle cx="14" cy="-33" r="5.5" fill="#7a4f33" ${out}/><path d="M-19 -18C-19 -36 19 -36 19 -18C19 -4 -19 -4 -19 -18Z" fill="#7a4f33" ${out}/><ellipse cx="0" cy="-13" rx="12" ry="7.5" fill="#d3ab84"/><path d="M-4 -9H4V0H-4ZM0 -9V0" fill="#fff8e6" stroke="${INK}" stroke-width="1.8"/><ellipse cx="0" cy="-18" rx="5" ry="3.4" fill="${INK}"/>${eye(-9, -24)}${eye(9, -24)}` },
+  fox: { arm: "#3b2f2f", leg: "#3b2f2f", aw: 9, lw: 9, sw: 13, hw: 7, th: 37, ul: 17, ll: 17, ua: 18, la: 16,
+    body: `<path d="M6 2C30 12 46 -4 34 -28C32 -14 18 -12 8 -10Z" fill="#dd6b35" ${out}/><path d="M34 -28C41 -16 38 -8 32 -4C27 -8 30 -20 34 -28Z" fill="#fff8e6"/><path d="M-13 -37C-18 -18 -17 5 0 5C17 5 18 -18 13 -37Z" fill="#dd6b35" ${out}/><path d="M-8 -36C-10 -20 -6 -8 0 -6C6 -8 10 -20 8 -36Z" fill="#fff8e6"/>`,
+    head: `<path d="M-19 -22L-20 -46L-4 -34ZM19 -22L20 -46L4 -34Z" fill="#dd6b35" ${out}/><path d="M-20 -26C-14 -38 14 -38 20 -26C18 -12 6 -4 0 -2C-6 -4 -18 -12 -20 -26Z" fill="#dd6b35" ${out}/><path d="M-18 -20C-10 -22 -4 -16 0 -10C4 -16 10 -22 18 -20C15 -11 5 -4 0 -3C-5 -4 -15 -11 -18 -20Z" fill="#fff8e6"/><circle cx="0" cy="-6" r="3.4" fill="${INK}"/>${eye(-8, -24)}${eye(8, -24)}` },
+};
+function kidLook(kid) {
+  const h = kid.hairC, face = `<circle cx="0" cy="-19" r="17" fill="${kid.skin}" ${out}/>`;
+  const front = {
+    curls: `<g fill="${h}"><circle cx="-13" cy="-31" r="7"/><circle cx="-5" cy="-36" r="7.5"/><circle cx="5" cy="-36" r="7.5"/><circle cx="13" cy="-31" r="7"/><circle cx="-17" cy="-23" r="5"/><circle cx="17" cy="-23" r="5"/></g>`,
+    bob: `<path d="M-18 -10C-22 -44 22 -44 18 -10C15 -16 15 -22 13 -26C4 -24 -6 -26 -11 -29C-14 -24 -14 -16 -18 -10Z" fill="${h}" ${out}/>`,
+    tails: `<path d="M-17 -20C-18 -42 18 -42 17 -20C12 -26 6 -30 0 -30C-6 -30 -12 -26 -17 -20Z" fill="${h}" ${out}/>`,
+    patka: `<circle cx="0" cy="-39" r="6.5" fill="${h}" ${out}/><path d="M-18 -18C-20 -43 20 -43 18 -18C12 -27 4 -30 0 -30C-4 -30 -12 -27 -18 -18Z" fill="${h}" ${out}/><path d="M-5 -41Q0 -37 5 -41" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`,
+    hijab: "",
+  }[kid.hair];
+  const back = kid.hair === "tails" ? `<g fill="${h}" ${out}><ellipse cx="-22" cy="-18" rx="6" ry="11"/><ellipse cx="22" cy="-18" rx="6" ry="11"/></g>` : "";
+  const f = `${eye(-6, -19)}${eye(6, -19)}${smile(-13, 5)}<circle cx="-11" cy="-13" r="2.6" fill="#e05252" opacity="0.3"/><circle cx="11" cy="-13" r="2.6" fill="#e05252" opacity="0.3"/>`
+    + (kid.glasses ? `<g fill="none" stroke="${INK}" stroke-width="1.8"><circle cx="-6.5" cy="-19" r="5"/><circle cx="6.5" cy="-19" r="5"/><path d="M-1.5 -19H1.5"/></g>` : "");
+  const head = kid.hair === "hijab"
+    ? `<path d="M-14 8C-24 -6 -22 -40 0 -40C22 -40 24 -6 14 8C6 13 -6 13 -14 8Z" fill="${h}" ${out}/><ellipse cx="0" cy="-19" rx="12.5" ry="13.5" fill="${kid.skin}"/>${f}`
+    : back + face + front + f;
+  return { kid: true, sleeve: kid.top, arm: kid.skin, leg: kid.legs, aw: 9, lw: 11, sw: 12, hw: 6.5, th: 34, ul: 19, ll: 19, ua: 18, la: 18, shoe: "#53637a",
+    body: `<path d="M-13 -35C-16 -20 -14 -4 -13 4H13C14 -4 16 -20 13 -35C6 -38 -6 -38 -13 -35Z" fill="${kid.top}" ${out}/>`, head };
+}
+const SEATS = {
+  chair: { back: `<path d="M-19 -46V-88H19V-46" fill="#d9a066" ${out}/><path d="M-19 -46V0M19 -46V0" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M-19 -46V-1M19 -46V-1" stroke="#d9a066" stroke-width="3.5" stroke-linecap="round"/><rect x="-22" y="-47" width="44" height="8" rx="3" fill="#d9a066" ${out}/>`, front: "" },
+  wheel: { back: `<path d="M-19 -46V-84H19V-46" fill="#53637a" ${out}/><path d="M-19 -84H-26M19 -84H26" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><rect x="-22" y="-47" width="44" height="8" rx="3" fill="#53637a" ${out}/><path d="M-13 -40V-8M13 -40V-8" stroke="${INK}" stroke-width="3"/>`,
+    front: `<g fill="none"><ellipse cx="-27" cy="-26" rx="5.5" ry="26" stroke="${INK}" stroke-width="5"/><ellipse cx="27" cy="-26" rx="5.5" ry="26" stroke="${INK}" stroke-width="5"/><ellipse cx="-27" cy="-26" rx="5" ry="25" stroke="#3fb8e6" stroke-width="1.6"/><ellipse cx="27" cy="-26" rx="5" ry="25" stroke="#3fb8e6" stroke-width="1.6"/></g><path d="M-16 -3H16" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>` },
+};
+const limb = (cls, c, w) => `<polyline class="${cls}" fill="none" stroke="${INK}" stroke-width="${w + 4}" stroke-linecap="round" stroke-linejoin="round"/><polyline class="${cls}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+// One dancer: an SVG group and set(pose). Feet always reach the ground, or the seat holds the dancer.
+function dancer(look, seat) {
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  const foot = s => look.web
+    ? `<path class="f${s}" d="M-8 3L-4 -3H4L8 3Z" fill="${look.leg}" ${out}/>`
+    : `<ellipse class="f${s}" cx="0" cy="0" rx="9" ry="5" fill="${look.shoe || look.leg}" ${out}/>`;
+  const arm = s => look.wing ? `<path class="w${s}" fill="${look.wing}" ${out}/>`
+    : limb(`a${s}`, look.arm, look.aw) + (look.sleeve ? `<polyline class="u${s}" fill="none" stroke="${look.sleeve}" stroke-width="${look.aw + 1}" stroke-linecap="round"/>` : "")
+      + (look.branch ? `<g class="h${s}" fill="#5f9f58" ${out}><circle cx="-6" cy="2" r="8"/><circle cx="6" cy="2" r="8"/><circle cx="0" cy="-7" r="8"/></g>` : "");
+  g.innerHTML = (seat ? `<g transform="translate(0 ${GROUND})">${SEATS[seat].back}</g>` : "")
+    + (seat ? "" : limb("lL", look.leg, look.lw) + limb("lR", look.leg, look.lw) + foot("L") + foot("R"))
+    + `<g class="body">${look.body}</g>`
+    + (seat ? limb("lL", look.leg, look.lw) + limb("lR", look.leg, look.lw) + foot("L") + foot("R") : "")
+    + `<g class="head">${look.head}</g>` + arm("L") + arm("R")
+    + (seat ? `<g transform="translate(0 ${GROUND})">${SEATS[seat].front}</g>` : "");
+  const all = c => g.querySelectorAll("." + c);
+  const at = Object.fromEntries(["lL", "lR", "aL", "aR", "uL", "uR", "wL", "wR", "hL", "hR", "fL", "fR", "body", "head"].map(c => [c, all(c)]));
+  const put = (c, k, v) => at[c].forEach(e => e.setAttribute(k, v));
+  const rad = Math.PI / 180, n1 = v => Math.round(v * 10) / 10, xy = (...p) => p.map(q => q.map(n1).join(",")).join(" ");
+  return { g, set(p) {
+    const legs = { L: p.lL, R: p.lR }, reach = s => look.ul * Math.cos(legs[s][0] * rad) + look.ll * Math.cos((legs[s][0] + legs[s][1]) * rad);
+    const hipY = seat ? GROUND - 50 : GROUND - 4 - p.toe * 6 - Math.max(reach("L"), reach("R"));
+    const lean = p.lean * rad, turn = (x, y) => [x * Math.cos(lean) - y * Math.sin(lean), hipY + x * Math.sin(lean) + y * Math.cos(lean)];
+    [["L", -1], ["R", 1]].forEach(([s, d]) => {
+      const hip = [d * look.hw, hipY - 2];
+      const [h, k] = legs[s];
+      const knee = seat ? [d * 10, hipY + 9] : [hip[0] + d * look.ul * Math.sin(h * rad), hipY + look.ul * Math.cos(h * rad)];
+      const ankle = seat ? [d * 10, GROUND - 8] : [knee[0] + d * look.ll * Math.sin((h + k) * rad), knee[1] + look.ll * Math.cos((h + k) * rad)];
+      put("l" + s, "points", xy(hip, knee, ankle));
+      put("f" + s, "transform", `translate(${n1(ankle[0] + d * 3)} ${n1(ankle[1] + 1 + p.toe * 2)}) rotate(${n1(d * p.toe * 48)})`);
+      const [a, b] = p["a" + s], sh = [d * look.sw, 5 - look.th];
+      const el = [sh[0] + d * look.ua * Math.sin(a * rad), sh[1] + look.ua * Math.cos(a * rad)];
+      const ha = [el[0] + d * look.la * Math.sin((a + b) * rad), el[1] + look.la * Math.cos((a + b) * rad)];
+      const S = turn(...sh), E = turn(...el), H = turn(...ha);
+      put("a" + s, "points", xy(S, E, H));
+      put("u" + s, "points", xy(S, [(S[0] + E[0] * 2) / 3, (S[1] + E[1] * 2) / 3]));
+      put("h" + s, "transform", `translate(${n1(H[0])} ${n1(H[1])})`);
+      // A wing: along the arm on top, long feathers hanging below it.
+      const drop = (pt, l, q = 0) => [pt[0] - d * q, pt[1] + l];
+      if (look.wing) put("w" + s, "d", `M${xy(drop(S, -4))} L${xy(drop(E, -5))} L${xy(H)} L${xy(drop(H, 9, 3))} L${xy(drop(H, 7, 9))} L${xy(drop(E, 19))} L${xy(drop(E, 15, 8))} L${xy(drop(S, 20))}Z`);
+    });
+    put("body", "transform", `translate(0 ${n1(hipY)}) rotate(${p.lean})`);
+    const neck = turn(0, -look.th + p.tuck);
+    put("head", "transform", `translate(${n1(neck[0])} ${n1(neck[1])}) rotate(${n1(p.lean / 2 + p.head)})`);
+  } };
+}
+// A full pose from a short one: { a: [..] } sets both arms, { l: [..] } both legs.
+function fullPose(p = {}) {
+  const a = p.a || [14, 4], l = p.l || [6, -6];
+  return { aL: p.aL || a, aR: p.aR || a, lL: p.lL || l, lR: p.lR || l, lean: p.lean || 0, head: p.head || 0, toe: p.toe || 0, tuck: p.tuck || 0 };
+}
+const ease = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+function mix(a, b, t) {
+  const f = (x, y) => x + (y - x) * t, o = {};
+  for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((v, i) => f(v, b[k][i])) : f(a[k], b[k]);
+  return o;
+}
+// The pose of a move at a beat. With reduced motion: still poses only, a new one every two beats or more.
+function poseAt(m, how, beat) {
+  const keys = m[how];
+  if (calm.matches) {
+    const still = keys.filter(p => !p.rest);
+    return fullPose(still[Math.floor(beat / Math.max(2, m.step)) % still.length]);
+  }
+  const n = beat / m.step, i = Math.floor(n), t = Math.min(1, (n - i) / 0.6); // arrive, then hold a little
+  return mix(fullPose(keys[(i + keys.length - 1) % keys.length]), fullPose(keys[i % keys.length]), ease(t));
+}
+const SCENERY = {
+  bear: '<path d="M22 118L36 70L50 118ZM318 120L334 62L350 120Z" fill="#8fb79a"/>', goose: '<ellipse cx="180" cy="122" rx="170" ry="9" fill="#b7dcec"/>',
+  heron: '<ellipse cx="180" cy="122" rx="170" ry="9" fill="#b7dcec"/><path d="M20 126V88M27 126V80M334 126V84M342 126V92" stroke="#7fa583" stroke-width="4" stroke-linecap="round"/>',
+  tree: '<circle cx="320" cy="34" r="16" fill="#ffd98a"/>', cat: '<path d="M8 122V92L16 84L24 92V122M34 122V92L42 84L50 92V122M306 122V92L314 84L322 92V122M332 122V92L340 84L348 92V122M4 104H54M302 104H352" fill="#efe2cd" stroke="#cdb893" stroke-width="3"/>',
+  beaver: '<ellipse cx="180" cy="122" rx="170" ry="9" fill="#b7dcec"/><path d="M296 122L352 104M300 108L350 122M306 122L330 98" stroke="#b08a63" stroke-width="6" stroke-linecap="round"/>',
+  fox: '<path d="M22 118L36 70L50 118ZM318 120L334 62L350 120Z" fill="#8fb79a"/><path d="M118 20A14 14 0 1 0 134 36A11 11 0 1 1 118 20Z" fill="#ffd98a"/>',
+};
+const FLAKE = '<path d="M0 -10V10M-9 -5L9 5M-9 5L9 -5" stroke="#3a7ca5" stroke-width="3.4" stroke-linecap="round"/>';
+// Draw the picture: a standing child, the animal, a sitting child. Without an animal (making room): just the children.
+function showCast(who, kids) {
+  const frost = [[24, 24], [120, 18], [240, 18], [336, 24]].map(([x, y]) => `<g transform="translate(${x} ${y}) scale(0.9)">${FLAKE}</g>`).join("");
+  $("picture").innerHTML = `<svg class="scene" id="scene" viewBox="0 0 360 172" role="img"><g id="sky">${SCENERY[who] || ""}</g><path d="M-10 126C80 116 280 116 370 126V340H-10Z" fill="#b5d6a7"/><g id="rug"><ellipse cx="180" cy="152" rx="172" ry="15" fill="#f2c9a5"/><ellipse cx="180" cy="152" rx="158" ry="11" fill="none" stroke="#fff3df" stroke-width="2.5" stroke-dasharray="7 6"/></g><g id="troupe"></g><g class="frost">${frost}</g></svg>`;
+  const [a, b] = kids.map(i => KIDS[i]);
+  cast = [[kidLook(a)], who && [ANIMALS[who]], [kidLook(b), b.seat]].filter(Boolean).map(([look, seat]) => {
+    const d = dancer(look, seat);
+    d.how = seat ? "sit" : "stand";
+    d.holder = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    d.holder.appendChild(d.g);
+    $("troupe").appendChild(d.holder);
+    return d;
+  });
+  arrange();
+  $("scene").setAttribute("aria-label", `${who ? `A ${who}, a` : "A"} child standing and a child sitting in a ${b.seat === "wheel" ? "wheelchair" : "chair"}, moving together`);
+}
+// While moving, a phone held upright has room for a taller picture: the animal behind, the children in front, all bigger.
+function arrange() {
+  const box = $("scene");
+  if (!box || !cast.length || !$("troupe")) return;
+  const moving = document.body.classList.contains("moving"), row = !$("row").hidden;
+  const w = Math.min(innerWidth, 1100) - 20, h = innerHeight - (row ? 400 : 330);
+  const tall = moving && cast.length === 3 && Math.min(w / 250, h / 318) > w / 360;
+  box.setAttribute("viewBox", tall ? "0 0 250 318" : "0 0 360 172");
+  box.style.setProperty("--ratio", tall ? 250 / 318 : 2.09);
+  box.style.setProperty("--sceneh", tall ? h + "px" : "");
+  if (!tall) box.style.removeProperty("--sceneh");
+  $("sky").setAttribute("transform", tall ? "translate(-55 0)" : "");
+  $("rug").setAttribute("transform", tall ? "translate(-125 -650) scale(1.39 5.85)" : "");
+  $("scene").querySelectorAll(".frost > g").forEach((f, i) => { // the snowflakes keep to the corners
+    f.style.display = tall && (i === 1 || i === 2) ? "none" : "";
+    if (i === 3) f.setAttribute("transform", `translate(${tall ? 226 : 336} 24) scale(0.9)`);
+  });
+  $("rug").lastChild.style.display = tall ? "none" : "";
+  const at = tall ? [[62, 150], [125, 0], [188, 150]] : cast.length === 3 ? [[62, 0], [180, 0], [298, 0]] : [[90, 0], [270, 0]];
+  cast.forEach((d, i) => d.holder.setAttribute("transform", `translate(${at[i][0]} ${at[i][1]})`));
+}
+addEventListener("resize", arrange);
+function strike(m, beat) { cast.forEach(d => d.set(poseAt(m, d.how, beat))); }
+// The pose that shows a move best, held still.
+function hold(m) { cast.forEach(d => d.set(fullPose(m[d.how][m.show]))); }
+let act = 0; // changes to stop the old dancing
+function stopDancing() { act++; }
+// Move to the beat: beatAt(ms) gives the beat; until stopDancing(), or after `beats`.
+function dance(m, beatAt, beats = Infinity, then) {
+  const me = ++act, t0 = performance.now();
+  const step = () => {
+    if (me !== act) return;
+    const b = beatAt(performance.now() - t0);
+    if (b >= beats) { if (then) then(); return; }
+    strike(m, b);
+    requestAnimationFrame(step);
+  };
+  step();
+}
+const steady = bpm => ms => ms * bpm / 60000;
+// A small picture of a move, for the cards.
+function moveArt(k) {
+  const m = moveOf(k), svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), d = dancer(ANIMALS[m.who], null);
+  svg.setAttribute("class", "fig");
+  svg.setAttribute("viewBox", { stretch: "-72 6 144 156", flap: "-72 18 144 144", balance: "-72 18 144 144" }[k] || "-67 24 134 134");
+  svg.setAttribute("aria-hidden", "true");
+  d.set(fullPose(m.stand[m.show]));
+  svg.appendChild(d.g);
+  return svg;
+}
+
+/* ---------- music (made in the browser, no files) ---------- */
+const VOLUME = 0.22; // a gentle level under the voice; tests/move-makers checks the loudest tune stays well below full
+let ac = null, music = null;
+function audio() {
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (navigator.audioSession) navigator.audioSession.type = "playback"; // iPhone: play even with the ring switch off, as the voice does
+    }
+    if (ac.state !== "running") ac.resume();
+  } catch (e) { ac = null; }
+  return ac;
+}
+const hz = midi => 440 * Math.pow(2, (midi - 69) / 12);
+// Seconds from the start to each beat, steady or changing speed from bpm to bpmEnd.
+function beatClock(beats, bpm, bpmEnd = bpm) {
+  const t = [0];
+  for (let b = 0; b < beats; b++) t.push(t[b] + 60 / (bpm + (bpmEnd - bpm) * (b / Math.max(1, beats - 1))));
+  return { t, at: b => { const i = Math.min(beats - 1, Math.floor(b)); return t[i] + (t[i + 1] - t[i]) * (b - i); },
+    beat: s => { let i = 0; while (i < beats - 1 && t[i + 1] <= s) i++; return i + (s - t[i]) / (t[i + 1] - t[i]); } };
+}
+// Put a tune's notes on the audio clock of `a` from time t0. Returns the notes, and the sources (to stop them).
+function writeTune(a, dest, { tune, beats, bpm, bpmEnd, vol = 1, volEnd = vol, shift = 0, soft = false }, t0) {
+  const T = TUNES[tune], clock = beatClock(beats, bpm, bpmEnd), notes = [], srcs = [];
+  const loud = b => vol + (volEnd - vol) * (b / beats);
+  const tone = (type, f, t, v, len, f2) => {
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + len);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(v, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + len);
+    o.connect(g); g.connect(dest);
+    o.start(t); o.stop(t + len + 0.03); srcs.push(o);
+  };
+  let hiss = null;
+  const shake = (t, v) => {
+    if (!hiss) {
+      hiss = a.createBuffer(1, Math.floor(a.sampleRate * 0.06), a.sampleRate);
+      const d = hiss.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (((i * 7919) % 1000) / 500 - 1) * Math.pow(1 - i / d.length, 2);
+    }
+    const s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter();
+    s.buffer = hiss; f.type = "highpass"; f.frequency.value = 4500; g.gain.value = v;
+    s.connect(f); f.connect(g); g.connect(dest);
+    s.start(t); srcs.push(s);
+  };
+  for (let from = 0; from < beats; from += T.len) {
+    const each = (list, f) => list.forEach(x => { const b = from + (Array.isArray(x) ? x[0] : x); if (b < beats) f(b, t0 + clock.at(b), loud(b) * VOLUME, x[1]); });
+    each(T.lead, (b, t, v, n) => {
+      const f = hz(n + shift);
+      tone("triangle", f, t, v * 0.62, 0.7); tone("sine", f * 2, t, v * 0.2, 0.35);
+      notes.push({ s: clock.at(b), n: n + shift, v: loud(b) });
+    });
+    if (!soft) {
+      each(T.bass, (b, t, v, n) => { tone("triangle", hz(n), t, v * 0.5, 0.6); });
+      each(T.drum, (b, t, v) => tone("sine", 170, t, v * 0.6, 0.18, 70));
+      each(T.shake, (b, t, v) => shake(t, v * 0.3));
+    }
+  }
+  return { notes, srcs, clock, ms: clock.t[beats] * 1000 };
+}
+function stopMusic() {
+  if (!music) return;
+  const m = music;
+  music = null;
+  m.timers.forEach(clearTimeout);
+  if (!m.gain) return;
+  try {
+    const t = ac.currentTime;
+    m.gain.gain.setValueAtTime(1, t);
+    m.gain.gain.linearRampToValueAtTime(0.0001, t + 0.05); // no click
+    m.srcs.forEach(s => { try { s.stop(t + 0.06); } catch (e) {} });
+    setTimeout(() => m.gain.disconnect(), 200);
+  } catch (e) {}
+}
+// Play a tune. onNote(note) as each one sounds. Returns { ms, clock }. The clock runs even where there is no Web Audio.
+function playMusic(o, onNote) {
+  stopMusic();
+  const a = audio();
+  const me = music = { timers: [], srcs: [], gain: null, tune: o.tune };
+  let made;
+  try {
+    me.gain = a.createGain();
+    me.gain.connect(a.destination);
+    made = writeTune(a, me.gain, o, a.currentTime + 0.06);
+    me.srcs = made.srcs;
+  } catch (e) { const clock = beatClock(o.beats, o.bpm, o.bpmEnd); made = { notes: [], clock, ms: clock.t[o.beats] * 1000 }; }
+  if (onNote) made.notes.forEach(n => me.timers.push(setTimeout(() => onNote(n), n.s * 1000 + 60)));
+  return made;
+}
+
+/* ---------- audio ---------- */
+function stopVoice() {
+  seq++;
+  blocked = null;
+  try { player.pause(); } catch (e) {}
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
+}
+// Everything stops: the voice, the music and the moving.
+function stopAudio() { stopVoice(); stopMusic(); stopRun(); }
+function clipText(name) {
+  const at = name.indexOf("-"), kind = name.slice(0, at), k = name.slice(at + 1);
+  const m = MOVES.find(x => x.k === k), s = SOUNDS.find(x => x.k === k);
+  if (m && { say: 1, how: 1, call: 1, like: 1 }[kind]) return m[kind];
+  if (s && { is: 1, now: 1 }[kind]) return s[kind];
+  if (kind === "q" && HEAR[k]) return HEAR[k].say;
+  if (kind === "qb" && HEAR[k]) return HEAR[k].big;
+  if (kind === "p") return PRAISE[Number(k)] || "";
+  return PHRASES[name] || "";
+}
+function speakDevice(text, done, pitch = 1.2) {
+  let fired = false;
+  const fin = () => { if (!fired) { fired = true; setTimeout(done, 300); } };
+  try {
+    if (!("speechSynthesis" in window) || !text) return fin();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.85; u.pitch = pitch;
+    u.onend = fin; u.onerror = fin;
+    window.__utter = u;
+    speechSynthesis.resume();
+    speechSynthesis.speak(u);
+    setTimeout(fin, 4000);
+  } catch (e) { fin(); }
+}
+// Play one clip with the chosen voice, then call done exactly once. null = a short pause; tune-<k> = a listening tune.
+// Built-in voices without recorded clips (or a clip that fails to play) use the device voice.
+// If the browser refuses to play before the first touch, call refused instead (no device voice: it would be refused too).
+function playOne(name, done, refused) {
+  let fired = false;
+  const d = () => { if (!fired) { fired = true; done(); } };
+  if (name === null) { setTimeout(d, 350); return; }
+  if (name.startsWith("tune-")) {
+    const box = $("notes");
+    if (box) box.innerHTML = "";
+    const token = seq, made = playMusic(soundOf(name.slice(5)).play, n => { if (token === seq) drawNote(n, made.ms); });
+    setTimeout(d, made.ms + 500);
+    return;
+  }
+  const voice = $("voice").value;
+  const pitch = voice === "boy" ? 0.95 : 1.25;
+  if (!CLIPS_RECORDED) { speakDevice(clipText(name), d, pitch); return; }
+  const token = seq;
+  let fell = false;
+  const fallback = () => {
+    if (fell || fired) return;
+    fell = true;
+    if (token === seq) speakDevice(clipText(name), d, pitch); else d();
+  };
+  player.onended = d;
+  player.onerror = fallback;
+  player.src = (voice === "boy" ? "audio-m/" : "audio/") + name + ".wav";
+  const p = player.play();
+  if (p && typeof p.catch === "function") p.catch(e => {
+    if (e && e.name === "NotAllowedError" && refused && !fired && token === seq) { fired = true; refused(); }
+    else fallback();
+  });
+}
+// Play clips in order, then call done. onStep(i) runs as clip i starts. over: keep the music going under the voice.
+function playSequence(names, { onStep, done, over } = {}) {
+  if (over) stopVoice(); else stopAudio();
+  const token = seq;
+  let i = 0;
+  const next = () => {
+    if (token !== seq) return;
+    if (i >= names.length) { if (done) done(); return; }
+    const k = i++;
+    if (onStep) onStep(k);
+    playOne(names[k], next, () => { blocked = { names: names.slice(k), opts: { onStep: onStep && (j => onStep(j + k)), done, over } }; });
+  };
+  next();
+}
+// The first touch or key press anywhere: play what the browser refused before it.
+function playBlocked() {
+  if (!blocked) return;
+  const { names, opts } = blocked;
+  playSequence(names, opts);
+}
+["click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, playBlocked, true));
+
+function promptClips(q, st) {
+  if (q.type === "move") return [`say-${q.k}`, `how-${q.k}`, "tap-go"];
+  if (q.type === "freeze") return [q.like ? "freeze-big" : "freeze-how", "both-great", "tap-go"];
+  if (q.type === "listen") return isLocked(st) ? [`is-${q.answer}`] : ["listen", `tune-${q.answer}`, `${q.choices.length > 2 ? "qb" : "q"}-${q.about}`];
+  return st.row.length === q.size ? ["dance-ready", "both-great", "tap-go"] : [`make-${q.size}`];
+}
+
+/* ---------- round rules (the same block is in every Little Wonderhands game; golden rules R1-R15) ---------- */
+// Pick-one questions: a burst of taps counts once; 1st wrong tap = "Try again!", 2nd wrong tap locks the
+// question as missed and shows + says the right answer. Right on either tap counts. The victory shield
+// shows only when every question is right; otherwise "Good job! Let's practise again" replays the missed ones.
+const SHIELD = '<svg class="shield" viewBox="0 -6 120 128" role="img" aria-label="Victory shield"><path d="M60 14L102 28V62C102 90 84 108 60 118C36 108 18 90 18 62V28Z" fill="#e05252" stroke="#1d3557" stroke-width="5" stroke-linejoin="round"/><path d="M60 24L92 35V62C92 84 78 98 60 106C42 98 28 84 28 62V35Z" fill="#fff8e6" stroke="#1d3557" stroke-width="3" stroke-linejoin="round" opacity="0.95"/><g stroke="#1d3557" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M60 62L42 46M60 62L79 50L82 38M60 76L48 94M60 76L74 84L68 96" stroke-width="9"/><path d="M60 62L42 46M60 62L79 50L82 38M60 76L48 94M60 76L74 84L68 96" stroke="#3fb8e6" stroke-width="4.5"/><path d="M52 58H68L66 80H54Z" fill="#ff8a9e" stroke-width="3"/><circle cx="60" cy="47" r="8.5" fill="#ffc93c" stroke-width="3"/><path d="M36 74V62L43 60V72" stroke-width="2.5"/></g><circle cx="33.500" cy="74" r="3" fill="#1d3557"/><circle cx="40.500" cy="72" r="3" fill="#1d3557"/><polygon points="60.0,-7.0 64.1,2.3 74.3,3.4 66.7,10.2 68.8,20.1 60.0,15.0 51.2,20.1 53.3,10.2 45.7,3.4 55.9,2.3" fill="#ffd23f" stroke="#1d3557" stroke-width="4" stroke-linejoin="round"/></svg>';
+const RETRIES = 1;                         // wrong taps allowed before the question locks
+const TAP_GAP = 350;                       // ms: a double tap or a mash inside this counts once
+let tapLock = 0, tapOn = null;
+function tapBusy() {                       // true for a second tap on the same question within TAP_GAP
+  const t = Date.now(), st = states[index];
+  if (tapOn === st && t < tapLock) return true;
+  tapOn = st;
+  tapLock = t + TAP_GAP;
+  return false;
+}
+function isLocked(st) { return !!(st.solved || st.lost); }
+function rightCount() { return states.filter(s => s.solved).length; }
+function allRight() { return deck.length > 0 && rightCount() === deck.length; }
+function anyAnswered() { return states.some(s => s.solved || s.lost || s.tries); }
+function finishClips() { return [allRight() ? "all-right" : anyAnswered() ? "practise-again" : "lets-practise"]; }
+function finishText() {
+  const n = rightCount(), stars = n ? " " + "⭐".repeat(n) : "";
+  if (!anyAnswered()) return "Let's practise!";
+  return allRight() ? `You got ${n} of ${n}! Here is your shield!${stars}` : `Good job! You got ${n} of ${deck.length}. Let's practise again!${stars}`;
+}
+function finishHTML() {
+  return allRight()
+    ? `<div class="win">${SHIELD}</div>`
+    : '<button id="practise" class="practise" type="button">🔁 Practise again</button>';
+}
+function practiseAgain() {                 // a short round of just the missed and skipped ones
+  logged = false;
+  stopAudio();
+  deck = deck.filter((_, i) => !states[i].solved);
+  states = deck.map(freshState);
+  index = 0;
+  renderQuestion();
+  sayPrompt();
+}
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#practise")) practiseAgain(); });
+
+function newGame() {
+  logged = false;
+  stopAudio();
+  deck = makeDeck(roundSize);
+  states = deck.map(freshState);
+  index = 0;
+  ready = false;
+  roomHeard = false;
+  renderQuestion();
+  sayPrompt();
+}
+function askRoom(done) {
+  playSequence(["room", "room-check"], { onStep: i => { if (i === 1) roomHeard = true; }, done });
+}
+function sayPrompt() {
+  if (index >= deck.length) return;
+  const q = deck[index], st = states[index];
+  if (!ready) { askRoom(); return; }
+  if (run) { stopAudio(); renderQuestion(); }
+  playSequence(promptClips(q, st), { onStep: i => {
+    // Say each answer of a listening question with its picture lit.
+    if (q.type === "listen" && !isLocked(st)) lightChoices(i === 2);
+  }, done: () => lightChoices(false) });
+  if (q.type === "move") demo();
+}
+let lightTimers = [];
+function lightChoices(on) {
+  lightTimers.forEach(clearTimeout);
+  lightTimers = [];
+  const all = [...document.querySelectorAll("#choices .hear")];
+  all.forEach(c => c.classList.remove("lit"));
+  if (!on || index >= deck.length || deck[index].type !== "listen") return;
+  const order = HEAR[deck[index].about].ks.map(k => all.find(c => c.dataset.k === k)).filter(Boolean); // the order they are said in
+  order.forEach((c, i) => lightTimers.push(setTimeout(() => { all.forEach(x => x.classList.toggle("lit", x === c)); }, 300 + i * 750)));
+}
+// Show the move twice through, then hold it.
+function demo() {
+  const q = deck[index], m = moveOf(q.k);
+  if (calm.matches) { hold(m); return; }
+  dance(m, steady(m.bpm), 8, () => hold(m));
+}
+function renderDots() {
+  const box = $("progress");
+  box.innerHTML = "";
+  deck.forEach((_, i) => {
+    const d = document.createElement("span");
+    d.className = "dot" + (states[i] && states[i].solved ? " on" : "") + (states[i] && states[i].lost ? " lost" : "") + (i === index ? " cur" : "");
+    box.appendChild(d);
+  });
+  box.setAttribute("aria-label", `Activity ${Math.min(index + 1, deck.length)} of ${deck.length}`);
+}
+const RADIO = `<svg class="scene" id="scene" viewBox="0 0 360 172" role="img" aria-label="A radio playing music"><path d="M0 132H360V172H0Z" fill="#e8c9a0"/><g ${out}><path d="M58 62L92 22" fill="none" stroke-width="4"/><circle cx="93" cy="21" r="5" fill="#ffd23f"/><rect x="20" y="58" width="104" height="84" rx="16" fill="#e05252"/><circle cx="54" cy="104" r="23" fill="#fff8e6"/><circle cx="54" cy="104" r="11" fill="#f3d9a8"/><rect x="86" y="80" width="28" height="16" rx="5" fill="#cfe6fb"/><circle cx="93" cy="114" r="6" fill="#ffd23f"/><circle cx="109" cy="114" r="6" fill="#3fb8e6"/></g><g id="notes"></g></svg>`;
+// See the music too: each note appears as it sounds. Higher notes sit higher, louder notes are bigger, quick notes are close together.
+function drawNote(n, ms) {
+  const box = $("notes");
+  if (!box) return;
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  const x = 150 + 190 * Math.min(1, n.s * 1000 / Math.max(ms, 6200)), y = 122 - (Math.max(50, Math.min(93, n.n)) - 50) * 2.1, r = 4 + 5 * Math.min(1.4, Math.sqrt(n.v) * 0.75);
+  g.setAttribute("class", "note");
+  g.innerHTML = `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.78}" fill="${INK}"/><path d="M${x + r - 1} ${y}V${y - r * 2.6}" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`;
+  box.appendChild(g);
+}
+function goButton(again) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.id = "goBtn";
+  b.className = "go" + (again ? " again" : "");
+  b.innerHTML = again ? "♫ Again!" : "♫ Go!";
+  b.setAttribute("aria-label", again ? "Move again" : "Go! Start the music");
+  return b;
+}
+function renderRow() {
+  const q = deck[index], st = states[index], box = $("row");
+  box.innerHTML = "";
+  box.hidden = q.type !== "dance" || !ready;
+  document.body.classList.toggle("rowed", !box.hidden);
+  if (box.hidden) return;
+  for (let i = 0; i < q.size; i++) {
+    const b = document.createElement("button"), k = st.row[i];
+    b.type = "button";
+    b.className = "slot" + (k ? " full" : "");
+    b.dataset.i = i;
+    b.disabled = !k;
+    b.setAttribute("aria-label", k ? `${moveOf(k).call} Tap to take it out` : `Empty place ${i + 1}`);
+    if (k) b.appendChild(moveArt(k)); else b.textContent = i + 1;
+    box.appendChild(b);
+  }
+}
+function renderStage() {
+  const q = deck[index], st = states[index];
+  $("stage").innerHTML = '<div id="picture" style="width:100%;display:grid;place-items:center"></div><div id="row"></div>';
+  if (!ready) { showCast(null, q.kids); hold(EXTRA_MOVES.room); renderRow(); return; }
+  if (q.type === "listen") $("picture").innerHTML = RADIO;
+  else if (q.type === "move") { showCast(moveOf(q.k).who, q.kids); hold(moveOf(q.k)); }
+  else if (q.type === "freeze") { showCast(moveOf(q.likes[0]).who, q.kids); hold(EXTRA_MOVES.groove); }
+  else { const m = moveOf(st.row[st.row.length - 1] || q.tray[0]); showCast(m.who, q.kids); hold(st.row.length ? m : EXTRA_MOVES.groove); }
+  renderRow();
+}
+function renderQuestion() {
+  stopRun();
+  stopDancing();
+  lightChoices(false);
+  if (index >= deck.length) { renderFinish(); return; }
+  const q = deck[index];
+  const st = states[index];
+
+  renderDots();
+  $("stars").textContent = "⭐ " + solvedCount();
+  renderStage();
+
+  const box = $("choices");
+  box.innerHTML = "";
+  if (!ready) {
+    $("prompt").textContent = "Make some room!";
+    $("msg").textContent = "Is there space all around you?";
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "roomBtn"; b.className = "go";
+    b.textContent = "👍 Yes!";
+    b.setAttribute("aria-label", "Yes, I have room");
+    box.appendChild(b);
+    setNav();
+    resetHint();
+    return;
+  }
+  $("prompt").textContent = q.type === "move" ? moveOf(q.k).say : q.type === "freeze" ? "Freeze dance!" : q.type === "listen" ? "What do you hear?" : "Make a dance!";
+  if (q.type === "listen") {
+    q.choices.forEach(k => {
+      const s = soundOf(k), b = document.createElement("button");
+      b.type = "button";
+      b.className = "choice hear" + (k === q.answer ? (st.solved ? " done" : st.lost ? " answer" : "") : (isLocked(st) ? "" : st.wrong.includes(k) ? " tried" : ""));
+      b.dataset.k = k;
+      b.setAttribute("aria-label", s.say + (st.lost && k === q.answer ? ", the answer" : ""));
+      b.innerHTML = `<svg viewBox="0 0 100 70" aria-hidden="true">${SOUND_ART[k]}</svg><span class="name" aria-hidden="true">${s.say}</span>`;
+      box.appendChild(b);
+    });
+  } else if (q.type === "dance" && st.row.length < q.size) {
+    q.tray.forEach(k => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "choice move";
+      b.dataset.k = k;
+      b.setAttribute("aria-label", moveOf(k).say);
+      b.appendChild(moveArt(k));
+      box.appendChild(b);
+    });
+  } else box.appendChild(goButton(st.solved));
+
+  if (q.type === "listen") $("msg").textContent = st.solved ? "Yes! " + soundOf(q.answer).is : st.lost ? "Here it is! " + soundOf(q.answer).is : "Listen, then tap a picture!";
+  else if (st.solved) $("msg").textContent = "You did it! ⭐";
+  else $("msg").textContent = q.type === "dance" ? (st.row.length < q.size ? "Tap a move!" : "Your dance is ready!") : "Standing or sitting, both are great!";
+  setNav();
+  resetHint();
+}
+function renderFinish() {
+  const n = solvedCount();
+  if (!logged && anyAnswered()) { logged = true; recordRound("move-makers", n); }
+  $("progress").innerHTML = "";
+  $("progress").setAttribute("aria-label", "All done");
+  $("stars").textContent = "⭐ " + n;
+  $("prompt").textContent = "All done!";
+  $("stage").innerHTML = finishHTML();
+  $("choices").innerHTML = "";
+  $("msg").textContent = finishText();
+  clearTimeout(hintTimer);
+  setNav();
+}
+function setNav() {
+  const finished = index >= deck.length;
+  $("back").disabled = index === 0;
+  $("next").textContent = finished ? "🔁" : (index === deck.length - 1 ? "🏁" : "▶");
+  $("next").setAttribute("aria-label", finished ? "Play again" : (index === deck.length - 1 ? "Finish" : "Next activity"));
+  $("sayBtn").disabled = finished;
+  $("hintBtn").disabled = finished;
+}
+function goNext() {
+  if (index >= deck.length) { newGame(); return; }
+  if (!ready) { haveRoom(); return; }   // ▶ never skips "Make some room!"
+  stopAudio();
+  index++;
+  renderQuestion();
+  if (index < deck.length) sayPrompt();
+  else playSequence(finishClips());
+}
+function goBack() {
+  if (index === 0) return;
+  stopAudio();
+  index = Math.min(index, deck.length) - 1;
+  renderQuestion();
+  sayPrompt();
+}
+function wobble(el) {
+  if (!el) return;
+  el.classList.remove("wobble");
+  void el.offsetWidth;
+  el.classList.add("wobble");
+}
+// 👍 on "Make some room!". Tapped before the question was heard (the browser may hold sound back until the first touch): say it, then go on.
+function haveRoom() {
+  const go = () => { ready = true; renderQuestion(); sayPrompt(); };
+  if (roomHeard) go(); else askRoom(go);
+}
+
+/* ---------- the moving part (the device is put down; the voice and the music lead) ---------- */
+let awake = null;
+async function keepAwake(on) {          // a phone that goes dark would stop the music half way
+  try {
+    if (on && navigator.wakeLock) { const w = await navigator.wakeLock.request("screen"); if (run) awake = w; else w.release(); }
+    else if (!on && awake) { awake.release(); awake = null; }
+  } catch (e) {}
+}
+function stopRun() {
+  if (!run) return;
+  clearTimeout(run.timer);
+  run = null;
+  stopDancing();
+  document.body.classList.remove("moving");
+  keepAwake(false);
+}
+// later: the moving screen comes up when the steps ask for it (a listening answer is said first).
+function startRun(steps, later) {
+  stopAudio();
+  clearTimeout(hintTimer);
+  run = { timer: null, from: Date.now() };
+  keepAwake(true);
+  if (!later) movingScreen();
+  steps(run);
+}
+// Just the big picture and ✋ Stop.
+function movingScreen() {
+  run.from = Date.now();
+  document.body.classList.add("moving");
+  $("choices").innerHTML = '<button type="button" id="stopBtn" class="go stop" aria-label="Stop the music">✋ Stop</button>';
+  $("row").querySelectorAll("button").forEach(b => { b.disabled = true; });
+  $("stopBtn").focus({ preventScroll: true });
+  arrange();
+}
+// These wait inside a run. If the run is stopped they never come back, so nothing after them happens.
+const wait = (r, ms) => new Promise(go => { r.timer = setTimeout(() => { if (run === r) go(); }, ms); });
+function talk(r, names) {
+  return new Promise(go => {
+    const on = () => { if (run === r) { clearTimeout(r.timer); go(); } };
+    r.timer = setTimeout(on, names.length * 9000); // a clip that never ends must not stop the dance
+    playSequence(names, { done: on, over: true });
+  });
+}
+function word(t) { $("prompt").textContent = t; }
+function frozen(on) { $("scene").classList.toggle("frozen", on); }
+// Move m to a tune for some beats; resolves when the music ends.
+async function moveTo(r, m, o) {
+  frozen(false);
+  const { ms, clock } = playMusic(o);
+  dance(m, t => clock.beat(t / 1000));
+  await wait(r, ms);
+}
+const STEP_BACK = 2500; // ms to put the device down and step clear before the moving starts
+async function runMove(r) {
+  const q = deck[index], m = moveOf(q.k);
+  word("Ready?");
+  hold(m);
+  await talk(r, ["ready"]);
+  await wait(r, STEP_BACK);
+  for (let i = 0; i < q.times; i++) {
+    if (i) { frozen(false); word("Again!"); await talk(r, ["again"]); await wait(r, 1200); }
+    word(m.call);
+    playSequence([`call-${m.k}`, null, null, `call-${m.k}`], { over: true });
+    await moveTo(r, m, { tune: m.k, beats: 8, bpm: m.bpm });
+    word("And…");
+    await talk(r, ["and-freeze"]);
+    stopMusic(); stopDancing(); hold(m); frozen(true); word("Freeze!");
+    await wait(r, 2800);
+  }
+  await rest(r);
+  finished();
+}
+async function rest(r) {
+  frozen(false);
+  word("Big breath");
+  dance(EXTRA_MOVES.breathe, steady(60));
+  await talk(r, ["breathe"]);
+  await wait(r, 2500);
+}
+async function runFreeze(r) {
+  const q = deck[index];
+  word("Ready?");
+  await talk(r, ["ready"]);
+  await wait(r, STEP_BACK);
+  for (let i = 0; i < q.stops.length; i++) {
+    const m = moveOf(q.likes[i]);
+    showCast(m.who, q.kids);
+    word("Dance!");
+    playSequence(["dance"], { over: true });
+    await moveTo(r, EXTRA_MOVES.groove, { tune: q.tune, beats: q.stops[i], bpm: 108 });
+    stopMusic(); stopDancing(); frozen(true); word("Freeze!");
+    if (q.like) hold(m);                                   // otherwise they stop just as they are
+    await talk(r, [q.like ? `like-${m.k}` : "freeze"]);
+    await wait(r, 3200);
+  }
+  await rest(r);
+  finished(["froze"]);
+}
+async function runDance(r) {
+  const q = deck[index], row = states[index].row.slice();
+  word("Ready?");
+  await talk(r, ["ready"]);
+  await wait(r, STEP_BACK);
+  for (let turn = 0; turn < 2; turn++) {
+    for (let i = 0; i < row.length; i++) {
+      const m = moveOf(row[i]);
+      showCast(m.who, q.kids);
+      document.querySelectorAll("#row .slot").forEach((s, j) => s.classList.toggle("lit", j === i));
+      word(m.call);
+      playSequence([`call-${m.k}`], { over: true });
+      await moveTo(r, m, { tune: m.k, beats: 8, bpm: 84 });
+    }
+  }
+  document.querySelectorAll("#row .slot").forEach(s => s.classList.remove("lit"));
+  hold(EXTRA_MOVES.bow);
+  word("Let's bow!");
+  await talk(r, ["bow"]);
+  await wait(r, 1800);
+  finished([]);
+}
+// After a listening question: move the way the music goes.
+async function runLike(r, before) {
+  const q = deck[index], s = soundOf(q.answer), m = moveOf(s.move);
+  await talk(r, before);   // the answer stays on screen while it is said
+  movingScreen();
+  showCast(m.who || "goose", q.kids);
+  hold(m);
+  word(s.say.charAt(0).toUpperCase() + s.say.slice(1) + "!");
+  await talk(r, ["put-down"]);
+  await wait(r, STEP_BACK);
+  await talk(r, [`now-${s.k}`]);
+  await wait(r, 800);
+  const bpm = s.moveBpm, beats = Math.round(8 * (bpm + (s.moveBpmEnd || bpm)) / 120);
+  await moveTo(r, m, { ...s.play, beats, bpm, bpmEnd: s.moveBpmEnd, tune: s.play.tune });
+  stopRun();
+  renderQuestion();
+}
+const RUNS = { move: runMove, freeze: runFreeze, dance: runDance };
+function go() {
+  const q = deck[index];
+  if (q && RUNS[q.type]) startRun(RUNS[q.type]);
+}
+// The free activity is done: it counts as right (R7). Moving again is always fine.
+function finished(clips = []) {
+  const first = !states[index].solved;
+  stopRun();
+  states[index].solved = true;
+  renderQuestion();
+  if (first) celebrate(clips); else playSequence([...clips, `p-${pickPraise(true)}`]);
+}
+
+/* ---------- answering ---------- */
+// What do you hear?: a pick-one question (one retry, then lock).
+function choose(k, btn) {
+  if (index >= deck.length || !ready || run) return;
+  const q = deck[index], st = states[index];
+  if (q.type === "dance") { addMove(k); return; }
+  if (q.type !== "listen") return;
+  btn = btn || $("choices").querySelector(`.choice[data-k="${k}"]`);
+  if (isLocked(st)) { if (k === q.answer) playSequence([`tune-${k}`, `is-${k}`]); return; } // hear it again
+  if (st.wrong.includes(k) || tapBusy()) return;
+  if (k !== q.answer) {
+    st.tries++;
+    st.wrong.push(k);
+    if (st.tries > RETRIES) { lockMissed(); return; }
+    wobble(btn);
+    if (btn) btn.classList.add("tried");
+    beep(220, 0.15, "sine");
+    $("msg").textContent = "Try again!";
+    playSequence(["try-again", `tune-${q.answer}`]);
+    resetHint();
+    return;
+  }
+  st.solved = true;
+  renderQuestion();
+  const pi = pickPraise();
+  cheer();
+  const done = $("choices").querySelector(".done");
+  if (done) done.classList.add("grow");
+  startRun(r => runLike(r, [`p-${pi}`, `is-${q.answer}`]), true);
+}
+// Second wrong tap: lock the question, show and say the right one. Never "wrong". Then we move that way all the same.
+function lockMissed() {
+  states[index].lost = true;
+  clearTimeout(hintTimer);
+  renderQuestion();
+  if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
+  startRun(r => runLike(r, [`is-${deck[index].answer}`, null, null, null]), true); // a moment to look at the answer
+}
+// Make a dance: a tapped move goes in the next empty place, and the dancers show it.
+let addedAt = 0;
+function addMove(k) {
+  const q = deck[index], st = states[index], t = Date.now();
+  if (st.row.length >= q.size || t - addedAt < 250) return; // a mash fills one place at a time
+  addedAt = t;
+  st.row.push(k);
+  renderQuestion();
+  const m = moveOf(k);
+  if (!calm.matches) dance(m, steady(m.bpm), 4, () => hold(m));
+  playSequence(st.row.length === q.size ? [`call-${k}`, "dance-ready", "tap-go"] : [`call-${k}`]);
+}
+function removeMove(i) {
+  const st = states[index];
+  if (run || deck[index].type !== "dance" || !st.row[i]) return;
+  st.row.splice(i, 1);
+  stopAudio();
+  renderQuestion();
+}
+function cheer() {
+  clearTimeout(hintTimer);
+  const stars = $("stars");
+  stars.classList.remove("pop");
+  void stars.offsetWidth;
+  stars.classList.add("pop");
+  burst();
+}
+function celebrate(clips) {
+  const pi = pickPraise(true);
+  $("msg").textContent = PRAISE[pi];
+  playSequence([...clips, `p-${pi}`]);
+  fanfare();
+  cheer();
+}
+
+/* ---------- help ---------- */
+function resetHint() {
+  clearTimeout(hintTimer);
+  document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
+  if (index < deck.length && !isLocked(states[index])) {
+    hintTimer = setTimeout(autoHint, 14000);
+  }
+}
+function autoHint() {
+  if (index >= deck.length || isLocked(states[index]) || run) return;
+  if ($("setup").classList.contains("open") || document.hidden) { hintTimer = setTimeout(autoHint, 14000); return; }
+  showHint();
+}
+// Glow what to tap. Listening: hear each answer in turn, then the question again with the right one glowing.
+function showHint() {
+  if (index >= deck.length || run) return;
+  const q = deck[index], st = states[index];
+  document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
+  const glow = s => document.querySelectorAll(s).forEach(b => b.classList.add("hint"));
+  if (!ready) { glow("#roomBtn"); askRoom(); return; }
+  if (q.type !== "listen") { glow(q.type === "dance" && st.row.length < q.size ? "#choices .move:first-child" : "#goBtn"); sayPrompt(); return; }
+  if (isLocked(st)) { sayPrompt(); return; }
+  glow(`#choices .choice[data-k="${q.answer}"]`);
+  sayPrompt();
+}
+
+/* ---------- sound effects and confetti ---------- */
+function beep(freq, dur = 0.2, type = "triangle", when = 0) {
+  const a = audio();
+  if (!a) return;
+  try {
+    const o = a.createOscillator(), g = a.createGain();
+    const t = a.currentTime + when;
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.18, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  } catch (e) {}
+}
+function fanfare() { [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.3, "triangle", i * 0.13)); }
+
+const cv = $("confetti");
+const cx = cv.getContext ? cv.getContext("2d") : null;
+let parts = [], running = false;
+function sizeCanvas() { cv.width = innerWidth; cv.height = innerHeight; }
+sizeCanvas();
+addEventListener("resize", sizeCanvas);
+function burst() {
+  if (!cx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < 140; i++) {
+    parts.push({
+      x: innerWidth / 2 + (Math.random() - 0.5) * 120, y: innerHeight * 0.35,
+      vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 16 - 4,
+      s: Math.random() * 8 + 6, c: TILE_COLORS[i % TILE_COLORS.length],
+      r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, life: 0
+    });
+  }
+  if (!running) { running = true; requestAnimationFrame(tick); }
+}
+function tick() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts.forEach(p => {
+    p.vy += 0.35; p.vx *= 0.99;
+    p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life++;
+    cx.save();
+    cx.translate(p.x, p.y); cx.rotate(p.r);
+    cx.fillStyle = p.c;
+    cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+    cx.restore();
+  });
+  parts = parts.filter(p => p.y < cv.height + 20 && p.life < 300);
+  if (parts.length) requestAnimationFrame(tick); else running = false;
+}
+
+/* ---------- settings panel ---------- */
+function setSettings(open) {
+  if (open && run) { stopAudio(); renderQuestion(); }   // no dancing on behind the panel
+  $("setup").classList.toggle("open", open);
+  $("settingsBtn").setAttribute("aria-expanded", String(open));
+}
+
+/* ---------- wiring ---------- */
+$("stage").addEventListener("click", e => {
+  if (index >= deck.length || run) return;
+  const slot = e.target.closest(".slot");
+  audio();
+  if (slot) { removeMove(Number(slot.dataset.i)); return; }
+  if (e.target.closest("#picture")) sayPrompt();
+});
+const STOP_GUARD = 1200; // ms: a second tap on Go must not land on ✋ Stop, which takes its place
+$("choices").addEventListener("click", e => {
+  audio();
+  if (e.target.closest("#roomBtn")) { haveRoom(); return; }
+  if (e.target.closest("#goBtn")) { go(); return; }
+  if (e.target.closest("#stopBtn")) { if (run && Date.now() - run.from > STOP_GUARD) { stopAudio(); renderQuestion(); } return; }
+  const c = e.target.closest(".choice");
+  if (c) choose(c.dataset.k, c);
+});
+// Up/Down move between the buttons (Enter/Space taps, as on any button).
+function moveFocus(step) {
+  const items = [...document.querySelectorAll("#row button:not(:disabled), #choices button")];
+  if (!items.length) return;
+  const at = items.indexOf(document.activeElement);
+  const to = at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length;
+  items[to].focus();
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { setSettings(false); return; }
+  if (e.target.closest && e.target.closest("#setup")) return; // keys inside settings belong to the controls
+  if (e.altKey || e.ctrlKey || e.metaKey) return; // browser shortcuts (Alt+← is Back)
+  if (e.repeat && (e.key === "ArrowRight" || e.key === "ArrowLeft")) return; // a held key must not race past the finish
+  if (e.key === "ArrowRight") { audio(); goNext(); return; }
+  if (e.key === "ArrowLeft") { audio(); goBack(); return; }
+  if (e.key === "ArrowDown") { e.preventDefault(); moveFocus(1); return; }
+  if (e.key === "ArrowUp") { e.preventDefault(); moveFocus(-1); return; }
+  // 1, 2, 3… tap the pictures from the left.
+  if (/^[1-9]$/.test(e.key) && index < deck.length) {
+    const c = $("choices").querySelectorAll(".choice")[Number(e.key) - 1];
+    if (!c) return;
+    audio();
+    choose(c.dataset.k, c);
+  }
+});
+// Swipe left for the next activity, right for previous
+let swipeX = null, swipeY = null;
+document.addEventListener("touchstart", e => {
+  const t = e.changedTouches[0];
+  swipeX = t.clientX; swipeY = t.clientY;
+}, { passive: true });
+document.addEventListener("touchend", e => {
+  if (swipeX === null) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - swipeX, dy = t.clientY - swipeY;
+  swipeX = null;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    audio();
+    if (dx < 0) goNext(); else goBack();
+  }
+}, { passive: true });
+$("sayBtn").addEventListener("click", () => { audio(); sayPrompt(); });
+$("hintBtn").addEventListener("click", () => { audio(); showHint(); });
+$("next").addEventListener("click", () => { audio(); goNext(); });
+$("back").addEventListener("click", () => { audio(); goBack(); });
+/* ---------- settings gate (the same in every game) ---------- */
+// Changing a setting starts a new game, so a child can't open settings by accident: hold ⚙ for SETTINGS_HOLD ms
+// (or hold Enter/Space on it). A quick tap only nudges it. Once open, one tap closes them.
+const SETTINGS_HOLD = 2000;
+const gate = { timer: null, opened: false, key: false };
+const setupOpen = () => $("setup").classList.contains("open");
+function gateStart() {
+  if (gate.timer || setupOpen()) return;
+  gate.opened = false;
+  $("settingsBtn").classList.add("holding");
+  gate.timer = setTimeout(() => { gateStop(); gate.opened = true; setSettings(true); }, SETTINGS_HOLD);
+}
+function gateStop() { clearTimeout(gate.timer); gate.timer = null; $("settingsBtn").classList.remove("holding"); }
+function gateNudge() { const b = $("settingsBtn"); b.classList.remove("nudge"); void b.offsetWidth; b.classList.add("nudge"); }
+$("settingsBtn").addEventListener("pointerdown", () => { if (setupOpen()) gate.opened = false; else gateStart(); });
+["pointerup", "pointerleave", "pointercancel"].forEach(ev => $("settingsBtn").addEventListener(ev, gateStop));
+$("settingsBtn").addEventListener("contextmenu", e => e.preventDefault());
+$("settingsBtn").addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  if (gate.key || !setupOpen()) e.preventDefault();
+  if (!setupOpen() && !e.repeat) { gate.key = true; gateStart(); }
+});
+$("settingsBtn").addEventListener("keyup", e => {
+  if ((e.key === "Enter" || e.key === " ") && gate.key) { e.preventDefault(); gate.key = false; gate.opened = false; gateStop(); }
+});
+$("settingsBtn").addEventListener("blur", () => { gate.key = false; gateStop(); });
+$("settingsBtn").addEventListener("click", () => {
+  if (gate.opened) { gate.opened = false; return; }
+  if (setupOpen()) setSettings(false); else gateNudge();
+});
+/* ---------- end settings gate ---------- */
+document.addEventListener("click", e => {
+  if (!$("setup").classList.contains("open")) return;
+  if ($("setup").contains(e.target) || $("settingsBtn").contains(e.target)) return;
+  setSettings(false);
+});
+document.querySelectorAll(".chip[data-group]").forEach(b => {
+  b.addEventListener("click", () => {
+    const g = b.dataset.group;
+    document.querySelectorAll(`.chip[data-group="${g}"]`).forEach(c => {
+      c.setAttribute("aria-pressed", c === b ? "true" : "false");
+    });
+    if (g === "mode") mode = b.dataset.val;
+    if (g === "level") level = b.dataset.val;
+    if (g === "round") roundSize = Number(b.dataset.val);
+    audio();
+    newGame();
+  });
+});
+$("voice").addEventListener("change", () => { audio(); sayPrompt(); });
+
+// Leaving the game (🏠 or Back): stop everything so it doesn't play over the hub.
+addEventListener("pagehide", stopAudio);
+// Another tab or a locked screen: stop the music, the voice and the moving. A tap starts again.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) return;
+  const moving = !!run;
+  stopAudio();
+  if (moving) renderQuestion();
+  try { if (ac) ac.suspend(); } catch (e) {}
+});
+newGame();
+</script>
+</body>
+</html>

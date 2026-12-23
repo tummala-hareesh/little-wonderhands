@@ -87,7 +87,7 @@ test("every clip has text for the device voices, with the right article", async 
   const empty = await page.evaluate((names) => names.filter((n) => !clipText(n)), allClips());
   expect(empty).toEqual([]);
   const texts = await page.evaluate(() => ["a-owl", "a-bat", "is-a", "is-an", "is-amphibian", "grp-fish", "tap-pond", "p-1"].map(clipText));
-  expect(texts).toEqual(["An owl", "A bat", "is a", "is an", "Damp skin and a big change. That's an amphibian!", "fish", "Tap the pond!", "You found the clue!"]);
+  expect(texts).toEqual(["An owl", "A bat", "is a", "is an", "Damp skin and a big change. That's an amphibian!", "fish", "Tap the pond!", "That's right!"]);
   expect(await page.evaluate(() => [answerText(animalOf("eel")), answerText(animalOf("newt"))]))
     .toEqual(["An eel is a fish!", "A newt is an amphibian!"]);
 });

@@ -68,7 +68,7 @@ test("every clip has text for the device voices", async ({ page }) => {
   expect(empty).toEqual([]);
   const texts = await page.evaluate(() => [clipText("word-prec"), clipText("tap-sun"), clipText("snow-prec"), clipText("p-1")]);
   expect(texts).toEqual(["Precipitation", "Tap the sun!",
-    "It's so cold, the drops freeze. Down comes the snow! That's precipitation too!", "You made a cloud!"]);
+    "It's so cold, the drops freeze. Down comes the snow! That's precipitation too!", "That's right!"]);
 });
 
 // Recorded clips are the product; until both voices are recorded the built-in voices use the device

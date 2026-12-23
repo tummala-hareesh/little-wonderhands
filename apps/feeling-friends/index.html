@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feeling Friends</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- design tokens (the same in every page) ---------- */
+:root {
+  --ink: #1d3557; --soft: #53637a; --card: #fffdf8; --cream: #fbf7f0;
+  --accent: #e05252; --accent-dark: #b23b3b; --ok: #06d6a0; --hl: #ffd23f;
+  --pink: #ff8a9e; --blue: #3fb8e6; --yel: #ffc93c;
+}
+/* Evening mode: dimmer, warmer colours for the whole page, pictures and emoji included. */
+html[data-evening] { filter: brightness(0.8) sepia(0.08) saturate(0.9); }
+/* ---------- end design tokens ---------- */
+:root {
+  --bg: #f4ece6; --slot: #f1ecde; --slot-edge: #8a6d3b; --face: clamp(84px, 27vw, 128px);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  display: flex; flex-direction: column; align-items: center;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+header { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; }
+h1 { margin: 0; font-size: clamp(1.2rem, 4vw, 1.7rem); font-weight: 700; }
+.head-right { display: flex; gap: 8px; align-items: center; }
+.head-left { display: flex; gap: 10px; align-items: center; flex: 1; min-width: 0; }
+.head-left h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#stars { white-space: nowrap; }
+@media (max-width: 360px) {
+  header { padding: 8px 10px; gap: 6px; }
+  .head-left { gap: 6px; }
+  .home { width: 44px; height: 44px; font-size: 1.3rem; }
+  .head-left h1 { font-size: 1.1rem; }
+}
+.home {
+  width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: var(--card); font-size: 1.5rem; text-decoration: none; box-shadow: 0 4px 0 rgba(29, 53, 87, 0.15);
+}
+.home:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+.home:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 53, 87, 0.15); }
+#stars {
+  background: var(--card); border-radius: 999px; padding: 6px 14px; font-size: 1.05rem; font-weight: 600;
+  box-shadow: 0 4px 0 rgba(29, 53, 87, 0.15);
+}
+#stars.pop { animation: pop 0.5s cubic-bezier(.2, 1.6, .4, 1); }
+.chip {
+  font-family: inherit; font-size: 1.05rem; font-weight: 600; min-width: 48px; min-height: 44px; padding: 6px 12px;
+  border: none; border-radius: 999px; background: var(--slot); color: var(--ink); cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+@media (max-width: 360px) { .head-left h1 { font-size: 0.92rem; } }
+main {
+  flex: 1; min-height: 0; width: 100%; max-width: 760px;
+  padding: 0 60px 8px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(6px, 1.4vh, 14px);
+}
+#setup {
+  max-height: calc(100vh - 72px); overflow-y: auto;
+  position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8;
+  width: min(94vw, 480px); display: none; flex-wrap: wrap; gap: 12px 20px; justify-content: center;
+  background: var(--card); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
+}
+#setup.open { display: flex; }
+.opt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.opt > span { font-weight: 600; }
+.voice-select {
+  font-family: inherit; font-size: 1rem; font-weight: 600; padding: 8px 12px; max-width: 240px;
+  border-radius: 999px; border: none; background: var(--slot); color: var(--ink); min-height: 44px;
+}
+/* The calm corner and "How are you today?" are open at any time: a picture button on each side of the dots. */
+#top { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; }
+.place {
+  width: 52px; height: 52px; flex: none; border: none; border-radius: 50%; padding: 4px; cursor: pointer;
+  background: var(--card); box-shadow: 0 4px 0 rgba(29, 53, 87, 0.15);
+}
+.place svg { display: block; width: 100%; height: 100%; }
+#progress { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; min-height: 18px; min-width: 60px; }
+.dot { width: 14px; height: 14px; border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 2px var(--slot-edge); }
+.dot.lost { background: #c9d6e6; box-shadow: none; }
+.dot.on { background: var(--ok); box-shadow: none; }
+.dot.cur { outline: 3px solid var(--ink); outline-offset: 2px; }
+#prompt, #cornerText {
+  min-height: clamp(44px, 8vh, 70px); display: flex; align-items: center; justify-content: center;
+  background: var(--card); border-radius: 24px; padding: 8px 18px; text-align: center;
+  font-size: clamp(1.1rem, min(4.6vw, 3.4vh), 1.55rem); font-weight: 700; line-height: 1.2;
+  box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
+}
+#msg { min-height: 1.5em; font-size: clamp(1rem, 3.5vw, 1.25rem); font-weight: 600; text-align: center; line-height: 1.2; }
+
+/* The stage: the picture of the moment, then the picture answers. */
+#stage { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 1.6vh, 16px); }
+#scene { width: min(100%, 56vh, 480px); flex: none; }
+#scene svg { display: block; width: 100%; height: auto; border-radius: 18px; }
+#choices { display: flex; justify-content: center; align-items: stretch; gap: clamp(6px, 2vw, 16px); flex-wrap: wrap; }
+.choice {
+  border: none; border-radius: 20px; background: var(--card); cursor: pointer; padding: 4px;
+  box-shadow: 0 6px 0 rgba(29, 53, 87, 0.2); transition: transform 0.12s, opacity 0.2s;
+  color: var(--ink); font-family: inherit; font-weight: 600; font-size: 0.95rem; line-height: 1.1;
+  width: calc(var(--face) + 8px); min-height: 44px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.choice svg { display: block; width: 100%; height: auto; border-radius: 16px; }
+.choice .cap { display: grid; place-items: center; flex: 1; padding: 0 2px 4px; }
+.choice:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(29, 53, 87, 0.2); }
+.choice.saying { outline: 4px solid var(--blue); outline-offset: 1px; }
+.choice.wobble { animation: wobble 0.45s; }
+.choice.hint { animation: pulse 0.8s ease-in-out infinite; outline: 5px solid var(--hl); opacity: 1; }
+.choice.done { background: var(--ok); opacity: 1; }
+.choice.done.grow { animation: grow 0.6s cubic-bezier(.2, 1.4, .4, 1) both; }
+
+/* The calm corner and How are you today?: they take the place of the game until the child goes back. */
+#corner { display: none; }
+body.away main, body.away > .arrow { display: none; }
+body.away #corner {
+  flex: 1; min-height: 0; width: 100%; max-width: 760px; padding: 4px 12px 10px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: clamp(6px, 1.8vh, 18px);
+}
+#cornerStage { display: flex; justify-content: center; align-items: center; min-height: 0; width: 100%; }
+.calm-pick { --face: clamp(84px, 27vw, 170px); display: flex; gap: clamp(6px, 2vw, 18px); justify-content: center; }
+.faces { display: grid; grid-template-columns: repeat(4, auto); gap: clamp(6px, 1.6vh, 14px); justify-content: center; }
+.faces.ten { grid-template-columns: repeat(5, auto); }
+.faces .choice { width: auto; font-size: 0.9rem; }
+.faces .choice svg { width: min(18vw, 17vh, 120px); }
+.faces.ten .choice svg { width: min(14.5vw, 17vh, 120px); }
+.big svg { display: block; height: min(46vh, 80vw, 380px); width: auto; }
+/* The tummy balloon and the flowers move one small step each second, with no jumps and no flashing. */
+.tummy { transform-origin: 50px 90px; transform: scale(var(--size, 0.4)); transition: transform 1s linear; }
+.flower { opacity: 0.28; transition: opacity 0.8s linear; }
+.flower.on { opacity: 1; }
+
+#finish { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; font-weight: 600; font-size: clamp(1rem, 3.6vw, 1.25rem); max-width: 480px; }
+.safe { background: var(--card); border-radius: 18px; padding: 10px 16px; }
+.buttons, .corner-buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.btn {
+  font-family: inherit; font-size: 1.1rem; font-weight: 600; border: none; border-radius: 999px;
+  padding: 10px 16px; min-height: 48px; min-width: 48px; background: var(--card); color: var(--ink);
+  box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); cursor: pointer;
+}
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn.go { background: var(--ink); color: var(--card); }
+.btn[hidden] { display: none; }
+.arrow {
+  position: fixed; top: 50%; transform: translateY(-50%); z-index: 5;
+  width: 52px; height: 52px; border-radius: 50%; border: none;
+  display: grid; place-items: center; background: var(--card); color: var(--ink); font-size: 1.5rem;
+  box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); cursor: pointer;
+}
+#back { left: 4px; }
+#next { right: 4px; }
+.arrow.primary { background: var(--accent); color: #fff; box-shadow: 0 5px 0 var(--accent-dark); }
+.arrow:disabled { opacity: 0.3; cursor: default; box-shadow: none; }
+/* Four faces in a row need smaller cards. */
+.four { --face: clamp(56px, 18.5vw, 118px); }
+.four .choice { font-size: 0.8rem; }
+#cornerText:focus { outline: none; } /* moved to only so screen readers start here; not a control */
+/* Phones held upright: the pictures need the full width, so the arrows move to the bottom corners. */
+@media (max-width: 399px), (max-width: 599px) and (min-height: 481px) {
+  main { padding: 0 10px 68px; justify-content: safe center; }
+  .arrow { top: auto; bottom: 8px; transform: none; }
+  main .buttons { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 5; flex-wrap: nowrap; }
+  main .buttons .btn { min-width: 52px; min-height: 52px; padding: 6px 12px; font-size: 1.4rem; }
+  main .buttons .lbl { display: none; }
+  .faces.ten { grid-template-columns: repeat(4, auto); }
+  .faces.ten .choice { font-size: 0.8rem; }
+  .faces.ten .choice svg { width: min(17vw, 11vh); }
+}
+@media (max-width: 599px) and (max-height: 640px) {
+  .choice { font-size: 0.8rem; }
+  #scene { width: min(100%, 42vh); }
+  #prompt { font-size: 1.05rem; padding: 6px 12px; }
+}
+/* Short screens (phones sideways): the picture and the answers side by side, helpers beside the arrows. */
+@media (max-height: 480px) and (min-width: 400px) {
+  header { padding: 4px 16px; }
+  .home { width: 44px; height: 44px; font-size: 1.3rem; }
+  main { gap: 4px; padding-bottom: 4px; }
+  #progress { min-height: 0; padding: 5px 0 3px; } /* room for the ring around the current dot */
+  #prompt { min-height: 44px; padding: 4px 16px; font-size: 1.05rem; }
+  #msg { font-size: 1rem; }
+  #top .place { position: fixed; z-index: 5; top: calc(50% - 88px); }
+  #calmBtn { left: 4px; }
+  #todayBtn { right: 4px; }
+  #stage { flex-direction: row; gap: 10px; --face: clamp(68px, min(30vh, 13vw), 130px); }
+  #scene { width: auto; flex: 1 1 0; max-width: 300px; }
+  #choices { flex: none; flex-wrap: nowrap; }
+  #choices.four { flex-wrap: wrap; width: 210px; --face: clamp(62px, 20vh, 84px); }
+  #choices.four .cap, #choices.help .cap { display: none; }
+  .choice { font-size: 0.8rem; }
+  main .buttons { display: contents; }
+  main .buttons .btn { position: fixed; z-index: 5; top: calc(50% + 36px); min-width: 52px; min-height: 52px; padding: 6px; font-size: 1.4rem; }
+  #sayBtn { left: 4px; }
+  #hintBtn { right: 4px; }
+  main .buttons .lbl { display: none; }
+  #finish .shield { width: 84px; }
+  #finish { flex-direction: row; max-width: none; font-size: 0.95rem; }
+  #finish .practise { flex: none; padding: 0 16px; font-size: 1.1rem; white-space: nowrap; }
+  body.away #corner { gap: 6px; padding-top: 0; }
+  #cornerText { min-height: 44px; font-size: 1rem; padding: 4px 14px; line-height: 1.15; }
+  .big svg { height: min(38vh, 80vw); } /* room for two lines in a device's own wide font */
+  .calm-pick { --face: clamp(68px, calc((100vh - 200px) * 0.62), 140px); }
+  .calm-pick .choice { font-size: 0.75rem; }
+  .faces, .faces.ten { grid-template-columns: repeat(8, auto); }
+  .faces.ten { grid-template-columns: repeat(5, auto); }
+  .faces .choice { font-size: 0.75rem; }
+  .faces .choice svg { width: min(8vw, 26vh); }
+  .faces.ten .choice svg { width: min(10vw, 14vh); }
+  .faces.ten .choice { padding: 2px 8px; }
+}
+canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+@keyframes pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes grow { from { transform: scale(0.85); } to { transform: scale(1.04); } }
+@keyframes wobble { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px) rotate(-3deg); } 75% { transform: translateX(8px) rotate(3deg); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+/* Reduced motion: no animation; the tummy balloon still changes size, one small step a second. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* round rules: the victory shield, Practise again, a locked answer */
+.win { display: grid; place-items: center; }
+.win .shield { width: clamp(120px, min(36vw, 24vh), 200px); height: auto; animation: shieldIn 0.7s ease-out both; }
+@keyframes shieldIn { from { transform: scale(0.4) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.practise { min-height: 60px; padding: 0 28px; border-radius: 999px; border: 3px solid #1d3557; background: #ffd23f;
+  color: #1d3557; font: 700 clamp(1.1rem, 4.5vw, 1.5rem) Fredoka, "Trebuchet MS", system-ui, sans-serif; cursor: pointer; box-shadow: 0 5px 0 #1d3557; }
+.practise:active { transform: translateY(3px); box-shadow: 0 2px 0 #1d3557; }
+.practise:focus-visible { outline: 4px solid #1d3557; outline-offset: 4px; }
+.answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
+.tried { opacity: 0.4; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- settings gate (the same in every game) ---------- */
+#settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+#settingsBtn.holding { background: #ffd23f; }
+#settingsBtn.holding::after { content: ""; position: absolute; inset: -5px; border-radius: inherit; border: 4px solid #1d3557;
+  pointer-events: none; animation: gate-fill 2s linear forwards; }
+@keyframes gate-fill { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+#settingsBtn.nudge { animation: gate-nudge 0.4s; }
+@keyframes gate-nudge { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #settingsBtn.holding::after { animation: none; }
+  #settingsBtn.nudge { animation: none; outline: 4px dashed #1d3557; }
+}
+/* ---------- end settings gate ---------- */
+</style>
+<script>
+/* ---------- evening mode (the same in every page) ---------- */
+// Grown-ups choose Off, On or Match device (follows the device's dark mode) in the grown-ups corner or a game's
+// settings. Saved on this browser only (ll.evening). Runs in <head> so a page never flashes bright first.
+(() => {
+  const KEY = "ll.evening", dark = matchMedia("(prefers-color-scheme: dark)");
+  const get = () => { try { return localStorage.getItem(KEY) || "off"; } catch (e) { return "off"; } };
+  const apply = () => {
+    const m = get();
+    document.documentElement.toggleAttribute("data-evening", m === "on" || (m === "auto" && dark.matches));
+    document.querySelectorAll("[data-evening-choice]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.eveningChoice === m)));
+  };
+  window.setEvening = m => { try { localStorage.setItem(KEY, m); } catch (e) {} apply(); };
+  apply();
+  if (dark.addEventListener) dark.addEventListener("change", apply);
+  addEventListener("storage", e => { if (e.key === KEY) apply(); });
+  document.addEventListener("DOMContentLoaded", apply);
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-evening-choice]");
+    if (b) setEvening(b.dataset.eveningChoice);
+  });
+})();
+/* ---------- end evening mode ---------- */
+</script>
+</head>
+<body>
+<header>
+  <div class="head-left">
+    <a class="home" href="../../index.html" aria-label="Home">🏠</a>
+    <h1>Feeling Friends</h1>
+  </div>
+  <div class="head-right">
+    <div id="stars" aria-label="Stars">⭐ 0</div>
+    <button class="chip" id="settingsBtn" aria-expanded="false" aria-label="Settings (grown-ups: press and hold)">⚙️</button>
+  </div>
+</header>
+
+<div id="setup" aria-label="Settings">
+  <div class="opt">
+    <span>Game</span>
+    <button class="chip" data-group="mode" data-val="feel" aria-pressed="false">How do they feel?</button>
+    <button class="chip" data-group="mode" data-val="help" aria-pressed="false">What could help?</button>
+    <button class="chip" data-group="mode" data-val="all" aria-pressed="true">Both</button>
+  </div>
+  <div class="opt">
+    <span>Level</span>
+    <button class="chip" data-group="level" data-val="little" aria-pressed="true">Little friend</button>
+    <button class="chip" data-group="level" data-val="big" aria-pressed="false">Big friend</button>
+  </div>
+  <div class="opt">
+    <span>Questions per round</span>
+    <button class="chip" data-group="round" data-val="4" aria-pressed="false">4</button>
+    <button class="chip" data-group="round" data-val="6" aria-pressed="true">6</button>
+    <button class="chip" data-group="round" data-val="8" aria-pressed="false">8</button>
+  </div>
+  <div class="opt">
+    <span>Voice</span>
+    <select id="voice" class="voice-select" aria-label="Voice">
+      <option value="girl">Girl</option>
+      <option value="boy">Boy</option>
+    </select>
+  </div>
+  <div class="opt">
+    <span>Evening colours</span>
+    <button class="chip" data-evening-choice="off" aria-pressed="true">Off</button><button class="chip" data-evening-choice="on" aria-pressed="false">On</button><button class="chip" data-evening-choice="auto" aria-pressed="false">Match device</button>
+  </div>
+</div>
+
+<main>
+  <div id="top">
+    <button class="place" id="calmBtn" aria-label="Calm corner"></button>
+    <div id="progress" aria-label="Round progress"></div>
+    <button class="place" id="todayBtn" aria-label="How are you today?"></button>
+  </div>
+  <div id="prompt" aria-live="polite"></div>
+  <div id="stage"></div>
+  <div id="msg" aria-live="polite"></div>
+  <div class="buttons">
+    <button class="btn" id="sayBtn" aria-label="Say it">🔊<span class="lbl"> Say it</span></button>
+    <button class="btn" id="hintBtn" aria-label="Help me">💡<span class="lbl"> Help me</span></button>
+  </div>
+</main>
+
+<section id="corner" aria-label="Calm corner">
+  <div id="cornerText" aria-live="polite" tabindex="-1"></div>
+  <div id="cornerStage"></div>
+  <div class="corner-buttons">
+    <button class="btn" id="cornerSay" aria-label="Say it">🔊</button>
+    <button class="btn" id="cornerStop" hidden>✋ Stop</button>
+    <button class="btn go" id="cornerBack" aria-label="Back to the game">▶ Play</button>
+  </div>
+</section>
+
+<button class="arrow" id="back" aria-label="Previous question">◀</button>
+<button class="arrow primary" id="next" aria-label="Next question">▶</button>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ---------- content ---------- */
+// Feeling Friends: feelings, ours and other people's (Ontario Kindergarten 2026, C14–C16, D20.3, D21.1, D21.2).
+// The game says "maybe": nobody can know for sure how someone else feels, and no feeling is ever called wrong.
+// FEELINGS: k = clip key (f-<k> names it, a-<k> answers, t-<k> is the kind reply in "How are you today?").
+// big: true = Big level only. who = the friend who shows it in "How are you today?".
+const FEELINGS = [
+  { k: "happy", say: "happy", who: "fox", a: "Maybe happy. A happy face has a big smile.",
+    today: "You feel happy! Who could you share your smile with?" },
+  { k: "sad", say: "sad", who: "beaver", a: "Maybe sad. A sad mouth turns down, and tears can come.",
+    today: "You feel sad. That's okay. You can tell someone you trust, and ask for a hug." },
+  { k: "mad", say: "mad", who: "raccoon", a: "Maybe mad. Mad eyebrows point down.",
+    today: "You feel mad. That's okay. You can breathe slowly, and tell someone you trust." },
+  { k: "scared", say: "scared", who: "moose", a: "Maybe scared. Scared eyes open wide.",
+    today: "You feel scared. That's okay. You don't have to feel it all by yourself." },
+  { k: "proud", say: "proud", who: "bear", a: "Maybe proud. A proud body sits or stands up tall.",
+    today: "You feel proud! Tell someone you trust what you did." },
+  { k: "surprised", say: "surprised", who: "beaver", a: "Maybe surprised. A surprised mouth is round and open.",
+    today: "You feel surprised! Tell someone you trust what happened." },
+  { k: "shy", say: "shy", who: "bunny", a: "Maybe shy. Shy eyes may look away.",
+    today: "You feel shy. That's okay. Take your time. Someone you trust can stay close." },
+  { k: "calm", say: "calm", who: "bear", a: "Maybe calm. A calm body is soft and still.",
+    today: "You feel calm. Tell someone you trust what helps you feel calm." },
+  { k: "frustrated", say: "frustrated", who: "fox", big: true, a: "Maybe frustrated. It is hard when things get stuck.",
+    today: "You feel frustrated. That's okay. Take a break, and ask someone you trust for help." },
+  { k: "leftout", say: "left out", who: "raccoon", big: true, a: "Maybe left out. It hurts when no one asks you to play.",
+    today: "You feel left out. That hurts. Tell someone you trust. You belong." },
+];
+// The friends, drawn by friend(). Bear uses a wheelchair, Fox wears glasses, Bunny wears hearing aids: just part of
+// who they are, never the problem in a story (tests/feeling-friends/content.spec.js checks the wording).
+const FRIENDS = {
+  beaver: { say: "Beaver", fur: "#c68f62", light: "#f2dcc0", ear: "#a87048" },
+  fox: { say: "Fox", fur: "#f59a4c", light: "#fff3e2", ear: "#5b4636", glasses: true },
+  bunny: { say: "Bunny", fur: "#d9d3e6", light: "#f8f4fc", ear: "#ffb3c1", hearingAids: true },
+  bear: { say: "Bear", fur: "#d9a55c", light: "#fbe8c4", ear: "#b98440", wheelchair: true },
+  raccoon: { say: "Raccoon", fur: "#b4bfcd", light: "#eef2f7", ear: "#6f7f95" },
+  moose: { say: "Moose", fur: "#b98d72", light: "#ecd6c6", ear: "#94694f" },
+};
+// SCENES: "How do they feel?". who = whose feeling, f = the answer, also = feelings that could fit too, so they are
+// never offered beside it. pal = a friend who feels differently about the same thing (then the game says that's okay).
+// Clip: s-<k> = say + "How might <who> feel?". Pictures: DRAW_SCENE[k].
+const SCENES = [
+  { k: "tower", who: "beaver", f: "sad", also: ["mad", "surprised", "scared", "frustrated", "leftout"], say: "Beaver's tall tower fell down." },
+  { k: "puzzle", who: "bear", f: "proud", also: ["happy", "calm", "surprised"], say: "Bear tried and tried, and finished the puzzle!" },
+  { k: "visit", who: "bunny", f: "happy", also: ["proud", "surprised", "calm", "shy"], say: "Bunny's best friend came to play." },
+  { k: "truck", who: "raccoon", f: "mad", also: ["sad", "surprised", "frustrated", "leftout", "scared"], say: "Someone took Raccoon's truck and did not ask." },
+  { k: "thunder", who: "moose", f: "scared", also: ["surprised", "sad", "mad", "shy", "frustrated"], say: "Boom! Moose hears loud thunder outside." },
+  { k: "box", who: "beaver", f: "surprised", also: ["scared", "happy"], say: "Pop! A toy frog jumps out of the box." },
+  { k: "hello", who: "fox", f: "shy", also: ["scared", "sad", "surprised", "calm", "leftout"], say: "Fox meets someone new, and peeks out from behind a tree." },
+  { k: "lake", who: "bear", f: "calm", also: ["happy", "shy", "proud"], say: "Bear sits by the quiet lake and listens to the birds." },
+  { k: "slide", who: "raccoon", f: "scared", pal: "fox", also: ["shy", "sad", "surprised", "frustrated", "leftout"], say: "Fox loves the tall slide. Raccoon's tummy feels wobbly." },
+  { k: "home", who: "moose", f: "sad", pal: "bunny", also: ["mad", "frustrated", "leftout", "shy"], say: "Time to go home. Bunny is ready. Moose wanted to stay." },
+  { k: "zipper", who: "moose", f: "frustrated", big: true, also: ["mad", "sad", "scared", "surprised"], say: "The zipper is stuck. Moose pulls and pulls." },
+  { k: "ball", who: "beaver", f: "leftout", big: true, also: ["sad", "shy", "mad", "frustrated", "scared"], say: "Two friends play ball. No one asks Beaver to play." },
+];
+// ACTS: things to do in "What could help?". ok: true = a kind way that can work. cap = the words under the picture.
+// Clip: act-<k>. Pictures: DRAW_ACT[k](a, b), a = who does it, b = the other friend.
+const ACTS = [
+  { k: "turn", ok: true, say: 'Say: "Can I have a turn next?"', cap: "Can I have a turn next?" },
+  { k: "swap", ok: true, say: "Count to ten, then trade places.", cap: "Count to ten, then trade" },
+  { k: "play", ok: true, say: 'Say: "Want to play?"', cap: "Want to play?" },
+  { k: "stopnow", ok: true, say: "Stop right away, and give some space.", cap: "Stop, and give space" },
+  { k: "saystop", ok: true, say: "Say: \"Stop, please. I don't like that.\"", cap: "Stop, please." },
+  { k: "sorry", ok: true, say: "Say: \"I'm sorry. Can I help you fix it?\"", cap: "Sorry! Can I help?" },
+  { k: "fair", ok: true, say: "Share them. Two for you, and two for me.", cap: "Two for you, two for me" },
+  { k: "kind", ok: true, say: "Say: \"That's not kind. I like your hat!\"", cap: "That's not kind. I like your hat!" },
+  { k: "tell", ok: true, say: "Tell a grown-up you trust.", cap: "Tell a grown-up you trust" },
+  { k: "again", ok: true, say: "Tell someone else you trust.", cap: "Tell someone else you trust" },
+  { k: "try", ok: true, say: "Try just a little bit.", cap: "Try a little bit" },
+  { k: "watch", ok: true, say: "Watch a friend first.", cap: "Watch a friend first" },
+  { k: "breathe", ok: true, say: "Take a slow, big breath.", cap: "Take a slow breath" },
+  { k: "thanks", ok: true, say: 'Smile, and say: "Thank you!"', cap: "Thank you!" },
+  { k: "grab", say: "Just grab.", cap: "Just grab" },
+  { k: "yell", say: "Yell at your friend.", cap: "Yell at a friend" },
+  { k: "leave", say: "Walk away and say nothing.", cap: "Walk away" },
+  { k: "laugh", say: "Laugh at your friend.", cap: "Laugh at a friend" },
+  { k: "sock", say: "Put a sock on your head.", cap: "Put a sock on your head" },
+  { k: "moo", say: "Moo like a cow.", cap: "Moo like a cow" },
+];
+// MOMENTS: "What could help?". who does something, pal = the other friend. ok = kind ways (one or two: every one
+// counts as right), no = the rest of the choices. Clip: m-<k>. Pictures: DRAW_MOMENT[k].
+// When a friend needs a grown-up, the other choices are only silly: staying quiet is never shown as a mistake.
+// Nor is walking away from someone unkind, or being too shy to answer a compliment.
+const MOMENTS = [
+  { k: "swing", who: "fox", pal: "bunny", ok: ["turn", "swap"], no: ["grab", "yell"], say: "Fox and Bunny both want the swing. What could help?" },
+  { k: "alone", who: "raccoon", pal: "moose", ok: ["play"], no: ["leave", "laugh"], say: "Moose looks for someone to play with. What could Raccoon do?" },
+  { k: "tickle", who: "beaver", pal: "raccoon", ok: ["stopnow"], no: ["laugh", "grab"], say: "Beaver tickles Raccoon. Raccoon says: \"Stop!\" What could Beaver do?" },
+  { k: "splash", who: "beaver", pal: "fox", ok: ["saystop", "tell"], no: ["yell", "grab"], say: "Fox keeps splashing. Beaver does not like it. What could Beaver do?" },
+  { k: "bump", who: "bunny", pal: "bear", ok: ["sorry"], no: ["laugh", "leave"], say: "Oops! Bunny bumped Bear's blocks. What could Bunny do?" },
+  { k: "berries", who: "raccoon", pal: "moose", ok: ["fair"], no: ["grab", "yell"], say: "Four strawberries for two friends. What is fair?" },
+  { k: "worried", who: "bunny", pal: "bear", ok: ["tell"], no: ["sock", "moo"], say: "Bunny has a worried feeling inside. What could help?" },
+  { k: "busy", who: "fox", pal: "beaver", ok: ["again"], no: ["sock", "moo"], say: "Fox told a grown-up, but the grown-up was too busy. What could help?" },
+  { k: "somad", who: "beaver", pal: "fox", ok: ["breathe", "tell"], no: ["yell", "grab"], say: "Beaver feels so mad! What could help?" },
+  { k: "praise", who: "fox", pal: "moose", ok: ["thanks"], no: ["yell", "grab"], say: "Moose says: \"I like your painting!\" What could Fox do?" },
+  { k: "drum", who: "raccoon", pal: "bear", big: true, ok: ["try", "watch"], no: ["yell", "sock"], say: "The drum is new to Raccoon, and it looks tricky. What could help?" },
+  { k: "hat", who: "bunny", pal: "beaver", big: true, ok: ["kind", "tell"], no: ["laugh", "moo"], say: "Someone laughed at Beaver's hat. What could Bunny do?" },
+];
+// Said after a finished question (clips p-<0..4>). Never "Correct!" here: a feeling is a "maybe".
+const PRAISE = ["Well done!", "Good thinking!", "Kind thinking!", "You look so carefully!", "What a good friend!"];
+// Spoken text for the device voices (the clip files use the same words)
+const PHRASES = {
+  "here-it-is": "Here it is!", "also": "This can help too.",
+  "both-ok": "Friends can feel different things. That's okay.",
+  "all-right": "You got them all! Here is your shield!", "practise-again": "Good job! Let's practise again.",
+  "lets-practise": "Let's practise!", "try-again": "Try again!",
+  // Child safety (C16.4): one general message, the same words everywhere.
+  "safe": "If something makes you feel worried or unsafe, tell a grown-up you trust. Keep telling until someone helps.",
+  "calm-hi": "This is the calm corner. Pick one, or go back and play.",
+  "calm-breathe": "Breathe with a balloon.", "calm-squeeze": "Squeeze, and let go.", "calm-count": "Count to five.",
+  "in": "Breathe in. Fill your tummy balloon.", "out": "Breathe out, nice and slow.",
+  "hands": "Squeeze your hands tight.", "shoulders": "Lift your shoulders up high.", "let-go": "And let go. Soft and floppy.",
+  "n-1": "One.", "n-2": "Two.", "n-3": "Three.", "n-4": "Four.", "n-5": "Five.",
+  "calm-end": "Nice and slow. Do it again, or go back and play.",
+  "today-hi": "How are you today? Every feeling is okay. Pick a face, or go back and play.",
+};
+const DEVICE_PHRASES = {};
+// CALM: the calm corner. Each step: c = clip, beats = seconds, up = the balloon grows or shrinks, pose = the friend's arms.
+const BEAT = 1000;
+const IN = { c: "in", beats: 4, up: true }, OUT = { c: "out", beats: 4, up: false };
+const LET_GO = { c: "let-go", beats: 4, pose: "down" };
+const CALM = [
+  { k: "breathe", name: "Balloon breaths", who: "beaver", steps: [IN, OUT, IN, OUT, IN, OUT] },
+  { k: "squeeze", name: "Squeeze, let go", who: "raccoon", steps: [{ c: "hands", beats: 4, pose: "fists" }, LET_GO, { c: "shoulders", beats: 4, pose: "shrug" }, LET_GO] },
+  { k: "count", name: "Count to five", who: "bunny", steps: [1, 2, 3, 4, 5].map(n => ({ c: `n-${n}`, beats: 2, n })) },
+];
+// The girl/boy clips (audio/, audio-m/) are made with Kokoro (tools/voices) from clipText(), so they say
+// the same words as the device voice. false = the built-in voices use the device voice instead
+// (tests/feeling-friends/content.spec.js fails if this is out of date either way).
+let CLIPS_RECORDED = true;
+const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff8fab"];
+
+/* ---------- state ---------- */
+const $ = id => document.getElementById(id);
+let mode = "all", level = "little", roundSize = 6;
+let deck = [];       // questions in this round: { type: "feel" | "help", k, items: [feeling or act keys], ok: [indexes] }
+let states = [];     // per question: { solved, lost, tries, missed: [indexes tapped], chosen: index of the right tap }
+let index = 0;       // deck.length means the finish screen
+let hintTimer = null;
+let safeSaid = false; // PHRASES.safe is on every finish screen, and said aloud on the first one of a visit
+let seq = 0;         // changes whenever audio is stopped, so old callbacks do nothing
+// One audio element for every clip: iOS only keeps letting a page play through an element a touch started.
+const player = new Audio();
+let blocked = null;  // what the browser refused to play before the child touched the page
+
+/* ---------- helpers ---------- */
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function solvedCount() { return states.filter(s => s.solved).length; }
+
+/* ---------- play log: finished rounds, on this device only (shown in the hub's grown-ups corner) ---------- */
+const PLAYS_KEY = "ll.plays";
+let logged = false; // this round's finish is already in the log
+function dayKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function recordRound(app, stars) {
+  try {
+    let log = null;
+    try { log = JSON.parse(localStorage.getItem(PLAYS_KEY)); } catch (e) {}
+    if (!log || log.v !== 1 || typeof log.days !== "object" || !log.days) log = { v: 1, days: {} };
+    const cut = new Date(); cut.setDate(cut.getDate() - 30);
+    const oldest = dayKey(cut);
+    Object.keys(log.days).forEach(k => { if (k < oldest) delete log.days[k]; });
+    const today = dayKey(new Date());
+    const day = log.days[today] = log.days[today] || {};
+    const entry = day[app] = day[app] || { rounds: 0, stars: 0 };
+    entry.rounds += 1; entry.stars += stars;
+    localStorage.setItem(PLAYS_KEY, JSON.stringify(log));
+  } catch (e) {} // storage blocked or full: play goes on
+}
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+const byKey = (table, k) => table.find(x => x.k === k);
+const feelingOf = k => byKey(FEELINGS, k), actOf = k => byKey(ACTS, k);
+const storyOf = q => byKey(q.type === "feel" ? SCENES : MOMENTS, q.k);
+const inLevel = x => level === "big" || !x.big;
+const levelFeelings = () => FEELINGS.filter(inLevel);
+
+// Little: 3 faces, and the friend's own face shows it. Big: 4 faces, and the friend's face stays plain until answered.
+function makeFeel(s) {
+  const n = level === "big" ? 4 : 3;
+  const others = levelFeelings().map(f => f.k).filter(k => k !== s.f && !s.also.includes(k));
+  const items = shuffle([s.f, ...shuffle(others).slice(0, n - 1)]);
+  return { type: "feel", k: s.k, items, ok: [items.indexOf(s.f)] };
+}
+function makeHelp(m) {
+  const items = shuffle([...m.ok, ...shuffle(m.no.slice()).slice(0, 3 - m.ok.length)]);
+  return { type: "help", k: m.k, items, ok: items.map((k, i) => m.ok.includes(k) ? i : -1).filter(i => i >= 0) };
+}
+// A round: the chosen game, or the two in turn. No story comes twice in a round.
+function makeDeck(size) {
+  const piles = { feel: shuffle(SCENES.filter(inLevel)), help: shuffle(MOMENTS.filter(inLevel)) };
+  const kinds = mode === "all" ? ["feel", "help"] : [mode];
+  return Array.from({ length: size }, (_, i) => {
+    const t = kinds[i % kinds.length], s = piles[t].pop();
+    return t === "feel" ? makeFeel(s) : makeHelp(s);
+  });
+}
+function freshState() { return { solved: false, lost: false, tries: 0, missed: [], chosen: -1 }; }
+
+/* ---------- audio ---------- */
+function stopAudio() {
+  seq++;
+  blocked = null;
+  showSaying(null);
+  try { player.pause(); } catch (e) {}
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
+}
+function clipText(name) {
+  let m;
+  if ((m = name.match(/^([fat])-(.+)$/))) { const f = feelingOf(m[2]); return f ? { f: cap(f.say) + ".", a: f.a, t: f.today }[m[1]] : ""; }
+  if ((m = name.match(/^s-(.+)$/))) { const s = byKey(SCENES, m[1]); return s ? `${s.say} How might ${FRIENDS[s.who].say} feel?` : ""; }
+  if ((m = name.match(/^m-(.+)$/))) { const s = byKey(MOMENTS, m[1]); return s ? s.say : ""; }
+  if ((m = name.match(/^act-(.+)$/))) { const a = actOf(m[1]); return a ? a.say : ""; }
+  if (name.startsWith("p-")) return PRAISE[Number(name.slice(2))] || "";
+  return PHRASES[name] || DEVICE_PHRASES[name] || "";
+}
+function speakDevice(text, done, pitch = 1.2) {
+  let fired = false;
+  const fin = () => { if (!fired) { fired = true; setTimeout(done, 300); } };
+  try {
+    if (!("speechSynthesis" in window) || !text) return fin();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.85; u.pitch = pitch;
+    u.onend = fin; u.onerror = fin;
+    window.__utter = u;
+    speechSynthesis.resume();
+    speechSynthesis.speak(u);
+    setTimeout(fin, 12000); // the safety message is two sentences
+  } catch (e) { fin(); }
+}
+// Play one clip with the chosen voice, then call done exactly once.
+// Built-in voices without recorded clips (or a clip that fails to play) use the device voice.
+// If the browser refuses to play before the first touch, call refused instead (no device voice: it would be refused too).
+function playOne(name, done, refused) {
+  let fired = false;
+  const d = () => { if (!fired) { fired = true; done(); } };
+  if (name === null) { setTimeout(d, 450); return; }
+  const voice = $("voice").value;
+  const pitch = voice === "boy" ? 0.95 : 1.25;
+  if (!CLIPS_RECORDED) { speakDevice(clipText(name), d, pitch); return; }
+  const token = seq;
+  let fell = false;
+  const fallback = () => {
+    if (fell || fired) return;
+    fell = true;
+    if (token === seq) speakDevice(clipText(name), d, pitch); else d();
+  };
+  player.onended = d;
+  player.onerror = fallback;
+  player.src = (voice === "boy" ? "audio-m/" : "audio/") + name + ".wav";
+  const p = player.play();
+  if (p && typeof p.catch === "function") p.catch(e => {
+    if (e && e.name === "NotAllowedError" && refused && !fired && token === seq) { fired = true; refused(); }
+    else fallback();
+  });
+}
+// Play clips in order.
+function playSequence(names) {
+  stopAudio();
+  const token = seq;
+  let i = 0;
+  const next = () => {
+    if (token !== seq) return;
+    if (i >= names.length) { showSaying(null); return; }
+    const k = i++;
+    showSaying(names[k]);
+    playOne(names[k], next, () => { blocked = names.slice(k); });
+  };
+  next();
+}
+// The first touch or key press anywhere: play what the browser refused before it.
+function playBlocked() {
+  if (!blocked) return;
+  playSequence(blocked);
+}
+["click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, playBlocked, true));
+// What a question says: the story, then each choice by name (its card lights up while it is said).
+function storyClips(q) { return [(q.type === "feel" ? "s-" : "m-") + q.k]; }
+const choiceClip = (q, i) => (q.type === "feel" ? "f-" : "act-") + q.items[i];
+function promptClips(q, st) {
+  return [...storyClips(q), ...q.items.map((_, i) => i).filter(i => !st.missed.includes(i)).map(i => choiceClip(q, i))];
+}
+// The answer: the feeling (and, with two friends, that both feelings are okay), or the kind way and the other one that works.
+function answerOrder(q, st) { return st.chosen >= 0 ? [st.chosen, ...q.ok.filter(i => i !== st.chosen)] : q.ok; }
+function answerClips(q, st) {
+  if (q.type === "feel") return [`a-${storyOf(q).f}`, ...(storyOf(q).pal ? ["both-ok"] : [])];
+  const [first, second] = answerOrder(q, st);
+  return [choiceClip(q, first), ...(second === undefined ? [] : ["also", choiceClip(q, second)])];
+}
+const textOf = clips => clips.map(clipText).join(" ");
+function promptText(q) { return textOf(storyClips(q)); }
+function answerText(q, st) {
+  if (q.type === "feel") return textOf(answerClips(q, st));
+  const [first, second] = answerOrder(q, st).map(i => actOf(q.items[i]).say);
+  return first + (second ? " " + PHRASES.also : "");
+}
+function tipText(q) {
+  if (q.type === "help") return "Pick a kind way to help!";
+  return level === "big" ? "Think about the story!" : "Look at the face and the body!";
+}
+
+/* ---------- game flow ---------- */
+/* ---------- round rules (the same block is in every Little Wonderhands game; golden rules R1-R15) ---------- */
+// Pick-one questions: a burst of taps counts once; 1st wrong tap = "Try again!", 2nd wrong tap locks the
+// question as missed and shows + says the right answer. Right on either tap counts. The victory shield
+// shows only when every question is right; otherwise "Good job! Let's practise again" replays the missed ones.
+const SHIELD = '<svg class="shield" viewBox="0 -6 120 128" role="img" aria-label="Victory shield"><path d="M60 14L102 28V62C102 90 84 108 60 118C36 108 18 90 18 62V28Z" fill="#b388ff" stroke="#1d3557" stroke-width="5" stroke-linejoin="round"/><path d="M60 24L92 35V62C92 84 78 98 60 106C42 98 28 84 28 62V35Z" fill="#fff8e6" stroke="#1d3557" stroke-width="3" stroke-linejoin="round" opacity="0.95"/><path d="M60 92C34 74 38 48 50 48Q58 48 60 55Q62 48 70 48C82 48 86 74 60 92Z" fill="#ffb3c1" stroke="#1d3557" stroke-width="3.5" stroke-linejoin="round"/><circle cx="53" cy="64" r="2.8" fill="#1d3557"/><circle cx="67" cy="64" r="2.8" fill="#1d3557"/><path d="M53 72q7 7 14 0" fill="none" stroke="#1d3557" stroke-width="3" stroke-linecap="round"/><polygon points="60.0,-7.0 64.1,2.3 74.3,3.4 66.7,10.2 68.8,20.1 60.0,15.0 51.2,20.1 53.3,10.2 45.7,3.4 55.9,2.3" fill="#ffd23f" stroke="#1d3557" stroke-width="4" stroke-linejoin="round"/></svg>';
+const RETRIES = 1;                         // wrong taps allowed before the question locks
+const TAP_GAP = 350;                       // ms: a double tap or a mash inside this counts once
+let tapLock = 0, tapOn = null;
+function tapBusy() {                       // true for a second tap on the same question within TAP_GAP
+  const t = Date.now(), st = states[index];
+  if (tapOn === st && t < tapLock) return true;
+  tapOn = st;
+  tapLock = t + TAP_GAP;
+  return false;
+}
+function isLocked(st) { return !!(st.solved || st.lost); }
+function rightCount() { return states.filter(s => s.solved).length; }
+function allRight() { return deck.length > 0 && rightCount() === deck.length; }
+function anyAnswered() { return states.some(s => s.solved || s.lost || s.tries); }
+function finishClips() { return [allRight() ? "all-right" : anyAnswered() ? "practise-again" : "lets-practise"]; }
+function finishText() {
+  const n = rightCount(), stars = n ? " " + "⭐".repeat(n) : "";
+  if (!anyAnswered()) return "Let's practise!";
+  return allRight() ? `You got ${n} of ${n}! Here is your shield!${stars}` : `Good job! You got ${n} of ${deck.length}. Let's practise again!${stars}`;
+}
+function finishHTML() {
+  return allRight()
+    ? `<div class="win">${SHIELD}</div>`
+    : '<button id="practise" class="practise" type="button">🔁 Practise again</button>';
+}
+function practiseAgain() {                 // a short round of just the missed and skipped ones
+  logged = false;
+  stopAudio();
+  deck = deck.filter((_, i) => !states[i].solved);
+  states = deck.map(freshState);
+  index = 0;
+  renderQuestion();
+  sayPrompt();
+}
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#practise")) practiseAgain(); });
+
+function newGame() {
+  logged = false;
+  stopAudio();
+  closeCorner();
+  deck = makeDeck(roundSize);
+  states = deck.map(freshState);
+  index = 0;
+  renderQuestion();
+  sayPrompt();
+}
+function sayPrompt() {
+  if (index >= deck.length) return;
+  const q = deck[index], st = states[index];
+  playSequence(isLocked(st) ? answerClips(q, st) : promptClips(q, st));
+}
+// Light up the choice whose clip is playing, so a child who can't read knows which picture is meant.
+function showSaying(name) {
+  document.querySelectorAll(".saying").forEach(e => e.classList.remove("saying"));
+  const el = name && document.querySelector(`${place ? "#cornerStage" : "#choices"} .choice[data-clip="${name}"]`);
+  if (el) el.classList.add("saying");
+}
+function renderDots() {
+  const box = $("progress");
+  box.innerHTML = "";
+  deck.forEach((_, i) => {
+    const d = document.createElement("span");
+    d.className = "dot" + (states[i] && states[i].solved ? " on" : "") + (states[i] && states[i].lost ? " lost" : "") + (i === index ? " cur" : "");
+    box.appendChild(d);
+  });
+  box.setAttribute("aria-label", `Question ${Math.min(index + 1, deck.length)} of ${deck.length}`);
+}
+
+/* ---------- drawings ---------- */
+const INK = "#1d3557";
+const OUT_INK = `stroke="${INK}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
+const shape = (d, fill) => `<path d="${d}" fill="${fill}" ${OUT_INK}/>`;
+const line = (d, w = 3, c = INK) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const ball = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${OUT_INK}/>`;
+const oval = (x, y, rx, ry, fill, o = OUT_INK) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${o}/>`;
+const at = (x, y, s, inner, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})">${inner}</g>`;
+
+// How each feeling looks: brows, eyes, mouth (the face) and arms, lean (the body). A friend is 100 wide, 120 tall.
+const openEyes = (dx = 0, dy = 0, r = 6, p = 3) => [40, 60].map(x =>
+  `<circle cx="${x}" cy="37" r="${r}" fill="#fffdf8" stroke="${INK}" stroke-width="1.5"/><circle cx="${x + dx}" cy="${37 + dy}" r="${p}" fill="${INK}"/>`).join("");
+const blush = c => oval(31, 47, 5, 3.5, c, "") + oval(69, 47, 5, 3.5, c, "");
+const LOOKS = {
+  plain: { arms: "down", face: openEyes() + line("M45 51H55") },
+  happy: { arms: "up", face: blush("#ff9bab") + openEyes(0, -0.5, 6, 3.6) + shape("M39 47Q50 50 61 47Q59 60 50 60Q41 60 39 47Z", "#b23b3b") },
+  sad: { arms: "down", lean: 7, face: line("M33 29L44 25M67 29L56 25") + openEyes(0, 2, 6, 3) + line("M42 55Q50 47 58 55", 3.2) +
+    `<path d="M36 44Q31 52 36 54Q41 52 36 44Z" fill="#4cc9f0" stroke="${INK}" stroke-width="1.5"/>` },
+  mad: { arms: "hips", face: blush("#e86a5c") + line("M32 24L46 31M68 24L54 31", 4.5) + openEyes(0, 1, 5.5, 3) + shape("M40 56Q50 46 60 56Z", "#fffdf8") + line("M46 52V56M54 52V56", 1.8) },
+  scared: { arms: "cheeks", lean: -3, face: line("M34 24Q39 21 44 24M66 24Q61 21 56 24") + openEyes(0, 0, 8, 2) + line("M40 54q2.5 -4 5 0t5 0t5 0t5 0", 3) },
+  proud: { arms: "hips", chest: true, face: blush("#ff9bab") + line("M34 38Q40 31 46 38M54 38Q60 31 66 38", 3.2) + line("M38 48Q50 59 62 48", 3.4) },
+  surprised: { arms: "out", face: line("M34 22Q40 17 46 22M66 22Q60 17 54 22") + openEyes(0, 0, 8, 3.5) + oval(50, 54, 5.5, 7, "#b23b3b") },
+  shy: { arms: "together", lean: -9, face: blush("#ff7f96") + openEyes(-2.5, 2.5, 6, 3) + line("M45 51Q50 54 55 51") },
+  calm: { arms: "tummy", face: blush("#ffc2cb") + line("M34 36Q40 42 46 36M54 36Q60 42 66 36", 3.2) + line("M43 50Q50 55 57 50") },
+  frustrated: { arms: "head", face: blush("#e86a5c") + line("M35 32L45 37L35 42M65 32L55 37L65 42", 3.4) + line("M39 54l5 -4l5 4l5 -4l6 4", 3) },
+  leftout: { arms: "hug", lean: 8, face: line("M33 29L44 26M67 29L56 26") + openEyes(3, 1.5, 6, 3) + line("M44 54Q50 50 56 54") },
+};
+// Arms: the left one; the right one is its mirror. [path, hand x, hand y]
+const ARMS = {
+  down: ["M35 74Q26 86 28 98", 28, 99], up: ["M35 74Q18 68 13 50", 12, 48], hips: ["M35 74Q10 80 32 95", 33, 95],
+  cheeks: ["M35 76Q18 74 27 55", 27, 54], out: ["M35 74Q20 76 6 64", 5, 63], together: ["M35 76Q30 92 45 87", 46, 87],
+  tummy: ["M35 76Q24 92 42 95", 43, 95], head: ["M35 74Q4 52 27 24", 28, 23], hug: ["M35 76Q34 92 56 88", 58, 87],
+  fists: ["M35 76Q16 86 28 72", 28, 70], shrug: ["M33 66Q18 78 24 96", 24, 97],
+};
+const EARS = {
+  beaver: f => ball(29, 20, 7, f.ear) + ball(71, 20, 7, f.ear),
+  bear: f => ball(28, 18, 9, f.fur) + ball(72, 18, 9, f.fur) + oval(28, 18, 4, 4, f.ear, "") + oval(72, 18, 4, 4, f.ear, ""),
+  fox: f => shape("M24 30L22 2L44 16Z", f.fur) + shape("M76 30L78 2L56 16Z", f.fur) + shape("M27 18L25 8L34 14Z", f.ear) + shape("M73 18L75 8L66 14Z", f.ear),
+  bunny: f => oval(37, 2, 8, 22, f.fur) + oval(63, 2, 8, 22, f.fur) + oval(37, 4, 4, 15, f.ear, "") + oval(63, 4, 4, 15, f.ear, ""),
+  raccoon: f => shape("M25 28L24 6L42 15Z", f.ear) + shape("M75 28L76 6L58 15Z", f.ear),
+  moose: f => ["", ' transform="translate(100 0) scale(-1 1)"'].map(t => `<g${t}>` +
+    shape("M36 17Q20 16 14 6Q12 -4 4 -6Q0 4 6 12Q-2 10 -4 16Q4 24 16 23Q26 26 36 23Z", "#e8cfa2") + oval(22, 30, 8, 4.5, f.fur) + "</g>").join(""),
+};
+const MUZZLE = {
+  beaver: f => oval(50, 49, 15, 11, f.light, ""),
+  bear: f => oval(50, 49, 14, 11, f.light, ""),
+  fox: f => `<path d="M26 42Q38 40 50 45Q62 40 74 42Q70 62 50 62Q30 62 26 42Z" fill="${f.light}"/>`,
+  bunny: f => oval(50, 50, 13, 9, f.light, ""),
+  raccoon: f => `<path d="M26 34Q36 27 47 34Q48 44 38 46Q28 46 26 34ZM74 34Q64 27 53 34Q52 44 62 46Q72 46 74 34Z" fill="${f.ear}"/>` + oval(50, 51, 13, 9, f.light, ""),
+  moose: f => oval(50, 52, 17, 12, f.light, ""),
+};
+const TEETH = `<path d="M46.5 51V59.5H53.5V51Z" fill="#fffdf8" stroke="${INK}" stroke-width="1.6"/>`; // under the smile
+function arms(k, f) {
+  const [d, x, y] = ARMS[k];
+  const one = line(d, 11) + ball(x, y, 5.5, f.fur) + line(d, 6.5, f.fur);
+  return one + `<g transform="translate(100 0) scale(-1 1)">${one}</g>`;
+}
+// opts.arms = other arms than the feeling's own; opts.on = extra drawing on the head (a hat, a sock); opts.belly = on the tummy.
+function friend(k, look, opts = {}) {
+  const f = FRIENDS[k], L = LOOKS[look], arm = opts.arms || L.arms;
+  const lift = arm === "shrug" ? 3 : 0;
+  const wheel = x => oval(x, 98, 7, 18, "#fffdf8", `stroke="${INK}" stroke-width="4"`) + oval(x, 98, 2, 5, "#8fa3bb", "");
+  const chairBack = f.wheelchair ? line("M26 66H20M74 66H80", 5) + shape("M27 62H73V104H27Z", "#4c7fc4") : "";
+  const chairFront = f.wheelchair ? wheel(17) + wheel(83) + line("M36 115H64", 4) : "";
+  const tail = { beaver: oval(77, 104, 14, 8, "#8a6248"), fox: shape("M66 104Q92 108 92 82Q80 84 66 96Z", f.fur), raccoon: shape("M66 106Q90 108 90 88L82 86Q80 98 66 98Z", f.ear) }[k] || "";
+  const legs = f.wheelchair ? oval(41, 108, 8, 7, f.fur) + oval(59, 108, 8, 7, f.fur) : oval(40, 112, 10, 6, f.fur) + oval(60, 112, 10, 6, f.fur);
+  const wide = L.chest ? 21 : 18;
+  const glasses = f.glasses ? `<g fill="none" stroke="#7a3fa0" stroke-width="2.6"><circle cx="40" cy="37" r="9.5"/><circle cx="60" cy="37" r="9.5"/><path d="M49 35.5Q50 34 51 35.5M30.5 35L26 33M69.5 35L74 33"/></g>` : "";
+  const aids = f.hearingAids ? [27, 73].map(x => `<path d="M${x} 22Q${x < 50 ? x - 7 : x + 7} 28 ${x} 36" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M${x} 22Q${x < 50 ? x - 7 : x + 7} 28 ${x} 36" fill="none" stroke="#3fb8e6" stroke-width="4.5" stroke-linecap="round"/>`).join("") : "";
+  const back = arm === "head" ? "" : arms(arm, f);
+  return `<g class="friend" data-friend="${k}" data-look="${look}">` + (f.wheelchair ? chairBack : tail) + legs +
+    oval(50, 88, wide, 24, f.fur) + oval(50, 91, wide - 7, 16, f.light, "") + (opts.belly || "") +
+    `<g transform="rotate(${L.lean || 0} 50 62) translate(0 ${lift})">` + EARS[k](f) + oval(50, 39, 27, 25, f.fur) + MUZZLE[k](f) + (k === "beaver" && ["plain", "happy", "proud", "calm", "shy"].includes(look) ? TEETH : "") +
+    (["scared", "surprised", "happy", "mad"].includes(look) || k === "moose" ? oval(50, 44.5, 3.2, 2.2, INK, "") : oval(50, 45, 4, 2.8, INK, "")) + L.face + glasses + aids + (opts.on || "") + "</g>" +
+    chairFront + back + (arm === "head" ? arms(arm, f) : "") + "</g>";
+}
+const GROUND = 142;
+const stand = (k, look, x, s = 1, opts = {}) => at(opts.flip ? x + 50 * s : x - 50 * s, GROUND - 116 * s, s, friend(k, look, opts), opts.flip);
+
+// Backgrounds and props, in a 300 × 150 picture.
+const outdoors = '<rect width="300" height="150" fill="#d9f0fa"/><ellipse cx="70" cy="150" rx="150" ry="46" fill="#c9e8b4"/><ellipse cx="240" cy="154" rx="140" ry="44" fill="#b6dea0"/>';
+const indoors = '<rect width="300" height="150" fill="#fdebc8"/><rect y="118" width="300" height="32" fill="#e3bf8d"/><path d="M0 118H300" stroke="#c79c63" stroke-width="3"/>';
+const windowPane = (x, sky, inner = "") => `<rect x="${x}" y="14" width="70" height="60" rx="5" fill="${sky}" ${OUT_INK}/>${inner}` + line(`M${x + 35} 14V74M${x} 44H${x + 70}`, 3, "#fffdf8") + `<rect x="${x}" y="14" width="70" height="60" rx="5" fill="none" ${OUT_INK}/>`;
+const block = (x, y, c, r = 0) => `<rect x="${x}" y="${y}" width="22" height="22" rx="4" fill="${c}" ${OUT_INK} transform="rotate(${r} ${x + 11} ${y + 11})"/>`;
+const fallen = (x) => block(x, 119, "#ef6f6c", 0) + block(x + 26, 119, "#4cc9f0", 18) + block(x + 54, 119, "#ffc93c", -12) + block(x + 14, 98, "#06d6a0", 32) + block(x + 84, 120, "#b388ff", 40);
+const tree = x => shape(`M${x - 8} 142V70H${x + 8}V142Z`, "#a9764e") + ball(x, 48, 32, "#7cc576") + ball(x - 22, 62, 18, "#7cc576") + ball(x + 22, 62, 18, "#7cc576") + `<circle cx="${x}" cy="54" r="26" fill="#7cc576"/>`;
+const berry = (x, y, s = 1) => at(x, y, s, shape("M0 -7Q9 -9 9 0Q7 9 0 12Q-7 9 -9 0Q-9 -9 0 -7Z", "#e05252") + shape("M-6 -8L0 -4L6 -8L3 -12H-3Z", "#4fae57") + `<path d="M-4 -1v2M3 -1v2M0 4v2" stroke="#ffe28a" stroke-width="1.8" stroke-linecap="round"/>`);
+const swing = (x) => line(`M${x - 40} 144L${x - 26} 22H${x + 26}L${x + 40} 144`, 6, "#c0564f") + line(`M${x - 14} 24V108M${x + 14} 24V108`, 2.5) + `<rect x="${x - 20}" y="106" width="40" height="8" rx="3" fill="#ffc93c" ${OUT_INK}/>`;
+const playBall = (x, y, r = 12) => ball(x, y, r, "#ffc93c") + line(`M${x - r} ${y}Q${x} ${y - r * 0.7} ${x + r} ${y}M${x} ${y - r}Q${x + r * 0.6} ${y} ${x} ${y + r}`, 2.2, "#e05252");
+const bubble = (x, y, w, h, tail, inner) => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="13" fill="#fffdf8" ${OUT_INK}/>` +
+  `<path d="M${x + w * tail - 6} ${y + h - 1}L${x + w * tail - 2} ${y + h + 10}L${x + w * tail + 7} ${y + h - 1}" fill="#fffdf8" ${OUT_INK}/><rect x="${x + w * tail - 6}" y="${y + h - 5}" width="13" height="5" fill="#fffdf8"/>${inner}</g>`;
+const heart = (x, y, s = 1, c = "#e05252") => at(x, y, s, shape("M0 9C-14 0 -9 -11 0 -4C9 -11 14 0 0 9Z", c));
+const hand = (x, y, s = 1) => at(x, y, s, shape("M-8 12Q-11 4 -13 -1Q-14 -5 -10 -4L-7 0V-11Q-5 -14 -3 -11V-14Q-1 -17 1 -14V-11Q3 -15 5 -11V-8Q8 -11 9 -7V4Q8 12 4 14H-5Z", "#ffb3a0"));
+const drum = (x, y) => shape(`M${x - 22} ${y - 22}V${y}Q${x} ${y + 12} ${x + 22} ${y}V${y - 22}Z`, "#e05252") + line(`M${x - 22} ${y - 18}L${x - 8} ${y + 5}L${x} ${y - 12}L${x + 8} ${y + 5}L${x + 22} ${y - 18}`, 2, "#ffc93c") + oval(x, y - 22, 22, 7, "#fffdf8");
+const picture = (x, y) => `<rect x="${x}" y="${y}" width="52" height="42" rx="3" fill="#fffdf8" ${OUT_INK}/>` + ball(x + 38, y + 12, 6, "#ffc93c") + line(`M${x + 6} ${y + 34}Q${x + 18} ${y + 14} ${x + 28} ${y + 34}T${x + 46} ${y + 32}`, 4, "#4fae57");
+const hat = shape("M24 20Q50 10 76 20L74 24Q50 16 26 24Z", "#7a3fa0") + shape("M34 17Q36 -8 50 -8Q64 -8 66 17Q50 11 34 17Z", "#b388ff") + ball(50, -11, 6, "#ffc93c");
+const splash = (x, y) => [[0, 0, 1], [16, -14, 0.8], [30, 2, 0.9], [14, 12, 0.7], [44, -10, 0.7]].map(([a, b, s]) => at(x + a, y + b, s, `<path d="M0 -8Q-7 2 0 5Q7 2 0 -8Z" fill="#4cc9f0" stroke="${INK}" stroke-width="2"/>`)).join("");
+// A grown-up: a taller friend with a scarf.
+const grownUp = (k, look, x, s = 1.12, opts = {}) => stand(k, look, x, s, { belly: shape("M32 66Q50 76 68 66L68 73Q50 83 32 73Z", "#e05252") + shape("M58 74L66 94L56 94L52 77Z", "#e05252"), ...opts });
+
+// SCENES pictures. look = how the friend looks now (plain at the Big level until the question is answered).
+const DRAW_SCENE = {
+  tower: look => indoors + windowPane(24, "#c9ebf8") + stand("beaver", look, 210) + fallen(38),
+  puzzle: look => indoors + windowPane(206, "#c9ebf8") + stand("bear", look, 106) +
+    `<g ${OUT_INK}><rect x="178" y="84" width="34" height="28" fill="#ffc93c"/><rect x="212" y="84" width="34" height="28" fill="#4cc9f0"/><rect x="178" y="112" width="34" height="28" fill="#06d6a0"/><rect x="212" y="112" width="34" height="28" fill="#ff8a9e"/></g>` +
+    ball(212, 98, 5, "#ffc93c") + ball(195, 112, 5, "#06d6a0") + ball(229, 112, 5, "#4cc9f0") + ball(212, 126, 5, "#ff8a9e"),
+  visit: look => outdoors + shape("M196 142V44L240 16L284 44V142Z", "#ffd9a0") + shape("M216 142V72H262V142Z", "#7a5a44") + stand("raccoon", "happy", 238, 0.8) + stand("bunny", look, 104),
+  truck: look => outdoors + stand("raccoon", look, 88) + stand("fox", "plain", 232, 0.92, { flip: true }) +
+    `<g transform="translate(152 108)">${shape("M0 0H26V20H0Z", "#4cc9f0")}${shape("M26 6H38L44 14V20H26Z", "#e05252")}${ball(10, 22, 6, "#53637a")}${ball(34, 22, 6, "#53637a")}</g>` + line("M150 100H136M150 112H132", 3, "#53637a"),
+  thunder: look => indoors + windowPane(186, "#8fa3c4", shape("M192 40Q194 28 206 30Q212 20 224 26Q238 24 240 38Q248 46 236 48H200Q190 48 192 40Z", "#dfe6f0") + shape("M218 46L208 60H218L212 72L230 56H219L225 46Z", "#ffd23f")) + stand("moose", look, 100),
+  box: look => indoors + stand("beaver", look, 92) + `<rect x="178" y="100" width="64" height="42" rx="4" fill="#b388ff" ${OUT_INK}/>` + shape("M242 100L276 82L270 74L238 92Z", "#d9c6ff") +
+    line("M210 100q-14 -6 0 -11t0 -11t0 -10", 4, "#53637a") + ball(210, 50, 20, "#7cc576") + ball(200, 32, 8, "#7cc576") + ball(220, 32, 8, "#7cc576") + `<circle cx="200" cy="32" r="3" fill="${INK}"/><circle cx="220" cy="32" r="3" fill="${INK}"/>` + line("M200 54Q210 62 220 54"),
+  hello: look => outdoors + stand("fox", look, 96) + tree(46) + stand("moose", "happy", 226, 0.95),
+  lake: look => outdoors + '<ellipse cx="210" cy="128" rx="84" ry="18" fill="#8fd3ee"/><path d="M160 126h26M200 134h30M226 122h22" stroke="#fffdf8" stroke-width="3" stroke-linecap="round"/>' +
+    stand("bear", look, 80) + ball(250, 30, 14, "#ffd97a") + line("M150 40q6 -7 12 0q6 -7 12 0M188 24q5 -6 10 0q5 -6 10 0", 3) + at(214, 112, 0.9, shape("M-16 0Q-14 12 2 12Q18 12 18 0Q8 4 4 -2Z", "#fffdf8") + ball(-10, -6, 7, "#fffdf8") + shape("M-17 -6L-26 -3L-17 -2Z", "#ff9f1c")),
+  slide: look => outdoors + line("M212 142V44M236 142V44M212 62H236M212 82H236M212 102H236M212 122H236", 5, "#c0564f") + line("M212 52Q180 58 164 100Q154 134 128 136", 16) + line("M212 52Q180 58 164 100Q154 134 128 136", 11, "#ffc93c") + at(196, 4, 0.52, friend("fox", "happy")) + stand("raccoon", look, 66),
+  home: look => outdoors + tree(150) + stand("moose", look, 82) + stand("bunny", "happy", 232, 0.92) + `<rect x="252" y="98" width="24" height="30" rx="7" fill="#4c7fc4" ${OUT_INK}/>`,
+  zipper: look => indoors + windowPane(24, "#eaf4fa", '<g fill="#fffdf8"><circle cx="38" cy="30" r="3"/><circle cx="52" cy="56" r="3"/><circle cx="72" cy="30" r="3"/><circle cx="84" cy="58" r="3"/></g>') + stand("moose", look, 150, 1.02,
+    { belly: shape("M31 72Q50 62 69 72L72 108Q50 114 28 108Z", "#4c7fc4") + line("M50 90V110", 4, "#ffc93c") + shape("M46 84H54V93H46Z", "#ffc93c") + line("M44 72L50 86L56 72", 3) }) +
+    `<path d="M196 92l12 -6M198 104h14M196 116l12 6" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
+  ball: look => outdoors + stand("beaver", look, 56) + stand("fox", "happy", 176, 0.72) + stand("bunny", "happy", 262, 0.72) + playBall(220, 62, 11),
+};
+// MOMENTS pictures.
+const DRAW_MOMENT = {
+  swing: () => outdoors + swing(150) + stand("fox", "plain", 56, 0.95, { arms: "out" }) + stand("bunny", "plain", 246, 0.95, { arms: "out" }),
+  alone: () => outdoors + stand("moose", "leftout", 206) + playBall(150, 128) + stand("raccoon", "plain", 74, 0.95),
+  tickle: () => indoors + stand("beaver", "happy", 98, 0.95, { arms: "out" }) + stand("raccoon", "mad", 206, 0.95, { arms: "together" }) + bubble(236, 8, 44, 38, 0.25, hand(258, 28, 0.95)),
+  splash: () => outdoors + '<ellipse cx="170" cy="136" rx="100" ry="14" fill="#8fd3ee"/>' + stand("beaver", "sad", 74, 0.95, { arms: "cheeks" }) + stand("fox", "happy", 232, 0.95, { arms: "out" }) + splash(130, 82),
+  bump: () => indoors + stand("bunny", "surprised", 60, 0.95) + stand("bear", "sad", 236, 0.95) + fallen(92),
+  berries: () => indoors + stand("raccoon", "plain", 54, 0.95) + stand("moose", "plain", 246, 0.95) + `<ellipse cx="150" cy="128" rx="48" ry="13" fill="#fffdf8" ${OUT_INK}/>` + berry(122, 118, 1.1) + berry(141, 114, 1.1) + berry(160, 114, 1.1) + berry(179, 118, 1.1),
+  worried: () => indoors + windowPane(24, "#c9ebf8") + stand("bunny", "scared", 150, 1, { arms: "tummy", belly: "" }) + line("M206 60q8 -10 16 0t16 0t16 0M210 78q7 -9 14 0t14 0", 4, "#53637a"),
+  busy: () => indoors + stand("fox", "sad", 78, 0.86) + bubble(20, 6, 46, 26, 0.7, [33, 43, 53].map(x => `<circle cx="${x}" cy="19" r="3.4" fill="${INK}"/>`).join("")) + grownUp("beaver", "plain", 218, 1.12, { flip: true }) + `<rect x="160" y="84" width="38" height="26" rx="3" fill="#53637a" ${OUT_INK}/>` + line("M152 112H204", 5),
+  somad: () => indoors + stand("beaver", "mad", 150, 1.02) + line("M88 40l-12 -8M84 58H68M212 40l12 -8M216 58H232", 5, "#e05252"),
+  praise: () => indoors + picture(124, 30) + stand("fox", "plain", 70, 0.95) + stand("moose", "happy", 236, 0.95) + heart(196, 34, 1.3),
+  drum: () => indoors + stand("raccoon", "shy", 92) + drum(186, 128) + line("M212 104L236 88M210 112L238 104", 4, "#a9764e"),
+  hat: () => outdoors + stand("beaver", "sad", 210, 0.95, { on: hat }) + stand("bunny", "plain", 88, 0.95),
+};
+function sceneSVG(q, st) {
+  const s = storyOf(q);
+  const look = q.type === "feel" ? (level === "big" && !isLocked(st) ? "plain" : s.f) : "";
+  return `<svg viewBox="0 0 300 150" role="img" aria-label="${s.say.replace(/"/g, "&quot;")}">${(q.type === "feel" ? DRAW_SCENE : DRAW_MOMENT)[q.k](look)}</svg>`;
+}
+
+// ACTS pictures, 120 × 100: a does it, b is the other friend.
+const duo = (a, la, b, lb, extra = "", oa = {}, ob = {}) => at(0, 27, 0.6, friend(a, la, oa)) + at(b === "moose" ? 54 : 60, 27, 0.6, friend(b, lb, ob)) + extra;
+const solo = (a, la, extra = "", o = {}) => at(23, 18, 0.7, friend(a, la, o)) + extra;
+const other = k => k === "bear" || k === "moose" ? "beaver" : "bear"; // a grown-up who is not one of the two friends
+const adult = (k, look, x, y, s, flip) => at(x, y, s, friend(k, look, { arms: "tummy", belly: shape("M32 66Q50 76 68 66L68 73Q50 83 32 73Z", "#e05252") }), flip);
+const dots = (x, y) => [0, 8, 16].map(d => `<circle cx="${x + d}" cy="${y}" r="2.8" fill="${INK}"/>`).join("");
+const DRAW_ACT = {
+  turn: (a, b) => duo(a, "happy", b, "happy", bubble(4, 2, 46, 24, 0.5, line("M17 18H36M32 14l4 4l-4 4M37 9H18M22 5l-4 4l4 4", 2.4)), { arms: "together" }, { arms: "down" }),
+  swap: (a, b) => duo(a, "happy", b, "happy", line("M30 14Q60 -4 90 14M82 6l9 8l-11 4", 3.4, "#b23b3b"), { arms: "down" }, { arms: "down" }),
+  play: (a, b) => duo(a, "happy", b, "happy", bubble(8, 2, 34, 26, 0.6, playBall(25, 15, 8)), { arms: "out" }, { arms: "up" }),
+  stopnow: (a, b) => at(-6, 22, 0.64, friend(a, "calm", { arms: "down" })) + at(64, 22, 0.64, friend(b, "calm")) + line("M50 78H70M55 73l-5 5l5 5M65 73l5 5l-5 5", 3, "#b23b3b"),
+  saystop: (a, b) => duo(a, "plain", b, "plain", bubble(12, 1, 34, 29, 0.5, hand(29, 17, 0.72)), { arms: "hips" }, { arms: "down" }),
+  sorry: (a, b) => duo(a, "sad", b, "calm", bubble(6, 1, 34, 25, 0.6, heart(23, 14, 0.9)) + at(48, 80, 0.8, block(0, 0, "#ffc93c") + block(4, -22, "#4cc9f0")), { arms: "together" }),
+  fair: (a, b) => duo(a, "happy", b, "happy", berry(20, 87, 0.8) + berry(36, 87, 0.8) + berry(82, 87, 0.8) + berry(98, 87, 0.8), { arms: "down" }, { arms: "down" }),
+  kind: (a, b) => duo(a, "happy", b, "happy", bubble(4, 0, 38, 25, 0.6, heart(23, 13, 0.9)), { arms: "out" }, { on: hat, arms: "down" }),
+  tell: a => at(0, 36, 0.52, friend(a, "plain")) + adult(other(a), "plain", 42, 4, 0.8) + bubble(2, 4, 38, 20, 0.6, dots(13, 14)),
+  again: a => adult("raccoon", "plain", -10, 22, 0.64) + adult("moose", "happy", 64, 22, 0.64) + at(39, 50, 0.4, friend(a, "plain")) + bubble(42, 8, 36, 20, 0.5, dots(52, 18)) + line("M82 14l8 4", 3, "#b23b3b"),
+  try: a => solo(a, "happy", at(80, 74, 0.72, drum(12, 20)), { arms: "out" }),
+  watch: (a, b) => duo(a, "plain", b, "happy", at(80, 74, 0.6, drum(12, 20)) + line("M44 40h8M42 32l8 -4", 2.4), { arms: "tummy" }, { arms: "out" }),
+  breathe: a => solo(a, "calm", line("M84 44q12 -8 14 2q-2 8 -9 3M86 58h20q9 0 8 -8", 3.4, "#2a8fb8")),
+  thanks: (a, b) => duo(a, "happy", b, "happy", bubble(6, 1, 36, 26, 0.6, heart(24, 14, 1)), { arms: "together" }, { arms: "down" }),
+  grab: (a, b) => duo(a, "mad", b, "sad", line("M50 62h14M50 72h16M50 82h14", 3.4, "#b23b3b"), { arms: "out" }),
+  yell: (a, b) => duo(a, "mad", b, "sad", shape("M46 26L62 14L60 24L74 24L62 34L72 42L56 40L52 50Z", "#ffd23f"), { arms: "fists" }),
+  leave: (a, b) => at(66, 22, 0.64, friend(b, "sad")) + at(-10, 22, 0.64, friend(a, "plain", { arms: "down" })) + line("M64 14H30M40 6l-10 8l10 8", 4, "#b23b3b"),
+  laugh: (a, b) => duo(a, "happy", b, "sad", line("M4 16l5 7M16 9l2 8M48 10l-4 8M58 18l-7 5", 3, "#b23b3b"), { arms: "out" }),
+  sock: a => solo(a, "happy", "", { on: shape("M38 20V-6H60V6Q60 12 70 14Q80 18 74 24Q62 28 50 21Q44 17 38 20Z", "#ff8a9e") + line("M38 0H60", 4, "#fffdf8"), arms: "out" }),
+  moo: a => at(-6, 28, 0.6, friend(a, "happy", { arms: "out" })) + bubble(54, 6, 58, 48, 0.12, at(83, 30, 0.4, shape("M-34 -18Q-50 -22 -50 -8Q-42 0 -30 -4ZM34 -18Q50 -22 50 -8Q42 0 30 -4Z", "#53637a") + oval(0, 0, 32, 36, "#fffdf8") + `<path d="M4 -34Q30 -30 28 -4Q10 0 4 -34Z" fill="#53637a"/>` + oval(0, 26, 26, 17, "#ffb3c1") + `<circle cx="-13" cy="-6" r="5" fill="${INK}"/><circle cx="14" cy="-8" r="5" fill="#fffdf8"/><circle cx="14" cy="-8" r="3" fill="${INK}"/><circle cx="-9" cy="26" r="3.5" fill="${INK}"/><circle cx="9" cy="26" r="3.5" fill="${INK}"/>`)),
+};
+function choiceSVG(q, i) {
+  const s = storyOf(q), k = q.items[i];
+  if (q.type === "feel") return `<svg viewBox="-9 -22 118 124" aria-hidden="true">${friend(s.who, k)}</svg>`;
+  return `<svg viewBox="0 0 120 100" aria-hidden="true"><rect width="120" height="100" fill="#eaf5f0"/><ellipse cx="60" cy="102" rx="74" ry="16" fill="#cfe8c4"/>${DRAW_ACT[k](s.who, s.pal)}</svg>`;
+}
+const balloonSVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 34q-5 5 0 11" fill="none" stroke="#1d3557" stroke-width="2"/><path d="M24 4C12 4 10 24 24 33C38 24 36 4 24 4Z" fill="#8fd3ee" stroke="#1d3557" stroke-width="2.5"/><path d="M21 33h6l-3 -3z" fill="#1d3557"/><path d="M18 18q2 3 4 0M27 18q2 3 4 0M20 23q4 4 8 0" fill="none" stroke="#1d3557" stroke-width="2" stroke-linecap="round"/></svg>';
+const heartSVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 43C2 28 5 8 16 8Q22 8 24 14Q26 8 32 8C43 8 46 28 24 43Z" fill="#ffb3c1" stroke="#1d3557" stroke-width="2.5" stroke-linejoin="round"/><circle cx="18" cy="21" r="2.4" fill="#1d3557"/><circle cx="30" cy="21" r="2.4" fill="#1d3557"/><path d="M18 28q6 6 12 0" fill="none" stroke="#1d3557" stroke-width="2.4" stroke-linecap="round"/></svg>';
+
+function choiceLabel(q, i) { return q.type === "feel" ? feelingOf(q.items[i]).say : actOf(q.items[i]).cap; }
+function renderStage() {
+  const q = deck[index], st = states[index], locked = isLocked(st);
+  const cls = i => i === st.chosen ? " done" : locked && q.ok.includes(i) ? " answer" : !locked && st.missed.includes(i) ? " tried" : "";
+  $("stage").innerHTML = `<div id="scene">${sceneSVG(q, st)}</div>` +
+    `<div id="choices" class="${q.type}${q.items.length === 4 ? " four" : ""}" role="group" aria-label="Choices">` + q.items.map((_, i) =>
+      `<button class="choice${cls(i)}" data-value="${i}" data-clip="${choiceClip(q, i)}" aria-label="${choiceLabel(q, i)}${locked && q.ok.includes(i) ? ", the answer" : ""}">${choiceSVG(q, i)}<span class="cap" aria-hidden="true">${choiceLabel(q, i)}</span></button>`).join("") + "</div>";
+}
+function renderQuestion() {
+  if (index >= deck.length) { renderFinish(); return; }
+  const q = deck[index];
+  const st = states[index];
+
+  renderDots();
+  $("stars").textContent = "⭐ " + solvedCount();
+  $("prompt").textContent = isLocked(st) ? answerText(q, st) : promptText(q);
+  renderStage();
+
+  if (st.solved) $("msg").textContent = "You got this one! 🎉";
+  else if (st.lost) $("msg").textContent = "Here it is!";
+  else $("msg").textContent = tipText(q);
+  setNav();
+  resetHint();
+}
+function renderFinish() {
+  const n = solvedCount();
+  if (!logged && anyAnswered()) { logged = true; recordRound("feeling-friends", n); }
+  $("progress").innerHTML = "";
+  $("progress").setAttribute("aria-label", "All done");
+  $("stars").textContent = "⭐ " + n;
+  $("prompt").textContent = "All done!";
+  $("stage").innerHTML = '<div id="finish">' + finishHTML() + `<span class="safe">${PHRASES.safe}</span></div>`;
+  $("msg").textContent = finishText();
+  clearTimeout(hintTimer);
+  setNav();
+}
+function setNav() {
+  const finished = index >= deck.length;
+  $("back").disabled = index === 0;
+  $("next").textContent = finished ? "🔁" : (index === deck.length - 1 ? "🏁" : "▶");
+  $("next").setAttribute("aria-label", finished ? "Play again" : (index === deck.length - 1 ? "Finish" : "Next question"));
+  $("sayBtn").disabled = finished;
+  $("hintBtn").disabled = finished;
+}
+function goNext() {
+  if (index >= deck.length) { newGame(); return; }
+  index++;
+  renderQuestion();
+  if (index < deck.length) { sayPrompt(); return; }
+  playSequence([...finishClips(), ...(safeSaid ? [] : ["safe"])]);
+  safeSaid = true;
+}
+function goBack() {
+  if (index === 0) return;
+  index = Math.min(index, deck.length) - 1;
+  renderQuestion();
+  sayPrompt();
+}
+function wobble(el) {
+  if (!el) return;
+  el.classList.remove("wobble");
+  void el.offsetWidth;
+  el.classList.add("wobble");
+}
+
+/* ---------- answering ---------- */
+// A choice that doesn't fit wobbles and dims ("Try again!"); a second one locks the question and shows the answer.
+function choose(value, btn) {
+  if (place || index >= deck.length) return;
+  const st = states[index];
+  const q = deck[index];
+  if (!(value >= 0 && value < q.items.length)) return;
+  if (isLocked(st) || st.missed.includes(value) || tapBusy()) return;
+  if (!q.ok.includes(value)) {
+    st.tries++;
+    st.missed.push(value);
+    if (st.tries > RETRIES) { lockMissed(); return; }
+    wobble(btn);
+    if (btn) btn.classList.add("tried");
+    beep(220, 0.15, "sine");
+    $("msg").textContent = "Try again!";
+    playSequence(["try-again", ...storyClips(q)]);
+    resetHint();
+    return;
+  }
+  st.chosen = value;
+  celebrate();
+}
+
+// Second miss: lock the question, show the right answer and say it. Never "wrong".
+function lockMissed() {
+  const q = deck[index], st = states[index];
+  st.lost = true;
+  clearTimeout(hintTimer);
+  renderQuestion();
+  if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
+  playSequence(["here-it-is", ...answerClips(q, st)]);
+}
+
+/* ---------- success ---------- */
+function celebrate() {
+  const q = deck[index], st = states[index];
+  st.solved = true;
+  clearTimeout(hintTimer);
+  renderQuestion();
+  const stars = $("stars");
+  stars.classList.remove("pop");
+  void stars.offsetWidth;
+  stars.classList.add("pop");
+  const done = $("stage").querySelector(".done");
+  if (done) { done.classList.add("grow"); done.focus(); }
+  const pi = Math.floor(Math.random() * PRAISE.length);
+  $("msg").textContent = PRAISE[pi];
+  playSequence([`p-${pi}`, ...answerClips(q, st)]);
+  fanfare();
+  burst();
+}
+
+/* ---------- help ---------- */
+function resetHint() {
+  clearTimeout(hintTimer);
+  document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
+  if (!place && index < deck.length && !isLocked(states[index])) {
+    hintTimer = setTimeout(autoHint, HINT_AFTER);
+  }
+}
+const HINT_AFTER = 18000; // the story and the choices take about 10 seconds to say
+function autoHint() {
+  if (place || index >= deck.length || isLocked(states[index])) return;
+  if ($("setup").classList.contains("open") || document.hidden) { hintTimer = setTimeout(autoHint, HINT_AFTER); return; }
+  showHint();
+}
+// Make a right answer glow and ask again.
+function showHint() {
+  if (index >= deck.length) return;
+  const st = states[index];
+  const q = deck[index];
+  if (isLocked(st)) {
+    $("msg").textContent = st.solved ? "You already got this one! 🎉" : "Here it is!";
+    return;
+  }
+  document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
+  const right = $("stage").querySelector(`.choice[data-value="${q.ok[0]}"]`);
+  if (right) right.classList.add("hint");
+  $("msg").textContent = "Here's a clue! 💡";
+  playSequence(storyClips(q));
+}
+
+/* ---------- calm corner and How are you today? ---------- */
+// Two quiet places, open from any question and left at any time. Nothing here is a question: no stars, no score, no
+// play log, and the face a child picks is never kept (tests/feeling-friends/play.spec.js checks storage stays empty).
+let place = null;      // null = the game, "calm" or "today"
+let calmTimer = null;  // the next beat of a calm activity
+let cornerClips = [];  // what 🔊 says here
+function setCorner(text, html, clips, running = false) {
+  $("cornerText").textContent = text;
+  $("cornerStage").innerHTML = html;
+  $("cornerStop").hidden = !running;
+  $("cornerSay").hidden = running;
+  cornerClips = clips;
+}
+function openCorner(which) {
+  clearTimeout(calmTimer);
+  clearTimeout(hintTimer);
+  setSettings(false);
+  place = which;
+  document.body.classList.add("away");
+  $("corner").setAttribute("aria-label", which === "calm" ? "Calm corner" : "How are you today?");
+  if (which === "calm") showCalm(); else showToday();
+  $("cornerText").focus({ preventScroll: true });
+}
+function closeCorner() { // back to where the game was
+  if (!place) return;
+  const from = place;
+  clearTimeout(calmTimer);
+  stopAudio();
+  place = null;
+  document.body.classList.remove("away");
+  $("cornerStage").innerHTML = "";
+  resetHint();
+  $(from === "calm" ? "calmBtn" : "todayBtn").focus({ preventScroll: true });
+}
+function backToGame() { closeCorner(); sayPrompt(); }
+
+const flowers = n => [1, 2, 3, 4, 5].map(i => `<g class="flower${i <= n ? " on" : ""}">` + at(6 + (i - 1) * 22, 138, 1,
+  line("M0 22V4", 3, "#4fae57") + [0, 72, 144, 216, 288].map(r => `<circle cx="0" cy="-7" r="5.5" fill="#ff8a9e" stroke="${INK}" stroke-width="1.5" transform="rotate(${r})"/>`).join("") + ball(0, 0, 4.5, "#ffc93c")) + "</g>").join("");
+const tummy = `<g class="tummy">${oval(50, 90, 34, 32, "#8fd3ee")}<path d="M34 74Q28 84 31 94" fill="none" stroke="#fffdf8" stroke-width="5" stroke-linecap="round"/></g>`;
+// The picture for one calm activity: on its card (small) and while it runs.
+function calmSVG(c, big, pose = "tummy") {
+  const inner = c.k === "breathe" ? friend(c.who, "calm", { arms: "down", belly: tummy })
+    : friend(c.who, "calm", { arms: c.k === "squeeze" && !big ? "fists" : pose }) + (c.k === "count" ? flowers(big ? 0 : 5) : "");
+  return `<svg viewBox="${c.k === "count" ? "-14 -24 128 190" : "-14 -24 128 156"}" aria-hidden="true">${inner}</svg>`;
+}
+function showCalm() {
+  clearTimeout(calmTimer);
+  setCorner(PHRASES["calm-hi"], `<div class="calm-pick">` + CALM.map(c =>
+    `<button class="choice" data-calm="${c.k}" data-clip="calm-${c.k}" aria-label="${c.name}">${calmSVG(c, false)}<span class="cap" aria-hidden="true">${c.name}</span></button>`).join("") + "</div>",
+    ["calm-hi", ...CALM.map(c => `calm-${c.k}`)]);
+  playSequence(cornerClips);
+}
+function runCalm(k) {
+  const c = byKey(CALM, k);
+  clearTimeout(calmTimer);
+  setCorner("", `<div class="big" data-running="${k}">${calmSVG(c, true)}</div>`, [], true);
+  $("cornerStop").focus({ preventScroll: true });
+  calmStep(c, 0, 0);
+}
+// One beat = one second. A breath is 4 beats in and 4 beats out; the balloon takes one small step on each.
+function calmStep(c, i, beat) {
+  if (i >= c.steps.length) {
+    setCorner(PHRASES["calm-end"], `<div class="calm-pick"><button class="choice" data-calm="${c.k}" aria-label="${c.name}, again">${calmSVG(c, false)}<span class="cap" aria-hidden="true">Again</span></button></div>`, ["calm-end"]);
+    playSequence(cornerClips);
+    return;
+  }
+  const s = c.steps[i], stage = $("cornerStage");
+  if (beat === 0) {
+    $("cornerText").textContent = PHRASES[s.c];
+    if (s.pose) stage.firstElementChild.innerHTML = calmSVG(c, true, s.pose);
+    if (s.n) stage.querySelectorAll(".flower").forEach((f, j) => f.classList.toggle("on", j < s.n));
+    playSequence([s.c]);
+  }
+  const t = stage.querySelector(".tummy");
+  if (t) t.style.setProperty("--size", (0.4 + 0.6 * (s.up ? beat + 1 : s.beats - beat - 1) / s.beats).toFixed(2));
+  calmTimer = setTimeout(() => beat + 1 < s.beats ? calmStep(c, i, beat + 1) : calmStep(c, i + 1, 0), BEAT);
+}
+const faceSVG = (f, box = "-9 -22 118 124") => `<svg viewBox="${box}" aria-hidden="true">${friend(f.who, f.k)}</svg>`;
+function showToday() {
+  const fs = levelFeelings();
+  setCorner(PHRASES["today-hi"], `<div class="faces${fs.length > 8 ? " ten" : ""}">` + fs.map(f =>
+    `<button class="choice" data-today="${f.k}" data-clip="f-${f.k}" aria-label="${f.say}">${faceSVG(f)}<span class="cap" aria-hidden="true">${f.say}</span></button>`).join("") + "</div>",
+    ["today-hi", ...fs.map(f => `f-${f.k}`)]);
+  playSequence(cornerClips);
+}
+// Every face gets a kind answer; "scared" also gets the safety message. The pick is shown, and then forgotten.
+function pickToday(k) {
+  const f = feelingOf(k), clips = [`t-${k}`, ...(k === "scared" ? ["safe"] : [])];
+  setCorner(textOf(clips), `<div class="big">${faceSVG(f, "-13 -24 126 146")}</div>`, clips);
+  playSequence(clips);
+}
+
+/* ---------- sound effects and confetti ---------- */
+let ac = null;
+function audio() {
+  try {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+  } catch (e) { ac = null; }
+  return ac;
+}
+function beep(freq, dur = 0.2, type = "triangle", when = 0) {
+  const a = audio();
+  if (!a) return;
+  try {
+    const o = a.createOscillator(), g = a.createGain();
+    const t = a.currentTime + when;
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.25, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  } catch (e) {}
+}
+function fanfare() { [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.3, "triangle", i * 0.13)); }
+
+const cv = $("confetti");
+const cx = cv.getContext ? cv.getContext("2d") : null;
+let parts = [], running = false;
+function sizeCanvas() { cv.width = innerWidth; cv.height = innerHeight; }
+sizeCanvas();
+addEventListener("resize", sizeCanvas);
+function burst() {
+  if (!cx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < 120; i++) {
+    parts.push({
+      x: innerWidth / 2 + (Math.random() - 0.5) * 120, y: innerHeight * 0.35,
+      vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 16 - 4,
+      s: Math.random() * 8 + 6, c: TILE_COLORS[i % TILE_COLORS.length],
+      r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, life: 0
+    });
+  }
+  if (!running) { running = true; requestAnimationFrame(tick); }
+}
+function tick() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts.forEach(p => {
+    p.vy += 0.35; p.vx *= 0.99;
+    p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life++;
+    cx.save();
+    cx.translate(p.x, p.y); cx.rotate(p.r);
+    cx.fillStyle = p.c;
+    cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+    cx.restore();
+  });
+  parts = parts.filter(p => p.y < cv.height + 20 && p.life < 300);
+  if (parts.length) requestAnimationFrame(tick); else running = false;
+}
+
+/* ---------- settings panel ---------- */
+function setSettings(open) {
+  $("setup").classList.toggle("open", open);
+  $("settingsBtn").setAttribute("aria-expanded", String(open));
+}
+
+/* ---------- wiring ---------- */
+$("calmBtn").innerHTML = balloonSVG;
+$("todayBtn").innerHTML = heartSVG;
+$("calmBtn").addEventListener("click", () => { audio(); openCorner("calm"); });
+$("todayBtn").addEventListener("click", () => { audio(); openCorner("today"); });
+$("cornerBack").addEventListener("click", () => { audio(); backToGame(); });
+$("cornerStop").addEventListener("click", () => { stopAudio(); showCalm(); });
+$("cornerSay").addEventListener("click", () => { audio(); playSequence(cornerClips); });
+$("cornerStage").addEventListener("click", e => {
+  const b = e.target.closest("[data-calm], [data-today]");
+  if (!b) return;
+  audio();
+  if (b.dataset.calm) runCalm(b.dataset.calm); else pickToday(b.dataset.today);
+});
+$("stage").addEventListener("click", e => {
+  const c = e.target.closest(".choice");
+  if (c) { audio(); choose(Number(c.dataset.value), c); }
+});
+// Up/Down move between the choices (Enter/Space taps, as on any button).
+function moveFocus(step) {
+  const items = [...document.querySelectorAll(place ? "#cornerStage .choice, .corner-buttons .btn:not([hidden])" : "#stage .choice, #stage #practise")];
+  if (!items.length) return;
+  const from = items.indexOf(document.activeElement);
+  const to = from < 0 ? (step > 0 ? 0 : items.length - 1) : (from + step + items.length) % items.length;
+  items[to].focus();
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    if (setupOpen()) setSettings(false); else if (place) backToGame();
+    return;
+  }
+  if (e.target.closest && e.target.closest("#setup")) return; // keys inside settings belong to the controls
+  if (e.altKey || e.ctrlKey || e.metaKey) return; // browser shortcuts (Alt+← is Back)
+  if (e.key === "ArrowDown") { e.preventDefault(); moveFocus(1); return; }
+  if (e.key === "ArrowUp") { e.preventDefault(); moveFocus(-1); return; }
+  if (place) { // in a corner there are no questions to turn to: all arrows move between the pictures
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") moveFocus(e.key === "ArrowRight" ? 1 : -1);
+    return;
+  }
+  if (e.repeat && (e.key === "ArrowRight" || e.key === "ArrowLeft")) return; // a held key must not race past the finish
+  if (e.key === "ArrowRight") { audio(); goNext(); return; }
+  if (e.key === "ArrowLeft") { audio(); goBack(); return; }
+  // 1 to 4 pick a choice.
+  if (/^[1-4]$/.test(e.key) && index < deck.length) {
+    const v = Number(e.key) - 1;
+    audio();
+    choose(v, $("stage").querySelector(`.choice[data-value="${v}"]`));
+  }
+});
+// Swipe left for next question, right for previous
+let swipeX = null, swipeY = null;
+document.addEventListener("touchstart", e => {
+  const t = e.changedTouches[0];
+  swipeX = t.clientX; swipeY = t.clientY;
+}, { passive: true });
+document.addEventListener("touchend", e => {
+  if (swipeX === null || place) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - swipeX, dy = t.clientY - swipeY;
+  swipeX = null;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    audio();
+    if (dx < 0) goNext(); else goBack();
+  }
+}, { passive: true });
+$("sayBtn").addEventListener("click", () => { audio(); sayPrompt(); });
+$("hintBtn").addEventListener("click", () => { audio(); showHint(); });
+$("next").addEventListener("click", () => { audio(); goNext(); });
+$("back").addEventListener("click", () => { audio(); goBack(); });
+/* ---------- settings gate (the same in every game) ---------- */
+// Changing a setting starts a new game, so a child can't open settings by accident: hold ⚙ for SETTINGS_HOLD ms
+// (or hold Enter/Space on it). A quick tap only nudges it. Once open, one tap closes them.
+const SETTINGS_HOLD = 2000;
+const gate = { timer: null, opened: false, key: false };
+const setupOpen = () => $("setup").classList.contains("open");
+function gateStart() {
+  if (gate.timer || setupOpen()) return;
+  gate.opened = false;
+  $("settingsBtn").classList.add("holding");
+  gate.timer = setTimeout(() => { gateStop(); gate.opened = true; setSettings(true); }, SETTINGS_HOLD);
+}
+function gateStop() { clearTimeout(gate.timer); gate.timer = null; $("settingsBtn").classList.remove("holding"); }
+function gateNudge() { const b = $("settingsBtn"); b.classList.remove("nudge"); void b.offsetWidth; b.classList.add("nudge"); }
+$("settingsBtn").addEventListener("pointerdown", () => { if (setupOpen()) gate.opened = false; else gateStart(); });
+["pointerup", "pointerleave", "pointercancel"].forEach(ev => $("settingsBtn").addEventListener(ev, gateStop));
+$("settingsBtn").addEventListener("contextmenu", e => e.preventDefault());
+$("settingsBtn").addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  if (gate.key || !setupOpen()) e.preventDefault();
+  if (!setupOpen() && !e.repeat) { gate.key = true; gateStart(); }
+});
+$("settingsBtn").addEventListener("keyup", e => {
+  if ((e.key === "Enter" || e.key === " ") && gate.key) { e.preventDefault(); gate.key = false; gate.opened = false; gateStop(); }
+});
+$("settingsBtn").addEventListener("blur", () => { gate.key = false; gateStop(); });
+$("settingsBtn").addEventListener("click", () => {
+  if (gate.opened) { gate.opened = false; return; }
+  if (setupOpen()) setSettings(false); else gateNudge();
+});
+/* ---------- end settings gate ---------- */
+document.addEventListener("click", e => {
+  if (!$("setup").classList.contains("open")) return;
+  if ($("setup").contains(e.target) || $("settingsBtn").contains(e.target)) return;
+  setSettings(false);
+});
+document.querySelectorAll(".chip[data-group]").forEach(b => {
+  b.addEventListener("click", () => {
+    const g = b.dataset.group;
+    document.querySelectorAll(`.chip[data-group="${g}"]`).forEach(c => {
+      c.setAttribute("aria-pressed", c === b ? "true" : "false");
+    });
+    if (g === "mode") mode = b.dataset.val;
+    if (g === "level") level = b.dataset.val;
+    if (g === "round") roundSize = Number(b.dataset.val);
+    audio();
+    newGame();
+  });
+});
+$("voice").addEventListener("change", () => { audio(); if (place) playSequence(cornerClips); else sayPrompt(); });
+
+// Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
+addEventListener("pagehide", () => { clearTimeout(calmTimer); stopAudio(); });
+// Another app or tab comes in front: fall quiet, and let a calm activity wait on its cards instead of talking on.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) return;
+  const calming = place === "calm" && !$("cornerStop").hidden;
+  if (calming) showCalm();
+  clearTimeout(calmTimer);
+  stopAudio();
+});
+newGame();
+</script>
+</body>
+</html>

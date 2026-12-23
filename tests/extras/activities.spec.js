@@ -67,12 +67,12 @@ for (const app of APPS) {
       }
       expect(got).toEqual({ a: want.a, c: want.c, p: want.p });
 
-      await page.goto(url);
+      await page.goto(`${url}?step=do`);
       const card = page.locator("#activities details").first();
       await card.locator("summary").click();
       await expect(card.locator("ol li")).toHaveCount(3);
       await expect(card.locator("ol li").first()).toBeVisible();
-      for (const l of await page.locator("#activities a").evaluateAll((as) => as.map((x) => ({ rel: x.rel, t: x.target })))) {
+      for (const l of await page.locator('#activities a[href^="http"]').evaluateAll((as) => as.map((x) => ({ rel: x.rel, t: x.target })))) {
         expect(l.t).toBe("_blank");
         expect(l.rel).toContain("noopener");
         expect(l.rel).toContain("noreferrer");

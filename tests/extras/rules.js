@@ -6,5 +6,6 @@ const REFERENCE_HOSTS = [
   "themontessorinotebook.com", "familymath.stanford.edu", "media-002-ca.cdn.govstack.com", "www.cmu.edu",
   "montessorimom.com", "carleton.ca", "www.aboutkidshealth.ca", "parachute.ca", "ontariosciencecentre.ca",
   "www.birdscanada.org", "wow.osu.edu", "www.montessorialbum.com", "cangeoeducation.ca",
+  "extension.purdue.edu", "preschoolmath.stanford.edu", "dreme.stanford.edu", "cdn.vanderbilt.edu",
 ];
 module.exports = { SMALL_PARTS, REFERENCE_HOSTS };

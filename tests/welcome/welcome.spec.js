@@ -11,7 +11,7 @@ const REFERENCES = new Set(["www.montessori-canada.ca", "en.wikipedia.org", "www
 const STEPS = ["Watch", "Play", "Explore together", "Paper and pencil", "Design it for real", "Build it for real"];
 const SOON = ["Watch", "Design it for real", "Build it for real"];
 const NUMBER = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
-  "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
+  "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one"];
 
 const hubApps = () => [...fs.readFileSync(path.join(ROOT, "index.html"), "utf8")
   .matchAll(/\{ id: "([^"]+)", href: "[^"]+", e: "[^"]+", name: "([^"]+)"/g)].map((m) => ({ id: m[1], name: m[2] }));
@@ -130,6 +130,7 @@ test("Play goes to the playroom, and the playroom's grown-ups corner links back"
 // The W in its white ball bounces off the walls of the hero's picture area, then settles home within 10–20 s
 // (owner 2026-12-17). The clock is faked so the test runs instantly.
 test("the logo ball bounces, then settles home within 20 seconds", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" }); // the tests ask for calm motion otherwise
   await page.clock.install();
   await open(page);
   const ball = page.locator(".glow .disc");

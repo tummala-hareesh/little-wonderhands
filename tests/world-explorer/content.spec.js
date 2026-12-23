@@ -220,7 +220,7 @@ test("every clip has text for the device voices", async ({ page }) => {
   const empty = await page.evaluate((names) => names.filter((n) => !clipText(n)), allClips());
   expect(empty).toEqual([]);
   const texts = await page.evaluate(() => [clipText("c-africa"), clipText("meet-antarctica"), clipText("take-me-home"), clipText("p-1"), clipText("ctry-ke")]);
-  expect(texts).toEqual(["Africa!", "Antarctica is at the bottom of the world. It is icy and cold.", "Take me home!", "You found it!", "Kenya!"]);
+  expect(texts).toEqual(["Africa!", "Antarctica is at the bottom of the world. It is icy and cold.", "Take me home!", "That's right!", "Kenya!"]);
 });
 
 // Recorded clips are the product; until both voices are recorded the built-in voices use the device

@@ -78,7 +78,7 @@ test("generated questions are always answerable, for every mode and range", asyn
           const tag = `${m}/${r} ${q.type} ${q.n}`;
           seen.add(q.type);
           if (m !== "mix" && q.type !== m) out.push(`${tag}: wrong type`);
-          if (q.type === "more" || q.type === "share") continue; // checked in their own tests below
+          if (q.type !== "how" && q.type !== "show") continue; // checked in their own tests below
           if (!(q.n >= 1 && q.n <= r)) out.push(`${tag}: out of range`);
           if (!THINGS.includes(q.thing)) out.push(`${tag}: unknown thing`);
           // teen numbers show a ten bar plus ones; 10 and under never do
@@ -95,7 +95,7 @@ test("generated questions are always answerable, for every mode and range", asyn
             if (q.n <= 10 && q.pool !== Math.min(10, q.n + 3)) out.push(`${tag}: pool ${q.pool} changed`);
           }
         }
-        if (m === "mix" && seen.size !== 4) out.push(`mix/${r}: only ${[...seen]}`);
+        if (m === "mix" && seen.size !== MIX.length) out.push(`mix/${r}: only ${[...seen]}`);
       }
     }
     return [...new Set(out)].slice(0, 20);
@@ -103,18 +103,19 @@ test("generated questions are always answerable, for every mode and range", asyn
   expect(problems).toEqual([]);
 });
 
-test("One more / take away questions: one more or one fewer, answer and start among the choices", async ({ page }) => {
+test("More, less questions: 1, 2 or 3 more or fewer (2 and 3 only within 10), answer and start among the choices", async ({ page }) => {
   const problems = await page.evaluate(() => {
     const out = [];
     for (const r of [5, 10, 20]) {
       mode = "more"; rangeMax = r;
-      const dirs = new Set();
+      const dirs = new Set(), steps = new Set();
       for (let i = 0; i < 400; i++) {
         const q = makeQuestion();
-        const tag = `more/${r} ${q.from}${q.dir > 0 ? "+" : "-"}1=${q.n}`;
-        dirs.add(q.dir);
+        const tag = `more/${r} ${q.from}${q.dir > 0 ? "+" : "-"}${q.by}=${q.n}`;
+        dirs.add(q.dir); steps.add(q.by);
+        if (q.by > 1 && Math.max(q.n, q.from) > 10) out.push(`${tag}: by ${q.by} over 10`);
         if (q.type !== "more") out.push(`${tag}: type ${q.type}`);
-        if (q.n !== q.from + q.dir || Math.abs(q.dir) !== 1) out.push(`${tag}: sum`);
+        if (q.n !== q.from + q.dir * q.by || Math.abs(q.dir) !== 1 || !STEPS[q.by]) out.push(`${tag}: sum`);
         if (!(q.n >= 1 && q.n <= r && q.from >= 1 && q.from <= r)) out.push(`${tag}: out of range`);
         if (!!q.bar !== Math.max(q.n, q.from) > 10) out.push(`${tag}: bar ${q.bar}`);
         if (q.choices.length !== CHOICES || new Set(q.choices).size !== CHOICES) out.push(`${tag}: choices ${q.choices}`);
@@ -122,6 +123,7 @@ test("One more / take away questions: one more or one fewer, answer and start am
         if (q.choices.some((c) => c < 1 || c > r)) out.push(`${tag}: choice out of range`);
         if (q.choices.join() !== [...q.choices].sort((a, b) => a - b).join()) out.push(`${tag}: not in order`);
       }
+      if (steps.size !== 3) out.push(`more/${r}: only by ${[...steps]}`);
       if (dirs.size !== 2) out.push(`more/${r}: only ${[...dirs]}`);
     }
     return [...new Set(out)].slice(0, 20);

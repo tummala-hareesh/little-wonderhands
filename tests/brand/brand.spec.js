@@ -7,7 +7,7 @@ const { test, expect } = require("@playwright/test");
 const { prepare, ROOT } = require("../helpers");
 const { COLOR, MONO, FAVICON, VIEWBOX, NAME } = require("./logo");
 
-const SITE = ["index.html", "apps", "hub", "welcome"];
+const SITE = ["index.html", "apps", "grownups", "hub", "welcome"];
 const BOOKS = "books";
 
 function walk(rel) {
@@ -44,7 +44,7 @@ test("screens carry the colour logo, prints and books the one-colour logo, copie
   for (const f of ["index.html", "welcome/index.html"]) expect(read(f), f).toContain(`viewBox="${VIEWBOX}"`), expect(read(f), f).toContain(COLOR);
   expect(PRINTS.length).toBeGreaterThanOrEqual(40);
   for (const f of PRINTS) expect(read(f), f).toContain(MONO);
-  expect(BOOK_FILES.length).toBe(8);
+  expect(BOOK_FILES.length).toBe(11);
   for (const f of BOOK_FILES) expect(read(f), f).toContain(`const LOGO = '${MONO}';`);
 });
 

@@ -8,7 +8,8 @@ const current = (page) =>
 
 /**
  * Replace the round with fixed questions. Each is [cmp, kind or null, values...]:
- * ["longer", "pencil", 4, 9] = two pencils 4 and 9 long; ["heavier", null, "rock", "feather"] = a see-saw.
+ * ["longer", "pencil", 4, 9] = two pencils 4 and 9 long; ["heavier", null, "rock", "feather"] = a see-saw;
+ * ["covermore", "leaf", 0.5, 1] = two leaves by size; ["covermore", "rug", [6, 1], [3, 3]] = rugs by tiles.
  */
 async function setDeck(page, qs) {
   await page.evaluate((qs) => {
@@ -18,7 +19,8 @@ async function setDeck(page, qs) {
       const type = COMPARE.find((c) => c.k === cmp).type;
       const items = type === "mass"
         ? vals.map((k) => ({ k, v: WEIGHTS.find((w) => w.k === k).g }))
-        : vals.map((v, i) => ({ k: kind, v, col: cols[i] }));
+        : vals.map((v, i) => ({ k: kind, col: cols[i],
+            ...(type !== "area" ? { v } : Array.isArray(v) ? { v: v[0] * v[1], w: v[0], h: v[1] } : { v: v * v, s: v }) }));
       const q = { type, cmp, items };
       q.answer = answerIndex(q);
       return q;
@@ -45,12 +47,12 @@ test.beforeEach(async ({ page }) => {
   await openApp(page, "measure-mates", { seed: 5 });
 });
 
-test("starts a 6-question round, a mix of all three, with a spoken question", async ({ page }) => {
+test("starts a 6-question round, a mix of all four, with a spoken question", async ({ page }) => {
   await expect(page.locator("#progress .dot")).toHaveCount(6);
   const types = await page.evaluate(() => deck.map((q) => q.type).sort());
-  expect(types).toEqual(["capacity", "capacity", "length", "length", "mass", "mass"]);
+  expect([...new Set(types)]).toEqual(["area", "capacity", "length", "mass"]);
   const q = await current(page);
-  await expect(page.locator("#prompt")).toHaveText(/^Which one (is|holds) [a-z]+\?$/);
+  await expect(page.locator("#prompt")).toHaveText(/^Which one (is|holds|covers) [a-z]+\?$/);
   await expect.poll(() => spoken(page)).toEqual([await page.locator("#prompt").textContent()]);
   await expect(page.locator("#stage .choice")).toHaveCount(2);
   expect(q.index).toBe(0);
@@ -180,6 +182,60 @@ test("Holds more: tapping fills every cup at the same pour; the big one takes lo
   await expect(page.locator("#msg")).toHaveText(/This one holds less! It fills up first\.$/);
 });
 
+test("Covers more, Little level: the small one slides onto the big one and fits inside", async ({ page }) => {
+  await setDeck(page, [["covermore", "leaf", 0.55, 1], ["coverless", "blanket", 1, 0.45]]);
+  await expect(page.locator("#prompt")).toHaveText("Which one covers more?");
+  await expect(choice(page, 0)).toHaveAttribute("aria-label", "red leaf");
+  await expect(page.locator(".floor")).not.toHaveClass(/over/);
+  await choice(page, 1).click();
+  await expect(page.locator("#prompt")).toHaveText("This one covers more!");
+  await expect(page.locator("#msg")).toHaveText(/This one covers more! The other one fits inside it\.$/);
+  await expect.poll(async () => (await spoken(page)).slice(1)).toEqual(["This one covers more!", "The other one fits inside it."]);
+  const inside = () => page.evaluate(() => {
+    const [a, b] = [...document.querySelectorAll(".mat .thing")].map((e) => e.getBoundingClientRect());
+    const [s, l] = a.width < b.width ? [a, b] : [b, a];
+    return s.left > l.left && s.right < l.right && s.top > l.top && s.bottom < l.bottom;
+  });
+  await expect.poll(inside).toBe(true);
+  await page.locator("#next").click();
+  await expect(page.locator("#prompt")).toHaveText("Which one covers less?");
+  await choice(page, 1).click();
+  await expect(page.locator("#msg")).toHaveText(/This one covers less! It fits inside the other one\.$/);
+  await expect.poll(inside).toBe(true);
+  await page.locator("#back").click(); // locked: still shown
+  await expect(page.locator(".floor")).toHaveClass(/over/);
+});
+
+test("Covers more, Big level: the longer rug covers less; same-size tiles are counted to show it", async ({ page }) => {
+  await page.evaluate(() => { level = "big"; });
+  await setDeck(page, [["covermore", "rug", [3, 3], [6, 1]], ["coverless", "rug", [2, 2], [5, 1]]]);
+  await expect(page.locator(".tile")).toHaveCount(0);
+  await choice(page, 1).click();
+  // after a miss the tiles are laid without numbers, for the child to count
+  await expect(page.locator("#msg")).toHaveText("Try again! Count the tiles!");
+  await expect(choice(page, 1)).toHaveClass(/tried/);
+  await expect(choice(page, 0).locator(".tile")).toHaveText(Array(9).fill(""));
+  await page.waitForTimeout(TAP_GAP);
+  await choice(page, 0).click();
+  await expect(page.locator("#stars")).toHaveText("⭐ 1");
+  await expect(choice(page, 0).locator(".tile")).toHaveText(["1", "2", "3", "4", "5", "6", "7", "8", "9"]);
+  await expect(choice(page, 1).locator(".tile")).toHaveCount(6);
+  const sides = await page.locator(".tile").evaluateAll((els) => els.map((e) => [Math.round(e.offsetWidth), Math.round(e.offsetHeight)].join("x")));
+  expect(new Set(sides).size, "every tile is the same square").toBe(1);
+  await expect.poll(async () => (await spoken(page)).slice(3), { timeout: 8000 }).toEqual([
+    "This one covers more!", "Let's count the tiles!", "1", "2", "3", "4", "5", "6",
+    "1", "2", "3", "4", "5", "6", "7", "8", "9", "It takes more tiles."]);
+  await expect(page.locator(".tile.laid")).toHaveCount(15);
+  await page.locator("#next").click();
+  // two misses lock it; leaving while the tiles are being counted never hides them
+  await page.evaluate(() => { states[1].tries = 1; });
+  await choice(page, 1).click();
+  await expect(choice(page, 0)).toHaveClass(/answer/);
+  await page.evaluate(() => stopAudio());
+  await expect(page.locator(".floor")).not.toHaveClass(/counting/);
+  await expect(page.locator("#msg")).toHaveText("Here it is! This one covers less! It takes fewer tiles.");
+});
+
 test("keys: 1–3 pick an answer; Up/Down move focus and Enter taps", async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboard is a desktop feature");
   await setDeck(page, [["longer", "pencil", 3, 8], ["heavier", null, "egg", "pumpkin"]]);
@@ -290,7 +346,7 @@ test("settings: game, level and round size each start a new game; Esc closes", a
   await expect(page.locator("#progress .dot")).toHaveCount(3);
   await expect(chip(page, "round", 3)).toHaveAttribute("aria-pressed", "true");
   await expect(chip(page, "round", 6)).toHaveAttribute("aria-pressed", "false");
-  for (const m of ["length", "mass", "capacity"]) {
+  for (const m of ["length", "mass", "capacity", "area"]) {
     await chip(page, "mode", m).click();
     expect(await page.evaluate(() => deck.map((q) => q.type)), m).toEqual([m, m, m]);
   }
@@ -350,7 +406,8 @@ for (const [w, h] of [[320, 568], [360, 740], [568, 320], [412, 915], [1280, 720
     await page.setViewportSize({ width: w, height: h });
     await page.evaluate(() => { level = "big"; });
     const problems = [];
-    for (const q of [["longer", "scarf", 2, 6, 10], ["heavier", null, "elephant", "mouse"], ["more", "bucket", 0.25, 0.518, 1]]) {
+    for (const q of [["longer", "scarf", 2, 6, 10], ["heavier", null, "elephant", "mouse"], ["more", "bucket", 0.25, 0.518, 1],
+      ["covermore", "leaf", 0.55, 1], ["covermore", "rug", [6, 1], [3, 3]], ["coverless", "rug", [4, 2], [3, 3]], ["coverless", "rug", [5, 1], [4, 2]]]) {
       await setDeck(page, [q]);
       await choice(page, await page.evaluate(() => deck[0].answer)).click(); // the answered look (filled cups, tipped see-saw) must fit too
       await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));

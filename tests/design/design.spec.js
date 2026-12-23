@@ -8,14 +8,14 @@ const { prepare, openHub, toggleSettings, ROOT } = require("../helpers");
 
 const GAMES = fs.readdirSync(path.join(ROOT, "apps"))
   .filter((d) => fs.existsSync(path.join(ROOT, "apps", d, "extras", "index.html")));
-const PAGES = ["index.html", "welcome/index.html", ...GAMES.flatMap((g) => [`apps/${g}/index.html`, `apps/${g}/extras/index.html`])];
+const PAGES = ["index.html", "welcome/index.html", "grownups/index.html", ...GAMES.flatMap((g) => [`apps/${g}/index.html`, `apps/${g}/extras/index.html`])];
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const block = (s, start, end) => { const i = s.indexOf(start), j = s.indexOf(end, i); return i < 0 || j < 0 ? null : s.slice(i, j); };
 const TOKENS = ["/* ---------- design tokens (the same in every page) ---------- */", "/* ---------- end design tokens ---------- */"];
 const EVENING = ["/* ---------- evening mode (the same in every page) ---------- */", "/* ---------- end evening mode ---------- */"];
 
 test("every screen page has the same design tokens and evening-mode code, in its head", () => {
-  expect(GAMES.length).toBe(8);
+  expect(GAMES.length).toBe(11);
   const first = { t: block(read(PAGES[0]), ...TOKENS), e: block(read(PAGES[0]), ...EVENING) };
   expect(first.t).toContain("--accent: #e05252");
   expect(first.t).toContain("--card: #fffdf8");

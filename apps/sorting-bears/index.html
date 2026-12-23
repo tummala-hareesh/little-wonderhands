@@ -68,6 +68,7 @@ main {
   gap: clamp(6px, 1.4vh, 14px);
 }
 #setup {
+  max-height: calc(100vh - 72px); overflow-y: auto;
   position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8;
   width: min(94vw, 480px); display: none; flex-wrap: wrap; gap: 12px 20px; justify-content: center;
   background: var(--card); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
@@ -141,6 +142,12 @@ main {
   min-width: 26px; height: 26px; padding: 0 5px; border-radius: 999px; background: var(--ink); color: var(--card);
   font-size: 1rem; font-weight: 700; display: grid; place-items: center;
 }
+/* Will it happen?: a picture of something, and three bears: nodding, not sure, shaking its head. */
+#stage .scene { width: min(300px, 72vw, 40vh); height: auto; display: block; border-radius: 24px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.15); }
+.bin.face { gap: 2px; justify-content: center; }
+.bin.face svg { width: min(100%, 13vh, 104px); height: auto; display: block; }
+.bin.face.lit { background: #fff0b8; }
+.bin.face.done { background: #e3fcef; box-shadow: inset 0 0 0 4px var(--ok), 0 6px 0 rgba(29, 53, 87, 0.2); }
 .bin:active, .col:active { transform: translateY(4px); }
 .bin.wobble, .col.wobble { animation: wobble 0.45s; }
 .bin.hint, .col.hint { animation: pulse 0.8s ease-in-out infinite; outline: 5px solid var(--hl); }
@@ -183,6 +190,20 @@ main {
   #progress { grid-area: progress; } #prompt { grid-area: prompt; } #stage { grid-area: stage; }
   #msg { grid-area: msg; } .buttons { grid-area: buttons; } #choices { grid-area: choices; }
   .bin { min-height: 120px; }
+  /* Will it happen?: the picture on the left, the question and the three bears on the right. */
+  main:has(.scene) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); row-gap: 5px;
+    grid-template-areas: "stage progress" "stage prompt" "stage msg" "stage choices" "stage buttons";
+  }
+  #stage .scene { width: min(100%, 300px, calc((100vh - 110px) * 1.5)); }
+  #stage:has(.scene) { width: 100%; }
+  main:has(.scene) #prompt { min-height: 0; padding: 4px 12px; font-size: 1rem; line-height: 1.15; }
+  #stage:has(.scene) + #msg { font-size: 0.85rem; line-height: 1.2; min-height: 0; }
+  main:has(.scene) #choices { width: 100%; gap: 8px; }
+  .bin.face .lab { font-size: 0.85rem; }
+  .bin.face { min-height: 76px; flex: 1 1 0; min-width: 0; max-width: var(--binw); }
+  .bin.face svg { width: min(100%, 76px, 17vh); }
+  main:has(.scene) .buttons .btn { padding: 4px 14px; font-size: 1rem; }
 }
 canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
@@ -262,6 +283,7 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
     <button class="chip" data-group="mode" data-val="sort" aria-pressed="false">Sort</button>
     <button class="chip" data-group="mode" data-val="graph" aria-pressed="false">Make a graph</button>
     <button class="chip" data-group="mode" data-val="more" aria-pressed="false">Which has more?</button>
+    <button class="chip" data-group="mode" data-val="chance" aria-pressed="false">Will it happen?</button>
     <button class="chip" data-group="mode" data-val="all" aria-pressed="true">All</button>
   </div>
   <div class="opt">
@@ -273,8 +295,8 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
   <div class="opt">
     <span>Voice</span>
     <select id="voice" class="voice-select" aria-label="Voice">
-      <option value="girl">Girl voice (built in)</option>
-      <option value="boy">Boy voice (built in)</option>
+      <option value="girl">Girl</option>
+      <option value="boy">Boy</option>
     </select>
   </div>
   <div class="opt">
@@ -345,13 +367,40 @@ const ITEMS = [
   { k: "train", one: "train", many: "trains", e: "🚂", color: null, kind: "go" },
   { k: "boat", one: "boat", many: "boats", e: "⛵", color: null, kind: "go" },
 ];
-const PRAISE = ["Amazing!", "You did it!", "Super sorting!", "Wow, you're a star!", "Hooray!"];
+// Will it happen? (Ontario Kindergarten 2026, A8.4). say = what the voice tells, why = the reason, given with the answer.
+// Every event must have the same answer for any child, anywhere in Canada, on any day: so no weather that depends on the
+// place or season, no pets, nothing about the child's family. A "might" really can go either way.
+const CHANCES = [
+  { k: "will", name: "Will", say: "It will happen!", sw: "#43aa8b" },
+  { k: "might", name: "Might", say: "It might happen!", sw: "#ffc93c" },
+  { k: "wont", name: "Won't", say: "It won't happen!", sw: "#8d99ae" },
+];
+const EVENTS = [
+  { k: "morning", ans: "will", say: "After night, morning will come.", why: "Morning always comes after night." },
+  { k: "melt", ans: "will", say: "You hold an ice cube in your warm hand. It will melt.", why: "Ice always melts when it gets warm." },
+  { k: "drop", ans: "will", say: "You let go of a spoon. It will fall down.", why: "A spoon always falls down." },
+  { k: "wet", ans: "will", say: "You jump into the swimming pool. You will get wet.", why: "Jumping into water always makes you wet." },
+  { k: "six", ans: "might", say: "You roll a number cube. It will land on six.", why: "It could be six, or it could be another number." },
+  { k: "spin", ans: "might", say: "You spin the spinner. It will stop on yellow.", why: "It could stop on yellow, or it could stop on blue." },
+  { k: "pick", ans: "might", say: "You close your eyes and pick a block. It will be red.", why: "It could be red, or it could be blue." },
+  { k: "basket", ans: "might", say: "You toss a ball at a basket. It will go in.", why: "It could go in, or it could miss." },
+  { k: "cloud", ans: "might", say: "Tomorrow, there will be clouds in the sky.", why: "Some days have clouds, and some days don't." },
+  { k: "fish", ans: "wont", say: "A fish will drive the bus.", why: "Fish live in water. They can't drive!" },
+  { k: "elephant", ans: "wont", say: "An elephant will fit in your pocket.", why: "An elephant is much too big!" },
+  { k: "cat", ans: "wont", say: "A cat will read you a bedtime story.", why: "Cats can't read!" },
+  { k: "tree", ans: "wont", say: "A tree will walk to the park.", why: "Trees have roots. They can't walk!" },
+];
+// Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
+// a right answer; pickPraise(true) is for free play, where no choice is wrong.
+const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super sorting!"];
+const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
 // Spoken text for the device voices (the clip files use the same words)
 const PHRASES = {
   "sort-color": "Sort by colour!", "sort-kind": "Sort by what it is!", "make-graph": "Make a picture graph!",
   "where-go": "Where does it go?", "try-again": "Try again!", "sorted": "All sorted!", "graph-done": "Your graph is done!",
   "which-more": "Which has more?", "which-fewer": "Which has fewer?",
   "which-most": "Which has the most?", "which-fewest": "Which has the fewest?",
+  "will-it": "Will it happen?",
   "here-it-is": "Here it is!", "all-right": "You got them all! Here is your shield!",
   "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!",
 };
@@ -363,12 +412,13 @@ let CLIPS_RECORDED = true;
 const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff8fab"];
 const SORT_ITEMS = 6;     // things to sort in one question
 const GRAPH_MAX = 4;      // most pictures of one kind when the child builds the graph
-const TYPES = ["sort", "graph", "more"];
+const TYPES = ["sort", "graph", "more", "chance"];
 
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
 let mode = "all", roundSize = 5;
 let deck = [];       // questions in this round
+let usedEvents = [];  // "Will it happen?" events already in this round
 let states = [];     // per question: { solved, lost, tries, wrong: [column indexes], placed: things sorted or graphed }
 let index = 0;       // deck.length means the finish screen
 let hintTimer = null;
@@ -417,7 +467,19 @@ function binOf(by, k) { return BINS[by].find(b => b.k === k); }
 // Sort: SORT_ITEMS things for 2 or 3 bins, at least one in every bin.
 // Graph: 2 or 3 kinds of thing, 1..GRAPH_MAX of each, in a mixed pile (pile = column indexes, in order).
 // More: a finished graph with different counts in each column, and "more" or "fewer".
+function isQuiz(q) { return q.type === "more" || q.type === "chance"; }
+function eventOf(k) { return EVENTS.find(e => e.k === k); }
+// An event not used yet this round, from the answer used least so far (so will, might and won't stay balanced).
+function makeChance() {
+  if (usedEvents.length >= EVENTS.length) usedEvents = [];
+  const n = a => usedEvents.filter(k => eventOf(k).ans === a).length;
+  const left = EVENTS.filter(e => !usedEvents.includes(e.k)), least = Math.min(...left.map(e => n(e.ans)));
+  const ev = pick(left.filter(e => n(e.ans) === least));
+  usedEvents.push(ev.k);
+  return { type: "chance", ev: ev.k };
+}
 function makeQuestion(type) {
+  if (type === "chance") return makeChance();
   if (type === "sort") {
     const by = pick(Object.keys(BINS));
     const chosen = shuffle(BINS[by].map(b => b.k)).slice(0, randInt(2, 3));
@@ -437,6 +499,7 @@ function makeQuestion(type) {
   return { type: "more", ask: Math.random() < 0.5 ? "more" : "fewer", cols, counts };
 }
 function answerOf(q) {
+  if (q.type === "chance") return CHANCES.findIndex(c => c.k === eventOf(q.ev).ans);
   const want = q.ask === "more" ? Math.max(...q.counts) : Math.min(...q.counts);
   return q.counts.indexOf(want);
 }
@@ -465,19 +528,21 @@ function clipText(name) {
   if (m) { const x = NUMBERS.find(o => o.n === Number(m[1])); return x ? x.w : ""; }
   m = name.match(/^i-([a-z]+)-(one|many)$/);
   if (m) { const t = ITEMS.find(x => x.k === m[1]); return t ? t[m[2]] : ""; }
+  m = name.match(/^(ev|why)-([a-z]+)$/);
+  if (m) { const e = eventOf(m[2]); return e ? e[m[1] === "ev" ? "say" : "why"] : ""; }
+  m = name.match(/^c-([a-z]+)$/);
+  if (m) { const c = CHANCES.find(x => x.k === m[1]); return c ? c.say : ""; }
   m = name.match(/^b-([a-z]+)$/);
   if (m) { const b = Object.values(BINS).flat().find(x => x.k === m[1]); return b ? b.name.toLowerCase() : ""; }
   if (name.startsWith("p-")) return PRAISE[Number(name.slice(2))] || "";
   return PHRASES[name] || DEVICE_PHRASES[name] || "";
 }
-function speakDevice(text, voiceName, done, pitch = 1.2) {
+function speakDevice(text, done, pitch = 1.2) {
   let fired = false;
   const fin = () => { if (!fired) { fired = true; setTimeout(done, 300); } };
   try {
     if (!("speechSynthesis" in window) || !text) return fin();
     const u = new SpeechSynthesisUtterance(text);
-    const v = voiceName && speechSynthesis.getVoices().find(x => x.name === voiceName);
-    if (v) u.voice = v;
     u.rate = 0.85; u.pitch = pitch;
     u.onend = fin; u.onerror = fin;
     window.__utter = u;
@@ -494,15 +559,14 @@ function playOne(name, done, refused) {
   const d = () => { if (!fired) { fired = true; done(); } };
   if (name === null) { setTimeout(d, 450); return; }
   const voice = $("voice").value;
-  if (voice.startsWith("dev:")) { speakDevice(clipText(name), voice.slice(4), d); return; }
   const pitch = voice === "boy" ? 0.95 : 1.25;
-  if (!CLIPS_RECORDED) { speakDevice(clipText(name), null, d, pitch); return; }
+  if (!CLIPS_RECORDED) { speakDevice(clipText(name), d, pitch); return; }
   const token = seq;
   let fell = false;
   const fallback = () => {
     if (fell || fired) return;
     fell = true;
-    if (token === seq) speakDevice(clipText(name), null, d, pitch); else d();
+    if (token === seq) speakDevice(clipText(name), d, pitch); else d();
   };
   player.onended = d;
   player.onerror = fallback;
@@ -538,18 +602,25 @@ function playBlocked() {
 function askKey(q) { return `which-${q.ask === "more" ? (q.cols.length > 2 ? "most" : "more") : (q.cols.length > 2 ? "fewest" : "fewer")}`; }
 // "2 apples, 4 fish": every column's count, for the finished graph and for Help me.
 function graphClips(q, counts) { return q.cols.flatMap((t, c) => [`n-${counts[c]}`, itemClip(t, counts[c])]); }
-function answerClips(q) { const a = answerOf(q); return [`n-${q.counts[a]}`, itemClip(q.cols[a], q.counts[a])]; }
+function answerClips(q) { if (q.type === "chance") return [`c-${eventOf(q.ev).ans}`, `why-${q.ev}`]; const a = answerOf(q); return [`n-${q.counts[a]}`, itemClip(q.cols[a], q.counts[a])]; }
 // Spoken prompt before the child answers: "Sort by colour! apple. Where does it go?" / "Which has more?"
 function promptClips(q, st) {
   if (q.type === "more") return [askKey(q)];
+  if (q.type === "chance") return [`ev-${q.ev}`, "will-it", ...CHANCES.map(c => `c-${c.k}`)];
   const t = currentItem(q, st);
   return [q.type === "sort" ? `sort-${q.by}` : "make-graph", itemClip(t), "where-go"];
 }
 function promptText(q, st) {
   if (q.type === "more") return PHRASES[askKey(q)];
+  if (q.type === "chance") return isLocked(st) ? CHANCES[answerOf(q)].say : PHRASES["will-it"];
   if (q.type === "sort") return st.solved ? PHRASES.sorted : PHRASES[`sort-${q.by}`];
   return st.solved ? PHRASES["graph-done"] : PHRASES["make-graph"];
 }
+// Each bear lights up as its answer is said, so a child who can't read learns which is which.
+function lightFace(names) {
+  return k => document.querySelectorAll(".bin.face").forEach(b => b.classList.toggle("lit", names[k] === `c-${b.dataset.k}`));
+}
+function playChance(names) { playSequence([...names, null], lightFace(names)); }
 function countText(q) { const a = answerOf(q); return `${q.counts[a]} ${noun(q.cols[a], q.counts[a])}`; }
 
 /* ---------- game flow ---------- */
@@ -597,7 +668,9 @@ document.addEventListener("click", e => { if (e.target.closest && e.target.close
 function newGame() {
   logged = false;
   stopAudio();
-  const types = mode === "all" ? shuffle(Array.from({ length: roundSize }, (_, i) => TYPES[i % TYPES.length])) : Array(roundSize).fill(mode);
+  usedEvents = [];
+  const turns = shuffle(TYPES.slice()); // the four games take turns
+  const types = mode === "all" ? shuffle(Array.from({ length: roundSize }, (_, i) => turns[i % turns.length])) : Array(roundSize).fill(mode);
   deck = types.map(makeQuestion);
   states = deck.map(freshState);
   index = 0;
@@ -607,7 +680,8 @@ function newGame() {
 function sayPrompt() {
   if (index >= deck.length) return;
   const q = deck[index], st = states[index];
-  if (q.type === "more") playSequence(isLocked(st) ? answerClips(q) : promptClips(q, st));
+  if (q.type === "chance") playChance(isLocked(st) ? answerClips(q) : promptClips(q, st));
+  else if (q.type === "more") playSequence(isLocked(st) ? answerClips(q) : promptClips(q, st));
   else if (st.solved) playSequence(q.type === "sort" ? ["sorted"] : ["graph-done", ...graphClips(q, q.counts)]);
   else playSequence(promptClips(q, st));
 }
@@ -626,6 +700,7 @@ function renderStage(q, st) {
   const stage = $("stage");
   stage.innerHTML = "";
   stage.removeAttribute("aria-label");
+  if (q.type === "chance") { stage.innerHTML = sceneSVG(eventOf(q.ev)); return; }
   const t = q.type === "more" ? null : currentItem(q, st);
   if (!t) return;
   stage.innerHTML = `<span class="bear" aria-hidden="true">🐻</span><div id="item" role="img" aria-label="${t.one}">${t.e}</div>`;
@@ -660,9 +735,53 @@ function colButton(q, st, c, counts) {
   el.innerHTML = `<span class="cells" aria-hidden="true">${cells}</span><span class="lab" aria-hidden="true">${t.e}${showCount ? `<span class="count">${n}</span>` : ""}</span>`;
   return el;
 }
+/* Pictures for Will it happen?, 200 × 130 each. */
+const HAND = '<path d="M46 130C44 112 52 100 70 98H126C140 98 150 106 148 118L144 130Z" fill="#c98548" stroke="#1d3557" stroke-width="4"/><path d="M70 98C60 92 62 82 72 84L90 96" fill="#c98548" stroke="#1d3557" stroke-width="4" stroke-linejoin="round"/>';
+const SCENES = {
+  // an alarm clock, not a sunrise: in a far-north winter morning comes without one
+  morning: '<rect width="100" height="130" fill="#2b2d6e"/><rect x="100" width="100" height="130" fill="#ffe0a3"/><path d="M62 24A24 24 0 1 0 74 66A20 20 0 1 1 62 24Z" fill="#fff3b0"/><g fill="#fff3b0"><circle cx="20" cy="26" r="3"/><circle cx="84" cy="22" r="2.5"/><circle cx="24" cy="74" r="2.5"/></g><path d="M130 92L123 101M170 92L177 101" stroke="#1d3557" stroke-width="6" stroke-linecap="round"/><circle cx="131" cy="38" r="10" fill="#e05252" stroke="#1d3557" stroke-width="3"/><circle cx="169" cy="38" r="10" fill="#e05252" stroke="#1d3557" stroke-width="3"/><circle cx="150" cy="66" r="31" fill="#e05252" stroke="#1d3557" stroke-width="3"/><circle cx="150" cy="66" r="23" fill="#fffdf8"/><path d="M150 66L141 78M150 66V49" stroke="#1d3557" stroke-width="4.5" stroke-linecap="round"/><path d="M188 58L194 54M188 74L194 78" stroke="#1d3557" stroke-width="3.5" stroke-linecap="round"/><path d="M0 104H200V130H0Z" fill="#43aa8b"/><path d="M76 84H98M91 76L100 84L91 92" stroke="#fffdf8" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  melt: '<rect width="200" height="130" fill="#ffe8d1"/>' + HAND + '<path d="M78 50L104 40L128 50V80L104 92L78 80Z" fill="#c9f0ff" stroke="#1d3557" stroke-width="4" stroke-linejoin="round"/><path d="M78 50L104 60L128 50M104 60V92" fill="none" stroke="#1d3557" stroke-width="3"/><path d="M152 96q-8 12 0 14q8-2 0-14ZM40 92q-7 11 0 13q7-2 0-13Z" fill="#3fb8e6"/>',
+  drop: '<rect width="200" height="130" fill="#e4ecf8"/><path d="M0 112H200V130H0Z" fill="#dcc7a6"/><path d="M200 8H150C136 8 126 16 128 26L150 36C166 42 184 40 200 38Z" fill="#8d5524" stroke="#1d3557" stroke-width="4" stroke-linejoin="round"/><path d="M130 24L112 30M142 32L122 42" stroke="#8d5524" stroke-width="9" stroke-linecap="round"/><g transform="rotate(20 96 74)"><ellipse cx="96" cy="58" rx="11" ry="15" fill="#c7d0da" stroke="#1d3557" stroke-width="4"/><path d="M96 73V104" stroke="#1d3557" stroke-width="9" stroke-linecap="round"/><path d="M96 74V103" stroke="#c7d0da" stroke-width="3" stroke-linecap="round"/></g><path d="M60 40V62M46 54V74M126 60V78" stroke="#53637a" stroke-width="4" stroke-linecap="round"/>',
+  wet: '<rect width="200" height="130" fill="#fff0c9"/><path d="M0 84q12-9 25 0t25 0t25 0t25 0t25 0t25 0t25 0t25 0V130H0Z" fill="#3fb8e6"/><g stroke="#1d3557" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M80 44L58 22M120 44L142 22" stroke="#f1c27d" stroke-width="10"/><path d="M90 74L84 90M110 74L116 90" stroke="#f1c27d" stroke-width="11"/><rect x="82" y="42" width="36" height="34" rx="10" fill="#e05252"/><circle cx="100" cy="26" r="17" fill="#f1c27d"/><path d="M83 24C82 4 118 4 117 24C108 16 94 16 83 24Z" fill="#7a4420"/></g><circle cx="94" cy="27" r="2.5" fill="#1d3557"/><circle cx="106" cy="27" r="2.5" fill="#1d3557"/><path d="M94 33Q100 39 106 33" fill="none" stroke="#1d3557" stroke-width="3" stroke-linecap="round"/><path d="M12 108q12-8 24 0t24 0M130 112q12-8 24 0t24 0" fill="none" stroke="#c9f0ff" stroke-width="5" stroke-linecap="round"/>',
+  six: '<rect width="200" height="130" fill="#dff3e4"/><g stroke="#1d3557" stroke-width="4" stroke-linejoin="round"><path d="M62 44L100 26L138 44L100 62Z" fill="#fffdf8"/><path d="M62 44L100 62V108L62 90Z" fill="#f3eee4"/><path d="M138 44L100 62V108L138 90Z" fill="#e3dccd"/></g><g fill="#1d3557"><ellipse cx="100" cy="44" rx="6" ry="4"/><circle cx="72" cy="62" r="4"/><circle cx="90" cy="92" r="4"/><circle cx="112" cy="68" r="4"/><circle cx="119" cy="76" r="4"/><circle cx="126" cy="84" r="4"/></g><path d="M40 32Q26 48 38 66M160 66Q174 84 160 102" fill="none" stroke="#53637a" stroke-width="5" stroke-linecap="round"/><path d="M42 118H158" stroke="#a9cdb2" stroke-width="7" stroke-linecap="round"/>',
+  spin: '<rect width="200" height="130" fill="#f3e8fb"/><g stroke="#1d3557" stroke-width="4"><path d="M100 12A53 53 0 0 0 100 118Z" fill="#ffc93c"/><path d="M100 12A53 53 0 0 1 100 118Z" fill="#3a86ff"/></g><path d="M100 65L122 30" stroke="#1d3557" stroke-width="7" stroke-linecap="round"/><path d="M130 17L128 38L112 28Z" fill="#1d3557"/><circle cx="100" cy="65" r="8" fill="#fffdf8" stroke="#1d3557" stroke-width="4"/><path d="M28 40Q18 66 30 92M172 38Q182 64 170 90" fill="none" stroke="#53637a" stroke-width="5" stroke-linecap="round"/>',
+  pick: '<rect width="200" height="130" fill="#ffe8d1"/><g stroke="#1d3557" stroke-width="4" stroke-linejoin="round"><rect x="62" y="26" width="26" height="26" rx="3" fill="#e63946"/><rect x="92" y="18" width="26" height="26" rx="3" fill="#3a86ff"/><rect x="118" y="30" width="26" height="26" rx="3" fill="#e63946"/><rect x="40" y="36" width="26" height="26" rx="3" fill="#3a86ff"/><path d="M30 54H166L152 122H44Z" fill="#d9a066"/><path d="M36 76H160M40 98H156" stroke-width="3"/></g>',
+  basket: '<rect width="200" height="130" fill="#e4ecf8"/><path d="M0 114H200V130H0Z" fill="#dcc7a6"/><path d="M44 76Q84 2 142 48" fill="none" stroke="#53637a" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/><g stroke="#1d3557" stroke-width="4" stroke-linejoin="round"><path d="M116 66H182L172 116H126Z" fill="#d9a066"/><path d="M120 82H178M123 99H175M140 66L143 116M158 66L155 116" stroke-width="3"/><circle cx="38" cy="88" r="18" fill="#ff9f1c"/><path d="M22 80Q38 90 54 80" fill="none" stroke-width="3"/></g>',
+  cloud: '<rect width="200" height="130" fill="#9fdcff"/><circle cx="150" cy="38" r="22" fill="#ffd23f"/><path d="M46 92A21 21 0 0 1 50 50A32 32 0 0 1 110 44A25 25 0 0 1 136 92Z" fill="#fffdf8" stroke="#1d3557" stroke-width="4" stroke-linejoin="round"/><path d="M0 116Q100 100 200 116V130H0Z" fill="#8fd694"/>',
+  fish: '<rect width="200" height="130" fill="#cfeeff"/><path d="M0 112H200V130H0Z" fill="#8d99ae"/><g stroke="#1d3557" stroke-width="4" stroke-linejoin="round"><rect x="18" y="26" width="164" height="78" rx="12" fill="#ffc93c"/><rect x="30" y="38" width="28" height="26" rx="4" fill="#fffdf8"/><rect x="64" y="38" width="28" height="26" rx="4" fill="#fffdf8"/><rect x="104" y="36" width="68" height="44" rx="6" fill="#fffdf8"/><path d="M118 58L106 48V70Z" fill="#ff8a5c"/><ellipse cx="136" cy="59" rx="21" ry="13" fill="#ff8a5c"/><circle cx="56" cy="106" r="13" fill="#53637a"/><circle cx="146" cy="106" r="13" fill="#53637a"/></g><circle cx="146" cy="55" r="3" fill="#1d3557"/><path d="M164 78L158 56" stroke="#1d3557" stroke-width="5" stroke-linecap="round"/><path d="M18 84H182" stroke="#1d3557" stroke-width="3"/>',
+  elephant: '<rect width="200" height="130" fill="#dff3e4"/><g stroke="#1d3557" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M148 58C152 84 178 82 178 60" fill="none" stroke-width="22"/><path d="M148 58C152 84 178 82 178 60" fill="none" stroke="#a9b8cb" stroke-width="14"/><path d="M50 116V58C50 28 80 18 108 22C140 16 162 34 160 60C158 78 146 80 134 78V116H116V94H76V116Z" fill="#a9b8cb"/><path d="M112 30C92 34 92 70 114 70C126 66 128 36 112 30Z" fill="#c3cedc"/><path d="M50 52Q36 60 38 78" fill="none"/></g><circle cx="138" cy="44" r="4" fill="#1d3557"/><g stroke="#1d3557" stroke-width="3" stroke-linejoin="round"><path d="M8 88H40V112Q24 124 8 112Z" fill="#3a86ff"/><path d="M8 95H40" stroke-dasharray="4 3"/></g>',
+  cat: '<rect width="200" height="130" fill="#f3e8fb"/><path d="M0 112H200V130H0Z" fill="#c6a8ff"/><g stroke="#1d3557" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M66 118C62 88 78 78 100 78C122 78 138 88 134 118Z" fill="#ff9f1c"/><path d="M70 22L78 38H122L130 22L134 56C132 78 68 78 66 56Z" fill="#ff9f1c"/><path d="M100 90L64 82V112L100 120L136 112V82Z" fill="#fffdf8"/><path d="M100 90V120"/><path d="M74 94L92 98M74 102L92 106M126 94L108 98M126 102L108 106" stroke-width="3"/><path d="M94 62Q100 68 106 62M52 54L66 57M52 64L66 62M148 54L134 57M148 64L134 62" fill="none" stroke-width="3"/></g><circle cx="86" cy="50" r="4" fill="#1d3557"/><circle cx="114" cy="50" r="4" fill="#1d3557"/><path d="M96 56H104L100 61Z" fill="#e05252"/>',
+  tree: '<rect width="200" height="130" fill="#cfeeff"/><path d="M0 108H200V130H0Z" fill="#dcc7a6"/><g stroke="#1d3557" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M84 70H112V96L128 110H140V118H120L100 100L82 118H60V110H72L84 96Z" fill="#8a5a2b"/><path d="M66 74A24 24 0 0 1 62 32A34 34 0 0 1 122 22A28 28 0 0 1 134 72Q100 84 66 74Z" fill="#43aa8b"/></g><circle cx="90" cy="48" r="4" fill="#1d3557"/><circle cx="110" cy="48" r="4" fill="#1d3557"/><path d="M92 58Q100 66 108 58" fill="none" stroke="#1d3557" stroke-width="4" stroke-linecap="round"/><path d="M34 62H52M26 78H48M34 94H56" stroke="#53637a" stroke-width="4" stroke-linecap="round"/>',
+};
+function sceneSVG(ev) { return `<svg class="scene" viewBox="0 0 200 130" role="img" aria-label="${ev.say}">${SCENES[ev.k]}</svg>`; }
+// The bear nods (will), tilts its head with a question (might) or shakes its head (won't).
+function bearSVG(k) {
+  const head = '<g stroke="#1d3557" stroke-width="4" stroke-linejoin="round"><circle cx="30" cy="30" r="13" fill="#a86b3c"/><circle cx="70" cy="30" r="13" fill="#a86b3c"/><circle cx="50" cy="52" r="32" fill="#c08552"/><ellipse cx="50" cy="63" rx="16" ry="12" fill="#f3d9b8"/></g><path d="M44 57H56L50 63Z" fill="#1d3557"/>';
+  const line = 'fill="none" stroke="#1d3557" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"';
+  if (k === "will") return `<svg viewBox="-14 6 128 88" aria-hidden="true">${head}<circle cx="38" cy="45" r="4.5" fill="#1d3557"/><circle cx="62" cy="45" r="4.5" fill="#1d3557"/><path d="M42 66Q50 74 58 66" ${line}/><path d="M100 26V74M91 36L100 26L109 36M91 64L100 74L109 64" ${line} style="stroke:#1b7f5f;stroke-width:6"/></svg>`;
+  if (k === "might") return `<svg viewBox="-14 6 128 88" aria-hidden="true"><g transform="rotate(-13 50 52)">${head}<circle cx="38" cy="46" r="4.5" fill="#1d3557"/><circle cx="62" cy="46" r="4.5" fill="#1d3557"/><path d="M56 35L68 32M44 69Q48 65 51 69T58 69" ${line}/></g><path d="M91 34Q92 22 102 24Q112 28 105 39Q99 44 99 52" ${line} style="stroke:#8a5a00;stroke-width:6"/><circle cx="99" cy="64" r="4.5" fill="#8a5a00"/></svg>`;
+  return `<svg viewBox="-14 6 128 88" aria-hidden="true">${head}<path d="M32 46Q38 41 44 46M56 46Q62 41 68 46M43 69H57" ${line}/><path d="M-9 52H11M-2 45L-9 52L-2 59M89 52H109M102 45L109 52L102 59" ${line} style="stroke:#53637a;stroke-width:6"/></svg>`;
+}
+function faceButton(q, st, c, i) {
+  const a = i === answerOf(q);
+  const el = document.createElement("button");
+  el.className = "bin face" + (a ? (st.solved ? " done" : st.lost ? " answer" : "") : !isLocked(st) && st.wrong.includes(i) ? " tried" : "");
+  el.dataset.k = c.k;
+  el.dataset.i = i;
+  el.style.setProperty("--sw", c.sw);
+  el.setAttribute("aria-label", c.say.replace("!", "") + (a && st.lost ? ", the answer" : ""));
+  el.innerHTML = `${bearSVG(c.k)}<span class="lab" aria-hidden="true">${c.name}</span>`;
+  return el;
+}
 function renderChoices(q, st) {
   const box = $("choices");
   box.innerHTML = "";
+  if (q.type === "chance") {
+    box.className = "";
+    box.setAttribute("aria-label", "Will it happen?");
+    CHANCES.forEach((c, i) => box.appendChild(faceButton(q, st, c, i)));
+    return;
+  }
   if (q.type === "sort") {
     box.className = "";
     box.setAttribute("aria-label", "Bins");
@@ -685,8 +804,9 @@ function renderQuestion() {
   renderStage(q, st);
   renderChoices(q, st);
 
-  const t = q.type === "more" ? null : currentItem(q, st);
-  if (q.type === "more") $("msg").textContent = st.solved ? `Yes! ${countText(q)}!` : st.lost ? `Here it is! ${countText(q)}!` : "Count the pictures!";
+  const t = isQuiz(q) ? null : currentItem(q, st);
+  if (q.type === "chance") $("msg").textContent = st.solved ? eventOf(q.ev).why : st.lost ? `Here it is! ${eventOf(q.ev).why}` : eventOf(q.ev).say;
+  else if (q.type === "more") $("msg").textContent = st.solved ? `Yes! ${countText(q)}!` : st.lost ? `Here it is! ${countText(q)}!` : "Count the pictures!";
   else if (st.solved) $("msg").textContent = q.type === "sort" ? "Every one is in its bin!" : "Count the pictures!";
   else $("msg").textContent = `Where does the ${t.one} go?`;
   setNav();
@@ -742,7 +862,7 @@ function restart(el, cls) {
 function place(i, btn) {
   if (index >= deck.length) return;
   const q = deck[index], st = states[index];
-  if (q.type === "more" || st.solved || tapBusy()) return;
+  if (isQuiz(q) || st.solved || tapBusy()) return;
   const t = currentItem(q, st);
   const right = q.type === "sort" ? t[q.by] === q.bins[i] : q.pile[st.placed] === i;
   if (!right) {
@@ -766,11 +886,11 @@ function place(i, btn) {
   }
 }
 
-/* ---------- Which has more? (a quiz question: one retry, then lock) ---------- */
+/* ---------- Which has more? and Will it happen? (quiz questions: one retry, then lock) ---------- */
 function chooseCol(i, btn) {
   if (index >= deck.length) return;
   const q = deck[index], st = states[index];
-  if (q.type !== "more" || isLocked(st)) return;
+  if (!isQuiz(q) || isLocked(st)) return;
   if (st.wrong.includes(i) || tapBusy()) return;
   if (i !== answerOf(q)) {
     st.tries++;
@@ -780,7 +900,8 @@ function chooseCol(i, btn) {
     if (btn) btn.classList.add("tried");
     beep(220, 0.15, "sine");
     $("msg").textContent = "Try again!";
-    playSequence(["try-again"]);
+    if (q.type === "chance") { $("msg").textContent = `Try again! ${eventOf(q.ev).say}`; playSequence(["try-again", `ev-${q.ev}`]); }
+    else playSequence(["try-again"]);
     resetHint();
     return;
   }
@@ -791,7 +912,7 @@ function choose(i) {
   const btn = $("choices").children[i];
   if (!btn) return;
   audio();
-  if (deck[index].type === "more") chooseCol(i, btn); else place(i, btn);
+  if (isQuiz(deck[index])) chooseCol(i, btn); else place(i, btn);
 }
 
 /* ---------- success ---------- */
@@ -801,7 +922,9 @@ function lockMissed() {
   states[index].lost = true;
   clearTimeout(hintTimer);
   renderQuestion();
-  playSequence(["here-it-is", ...answerClips(q)]);
+  if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
+  if (q.type === "chance") playChance(["here-it-is", ...answerClips(q)]);
+  else playSequence(["here-it-is", ...answerClips(q)]);
 }
 function celebrate() {
   const q = deck[index], st = states[index];
@@ -809,12 +932,12 @@ function celebrate() {
   clearTimeout(hintTimer);
   renderQuestion();
   restart($("stars"), "pop");
-  const pi = Math.floor(Math.random() * PRAISE.length);
+  const pi = pickPraise();
   let say;
-  if (q.type === "more") {
+  if (isQuiz(q)) {
     const done = $("choices").querySelector(".done");
     if (done) done.focus();
-    $("msg").textContent = `${PRAISE[pi]} ${countText(q)}!`;
+    $("msg").textContent = `${PRAISE[pi]} ${q.type === "chance" ? eventOf(q.ev).why : countText(q) + "!"}`;
     say = answerClips(q);
   } else if (q.type === "sort") {
     $("msg").textContent = `${PRAISE[pi]} Every one is in its bin!`;
@@ -823,8 +946,8 @@ function celebrate() {
     $("msg").textContent = `${PRAISE[pi]} ${q.cols.map((t, c) => `${q.counts[c]} ${noun(t, q.counts[c])}`).join(", ")}!`;
     say = ["graph-done", ...graphClips(q, q.counts)];
   }
-  if (q.type !== "more") { const first = $("choices").firstElementChild; if (first) first.focus(); }
-  playSequence([`p-${pi}`, ...say]);
+  if (!isQuiz(q)) { const first = $("choices").firstElementChild; if (first) first.focus(); }
+  if (q.type === "chance") playChance([`p-${pi}`, ...say]); else playSequence([`p-${pi}`, ...say]);
   fanfare();
   burst();
 }
@@ -847,10 +970,13 @@ function autoHint() {
 function showHint() {
   if (index >= deck.length) return;
   const q = deck[index], st = states[index];
-  if (isLocked(st)) { $("msg").textContent = "You already did this one! 🎉"; return; }
+  if (isLocked(st)) { sayPrompt(); return; }
   document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
   let target, clips;
-  if (q.type === "more") {
+  if (q.type === "chance") {
+    target = answerOf(q);
+    clips = [`why-${q.ev}`]; // the reason, not the answer
+  } else if (q.type === "more") {
     target = answerOf(q);
     clips = graphClips(q, q.counts);
   } else {
@@ -918,25 +1044,6 @@ function tick() {
   });
   parts = parts.filter(p => p.y < cv.height + 20 && p.life < 100);
   if (parts.length) requestAnimationFrame(tick); else running = false;
-}
-
-/* ---------- voices ---------- */
-function fillVoices() {
-  const sel = $("voice");
-  if (!("speechSynthesis" in window)) return;
-  const prev = sel.value;
-  const keep = [...sel.querySelectorAll("option")].filter(o => !o.value.startsWith("dev:"));
-  sel.innerHTML = "";
-  keep.forEach(o => sel.appendChild(o));
-  speechSynthesis.getVoices()
-    .filter(v => /^en/i.test(v.lang))
-    .forEach(v => {
-      const o = document.createElement("option");
-      o.value = "dev:" + v.name;
-      o.textContent = "Device: " + v.name;
-      sel.appendChild(o);
-    });
-  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
 }
 
 /* ---------- settings panel ---------- */
@@ -1042,9 +1149,6 @@ $("voice").addEventListener("change", () => { audio(); sayPrompt(); });
 
 // Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
 addEventListener("pagehide", stopAudio);
-fillVoices();
-[300, 1000, 2500].forEach(t => setTimeout(fillVoices, t));
-if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = fillVoices;
 newGame();
 </script>
 </body>
