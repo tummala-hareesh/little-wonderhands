@@ -165,3 +165,28 @@ test("the new words exist in both voices", async () => {
   const names = ["order-hint", "which-mixed", "listen-order", "page-home", ...["mitten", "puddle", "loon", "seesaw", "bread"].flatMap((s) => [`cause-${s}`, `because-${s}`])];
   for (const c of names) for (const v of ["audio", "audio-m"]) expect(clipExists(`/apps/story-steps/${v}/${c}.wav`), `${v}/${c}`).toBe(true);
 });
+
+for (const [w, h] of [[320, 568], [360, 640], [568, 320], [768, 1024]]) {
+  test(`Medium and Hard fit ${w}×${h}: 4 in order, why, and the mixed-up page, before and after`, async ({ page, isMobile }) => {
+    test.skip(isMobile, "viewport set explicitly; run once");
+    await page.setViewportSize({ width: w, height: h });
+    for (const [l, type, n] of [["medium", "order", 4], ["hard", "cause", 3], ["hard", "mixed", 5]]) {
+      for (const locked of [false, true]) {
+        await ask(page, l, "bread", type);
+        await expect(page.locator("#stage .pic")).toHaveCount(n);
+        const bad = await page.evaluate((locked) => {
+          if (locked) { states[index].lost = true; renderQuestion(); }
+          const out = [], hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+          const seen = [...document.querySelectorAll("#stage .pic, #prompt, #msg, .buttons .btn, .arrow")].filter((e) => e.offsetWidth).map((e) => [e.id || e.className, e.getBoundingClientRect(), e.tagName]);
+          for (const [k, r, tag] of seen) {
+            if (r.left < 0 || r.right > innerWidth + 0.5 || r.top < 0 || r.bottom > innerHeight + 0.5) out.push(`${k} off screen`);
+            if (tag === "BUTTON" && (r.width < 44 || r.height < 44)) out.push(`${k} ${Math.round(r.width)}x${Math.round(r.height)}`);
+          }
+          seen.forEach(([k, a], i) => seen.slice(i + 1).forEach(([m, b]) => { if (hit(a, b)) out.push(`${k} × ${m}`); }));
+          return out;
+        }, locked);
+        expect(bad, `${type} ${locked ? "locked" : "open"}`).toEqual([]);
+      }
+    }
+  });
+}

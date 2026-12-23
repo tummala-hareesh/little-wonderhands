@@ -1276,9 +1276,10 @@ function renderFinish() {
   $("prompt").hidden = false;
   $("play").hidden = true;
   $("finish").hidden = false;
+  const msg = $("msg"); // it may be on the finish screen already: keep it through the redraw
   $("finish").innerHTML = finishHTML();
-  $("msg").textContent = finishText();
-  $("finish").appendChild($("msg"));
+  msg.textContent = finishText();
+  $("finish").appendChild(msg);
   clearTimeout(hintTimer);
   setNav();
 }
