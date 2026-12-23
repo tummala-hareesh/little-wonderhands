@@ -17,4 +17,5 @@ var EXTRAS_PRINTS = {
   "bunny-hops": ["robot-licence", "arrow-cards", "hop-board", "bug-hunt", "secret-star", "build-a-snowman"],
   "pattern-parade": ["parade-crown", "pattern-walk", "kitchen-music", "quilt-surprise", "out-of-step", "pattern-train"],
   "measure-mates": ["hands-disagree", "bookworm-ruler", "sleeping-guess", "heavier-than-my-shoe", "paper-cup-mystery", "me-today"],
+  "healthy-heroes": ["dress-for-play", "bathroom-theatre", "mix-a-plate", "bedtime-map", "bubble-song", "pack-my-bag", "door-hanger", "brush-the-big-smile"],
 };
