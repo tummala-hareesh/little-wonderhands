@@ -104,7 +104,7 @@ body.peek .page.shown::after {
 <div id="book">
 <!-- 1 -->
 <section class="page" data-n="1"><div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:0.16in">
-<svg viewBox="14 16 172 154" style="width:1.3in;height:1.3in" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>
+<svg viewBox="14 16 172 154" id="logo" style="width:1.3in;height:1.3in" aria-hidden="true"></svg>
 <p class="lead" style="letter-spacing:2pt;margin:0">LITTLE WONDERHANDS</p>
 <h1 style="font-size:54pt">Habit Builders</h1>
 <p class="lead" style="max-width:6in">Look after Paige, a book who can’t do anything without you: 32 pages of washing, brushing, eating and gearing up for ages 4–6</p>
@@ -175,6 +175,9 @@ body.peek .page.shown::after {
  Teeth: a pea-sized bit of toothpaste, a grown-up helps, spit, and no need to rinse the mouth.</p><span class="num">32</span></section>
 </div>
 <script>
+// The logo is copied exactly from tests/brand/logo.js (never redrawn).
+const LOGO = '<defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/>';
+document.getElementById("logo").innerHTML = LOGO;
 const BOOK = {
   title: "Habit Builders",
   series: "Little Wonderhands",
