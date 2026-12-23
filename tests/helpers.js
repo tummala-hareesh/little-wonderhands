@@ -127,4 +127,24 @@ function isCleanAmazonLink(href) {
   return u.protocol === "https:" && amazon && !tracking && !/\/ref=/.test(u.pathname);
 }
 
-module.exports = { isCleanAmazonLink, prepare, openApp, toggleSettings, openHub, playedClips, clipExists, missingClips, swipe, ROOT, APPS };
+/**
+ * What is wrong with the screen now (golden rules C1, C9): anything of `parts` off the screen or over another part, and
+ * any of `targets` smaller than 44 px. Hidden things are left out.
+ */
+function fitProblems(page, parts, targets = "#choices button, #stage button") {
+  return page.evaluate(([parts, targets]) => {
+    const bad = [], shown = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden";
+    const seen = parts.flatMap((p) => [...document.querySelectorAll(p)].filter(shown).map((e) => [p, e.getBoundingClientRect()]));
+    for (const [k, r] of seen) if (r.left < -0.5 || r.right > innerWidth + 0.5 || r.top < -0.5 || r.bottom > innerHeight + 0.5) bad.push(`${k} off screen`);
+    const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+    seen.forEach(([k, a], i) => seen.slice(i + 1).forEach(([m, b]) => { if (hit(a, b)) bad.push(`${k} × ${m}`); }));
+    for (const b of [...document.querySelectorAll(targets)].filter(shown)) {
+      const r = b.getBoundingClientRect();
+      if (r.width < 43.5 || r.height < 43.5) bad.push(`small: ${b.className} ${Math.round(r.width)}×${Math.round(r.height)}`);
+    }
+    return [...new Set(bad)];
+  }, [parts, targets]);
+}
+
+module.exports = {
+  fitProblems, isCleanAmazonLink, prepare, openApp, toggleSettings, openHub, playedClips, clipExists, missingClips, swipe, ROOT, APPS };

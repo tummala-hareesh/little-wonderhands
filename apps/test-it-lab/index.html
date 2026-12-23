@@ -89,7 +89,7 @@ main {
 #setup { max-height: calc(100vh - 68px); overflow-y: auto; }
 @media (max-width: 360px) { .head-left h1 { font-size: 0.98rem; } }
 /* The loop of every question: guess, test, find out. The step the child is on is the big one. */
-#loop { display: flex; align-items: center; gap: 6px; font-size: 1.15rem; line-height: 1; color: var(--soft); }
+#loop { display: flex; align-items: center; gap: 6px; font-size: 1.15rem; line-height: 1; color: var(--ink); }
 #loop .step { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--slot); opacity: 0.6; }
 #loop .step.was { background: #c9f2e2; opacity: 1; }
 #loop .step.now { background: var(--hl); opacity: 1; width: 44px; height: 44px; font-size: 1.5rem; box-shadow: 0 0 0 3px var(--ink); }
@@ -226,6 +226,9 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
 .tried { opacity: 0.4; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- level (the same in every game) ---------- */
+#levelNote { flex-basis: 100%; margin: 0; text-align: center; font-size: 0.95rem; color: var(--soft); }
+/* ---------- end level ---------- */
 /* ---------- settings gate (the same in every game) ---------- */
 #settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 #settingsBtn.holding { background: #ffd23f; }
@@ -278,17 +281,22 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 </header>
 
 <div id="setup" aria-label="Settings">
-  <div class="opt">
+  <!-- level (the same in every game) -->
+  <div class="opt level" role="group" aria-label="Level">
     <span>Level</span>
-    <button class="chip" data-group="level" data-val="little" aria-pressed="true">Little tester</button>
-    <button class="chip" data-group="level" data-val="big" aria-pressed="false">Big tester</button>
+    <button class="chip" data-group="level" data-val="easy" aria-pressed="false">Easy</button>
+    <button class="chip" data-group="level" data-val="medium" aria-pressed="false">Medium</button>
+    <button class="chip" data-group="level" data-val="hard" aria-pressed="false">Hard</button>
+    <p id="levelNote"></p>
   </div>
+  <!-- end level -->
   <div class="opt">
     <span>Game</span>
     <button class="chip" data-group="mode" data-val="float" aria-pressed="false">Sink or float</button>
     <button class="chip" data-group="mode" data-val="ramp" aria-pressed="false">Ramps</button>
     <button class="chip" data-group="mode" data-val="soak" aria-pressed="false">Soak it up</button>
     <button class="chip" data-group="mode" data-val="bridge" aria-pressed="false">Paper bridges</button>
+    <button class="chip" data-group="mode" data-val="fair" aria-pressed="false">Fair tests</button>
     <button class="chip" data-group="mode" data-val="all" aria-pressed="true">All</button>
   </div>
   <div class="opt">
@@ -385,6 +393,34 @@ const FACTS = {
   soak: "It has lots of tiny spaces that fill up with water.",
   bridge: "Folding or rolling makes the same paper much stronger!",
 };
+// Fair tests (Hard): two things are compared, but something else is different too. want = what is being tested (clip
+// want-<want>), odd = the other difference (an ODDS key, the answer), same = things that are alike on both sides (the
+// other choices), pair = the two sides (LANES, SOAKERS or BRIDGES keys; the second one has the odd thing), fact = what
+// the test shows once it is fair.
+const FAIR = [
+  { k: "car", want: "ramps", pair: ["steep", "gentle"], odd: "car", same: ["push", "floor"], fact: "steep" },
+  { k: "push", want: "ramps", pair: ["steep", "gentle"], odd: "push", same: ["car", "floor"], fact: "steep" },
+  { k: "rug", want: "floors", pair: ["floor", "carpet"], odd: "car", same: ["push", "slope"], fact: "rug" },
+  { k: "water", want: "soak", pair: ["sponge", "foil"], odd: "water", same: ["size", "time"], fact: "soak" },
+  { k: "size", want: "soak", pair: ["cloth", "lid"], odd: "size", same: ["water", "time"], fact: "soak" },
+  { k: "toys", want: "bridges", pair: ["flat", "fold"], odd: "toys", same: ["books", "paper"], fact: "bridge" },
+];
+const WANTS = {
+  ramps: "We want to know which ramp makes a car go farther.", floors: "We want to know which floor lets a car go farther.",
+  soak: "We want to know which one soaks up water.", bridges: "We want to know which bridge is stronger.",
+};
+const ODDS = { // clip c-<k> says `say`
+  car: { say: "the cars", label: "The cars" }, push: { say: "the push", label: "The push" }, floor: { say: "the floor", label: "The floor" },
+  slope: { say: "how steep it is", label: "How steep" }, water: { say: "how much water", label: "How much water" }, size: { say: "the size", label: "The size" },
+  time: { say: "the time", label: "The time" }, toys: { say: "the toys on top", label: "The toys" }, books: { say: "the books", label: "The books" }, paper: { say: "how big the paper is", label: "Paper size" },
+};
+const LEVELS = {
+  easy: { big: false, all: ["float", "ramp", "soak", "bridge"] },
+  medium: { big: true, all: ["float", "ramp", "soak", "bridge"] },
+  hard: { big: true, all: ["fair", "ramp", "fair", "soak", "fair", "float"] },
+};
+const LEVEL_NOTES = { easy: "Two answers to guess from", medium: "Three things to compare", hard: "Fair tests: change only one thing" };
+const MODE_LEVELS = { fair: ["hard"] };
 // Said after a finished question (clips p-<0..4>). Never "Correct!" here: a guess that didn't match is a discovery, not a mistake.
 const PRAISE = ["Well done!", "You found out!", "Good testing!", "Super testing!", "Super scientist!"];
 // Spoken text for the device voices (the clip files use the same words)
@@ -400,6 +436,8 @@ const PHRASES = {
   "went-farther": "Which car went farther?", "went-farthest": "Which car went the farthest?",
   "which-soaked": "Which one soaked up the water?", "held-more": "Which bridge held more bears?",
   "matched": "Just like you guessed!", "surprise": "What a surprise! Testing helps us find out.",
+  "what-else": "But something else is different, too! What is it?", "same-both": "That is the same on both sides.",
+  "fair-now": "Now only one thing is different. That's a fair test!",
   "try-again": "Try again!", "here-it-is": "Here it is!", "all-right": "You got them all! Here is your shield!",
   "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!",
 };
@@ -455,12 +493,12 @@ function floatScene(q, tested) {
 }
 // Ramps: one lane under the other. Ramps are the same length; the car stops go units past the end of its ramp.
 const RAMP_LEN = 88;
-function laneArt(k, y, h, tested) {
+function laneArt(k, y, h, tested, vehicle = DRAWN.toycar) {
   const L = LANES[k], a = L.deg * Math.PI / 180, floor = y + h - 10, up = Math.sin(a) * RAMP_LEN, end = 12 + Math.cos(a) * RAMP_LEN;
   const cx = 12 + 17 * Math.cos(a), cy = floor - up + 17 * Math.sin(a), stop = end + 16 + L.go;
   const bumps = L.bumps ? Array.from({ length: 8 }, (_, i) => { const t = (i + 1.2) / 9 * RAMP_LEN; return `<circle cx="${12 + t * Math.cos(a)}" cy="${floor - up + t * Math.sin(a)}" r="3.6" fill="#7a4a30"/>`; }).join("") : "";
   const rug = L.carpet ? `<rect x="${end}" y="${floor - 5}" width="${316 - end}" height="9" rx="3" fill="#b07cc6"/>` + Array.from({ length: Math.floor((310 - end) / 7) }, (_, i) => `<path d="M${end + 4 + i * 7} ${floor - 4}v-5" stroke="#8a55a3" stroke-width="3" stroke-linecap="round"/>`).join("") : "";
-  const size = h > 70 ? 0.46 : 0.34, car = `<g transform="translate(${-50 * size} ${-79 * size}) scale(${size})">` + DRAWN.toycar + "</g>", low = L.carpet ? 5 : 0;
+  const size = h > 70 ? 0.46 : 0.34, car = `<g transform="translate(${-50 * size} ${-79 * size}) scale(${size})">` + vehicle + "</g>", low = L.carpet ? 5 : 0;
   const at = (x, yy, r) => `translate(${x.toFixed(1)}px, ${yy.toFixed(1)}px) rotate(${r}deg)`;
   const s0 = at(cx, cy, L.deg), s1 = at(end - 4, floor - 3, L.deg), s2 = at(stop, floor - low, 0);
   return `<rect x="0" y="${y}" width="320" height="${h}" fill="${(y / h) % 2 ? "#e4edf7" : "#f1f6fb"}"/><path d="M4 ${floor}H316" stroke="#8d99ae" stroke-width="4" stroke-linecap="round"/>${rug}
@@ -504,6 +542,42 @@ function bridgeScene(k, tested) {
   }
   return `<rect width="320" height="180" fill="#eaf3fb"/><path d="M0 158H320V180H0Z" fill="#e2cba6"/>${cushion}${books(6)}${books(244)}${k ? paperPath(k, tested) : '<path d="M78 84H242" stroke="#8d99ae" stroke-width="4" stroke-dasharray="4 10" stroke-linecap="round"/>'}${bears}`;
 }
+// A fair test: before (not fair yet) the second side also has the odd thing; after, both sides match and the test has run.
+const TRUCK = `<path d="M4 64V22H58V64ZM58 64V36H78L94 50V64Z" fill="#43aa8b" ${K}/><path d="M66 42H76L85 50H66Z" fill="#d8f1fa" ${K}/><circle cx="24" cy="66" r="13" fill="#3b4557" ${K}/><circle cx="76" cy="66" r="13" fill="#3b4557" ${K}/>`;
+const HAND = `<path d="M8 40H40Q50 34 58 36L92 40Q98 46 91 50L62 52Q66 60 60 64Q62 72 54 74Q48 82 38 78L8 76Z" fill="#f0c4a0" ${K}/>`;
+function fairScene(q, done) {
+  const x = fairOf(q), odd = done ? "" : x.odd, [a, b] = x.pair;
+  if (x.want === "ramps" || x.want === "floors") return laneArt(a, 0, 90, done) + laneArt(b, 90, 90, done, odd === "car" ? TRUCK : undefined) +
+    (odd === "push" ? `<g transform="translate(2 100) rotate(24) scale(0.44)">${HAND}</g>` : "");
+  if (x.want === "soak") {
+    const put = (k, mid, amount, size) => {
+      const wet = done && soakerOf(k).soaks, y = done ? 134 - size * 0.62 : 88 - size;
+      const w = 62 * amount, puddle = `<ellipse cx="${mid}" cy="144" rx="${w}" ry="${22 * amount}" fill="#5bb4dc" stroke="#3f9cc9" stroke-width="3"/>`;
+      return `<g class="puddle${wet ? " gone" : ""}" style="--o:${mid}px 144px">${puddle}</g>` + mover("drop", { dy: `${88 - size - y}px`, d: "0s" }, artAt(k, mid - size / 2, y, size));
+    };
+    return '<rect width="320" height="180" fill="#f4ead9"/><path d="M0 96H320V180H0Z" fill="#e2cba6"/><path d="M0 96H320" stroke="#b98d54" stroke-width="4"/>' +
+      put(a, 80, 1, 80) + put(b, 240, odd === "water" ? 0.42 : 1, odd === "size" ? 34 : 80);
+  }
+  // Two little bridges side by side. The flat one holds one toy bear, the folded one holds five.
+  const books = X => [["#e05252", 108], ["#3fb8e6", 126], ["#ffc93c", 144]].map(([c, y], i) => `<rect x="${X + (i % 2 ? 2 : 0)}" y="${y}" width="28" height="18" rx="3" fill="${c}" ${K}/>`).join("");
+  const top = (X, n, k, y) => Array.from({ length: n }, (_, i) => mover("drop", { dy: "-50px", d: `${i * 0.3}s` }, artAt(k, n === 1 ? X + 42 : X + 13 + i * 17, y, n === 1 ? 44 : 28))).join("");
+  return '<rect width="320" height="180" fill="#eaf3fb"/><path d="M0 160H320V180H0Z" fill="#e2cba6"/><path d="M160 20V160" stroke="#c3ccd8" stroke-width="3" stroke-dasharray="6 6"/>' +
+    [10, 176].map(X => books(X) + books(X + 104)).join("") + `<path d="M22 104H132" stroke="${INK_LINE}" stroke-width="10" stroke-linecap="round"/><path d="M22 104H132" stroke="#fffdf8" stroke-width="5" stroke-linecap="round"/>` +
+    pleats(190, 106, 88, 0.75) + (done ? top(10, 1, "bear", 58) + top(176, 5, "bear", 62) : artAt("bear", 54, 58, 44) + artAt("rock", 216, 46, 52));
+}
+const INK_LINE = "#1d3557";
+// The choices of a fair test.
+const ODD_ART = {
+  car: `<g transform="translate(2 -8) scale(.62)">${DRAWN.toycar}</g><g transform="translate(36 36) scale(.62)">${TRUCK}</g>`,
+  push: HAND, floor: `<path d="M6 60L30 34H94L72 60Z" fill="#e2cba6" ${K}/><path d="M18 60L40 34M36 60L58 34M54 60L76 34" stroke="#b98d54" stroke-width="3"/>`,
+  slope: `<path d="M10 78H90L10 30Z" fill="#edc48c" ${K}/><path d="M60 78Q58 68 66 64" fill="none" stroke="#e05252" stroke-width="4"/>`,
+  water: `<path d="M24 20H76L70 86H30Z" fill="#fffdf8" ${K}/><path d="M27 50H73L70 86H30Z" fill="#5bb4dc" ${K}/>`,
+  size: `<rect x="8" y="26" width="52" height="52" rx="6" fill="#b388ff" ${K}/><rect x="70" y="56" width="22" height="22" rx="4" fill="#b388ff" ${K}/>`,
+  time: `<circle cx="50" cy="52" r="34" fill="#fffdf8" ${K}/><path d="M50 32V52L64 60M50 8V18M40 8H60" fill="none" ${K}/>`,
+  toys: artAt("bear", 0, 22, 56) + artAt("rock", 46, 30, 54),
+  books: `<rect x="14" y="30" width="72" height="18" rx="4" fill="#e05252" ${K}/><rect x="20" y="48" width="66" height="18" rx="4" fill="#3fb8e6" ${K}/><rect x="14" y="66" width="70" height="18" rx="4" fill="#ffc93c" ${K}/>`,
+  paper: `<path d="M22 14H64L80 30V88H22Z" fill="#fffdf8" ${K}/><path d="M64 14V30H80" fill="none" ${K}/>`,
+};
 function scene(inner, run) { return `<svg class="scene${run ? " run" : ""}" viewBox="0 0 320 180" aria-hidden="true">${inner}</svg>`; }
 
 // Small pictures for the answers.
@@ -526,7 +600,23 @@ function bridgeMini(k) {
 
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
-let mode = "all", level = "little", roundSize = 6;
+/* ---------- level (the same in every game) ---------- */
+// Easy, Medium or Hard, chosen by a grown-up: here for this game (ll.level.<game>), or in the playroom's grown-ups
+// corner for every game (ll.level). This browser only. Nothing chosen yet: the game starts at its own first level.
+function savedLevel(game, first) {
+  for (const key of ["ll.level." + game, "ll.level"]) {
+    try { const v = localStorage.getItem(key); if (["easy", "medium", "hard"].includes(v)) return v; } catch (e) {}
+  }
+  return first;
+}
+function saveLevel(game, v) { try { localStorage.setItem("ll.level." + game, v); } catch (e) {} }
+function showLevel(v) {
+  document.querySelectorAll('.chip[data-group="level"]').forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === v)));
+  $("levelNote").textContent = LEVEL_NOTES[v];
+}
+/* ---------- end level ---------- */
+let level = savedLevel("test-it-lab", "easy");
+let mode = "all", roundSize = 6;
 let deck = [];       // questions in this round
 let states = [];     // per question: { solved, lost, tries, wrong: [choice indexes], phase: "guess" | "test" | "find", guess, tested }
 let index = 0;       // deck.length means the finish screen
@@ -569,6 +659,7 @@ function recordRound(app, stars) {
     localStorage.setItem(PLAYS_KEY, JSON.stringify(log));
   } catch (e) {} // storage blocked or full: play goes on
 }
+function fairOf(q) { return FAIR.find(x => x.k === q.f); }
 function thingOf(k) { return THINGS.find(t => t.k === k); }
 function raceOf(k) { return RACES.find(r => r.k === k); }
 function soakerOf(k) { return SOAKERS.find(m => m.k === k); }
@@ -585,7 +676,11 @@ function deal(name, list) {
 // ramp: 2 lanes (3 for the steepness test at Big). soak: one soaker among 2 (Big 3) materials.
 // bridge: the child builds and tests bridges; the answers come from what was tested (see optsOf).
 function makeQuestion(type) {
-  const big = level === "big";
+  const big = LEVELS[level].big;
+  if (type === "fair") {
+    const x = deal("fair", FAIR), opts = shuffle([x.odd, ...x.same]);
+    return { type, f: x.k, opts, a: opts.indexOf(x.odd) };
+  }
   if (type === "bridge") return { type, flip: Math.random() < 0.5 };
   if (type === "float") {
     if (!big) {
@@ -606,7 +701,8 @@ function makeQuestion(type) {
   const opts = shuffle([one, ...shuffle(SOAKERS.filter(m => !m.soaks)).slice(0, big ? 2 : 1).map(m => m.k)]);
   return { type: "soak", opts, a: opts.indexOf(one) };
 }
-function freshState() { return { solved: false, lost: false, tries: 0, wrong: [], phase: "guess", guess: null, tested: [] }; }
+// A fair test has no guess: the child looks for what isn't fair first, and then the test runs.
+function freshState(q) { return { solved: false, lost: false, tries: 0, wrong: [], phase: q && q.type === "fair" ? "find" : "guess", guess: null, tested: [] }; }
 // The bridge question compares the flat bridge with a strong one the child tested.
 function strongOf(st) { return st.tested.find(k => bridgeOf(k).holds === BEARS) || "fold"; }
 function bridgesDone(st) { return st.tested.includes("flat") && st.tested.some(k => bridgeOf(k).holds === BEARS); }
@@ -633,6 +729,8 @@ function clipText(name) {
   if (kind === "r" && LANES[k]) return LANES[k].say;
   if (kind === "m" && soakerOf(k)) return soakerOf(k).say;
   if (kind === "b" && bridgeOf(k)) return bridgeOf(k).say;
+  if (kind === "c" && ODDS[k]) return ODDS[k].say;
+  if (kind === "want" && WANTS[k]) return WANTS[k];
   if (kind === "fact") return FACTS[k] || (raceOf(k) ? raceOf(k).fact : "");
   return DEVICE_PHRASES[name] || "";
 }
@@ -707,6 +805,7 @@ function guessKey(q, st) {
   return st.tested.some(k => bridgeOf(k).holds === BEARS) ? "another" : "stronger";
 }
 function findKey(q) {
+  if (q.type === "fair") return "what-else";
   if (q.type === "float") return q.ask ? (q.ask === "float" ? "which-floated" : "which-sank") : "happened";
   if (q.type === "ramp") return q.opts.length > 2 ? "went-farthest" : "went-farther";
   return q.type === "soak" ? "which-soaked" : "held-more";
@@ -714,20 +813,25 @@ function findKey(q) {
 // The clip that names an answer.
 function nameClip(q, k, after) {
   if (q.type === "float") return q.ask ? `i-${k}` : `${after ? "did" : "o"}-${k}`;
-  return `${{ ramp: "r", soak: "m", bridge: "b" }[q.type]}-${k}`;
+  return `${{ ramp: "r", soak: "m", bridge: "b", fair: "c" }[q.type]}-${k}`;
 }
 function optClips(q, st) { return optsOf(q, st).map(k => nameClip(q, k, phaseOf(st) === "find")); }
 function guessWord(q, k) { return q.type === "float" && !q.ask ? k : clipText(nameClip(q, k)); }
 // The clips that tell what we found out: "It floats! It is light for its size."
 function factClip(q) {
+  if (q.type === "fair") return `fact-${fairOf(q).fact}`;
   if (q.type === "float") return `fact-${q.ask || q.opts[q.a]}`;
   return q.type === "ramp" ? `fact-${q.race}` : `fact-${q.type}`;
 }
+// Now it is fair, and this is what the test shows.
+function fairDone(q) { const x = fairOf(q); return ["fair-now", ...(x.want === "soak" ? [`m-${x.pair[0]}`] : []), `fact-${x.fact}`]; }
 function answerClips(q, st) {
+  if (q.type === "fair") return [`c-${fairOf(q).odd}`, ...fairDone(q)];
   const named = q.type === "float" && !q.ask ? `i-${q.items[0]}` : nameClip(q, optsOf(q, st)[answerOf(q)]);
   return [named, factClip(q)];
 }
 function promptText(q, st) {
+  if (q.type === "fair") return isLocked(st) ? "That's a fair test!" : WANTS[fairOf(q).want];
   if (isLocked(st) || st.phase === "find") return PHRASES[findKey(q)];
   if (st.phase === "test") return PHRASES["lets-test"];
   const ask = PHRASES[guessKey(q, st)];
@@ -782,8 +886,8 @@ function newGame() {
   logged = false;
   stopAudio();
   Object.keys(bags).forEach(k => delete bags[k]);
-  const order = shuffle(TYPES.slice());
-  const kinds = Array.from({ length: roundSize }, (_, i) => mode === "all" ? order[i % TYPES.length] : mode);
+  const order = shuffle(LEVELS[level].all.slice());
+  const kinds = Array.from({ length: roundSize }, (_, i) => mode === "all" ? order[i % order.length] : mode);
   deck = shuffle(kinds).map(makeQuestion);
   states = deck.map(freshState);
   index = 0;
@@ -795,6 +899,7 @@ function sayPrompt() {
   const q = deck[index], st = states[index];
   if (isLocked(st)) { playSequence(answerClips(q, st)); return; }
   if (st.phase === "test") { playSequence(["you-guessed", guessClip(q, st), "lets-test"]); return; }
+  if (q.type === "fair") { sayWithAnswers([`want-${fairOf(q).want}`, "what-else"]); return; }
   if (st.phase === "find") { sayWithAnswers([findKey(q)]); return; }
   const thing = q.type === "float" && !q.ask ? [`i-${q.items[0]}`] : [];
   sayWithAnswers([...thing, guessKey(q, st)]);
@@ -828,7 +933,11 @@ function renderLoop(phase) {
 function renderStage(q, st, run = false) {
   const after = phaseOf(st) === "find" || run;
   let inner, label;
-  if (q.type === "float") {
+  if (q.type === "fair") {
+    const x = fairOf(q), name = k => (LANES[k] || soakerOf(k) || bridgeOf(k)).say;
+    inner = fairScene(q, isLocked(st));
+    label = isLocked(st) ? `Now only one thing is different: ${name(x.pair[0])} and ${name(x.pair[1])}` : `Two tests, ${name(x.pair[0])} and ${name(x.pair[1])}. ${ODDS[x.odd].label} ${x.odd === "car" || x.odd === "toys" ? "are" : "is"} different too`;
+  } else if (q.type === "float") {
     inner = floatScene(q, after);
     label = q.items.map(k => `${thingOf(k).say}${after ? (thingOf(k).floats ? " floats on top" : " sinks to the bottom") : ""}`).join(", ");
   } else if (q.type === "ramp") {
@@ -859,8 +968,8 @@ function pickButton(q, st, k, i) {
   const say = plain ? (k === "float" ? "Float" : "Sink") : clipText(nameClip(q, k));
   const held = done ? bridgeOf(k).holds : 0;
   el.setAttribute("aria-label", say + (held ? `, held ${held} ${held === 1 ? "bear" : "bears"}` : "") + (right && st.lost ? ", the answer" : ""));
-  const label = plain ? say : q.type === "ramp" ? LANES[k].label : q.type === "soak" ? soakerOf(k).label : q.type === "bridge" ? bridgeOf(k).label : "";
-  el.innerHTML = (plain ? tankArt(q.items[0], k === "float") : q.type === "ramp" ? laneMini(k) : q.type === "bridge" ? bridgeMini(k) : art(k))
+  const label = plain ? say : q.type === "ramp" ? LANES[k].label : q.type === "soak" ? soakerOf(k).label : q.type === "bridge" ? bridgeOf(k).label : q.type === "fair" ? ODDS[k].label : "";
+  el.innerHTML = (plain ? tankArt(q.items[0], k === "float") : q.type === "ramp" ? laneMini(k) : q.type === "bridge" ? bridgeMini(k) : q.type === "fair" ? `<svg class="art" viewBox="0 0 100 100" aria-hidden="true">${ODD_ART[k]}</svg>` : art(k))
     + (label ? `<span class="lab" aria-hidden="true">${label}</span>` : "") + (held ? `<span class="bears" aria-hidden="true">${"🧸".repeat(held)}</span>` : "");
   return el;
 }
@@ -870,14 +979,15 @@ function renderQuestion() {
   if (index >= deck.length) { renderFinish(); return; }
   const q = deck[index], st = states[index], phase = phaseOf(st);
   renderDots();
-  renderLoop(phase);
+  renderLoop(q.type === "fair" && !isLocked(st) ? "test" : phase);
   $("stars").textContent = "⭐ " + solvedCount();
   $("prompt").textContent = promptText(q, st);
   renderStage(q, st);
   const box = $("choices");
   if (phase === "test") box.innerHTML = '<button class="go" aria-label="Test it"><span aria-hidden="true">🧪</span> Test it!</button>';
   else box.replaceChildren(...optsOf(q, st).map((k, i) => pickButton(q, st, k, i)));
-  if (isLocked(st)) $("msg").textContent = clipText(factClip(q));
+  if (q.type === "fair") $("msg").textContent = isLocked(st) ? clipText(factClip(q)) : "But something else is different, too!";
+  else if (isLocked(st)) $("msg").textContent = clipText(factClip(q));
   else if (phase === "test") $("msg").textContent = `You guessed ${guessWord(q, optsOf(q, st)[st.guess])}.`;
   else $("msg").textContent = phase === "find" ? "Look at the picture!" : "Any guess is a good guess!";
   setNav();
@@ -968,8 +1078,9 @@ function answer(i, btn) {
   restart(btn, "wobble");
   btn.classList.add("tried");
   beep(220, 0.15, "sine");
-  $("msg").textContent = "Try again! Look at the picture.";
-  playSequence(["try-again"]);
+  const same = q.type === "fair";
+  $("msg").textContent = same ? `Try again! ${PHRASES["same-both"]}` : "Try again! Look at the picture.";
+  playSequence(["try-again", ...(same ? ["same-both"] : [])]);
   resetHint();
 }
 function choose(i) {
@@ -988,6 +1099,7 @@ function lockMissed() {
   st.lost = true;
   clearTimeout(hintTimer);
   renderQuestion();
+  if (q.type === "fair") renderStage(q, st, true); // fair now: the test runs
   if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
   $("msg").textContent = `Here it is! ${clipText(factClip(q))}`;
   playSequence(["here-it-is", ...answerClips(q, st)]);
@@ -1001,6 +1113,14 @@ function celebrate() {
   restart($("stars"), "pop");
   focusChoice(answerOf(q));
   const pi = Math.floor(Math.random() * PRAISE.length);
+  if (q.type === "fair") {                 // fair now: the test runs
+    renderStage(q, st, true);
+    $("msg").textContent = clipText(factClip(q));
+    playSequence([`p-${pi}`, ...fairDone(q)]);
+    fanfare();
+    burst();
+    return;
+  }
   const how = q.type === "bridge" ? null : st.guess === answerOf(q) ? "matched" : "surprise";
   $("msg").textContent = `${clipText(factClip(q))}${how ? ` ${PHRASES[how]}` : ""}`;
   playSequence([`p-${pi}`, factClip(q), ...(how ? [how] : [])]);
@@ -1182,14 +1302,23 @@ document.addEventListener("click", e => {
   if ($("setup").contains(e.target) || $("settingsBtn").contains(e.target)) return;
   setSettings(false);
 });
+// Games that belong to one level only are offered there; leaving that level goes back to the mix.
+function showModes() {
+  const off = v => !!MODE_LEVELS[v] && !MODE_LEVELS[v].includes(level);
+  if (off(mode)) mode = "all";
+  document.querySelectorAll('.chip[data-group="mode"]').forEach(c => {
+    c.hidden = off(c.dataset.val);
+    c.setAttribute("aria-pressed", String(c.dataset.val === mode));
+  });
+}
 document.querySelectorAll(".chip[data-group]").forEach(b => {
   b.addEventListener("click", () => {
     const g = b.dataset.group;
     document.querySelectorAll(`.chip[data-group="${g}"]`).forEach(c => {
       c.setAttribute("aria-pressed", c === b ? "true" : "false");
     });
-    if (g === "level") level = b.dataset.val;
     if (g === "mode") mode = b.dataset.val;
+    if (g === "level") { level = b.dataset.val; saveLevel("test-it-lab", level); showLevel(level); showModes(); }
     if (g === "round") roundSize = Number(b.dataset.val);
     audio();
     newGame();
@@ -1199,6 +1328,8 @@ $("voice").addEventListener("change", () => { audio(); sayPrompt(); });
 
 // Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
 addEventListener("pagehide", stopAudio);
+showLevel(level);
+showModes();
 newGame();
 </script>
 </body>

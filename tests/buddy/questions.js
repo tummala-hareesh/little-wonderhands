@@ -88,6 +88,7 @@ module.exports = [
   ["A6.8", "game", "number-pals"],
   ["which game covers a9.7", "game", "bunny-hops"],
   ["D21.3", "unknown", null],
+  ["telling time on a clock", "print", "number-pals", "Build a wall clock"],
   // things we don't have: say so
   ["dinosaurs", "unknown", null],
   ["learn French", "unknown", null],
@@ -95,5 +96,5 @@ module.exports = [
   ["18 month old", "age", null],
   ["how do I bake bread", "unknown", null],
   ["asdfgh", "unknown", null],
-  ["telling time on a clock", "unknown", null],
+  ["riding a bike", "unknown", null],
 ];

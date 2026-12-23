@@ -36,6 +36,9 @@ const SAMPLES = [
   ["count-back", "n-5", "what-next"],
   ["n-1", "blast-off", "p-0", "back-smaller"],
   ["n-10", "n-11", "n-12", "n-13", "n-14", "n-15", "n-16", "n-17", "n-18", "n-19", "n-20"],
+  ["which-missing"], ["wagon-mixed"], ["altogether"],
+  ["p-0", "n-11", "n-12", "n-13", "n-14", "n-15", "all-aboard"],
+  ["p-1", "n-4", "and", "n-3", "make", "n-7"],
   ["great"],
 ];
 

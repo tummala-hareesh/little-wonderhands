@@ -64,6 +64,14 @@ test("every story asks how someone feels, what happens next and what happened fi
     expect(s.order, s.id).toHaveLength(3);
     expect([...s.order].sort(), s.id).toEqual(s.order);
     expect(s.order.at(-1), s.id).toBeLessThan(s.pages.length);
+    expect(new Set(s.order4).size, s.id).toBe(4);
+    expect([...s.order4].sort(), s.id).toEqual(s.order4);
+    expect(s.order4.at(-1), s.id).toBeLessThan(s.pages.length);
+    // why: the page that shows it plus two that don't
+    expect(s.cause.ask, s.id).toMatch(/^Why .*\?$/);
+    expect(s.cause.why, s.id).toMatch(/^Because .*!$/);
+    expect(new Set([s.cause.page, ...s.cause.not]).size, s.id).toBe(3);
+    for (const p of [s.cause.page, ...s.cause.not]) expect(s.pages[p], s.id).toBeTruthy();
   }
 });
 

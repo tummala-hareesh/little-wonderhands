@@ -204,4 +204,22 @@ test.describe("Pages workflow shape", () => {
     expect(deploy).not.toContain("upload-pages-artifact");
     expect(wf).not.toMatch(/uses: [\w./-]+@v\d+\s*$/m); // every action pinned to a commit SHA
   });
+
+  // Vercel deploys main only after the tests pass: its own automatic deploys are off, and it publishes the same files.
+  test("Vercel: asked by the workflow after the tests, never by a pull request, and the address stays secret", () => {
+    const wf = fs.readFileSync(path.join(ROOT, ".github", "workflows", "test.yml"), "utf8");
+    const job = (wf.match(/^  vercel:\n([\s\S]*?)(?=^  [a-z][\w-]*:\n|(?![\s\S]))/m) || [])[1] || "";
+    expect(job).toContain("needs: playwright");
+    expect(job).toContain("if: github.ref == 'refs/heads/main' && (github.event_name == 'push'");
+    expect(job).toContain("${{ secrets.VERCEL_DEPLOY_HOOK_URL }}");
+    expect(job).not.toMatch(/echo[^\n]*\$\{?HOOK/);
+    const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
+    expect(vercel.git.deploymentEnabled).toBe(false);
+    expect(vercel.buildCommand).toBe("bash tools/build-site.sh _site");
+    expect(vercel.outputDirectory).toBe("_site");
+    expect(vercel.trailingSlash, "relative links need /welcome/, not /welcome").toBe(true);
+    const files = execFileSync("git", ["grep", "-l", "api.vercel.com/v1/integrations/deploy"], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
+      .split("\n").filter((f) => f && f !== "tests/site/site.spec.js");
+    expect(files, "a Deploy Hook address was committed").toEqual([]);
+  });
 });

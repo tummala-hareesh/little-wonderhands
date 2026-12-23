@@ -8,7 +8,7 @@ let C;
 test.beforeEach(async ({ page }) => {
   await openApp(page, "sign-spotters");
   C = await page.evaluate(() => ({
-    SHAPES, MEANINGS, SIGNS, LIGHTS, TRIP, ACTIONS, PRAISE, PHRASES, DEVICE_PHRASES, CLIPS_RECORDED,
+    SHAPES, MEANINGS, SIGNS, LIGHTS, TRIP, ACTIONS, PRAISE, PHRASES, DEVICE_PHRASES, WHY, THINGS, CLIPS_RECORDED,
     art: Object.keys(SIGN_ART),
   }));
 });
@@ -116,7 +116,13 @@ test("every clip the game can ask for is in the content tables", async ({ page }
     }
     for (const ev of TRIP) [...promptClips({ type: "trip", ev }), ...answerClips({ type: "trip", ev })].forEach((c) => out.add(c));
     PRAISE.forEach((_, i) => out.add(`p-${i}`));
-    out.add("look-again");
+    for (const l of ["medium", "hard"]) {
+      level = l;
+      for (const sign of SIGNS) for (const s of SIGNS) if (s !== sign) missClips({ type: "find", sign }, s.k).forEach((c) => out.add(c));
+    }
+    const stops = [...TRIP.map((ev) => ({ type: "trip", ev })), ...TWO.map((ev) => ({ type: "two", ev })), ...LIGHTS.map((x) => ({ type: "next", light: x.k })),
+      { type: "fork", arrow: true, way: "left" }, { type: "fork", arrow: false, way: "left" }];
+    for (const q of stops) [...promptClips(q), ...answerClips(q), ...missClips(q)].forEach((c) => out.add(c));
     return [...out];
   });
   const known = new Set(allClips());
@@ -128,6 +134,7 @@ test("generated rounds are always answerable, for every mode and size", async ({
     const out = [];
     for (const m of ["find", "trip", "both"]) {
       for (const size of [3, 5, 10]) {
+        const CHOICES = LEVELS.medium.choices;
         const seen = new Set();
         for (let r = 0; r < 60; r++) {
           mode = m;

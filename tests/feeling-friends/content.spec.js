@@ -10,8 +10,8 @@ let C;
 test.beforeEach(async ({ page }) => {
   await openApp(page, "feeling-friends");
   C = await page.evaluate(() => ({
-    FEELINGS, FRIENDS, SCENES, ACTS, MOMENTS, PRAISE, PHRASES, DEVICE_PHRASES, CALM, BEAT, CLIPS_RECORDED,
-    drawn: { looks: Object.keys(LOOKS), scenes: Object.keys(DRAW_SCENE), moments: Object.keys(DRAW_MOMENT), acts: Object.keys(DRAW_ACT) },
+    FEELINGS, FRIENDS, SCENES, PAIRS, ACTS, MOMENTS, PRAISE, PHRASES, DEVICE_PHRASES, CALM, BEAT, CLIPS_RECORDED,
+    drawn: { looks: Object.keys(LOOKS), scenes: Object.keys(DRAW_SCENE), pairs: Object.keys(DRAW_PAIR), moments: Object.keys(DRAW_MOMENT), acts: Object.keys(DRAW_ACT) },
   }));
 });
 
@@ -19,7 +19,7 @@ test.beforeEach(async ({ page }) => {
 const allClips = () => sharedAllClips(C);
 const unique = (table) => expect(new Set(table.map((x) => x.k)).size).toBe(table.length);
 
-test("eight feelings, and two more at the Big level; each is drawn and has a friend", () => {
+test("eight feelings, and two more from Medium on; each is drawn and has a friend", () => {
   expect(C.FEELINGS.filter((f) => !f.big).map((f) => f.k)).toEqual(["happy", "sad", "mad", "scared", "proud", "surprised", "shy", "calm"]);
   expect(C.FEELINGS.filter((f) => f.big).map((f) => f.k)).toEqual(["frustrated", "leftout"]);
   for (const f of C.FEELINGS) {
@@ -41,7 +41,7 @@ test("stories: a known friend, a picture, and enough faces that clearly don't fi
     expect(all.filter((k) => k !== s.f && !s.also.includes(k)).length, `${s.k}, Big`).toBeGreaterThanOrEqual(3);
     if (!s.big) {
       expect(little).toContain(s.f);
-      expect(little.filter((k) => k !== s.f && !s.also.includes(k)).length, `${s.k}, Little`).toBeGreaterThanOrEqual(2);
+      expect(little.filter((k) => k !== s.f && !s.also.includes(k)).length, `${s.k}, Easy`).toBeGreaterThanOrEqual(2);
     }
   }
   for (const k of all) expect(C.SCENES.some((s) => s.f === k), `a story for ${k}`).toBe(true);
@@ -62,6 +62,19 @@ test("moments: one or two kind ways, at least one other choice, all drawn", () =
   }
   const used = new Set(C.MOMENTS.flatMap((m) => [...m.ok, ...m.no]));
   expect(C.ACTS.filter((a) => !used.has(a.k)).map((a) => a.k)).toEqual([]);
+});
+
+test("two feelings: two friends or one, clear answers, everything drawn", () => {
+  unique(C.PAIRS);
+  expect(C.drawn.pairs.sort()).toEqual(C.PAIRS.map((p) => p.k).sort());
+  const all = C.FEELINGS.map((f) => f.k);
+  for (const p of C.PAIRS) {
+    expect([1, 2], p.k).toContain(p.who.length);
+    for (const w of p.who) { expect(Object.keys(C.FRIENDS)).toContain(w); expect(p.say, p.k).toContain(C.FRIENDS[w].say); }
+    expect(new Set([...p.f, ...p.also]).size, p.k).toBe(2 + p.also.length);
+    for (const k of [...p.f, ...p.also]) expect(all).toContain(k);
+    expect(all.length - 2 - p.also.length, p.k).toBeGreaterThanOrEqual(2); // two more faces to offer
+  }
 });
 
 test("the words to say are taught", () => {
@@ -130,28 +143,30 @@ test("calm corner clips are shorter than their step, so no word is cut off", () 
 test("rounds: right size, no story twice, only clear choices, every clip known", async ({ page }) => {
   const problems = await page.evaluate((known) => {
     const out = new Set(), clips = new Set(known);
-    for (const lv of ["little", "big"]) for (const m of ["feel", "help", "all"]) for (const size of [4, 6, 8]) for (let r = 0; r < 40; r++) {
+    for (const lv of ["easy", "medium", "hard"]) for (const m of lv === "hard" ? ["feel", "help", "all", "two"] : ["feel", "help", "all"]) for (const size of [4, 6, 8]) for (let r = 0; r < 40; r++) {
       mode = m; level = lv;
       const d = makeDeck(size), at = `${lv}/${m}/${size}`;
       if (d.length !== size) out.add(`${at}: ${d.length} questions`);
       if (new Set(d.map((q) => q.type + q.k)).size !== size) out.add(`${at}: a story twice`);
-      if (m === "all" && d.filter((q) => q.type === "feel").length !== size / 2) out.add(`${at}: not even`);
+      if (m === "all" && lv !== "hard" && d.filter((q) => q.type === "feel").length !== size / 2) out.add(`${at}: not even`);
       for (const q of d) {
         const s = storyOf(q);
         if (m !== "all" && q.type !== m) out.add(`${at}: got ${q.type}`);
-        if (lv === "little" && s.big) out.add(`${at}: ${q.k} is for Big`);
+        if (lv === "easy" && s.big) out.add(`${at}: ${q.k} is for Medium`);
         if (new Set(q.items).size !== q.items.length) out.add(`${q.k}: a choice twice`);
-        if (q.items.length !== (q.type === "feel" && lv === "big" ? 4 : 3)) out.add(`${q.k}: ${q.items.length} choices`);
+        if (q.items.length !== (q.type === "two" || q.type === "feel" && lv !== "easy" ? 4 : 3)) out.add(`${q.k}: ${q.items.length} choices`);
         if (q.type === "feel") {
           if (q.ok.length !== 1 || q.items[q.ok[0]] !== s.f) out.add(`${q.k}: bad answer`);
           if (q.items.some((k) => s.also.includes(k))) out.add(`${q.k}: an unclear choice`);
-          if (lv === "little" && q.items.some((k) => feelingOf(k).big)) out.add(`${q.k}: a Big feeling`);
+          if (lv === "easy" && q.items.some((k) => feelingOf(k).big)) out.add(`${q.k}: a Medium feeling`);
+        } else if (q.type === "two") {
+          if (q.ok.map((i) => q.items[i]).join() !== s.f.join() || q.items.some((k) => s.also.includes(k))) out.add(`${q.k}: bad answers ${q.items}`);
         } else if (!q.ok.length || q.items.some((k, i) => q.ok.includes(i) !== s.ok.includes(k))) out.add(`${q.k}: bad answers`);
         const st = freshState();
         for (const c of [...promptClips(q, st), ...answerClips(q, st), ...answerClips(q, { ...st, chosen: q.ok[0] })]) if (!clips.has(c)) out.add(`clip ${c}`);
       }
     }
-    mode = "all"; level = "little";
+    mode = "all"; level = "easy";
     return [...out];
   }, allClips());
   expect(problems).toEqual([]);

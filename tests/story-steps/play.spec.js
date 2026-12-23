@@ -151,7 +151,7 @@ test("R2 R4: a face that doesn't fit wobbles, names itself, says Try again and d
   await expect(face(page, "happy")).toHaveClass(/tried/);
   await expect(face(page, "happy")).toHaveClass(/wobble/);
   expect(await st(page)).toMatchObject({ solved: false, lost: false, tries: 1 });
-  await expect.poll(() => names(page)).toEqual(["f-happy", "try-again"]);
+  await expect.poll(() => names(page)).toEqual(["f-happy", "try-again", "s-mitten-1"]); // the page that says why
   await page.waitForTimeout(TAP_GAP);
   await face(page, "sad").click();
   expect(await st(page)).toMatchObject({ solved: true, tries: 1 });
@@ -289,7 +289,7 @@ test("Make a story: a double tap picks once; ◀ lets you pick again", async ({ 
 
 test("I read it myself: the page waits, a word can be tapped, and 👂 reads it", async ({ page }) => {
   await toggleSettings(page);
-  await page.locator('.chip[data-val="big"]').click();
+  await page.locator('.chip[data-val="read"]').click();
   await page.locator("h1").click();
   await hush(page);
   await open(page, "mitten");
@@ -373,9 +373,9 @@ test("swipe turns the pages", async ({ page, isMobile }) => {
 test("settings: a new level starts a new game at the shelf", async ({ page }) => {
   await open(page, "loon");
   await toggleSettings(page);
-  await page.locator('.chip[data-val="big"]').click();
+  await page.locator('.chip[data-val="hard"]').click();
   await expect(page.locator("#prompt")).toHaveText("Pick a story!");
-  expect(await page.evaluate(() => [level, index, states.every((s) => !s.solved)])).toEqual(["big", 0, true]);
+  expect(await page.evaluate(() => [level, index, states.every((s) => !s.solved)])).toEqual(["hard", 0, true]);
 });
 
 for (const id of ["mitten", "puddle", "loon", "seesaw", "bread"]) {
@@ -443,9 +443,11 @@ for (const [w, h] of [[320, 568], [568, 320], [360, 740], [412, 915], [600, 960]
       };
       openShelf(); await check("shelf");
       shelf = false;
-      for (const s of STORIES) {
+      for (const l of ["easy", "medium", "hard"]) for (const s of STORIES) {
+        level = l;
         start(s.id);
         for (let i = 0; i < deck.length; i++) {
+          if (l !== "easy" && ["feel", "next"].includes(deck[i].type)) continue; // the same on every level
           index = i;
           for (let k = 0; k <= deck[i].lead.length; k++) {
             states[i].step = k; renderQuestion();
@@ -455,6 +457,7 @@ for (const [w, h] of [[320, 568], [568, 320], [360, 740], [412, 915], [600, 960]
           }
           states[i].lost = true; renderQuestion(); await check(`${s.id} ${i} locked`);
           if (deck[i].type === "feel") { states[i].lost = false; states[i].solved = true; renderQuestion(); document.getElementById("msg").textContent = `${PRAISE[1]} ${s.feel.why}`; await check(`${s.id} ${i} right`); }
+          if (deck[i].type === "cause") { states[i].lost = false; states[i].solved = true; renderQuestion(); document.getElementById("msg").textContent = PRAISE[4]; await check(`${s.id} why right`); }
         }
       }
       start("make"); index = 0;

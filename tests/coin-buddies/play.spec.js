@@ -105,7 +105,7 @@ test("a double tap or mashing on a wrong coin counts once", async ({ page }) => 
   expect(await page.evaluate(() => [states[0].tries, states[0].lost])).toEqual([1, false]);
 });
 
-test("Which is worth more? (Little): two coins, the dime beats the bigger nickel", async ({ page }) => {
+test("Which is worth more? (Easy): two coins, the dime beats the bigger nickel", async ({ page }) => {
   await setDeck(page, [{ type: "more", choices: ["nickel", "dime"] }]);
   await expect(page.locator("#prompt")).toHaveText("Which coin is worth more?");
   await expect(page.locator("#choices .choice")).toHaveCount(2);
@@ -284,7 +284,7 @@ test("settings: game, level and round size each start a new game; Esc closes the
   await expect(page.locator("#progress .dot")).toHaveCount(10);
   await expect(chip("round", 10)).toHaveAttribute("aria-pressed", "true");
   await chip("mode", "more").click();
-  await chip("level", "big").click();
+  await chip("level", "medium").click();
   expect(await page.evaluate(() => deck.every((q) => q.type === "more" && q.choices.length === 3))).toBe(true);
   await chip("mode", "shop").click();
   expect(await page.evaluate(() => deck.every((q) => q.type === "shop"))).toBe(true);

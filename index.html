@@ -146,6 +146,15 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 80
 #panel .way svg { flex: none; width: 24px; height: 24px; margin-left: auto; }
 #panel .way:focus-visible { outline: 4px solid var(--accent-dark); outline-offset: 2px; }
 #panel .note { margin: 16px 0 0; font-size: 1rem; color: #4a4a4a; }
+#panel #levelSay { margin-top: 6px; }
+#levelSay:empty { display: none; }
+@media (max-height: 700px) { /* short phones: everything in the corner fits without scrolling */
+  #panel h3 { margin-top: 9px; margin-bottom: 4px; }
+  #panel .note { margin-top: 8px; font-size: 0.92rem; line-height: 1.3; }
+  #panel .way.main { min-height: 64px; }
+  #panel { padding: 8px; }
+  #panel .card { max-height: 96vh; padding: 12px 16px; }
+}
 .voice-select {
   font-family: inherit; font-size: 1rem; font-weight: 600; padding: 8px 12px; max-width: 100%;
   border-radius: 999px; border: none; background: var(--slot); color: var(--ink); min-height: 44px;
@@ -208,6 +217,9 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 80
       <option value="girl">Girl</option>
       <option value="boy">Boy</option>
     </select>
+    <h3>Level in every game</h3>
+    <div class="evening" id="levels" role="group" aria-label="Level in every game"><button class="chip" data-level="easy" aria-pressed="false">Easy</button><button class="chip" data-level="medium" aria-pressed="false">Medium</button><button class="chip" data-level="hard" aria-pressed="false">Hard</button></div>
+    <p class="note" id="levelSay" aria-live="polite"></p>
     <h3>Evening colours</h3>
     <div class="evening"><button class="chip" data-evening-choice="off" aria-pressed="true">Off</button><button class="chip" data-evening-choice="on" aria-pressed="false">On</button><button class="chip" data-evening-choice="auto" aria-pressed="false">Match device</button></div>
     <p class="note">No accounts. No tracking. Nothing leaves this device.</p>
@@ -230,12 +242,12 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 80
 // grown-ups corner, never from a tile.
 const APPS = [
   { id: "shape-friends", href: "apps/shape-friends/index.html", e: "🔺", name: "Shape Friends",
-    say: "Shape Friends! Meet and build!", ages: "3–6", skills: "Shape names, what makes each shape, building pictures, matching halves",
+    say: "Shape Friends! Meet and build!", ages: "3–6", skills: "Shape names, what makes each shape, building pictures, shapes made from shapes, matching halves",
     k: ["A9.1", "A9.2", "A9.4", "A9.5"],
     find: ["shape", "circle", "square", "triangle", "rectangle", "cube", "sphere", "cone", "geometry", "build picture", "halves", "symmetry", "fold"],
     extras: "apps/shape-friends/extras/index.html" },
   { id: "word-pictures", href: "apps/word-pictures/index.html", e: "🐱", name: "Word Pictures",
-    say: "Word Pictures! Spell the word!", ages: "4–6", skills: "Phonics, spelling 2–6 letters",
+    say: "Word Pictures! Spell the word!", ages: "4–6", skills: "Phonics, spelling 2–6 letters, changing one letter to make a new word",
     k: ["A2.3", "A2.4", "A2.5"],
     find: ["spell", "spelling", "phonics", "sound", "sounds", "word", "words", "read", "reading", "letters"],
     extras: "apps/word-pictures/extras/index.html" },
@@ -251,12 +263,12 @@ const APPS = [
     find: ["road", "sign", "signs", "traffic", "traffic light", "street", "crossing", "road safety", "car"],
     extras: "apps/sign-spotters/extras/index.html" },
   { id: "animal-explorers", href: "apps/animal-explorers/index.html", e: "🦔", name: "Animal Explorers",
-    say: "Animal Explorers! What do animals do in winter?", ages: "3–6", skills: "Hibernation, migration, animal groups",
+    say: "Animal Explorers! What do animals do in winter?", ages: "3–6", skills: "Hibernation, migration, getting ready for winter, animal groups",
     k: ["B13.1"],
     find: ["animal", "animals", "winter", "hibernate", "hibernation", "migrate", "migration", "bear", "bird", "snow"],
     extras: "apps/animal-explorers/extras/index.html" },
   { id: "cloud-makers", href: "apps/cloud-makers/index.html", e: "☁️", name: "Cloud Makers",
-    say: "Cloud Makers! Let's make it rain!", ages: "4–6", skills: "Water cycle: evaporation, condensation, precipitation",
+    say: "Cloud Makers! Let's make it rain!", ages: "4–6", skills: "Water cycle: evaporation, condensation, precipitation, and what comes next",
     k: ["B13.1"],
     find: ["cloud", "clouds", "rain", "weather", "water", "water cycle", "sky"],
     extras: "apps/cloud-makers/extras/index.html" },
@@ -266,7 +278,7 @@ const APPS = [
     find: ["animal", "animals", "mammal", "bird", "fish", "reptile", "amphibian", "frog", "animal groups"],
     extras: "apps/animal-detectives/extras/index.html" },
   { id: "world-explorer", href: "apps/world-explorer/index.html", e: "🌍", name: "World Explorer",
-    say: "World Explorer! Where in the world?", ages: "3–6", skills: "Continents, where foods and animals come from, countries, a round Earth",
+    say: "World Explorer! Where in the world?", ages: "3–6", skills: "Continents, where foods and animals come from, countries, a round Earth, finding the way with a compass",
     k: ["D23.1"],
     find: ["world", "map", "continent", "continents", "country", "countries", "flag", "flags", "travel", "globe", "geography"],
     extras: "apps/world-explorer/extras/index.html" },
@@ -276,22 +288,22 @@ const APPS = [
     find: ["pattern", "patterns", "repeat", "what comes next", "clap", "beat"],
     extras: "apps/pattern-parade/extras/index.html" },
   { id: "measure-mates", href: "apps/measure-mates/index.html", e: "📏", name: "Measure Mates",
-    say: "Measure Mates! Which one is longer?", ages: "3–6", skills: "Longer and shorter, heavier and lighter, holds more and less, covers more and less",
+    say: "Measure Mates! Which one is longer?", ages: "3–6", skills: "Longer and shorter, heavier and lighter, holds more and less, covers more and less, measuring with blocks",
     k: ["A10.2"],
     find: ["measure", "measuring", "long", "short", "heavy", "light", "length", "weight", "holds more", "covers more", "area", "compare"],
     extras: "apps/measure-mates/extras/index.html" },
   { id: "sorting-bears", href: "apps/sorting-bears/index.html", e: "🐻", name: "Sorting Bears",
-    say: "Sorting Bears! Let's sort and count!", ages: "3–6", skills: "Sorting by one attribute, picture graphs, more and fewer, will it happen?",
+    say: "Sorting Bears! Let's sort and count!", ages: "3–6", skills: "Sorting one way and two ways, picture graphs, more and fewer, what might happen",
     k: ["A8.1", "A8.2", "A8.3", "A8.4"],
     find: ["sort", "sorting", "graph", "graphs", "data", "more", "fewer", "group", "chance", "likely", "might happen"],
-    extras: false },
+    extras: "apps/sorting-bears/extras/index.html" },
   { id: "coin-buddies", href: "apps/coin-buddies/index.html", e: "🪙", name: "Coin Buddies",
-    say: "Coin Buddies! Let's go shopping!", ages: "4–6", skills: "Canadian coins, which is worth more, paying to $10",
+    say: "Coin Buddies! Let's go shopping!", ages: "4–6", skills: "Canadian coins, which is worth more, paying up to ten dollars",
     k: ["A6.13"],
     find: ["coin", "coins", "money", "shop", "shopping", "dollar", "cents", "pay"],
-    extras: false },
+    extras: "apps/coin-buddies/extras/index.html" },
   { id: "bunny-hops", href: "apps/bunny-hops/index.html", e: "🐰", name: "Bunny Hops",
-    say: "Bunny Hops! Help Bunny find the carrot!", ages: "4–6", skills: "Directions (up, down, left, right), first coding: step-by-step paths, testing and fixing a step",
+    say: "Bunny Hops! Help Bunny find the carrot!", ages: "4–6", skills: "Directions (up, down, left, right), first coding: step-by-step paths, repeating, testing and fixing a step",
     k: ["A9.7", "B11.1", "B11.2", "B11.3"],
     find: ["code", "coding", "directions", "arrow", "arrows", "left", "right", "path", "steps"],
     extras: "apps/bunny-hops/extras/index.html" },
@@ -299,42 +311,42 @@ const APPS = [
     say: "Feeling Friends! How do they feel?", ages: "3–6", skills: "Naming feelings, kind words and turns, solving problems with friends, calming down",
     k: ["A1.2", "C14.1", "C14.2", "C14.3", "C14.4", "C15.2", "C15.4", "C15.5", "C16.4", "C16.5", "D20.3", "D21.1", "D21.2"],
     find: ["feeling", "feelings", "emotion", "emotions", "happy", "sad", "mad", "angry", "scared", "worried", "shy", "calm", "calm down", "breathe", "friend", "friends", "kind", "take turns", "sorry", "fair"],
-    extras: false },
+    extras: "apps/feeling-friends/extras/index.html" },
   { id: "nature-keepers", href: "apps/nature-keepers/index.html", e: "🌱", name: "Nature Keepers",
-    say: "Nature Keepers! Let's look after nature!", ages: "3–6", skills: "Living and not living, looking after a pond, who lives where",
+    say: "Nature Keepers! Let's look after nature!", ages: "3–6", skills: "Living and not living, looking after a pond, who lives where, how living things grow",
     k: ["B13.2", "D23.1", "D23.2", "D23.3"],
     find: ["nature", "living", "alive", "not living", "plants", "seed", "tree", "pond", "habitat", "home", "forest", "beach", "arctic", "litter", "environment", "earth day"],
-    extras: false },
+    extras: "apps/nature-keepers/extras/index.html" },
   { id: "test-it-lab", href: "apps/test-it-lab/index.html", e: "🔬", name: "Test It Lab",
-    say: "Test It Lab! Guess, test, and find out!", ages: "4–6", skills: "Guess, test and find out: sink or float, ramps, soaking up, paper bridges",
+    say: "Test It Lab! Guess, test, and find out!", ages: "4–6", skills: "Guess, test and find out: sink or float, ramps, soaking up, paper bridges, fair tests",
     k: ["B12.1", "B12.2", "B12.3", "B12.4", "B12.5"],
     find: ["science", "experiment", "test", "guess", "predict", "sink", "float", "ramp", "bridge", "sponge", "absorb", "engineering", "stem"],
-    extras: false },
+    extras: "apps/test-it-lab/extras/index.html" },
   { id: "letter-friends", href: "apps/letter-friends/index.html", e: "✏️", name: "Letter Friends",
-    say: "Letter Friends! Find and trace letters!", ages: "3–6", skills: "Names of big and little letters, how to print them, first sounds",
+    say: "Letter Friends! Find and trace letters!", ages: "3–6", skills: "Names of big and little letters, how to print them, first and last sounds",
     k: ["A2.1", "A2.2", "A2.4"],
     find: ["letter", "letters", "alphabet", "abc", "trace", "tracing", "printing", "uppercase", "lowercase", "first sound", "phonics"],
-    extras: false },
+    extras: "apps/letter-friends/extras/index.html" },
   { id: "story-steps", href: "apps/story-steps/index.html", e: "📖", name: "Story Steps",
     say: "Story Steps! Let's read a story!", ages: "4–6", skills: "Following a story, new words, feelings, guessing what happens next, first reading, making a story",
     k: ["A1.1", "A1.3", "A2.6", "A3.2", "A3.3", "A3.4", "A3.5", "A4.1"],
     find: ["story", "stories", "book", "books", "read", "reading", "words", "sentence", "listen", "predict", "make a story"],
-    extras: false },
+    extras: "apps/story-steps/extras/index.html" },
   { id: "move-makers", href: "apps/move-makers/index.html", e: "💃", name: "Move Makers",
-    say: "Move Makers! Let's dance and freeze!", ages: "3–6", skills: "Moving to music, balance, freeze dance, fast and slow, making a dance",
+    say: "Move Makers! Let's dance and freeze!", ages: "3–6", skills: "Moving to music, balance, freeze dance, fast and slow, making and remembering a dance",
     k: ["C16.1", "C17.1", "C17.2", "C18.1", "C18.2", "C18.3", "D24.3", "D25.1", "D25.4"],
     find: ["move", "dance", "dancing", "music", "freeze", "exercise", "balance", "stretch", "wiggle", "fast and slow", "loud and quiet", "active"],
-    extras: false },
+    extras: "apps/move-makers/extras/index.html" },
   { id: "healthy-heroes", href: "apps/healthy-heroes/index.html", e: "🥦", name: "Healthy Heroes",
     say: "Healthy Heroes! Let's take care of our bodies!", ages: "3–6", skills: "Handwashing, brushing teeth and bedtime, filling a plate, gear that keeps us safe",
     k: ["C16.2", "C16.3", "B12.6"],
     find: ["healthy", "food", "eat", "plate", "wash hands", "handwashing", "brush teeth", "teeth", "bedtime", "helmet", "sunscreen", "safety"],
-    extras: false },
+    extras: "apps/healthy-heroes/extras/index.html" },
   { id: "town-helpers", href: "apps/town-helpers/index.html", e: "🚒", name: "Town Helpers",
     say: "Town Helpers! Who can help?", ages: "3–6", skills: "People who help in our town, where they work, ways I can help too",
     k: ["D22.1", "D22.2"],
     find: ["town", "community", "helper", "helpers", "firefighter", "nurse", "dentist", "librarian", "jobs", "library", "fire hall", "map"],
-    extras: false },
+    extras: "apps/town-helpers/extras/index.html" },
 ];
 const TILE_COLORS = ["#ffd23f", "#4cc9f0", "#06d6a0", "#ff9f1c", "#c6a8ff", "#ffa8bd"];
 const HOLD_MS = 2000;
@@ -580,6 +592,21 @@ gu.addEventListener("contextmenu", e => e.preventDefault());
 $("closePanel").addEventListener("click", closePanel);
 $("panel").addEventListener("click", e => { if (e.target === $("panel")) closePanel(); });
 $("voice").addEventListener("change", () => { save(VOICE_KEY, $("voice").value); });
+// Level in every game (ll.level). Each game reads it when it opens; a game's own later choice (ll.level.<game>) wins,
+// so choosing here clears those: the last thing a grown-up chose is what counts.
+function showLevels() {
+  const v = load("ll.level");
+  document.querySelectorAll("#levels [data-level]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.level === v)));
+}
+$("levels").addEventListener("click", e => {
+  const b = e.target.closest("[data-level]");
+  if (!b) return;
+  save("ll.level", b.dataset.level);
+  try { APPS.forEach(a => localStorage.removeItem("ll.level." + a.id)); } catch (err) {}
+  showLevels();
+  $("levelSay").textContent = `${b.textContent} it is! Any game can change its own.`;
+});
+showLevels();
 // Keep Tab inside the grown-ups corner while it is open (the page behind it is inert).
 $("panel").addEventListener("keydown", e => {
   if (e.key !== "Tab") return;

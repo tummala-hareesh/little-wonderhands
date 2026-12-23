@@ -15,7 +15,7 @@ const TOKENS = ["/* ---------- design tokens (the same in every page) ----------
 const EVENING = ["/* ---------- evening mode (the same in every page) ---------- */", "/* ---------- end evening mode ---------- */"];
 
 test("every screen page has the same design tokens and evening-mode code, in its head", () => {
-  expect(GAMES.length).toBe(11);
+  expect(GAMES.length).toBe(21);
   const first = { t: block(read(PAGES[0]), ...TOKENS), e: block(read(PAGES[0]), ...EVENING) };
   expect(first.t).toContain("--accent: #e05252");
   expect(first.t).toContain("--card: #fffdf8");
@@ -102,6 +102,7 @@ test("no page or card is pure white", async ({ page }) => {
 });
 
 test("motion is calm: nothing repeats faster than 3 times a second, and reduced motion stops it all", async ({ page }) => {
+  test.setTimeout(120000); // opens every page twice, and there are over 40 of them
   await prepare(page);
   for (const f of PAGES) {
     await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -148,7 +149,7 @@ test("evening mode: Match device follows the device's dark mode", async ({ page 
 });
 
 test("evening mode: every game's settings offer it, and choosing it keeps the game going", async ({ page }) => {
-  test.slow(); // a 2 s hold on ⚙ per game: 8 games already take 17 s of the 30 s
+  test.setTimeout(180000); // a 2 s hold on ⚙ per game: 19 games take 54 s
   await prepare(page);
   for (const g of GAMES) {
     await page.goto(`/apps/${g}/index.html`);

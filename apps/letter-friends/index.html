@@ -59,6 +59,7 @@ h1 { margin: 0; font-size: clamp(1.2rem, 4vw, 1.7rem); font-weight: 700; }
   font-family: inherit; font-size: 1.05rem; font-weight: 600; min-width: 48px; min-height: 44px; padding: 6px 12px;
   border: none; border-radius: 999px; background: var(--slot); color: var(--ink); cursor: pointer;
 }
+.chip[hidden] { display: none; }
 .chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
 button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 
@@ -117,6 +118,14 @@ main {
 .parent { display: flex; align-items: flex-end; justify-content: center; gap: 4px; --w: var(--small); }
 .parent .heart { align-self: center; font-size: clamp(1.2rem, 4vw, 2rem); }
 .match .choices { --w: var(--small); }
+/* Post the picture: a card to post (tap a letterbox, or drag the card there) and three letterboxes. */
+#mail { width: var(--mail, var(--small)); height: var(--mail, var(--small)); display: grid; place-items: center; background: var(--card); border: 3px solid var(--ink);
+  border-radius: 12px; box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); touch-action: none; cursor: grab; position: relative; z-index: 2; }
+#mail span { font-size: calc(var(--mail, var(--small)) * 0.62); line-height: 1; }
+#mail.held { cursor: grabbing; transition: none; }
+.post .choices { --w: var(--box, var(--friend)); }
+.post .choice.over { background: #fff1b8; }
+.posted { font-size: calc(var(--w) * 0.34); }
 
 /* Trace: a wide path to follow with a finger. The pad never scrolls or swipes the page. */
 #pad {
@@ -159,6 +168,7 @@ main {
   main { padding: 0 10px 64px; justify-content: safe center; }
   /* Up and down there is room: the one who is looking stands taller, and three little ones share the width. */
   .match .parent { --w: min(calc((100vw - 90px) / 3), 15vh, 130px); }
+  .post { --mail: min(26vw, 15vh, 120px); --box: min(calc((100vw - 76px) / 3), 22vh, 140px); }
   .match .choices:not(.many) { --w: min(calc((100vw - 76px) / 3), 16vh, 140px); }
   .four { --w: min(calc((100vw - 90px) / 2), 17vh, 150px); max-width: calc(var(--w) * 2 + 60px); }
   .arrow { top: auto; bottom: 6px; transform: none; }
@@ -174,8 +184,12 @@ main {
   .home { width: 44px; height: 44px; font-size: 1.3rem; }
   main { gap: 4px; padding-bottom: 4px; }
   #stage { gap: 4px; }
-  #stage.match, #stage.sound { flex-direction: row; justify-content: center; gap: 16px; }
-  #stage.match .choices, #stage.sound .choices { flex-wrap: nowrap; }
+  .post { --mail: min(25vh, 14vw); --box: min(calc((100vw - 250px) / 4.2), 30vh); }
+  #stage.last { flex-direction: row; justify-content: center; gap: 16px; }
+  #stage.last .choices { flex-wrap: nowrap; }
+  #stage.last .parent { --w: calc(var(--small) * 0.75); }
+  #stage.match, #stage.sound, #stage.post { flex-direction: row; justify-content: center; gap: 16px; }
+  #stage.match .choices, #stage.sound .choices, #stage.post .choices { flex-wrap: nowrap; }
   #stage.sound .parent { --w: calc(var(--small) * 0.75); }
   #prompt { min-height: 44px; padding: 4px 16px; }
   #progress { min-height: 0; }
@@ -211,6 +225,9 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
 .tried { opacity: 0.4; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- level (the same in every game) ---------- */
+#levelNote { flex-basis: 100%; margin: 0; text-align: center; font-size: 0.95rem; color: var(--soft); }
+/* ---------- end level ---------- */
 /* ---------- settings gate (the same in every game) ---------- */
 #settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 #settingsBtn.holding { background: #ffd23f; }
@@ -263,18 +280,25 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 </header>
 
 <div id="setup" aria-label="Settings">
+  <!-- level (the same in every game) -->
+  <div class="opt level" role="group" aria-label="Level">
+    <span>Level</span>
+    <button class="chip" data-group="level" data-val="easy" aria-pressed="false">Easy</button>
+    <button class="chip" data-group="level" data-val="medium" aria-pressed="false">Medium</button>
+    <button class="chip" data-group="level" data-val="hard" aria-pressed="false">Hard</button>
+    <p id="levelNote"></p>
+  </div>
+  <!-- end level -->
   <div class="opt">
     <span>Game</span>
     <button class="chip" data-group="mode" data-val="find" aria-pressed="false">Find</button>
     <button class="chip" data-group="mode" data-val="match" aria-pressed="false">Match</button>
     <button class="chip" data-group="mode" data-val="trace" aria-pressed="false">Trace</button>
     <button class="chip" data-group="mode" data-val="sound" aria-pressed="false">First sound</button>
+    <button class="chip" data-group="mode" data-val="post" aria-pressed="false" hidden>Letterbox</button>
+    <button class="chip" data-group="mode" data-val="odd" aria-pressed="false" hidden>Odd one out</button>
+    <button class="chip" data-group="mode" data-val="last" aria-pressed="false" hidden>Last sound</button>
     <button class="chip" data-group="mode" data-val="all" aria-pressed="true">Mix</button>
-  </div>
-  <div class="opt">
-    <span>Level</span>
-    <button class="chip" data-group="level" data-val="little" aria-pressed="true">Little pal</button>
-    <button class="chip" data-group="level" data-val="big" aria-pressed="false">Big pal</button>
   </div>
   <div class="opt">
     <span>Letters</span>
@@ -381,8 +405,8 @@ const STROKES = {
   y: ["M30 50L50 90", "M70 50L30 130"],
   z: ["M32 50H68L32 90H68"],
 };
-// Letters that look alike, and letter names that sound alike. Little pals never choose between two from one group;
-// for Big pals the little look-alikes are what the question is about.
+// Letters that look alike, and letter names that sound alike. On Easy a child never chooses between two from one group;
+// on Medium and Hard the little look-alikes are what the question is about.
 const LOOK_BIG = ["CGOQD", "MNWVH", "EFLH", "PRBD", "IJLT", "UVY", "KXY", "SZ", "AVH"].map(s => s.toLowerCase());
 const LOOK_LITTLE = ["bdpq", "adgqo", "numhr", "ceos", "iljtf", "vwyx", "sz", "gyj", "hbk"];
 const SOUND_ALIKE = ["bcdegptv", "ajk", "fsx", "iy", "quw", "mn"];
@@ -417,9 +441,61 @@ const WORDS = [
   { k: "watermelon", say: "watermelon", e: "🍉", l: "w", not: "y" },
   { k: "yoyo", say: "yo-yo", e: "🪀", l: "y", not: "u" },
   { k: "zebra", say: "zebra", e: "🦓", l: "z", not: "" },
+  { k: "ball", say: "ball", e: "⚽", l: "b", not: "" },
+  { k: "bed", say: "bed", e: "🛏️", l: "b", not: "" },
+  { k: "door", say: "door", e: "🚪", l: "d", not: "w" },
+  { k: "duck", say: "duck", e: "🦆", l: "d", not: "w" },
+  { k: "foot", say: "foot", e: "🦶", l: "f", not: "" },
+  { k: "fox", say: "fox", e: "🦊", l: "f", not: "" },
+  { k: "guitar", say: "guitar", e: "🎸", l: "g", not: "" },
+  { k: "hat", say: "hat", e: "🎩", l: "h", not: "" },
+  { k: "house", say: "house", e: "🏠", l: "h", not: "" },
+  { k: "leaf", say: "leaf", e: "🍃", l: "l", not: "" },
+  { k: "lemon", say: "lemon", e: "🍋", l: "l", not: "" },
+  { k: "monkey", say: "monkey", e: "🐵", l: "m", not: "" },
+  { k: "mouse", say: "mouse", e: "🐭", l: "m", not: "" },
+  { k: "net", say: "net", e: "🥅", l: "n", not: "" },
+  { k: "pear", say: "pear", e: "🍐", l: "p", not: "" },
+  { k: "pizza", say: "pizza", e: "🍕", l: "p", not: "" },
+  { k: "rabbit", say: "rabbit", e: "🐰", l: "r", not: "" },
+  { k: "rocket", say: "rocket", e: "🚀", l: "r", not: "" },
+  { k: "sandwich", say: "sandwich", e: "🥪", l: "s", not: "" },
+  { k: "sock", say: "sock", e: "🧦", l: "s", not: "" },
+  { k: "taxi", say: "taxi", e: "🚕", l: "t", not: "" },
+  { k: "tiger", say: "tiger", e: "🐯", l: "t", not: "" },
+  { k: "violin", say: "violin", e: "🎻", l: "v", not: "" },
+  { k: "web", say: "web", e: "🕸️", l: "w", not: "y" },
+  { k: "wolf", say: "wolf", e: "🐺", l: "w", not: "y" },
 ];
+// Last sounds (Hard): pictures whose name ends with a letter's plain sound, and is spelled with that letter at the end.
+// The ones not in WORDS (they start with two sounds together, or with c) are only used here.
+const ENDS = {
+  b: ["crab", "web"], d: ["bed", "bread"], f: ["leaf", "scarf"], g: ["dog", "pig", "frog"], l: ["ball", "snail"],
+  m: ["drum", "broom"], n: ["sun", "moon", "lion", "van"], p: ["cup", "ship"], r: ["bear", "star", "car"],
+  s: ["bus", "octopus"], t: ["goat", "cat", "hat", "foot"],
+};
+const END_WORDS = [
+  { k: "crab", say: "crab", e: "🦀" }, { k: "bread", say: "bread", e: "🍞" }, { k: "scarf", say: "scarf", e: "🧣" },
+  { k: "frog", say: "frog", e: "🐸" }, { k: "snail", say: "snail", e: "🐌" }, { k: "drum", say: "drum", e: "🥁" },
+  { k: "broom", say: "broom", e: "🧹" }, { k: "cup", say: "cup", e: "☕" }, { k: "ship", say: "ship", e: "🚢" },
+  { k: "star", say: "star", e: "⭐" }, { k: "car", say: "car", e: "🚗" }, { k: "bus", say: "bus", e: "🚌" },
+  { k: "cat", say: "cat", e: "🐱" },
+];
+// The games of each level's Mix, easiest first; the other games are in settings too. `only`: games that start at Hard.
+// Order of the ideas: letters, first sounds, then last sounds (readingrockets.org/article/development-phonological-skills).
+const LEVELS = {
+  easy: { mix: ["find", "match", "trace", "sound"], letters: 3 },
+  medium: { mix: ["find", "match", "trace", "sound"], letters: 4 },
+  hard: { mix: ["trace", "post", "odd", "last"], letters: 4 },
+};
+const HARD_ONLY = ["post", "odd", "last"];
+const LEVEL_NOTES = {
+  easy: "Big letters that look different, and first sounds",
+  medium: "Little letters that look alike, 4 to choose from",
+  hard: "Post pictures by first sound, the odd one out, and last sounds",
+};
 const VOWELS = "aeou";                                   // never two in one question (they sound close)
-const NEAR_SOUNDS = ["bdpt", "dgj", "mn", "fvsz", "vb", "wrl", "jy"]; // close sounds: Big pals only
+const NEAR_SOUNDS = ["bdpt", "dgj", "mn", "fvsz", "vb", "wrl", "jy"]; // close sounds: Medium only (on Hard listening for the last or the odd sound is enough)
 // Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
 // a right answer; pickPraise(true) is for free play, where no choice is wrong.
 const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super letters!"];
@@ -430,6 +506,9 @@ const PHRASES = {
   "find-big": "Find its big letter!", "they-match": "They match!", "trace-the": "Let's trace the letter",
   "start-dot": "Start at the dot, and follow the arrow.", "says": "says",
   "which-starts": "Which one starts with that sound?", "starts-with": "starts with",
+  "that-one-is": "That one is", "which-box": "Which letter does it start with? Tap its letterbox!",
+  "which-odd": "Which one starts with a different sound?", "and": "and", "both-start": "both start with",
+  "which-ends": "Which one ends with that sound?", "ends-with": "ends with",
   "here-it-is": "Here it is!", "all-right": "You got them all! Here is your shield!",
   "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!", "try-again": "Try again!",
   "great": "Great letters! Can you find the first letter of your name, with a grown-up?",
@@ -444,9 +523,25 @@ const FRIEND_COLORS = ["#ffb3c1", "#9bdcf5", "#ffd97a", "#a5e3c5"]; // by place,
 
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
-let mode = "all", level = "little", order = "mixed", roundSize = 8;
+/* ---------- level (the same in every game) ---------- */
+// Easy, Medium or Hard, chosen by a grown-up: here for this game (ll.level.<game>), or in the playroom's grown-ups
+// corner for every game (ll.level). This browser only. Nothing chosen yet: the game starts at its own first level.
+function savedLevel(game, first) {
+  for (const key of ["ll.level." + game, "ll.level"]) {
+    try { const v = localStorage.getItem(key); if (["easy", "medium", "hard"].includes(v)) return v; } catch (e) {}
+  }
+  return first;
+}
+function saveLevel(game, v) { try { localStorage.setItem("ll.level." + game, v); } catch (e) {} }
+function showLevel(v) {
+  document.querySelectorAll('.chip[data-group="level"]').forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === v)));
+  $("levelNote").textContent = LEVEL_NOTES[v];
+}
+/* ---------- end level ---------- */
+let level = savedLevel("letter-friends", "easy");
+let mode = "all", order = "mixed", roundSize = 8;
 let abcAt = 0;       // where the next A-to-Z round starts in LETTERS
-let deck = [];       // questions in this round: { type, l, upper, choices, answer } (see makeQuestion)
+let deck = [];       // questions in this round: { type, l, upper, choices, answer, word? } (see makeQuestion)
 let states = [];     // per question: { solved, lost, tries, missed: [indexes tapped wrong], stroke, at } (stroke, at: how far a trace is)
 let index = 0;       // deck.length means the finish screen
 let hintTimer = null;
@@ -488,15 +583,17 @@ function recordRound(app, stars) {
   } catch (e) {} // storage blocked or full: play goes on
 }
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-function wordOf(k) { return WORDS.find(w => w.k === k); }
+function wordOf(k) { return WORDS.find(w => w.k === k) || END_WORDS.find(w => w.k === k); }
+function endOf(k) { return Object.keys(ENDS).find(l => ENDS[l].includes(k)); }
+const PICTURES = ["sound", "odd", "last"];               // games whose choices are pictures (the others: letters)
 function clash(groups, a, b) { return groups.some(g => g.includes(a) && g.includes(b)); }
 function glyph(l, upper) { return upper ? l.toUpperCase() : l; }
 
-// Letters to choose from beside the right one: far apart for Little pals, look-alikes first for Big pals.
+// Letters to choose from beside the right one: far apart on Easy, look-alikes first after that.
 function otherLetters(l, n, upper) {
   const look = upper ? LOOK_BIG : LOOK_LITTLE;
   const rest = shuffle(LETTERS.filter(x => x !== l));
-  if (level === "big") {
+  if (level !== "easy") {
     const alike = rest.filter(x => clash(look, l, x));
     const out = alike.slice(0, 2);
     return out.concat(rest.filter(x => !out.includes(x)).slice(0, n - out.length));
@@ -512,40 +609,80 @@ function otherWords(w, n) {
   const got = [];
   for (const x of shuffle(WORDS.filter(x => x.l !== w.l && !x.not.includes(w.l)))) {
     if (got.length < n && [w, ...got].every(y => x.l !== y.l && !clash([VOWELS], x.l, y.l) &&
-      (level === "big" || !clash(NEAR_SOUNDS, x.l, y.l)))) got.push(x);
+      (level === "medium" || !clash(NEAR_SOUNDS, x.l, y.l)))) got.push(x);
   }
   return got.length === n ? got : otherWords(w, n);
+}
+// Letters for the letterboxes beside l: each with its own clear sound, and none whose name the word starts like.
+function otherBoxes(w, n) {
+  const got = [];
+  for (const x of shuffle(Object.keys(SOUNDS).filter(x => x !== w.l && !w.not.includes(x)))) {
+    if (got.length < n && [w.l, ...got].every(y => !clash([VOWELS], x, y) && !clash(NEAR_SOUNDS, x, y) && !clash(LOOK_LITTLE, x, y))) got.push(x);
+  }
+  return got.length === n ? got : otherBoxes(w, n);
+}
+// Two pictures with other last sounds, none starting with the sound a child is listening for.
+function otherEnds(l, n) {
+  const got = [];
+  for (const x of shuffle(Object.keys(ENDS).filter(x => x !== l))) {
+    if (got.length === n || [l, ...got.map(endOf)].some(y => clash(NEAR_SOUNDS, x, y))) continue;
+    const fit = ENDS[x].filter(k => k[0] !== l);
+    if (fit.length) got.push(pick(fit));
+  }
+  return got.length === n ? got : otherEnds(l, n);
+}
+// Which letters a game can ask about.
+function fits(type, l) {
+  if (type === "last") return l in ENDS;
+  if (type === "odd") return WORDS.filter(w => w.l === l).length > 1;
+  return type === "sound" || type === "post" ? l in SOUNDS : true;
 }
 // One question about letter l. upper = the choices (or the letter to trace) are big letters.
 // choices: letters (find, match) or picture keys (sound); answer = the place of the right one.
 function makeQuestion(type, l) {
-  const big = level === "big";
+  const big = level !== "easy";
   if (type === "trace") return { type, l, upper: !big, choices: [], answer: -1 };
   let right = l, others, upper = !big;
   if (type === "sound") {
     const w = pick(WORDS.filter(x => x.l === l));
     right = w.k;
     others = otherWords(w, 2).map(x => x.k);
+  } else if (type === "post") {           // the choices are little letters; `word` is the picture to post
+    const w = pick(WORDS.filter(x => x.l === l)), boxes = shuffle([l, ...otherBoxes(w, 2)]);
+    return { type, l, word: w.k, upper: false, choices: boxes, answer: boxes.indexOf(l) };
+  } else if (type === "odd") {            // two start with l; the answer is the one that doesn't
+    const [a, b] = shuffle(WORDS.filter(x => x.l === l)), c = otherWords(a, 1)[0], all = shuffle([a.k, b.k, c.k]);
+    return { type, l, upper: false, choices: all, answer: all.indexOf(c.k) };
+  } else if (type === "last") {
+    right = pick(ENDS[l]);
+    others = otherEnds(l, 2);
   } else {
-    if (type === "match") upper = big && Math.random() < 0.5; // Big pals also look for the big one
-    others = otherLetters(l, big ? 3 : 2, upper);
+    if (type === "match") upper = big && Math.random() < 0.5; // after Easy a child also looks for the big one
+    others = otherLetters(l, LEVELS[level].letters - 1, upper);
   }
   const choices = shuffle([right, ...others]);
   return { type, l, upper, choices, answer: choices.indexOf(right) };
 }
-// A round: the chosen game, or the four games in equal turns; letters mixed up (none twice while others are left)
-// or from A to Z, going on where the last round stopped.
+// A round: the chosen game, or the level's four games in turns, from easier to harder; letters mixed up (none twice
+// while others are left) or from A to Z, going on where the last round stopped.
 function makeDeck(size) {
-  const kinds = mode === "all" ? ["find", "match", "trace", "sound"] : [mode];
-  let types = Array.from({ length: size }, (_, i) => kinds[i % kinds.length]);
-  const fits = (type, l) => type !== "sound" || l in SOUNDS;
+  const kinds = mode === "all" ? LEVELS[level].mix : [mode];
+  const types = Array.from({ length: size }, (_, i) => kinds[i % kinds.length]);
   if (order === "abc") {
     const letters = types.map(() => {
-      while (mode === "sound" && !fits("sound", LETTERS[abcAt])) abcAt = (abcAt + 1) % LETTERS.length;
+      while (mode !== "all" && !fits(mode, LETTERS[abcAt])) abcAt = (abcAt + 1) % LETTERS.length;
       const l = LETTERS[abcAt];
       abcAt = (abcAt + 1) % LETTERS.length;
       return l;
     });
+    if (mode === "all" && level === "hard") { // many letters fit only some of these games: take the one used least
+      const used = Object.fromEntries(kinds.map(k => [k, 0]));
+      return letters.map(l => {
+        const type = kinds.filter(k => fits(k, l)).sort((a, b) => used[a] - used[b] || kinds.indexOf(b) - kinds.indexOf(a))[0];
+        used[type]++;
+        return makeQuestion(type, l);
+      });
+    }
     // A letter with no first sound here (like x) isn't left out: its turn swaps games with the nearest letter that has one.
     letters.forEach((l, i) => {
       if (fits(types[i], l)) return;
@@ -555,10 +692,14 @@ function makeDeck(size) {
     });
     return types.map((type, i) => makeQuestion(type, letters[i]));
   }
-  types = shuffle(types);
-  const left = shuffle(LETTERS.slice());
-  const forSound = types.map(t => t === "sound" ? left.splice(left.findIndex(l => l in SOUNDS), 1)[0] : null);
-  return types.map((type, i) => makeQuestion(type, forSound[i] || left.pop()));
+  // The pickiest games choose their letters first.
+  const left = shuffle(LETTERS.slice()), letters = [];
+  const count = type => LETTERS.filter(l => fits(type, l)).length;
+  types.map((type, i) => i).sort((a, b) => count(types[a]) - count(types[b])).forEach(i => {
+    const at = left.findIndex(l => fits(types[i], l));
+    letters[i] = at < 0 ? pick(LETTERS.filter(l => fits(types[i], l) && l !== letters[i - 1])) : left.splice(at, 1)[0];
+  });
+  return types.map((type, i) => makeQuestion(type, letters[i]));
 }
 function freshState() { return { solved: false, lost: false, tries: 0, missed: [], stroke: 0, at: 0 }; }
 
@@ -643,9 +784,27 @@ function promptClips(q) {
   if (q.type === "find") return ["find-the", l];
   if (q.type === "match") return ["this-is", l, q.upper ? "find-big" : "find-little"];
   if (q.type === "trace") return ["trace-the", l, "start-dot"];
-  return [l, "says", `s-${q.l}`, "which-starts", ...q.choices.map(k => `w-${k}`)];
+  if (q.type === "post") return [`w-${q.word}`, "which-box"];
+  const names = q.choices.map(k => `w-${k}`);
+  if (q.type === "odd") return ["which-odd", ...names];
+  return [l, "says", `s-${q.l}`, q.type === "last" ? "which-ends" : "which-starts", ...names];
 }
+// Why a tapped answer isn't it: "That one is B", "Sun starts with sss", "guh is what G says".
+function whyClips(q, i) {
+  const c = q.choices[i];
+  if (q.type === "post") return [`l-${c}`, "says", `s-${c}`];
+  if (q.type === "last") return [`w-${c}`, "ends-with", `s-${endOf(c)}`];
+  if (PICTURES.includes(q.type)) return [`w-${c}`, "starts-with", `s-${wordOf(c).l}`];
+  return ["that-one-is", `l-${c}`];
+}
+function pairOf(q) { return q.choices.filter((_, i) => i !== q.answer); }
 function answerClips(q) {
+  if (q.type === "post") return [`w-${q.word}`, "starts-with", `s-${q.l}`];
+  if (q.type === "last") return [`w-${q.choices[q.answer]}`, "ends-with", `s-${q.l}`];
+  if (q.type === "odd") {
+    const [a, b] = pairOf(q), c = q.choices[q.answer];
+    return [`w-${a}`, "and", `w-${b}`, "both-start", `s-${q.l}`, `w-${c}`, "starts-with", `s-${wordOf(c).l}`];
+  }
   if (q.type === "sound") return [`w-${q.choices[q.answer]}`, "starts-with", `s-${q.l}`];
   return ["this-is", `l-${q.l}`, ...(q.type === "match" ? ["they-match"] : [])];
 }
@@ -659,7 +818,13 @@ function nowSaying(name) {
 }
 // "This is M!" / "Moon starts with M!"
 function answerLine(q) {
-  const L = q.l.toUpperCase();
+  const L = q.l.toUpperCase(), name = k => wordOf(k).say;
+  if (q.type === "post") return `${cap(name(q.word))} starts with ${L}!`;
+  if (q.type === "last") return `${cap(name(q.choices[q.answer]))} ends with ${L}!`;
+  if (q.type === "odd") {
+    const [a, b] = pairOf(q), c = q.choices[q.answer];
+    return `${cap(name(c))} starts with ${wordOf(c).l.toUpperCase()}! ${cap(name(a))} and ${name(b)} start with ${L}.`;
+  }
   return q.type === "sound" ? `${cap(wordOf(q.choices[q.answer]).say)} starts with ${L}!` : `This is ${L}!`;
 }
 function answerText(q) { return answerLine(q) + (q.type === "match" ? " They match!" : ""); }
@@ -671,12 +836,16 @@ function promptHTML(q, st) {
   if (q.type === "find") return `<span>Find the letter <span class="sr">${L}</span><span aria-hidden="true">👂</span></span>`;
   if (q.type === "match") return q.upper ? "Find its big letter!" : "Find its little letter!";
   if (q.type === "trace") return `Let's trace the letter ${L}!`;
+  if (q.type === "post") return `Post the ${wordOf(q.word).say}! Which letter does it start with?`;
+  if (q.type === "odd") return PHRASES["which-odd"];
+  if (q.type === "last") return `Which one ends like ${L}?`;
   return `Which one starts like ${L}?`;
 }
 function tipText(q) {
   if (q.type === "find") return "Listen, then tap the letter.";
   if (q.type === "match") return `This is ${q.l.toUpperCase()}.`;
   if (q.type === "trace") return "Start at the dot. Follow the arrow!";
+  if (q.type === "post") return "Tap its letterbox!";
   return "Listen, then tap a picture.";
 }
 
@@ -767,13 +936,27 @@ function friendSVG(ch, color) {
 }
 function itemLabel(q, i) {
   const c = q.choices[i];
-  return q.type === "sound" ? wordOf(c).say : `${q.upper ? "big" : "little"} ${glyph(c, q.upper)}`;
+  if (q.type === "post") return `letterbox ${c}`;
+  return PICTURES.includes(q.type) ? wordOf(c).say : `${q.upper ? "big" : "little"} ${glyph(c, q.upper)}`;
+}
+// A letterbox with its letter; once the answer is known, the picture sits in its slot.
+function boxSVG(ch, color, e) {
+  return `<svg class="friend" viewBox="0 0 120 168" aria-hidden="true"><g stroke="#1d3557" stroke-width="3" stroke-linejoin="round">` +
+    `<path d="M46 140H74V165H46Z" fill="#b9c4dc"/>` + `<path d="M6 142V56A32 32 0 0 1 38 24H82A32 32 0 0 1 114 56V142Z" fill="${color}"/><rect x="28" y="34" width="64" height="9" rx="4.5" fill="#1d3557"/></g>` +
+    (e ? `<text x="60" y="44" text-anchor="middle" font-size="42">${e}</text>` : "") +
+    `<rect x="16" y="50" width="88" height="86" rx="14" fill="#fffdf8"/>` +
+    `<svg x="18" y="52" width="84" height="82" viewBox="0 2 100 136"><path d="M0 90H100" stroke="#b9c4dc" stroke-width="1.5"/>` +
+    `<g fill="none" stroke="#1d3557" stroke-linecap="round" stroke-linejoin="round">${letterPaths(ch, 11)}</g></svg></svg>`;
 }
 // The friend a question is about: the one looking for its match, or the pair whose sound it is.
 function parentHTML(q, locked) {
-  if (q.type !== "match" && q.type !== "sound") return "";
+  if (q.type === "post") {
+    const w = wordOf(q.word);
+    return locked ? "" : `<div id="mail" data-word="${w.k}" role="img" aria-label="${w.say}"><span aria-hidden="true">${w.e}</span></div>`;
+  }
+  if (!["match", "sound", "last"].includes(q.type)) return "";
   const L = friendSVG(glyph(q.l, true), "#c9b8f2"), l = friendSVG(glyph(q.l, false), "#c9b8f2");
-  if (q.type === "sound" || locked) {
+  if (q.type !== "match" || locked) {
     return `<div class="parent" role="img" aria-label="big ${q.l.toUpperCase()} and little ${q.l}">${L}` +
       (q.type === "match" ? '<span class="heart" aria-hidden="true">💛</span>' : "") + `${l}</div>`;
   }
@@ -784,10 +967,11 @@ function renderStage() {
   stage.className = q.type;
   if (q.type === "trace") { renderPad(); return; }
   const cls = i => i === q.answer ? (st.solved ? " done" : st.lost ? " answer" : "") : (!locked && st.missed.includes(i) ? " tried" : "");
+  const pics = PICTURES.includes(q.type);
   stage.innerHTML = parentHTML(q, locked) + `<div class="choices${q.choices.length < 4 ? "" : q.type === "find" ? " four" : " many"}">` + q.choices.map((c, i) =>
-    `<button class="choice${q.type === "sound" ? " pic" : ""}${cls(i)}" data-value="${i}"${q.type === "sound" ? ` data-word="${c}"` : ""}` +
+    `<button class="choice${pics ? " pic" : ""}${cls(i)}" data-value="${i}"${pics ? ` data-word="${c}"` : ""}` +
     ` aria-label="${itemLabel(q, i)}${i === q.answer && locked ? ", the answer" : ""}">` +
-    (q.type === "sound" ? `<span aria-hidden="true">${wordOf(c).e}</span>` : friendSVG(glyph(c, q.upper), FRIEND_COLORS[i])) + `</button>`).join("") + `</div>`;
+    (pics ? `<span aria-hidden="true">${wordOf(c).e}</span>` : q.type === "post" ? boxSVG(c, FRIEND_COLORS[i], locked && i === q.answer ? wordOf(q.word).e : "") : friendSVG(glyph(c, q.upper), FRIEND_COLORS[i])) + `</button>`).join("") + `</div>`;
 }
 
 /* ---------- tracing pad ---------- */
@@ -837,6 +1021,7 @@ function drawTrace() {
 }
 function renderQuestion() {
   stopDemo();
+  mail = null;
   if (index >= deck.length) { renderFinish(); return; }
   const q = deck[index];
   const st = states[index];
@@ -915,7 +1100,7 @@ function choose(value, btn) {
     if (btn) btn.classList.add("tried");
     beep(220, 0.15, "sine");
     $("msg").textContent = "Try again!";
-    playSequence(["try-again", ...promptClips(q)]);
+    playSequence(["try-again", ...whyClips(q, value), ...promptClips(q)]);
     resetHint();
     return;
   }
@@ -1050,6 +1235,41 @@ $("stage").addEventListener("click", e => {
   const c = e.target.closest(".choice");
   if (c) { audio(); choose(Number(c.dataset.value), c); }
 });
+/* ---------- posting the picture ---------- */
+// Tapping a letterbox is all it takes. A child may also drag the card there; let go anywhere else and it goes back.
+let mail = null;          // the pointer that holds the card: { id, x, y, moved }
+function boxAt(e) { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.closest("#stage.post .choice:not(.tried)"); }
+$("stage").addEventListener("pointerdown", e => {
+  const card = e.target.closest("#mail");
+  if (!card || mail) return;
+  audio();
+  try { card.setPointerCapture(e.pointerId); } catch (err) {}
+  mail = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+  card.classList.add("held");
+});
+$("stage").addEventListener("pointermove", e => {
+  const card = $("mail");
+  if (!mail || e.pointerId !== mail.id || !card) return;
+  const dx = e.clientX - mail.x, dy = e.clientY - mail.y;
+  if (Math.hypot(dx, dy) > 8) mail.moved = true;
+  card.style.pointerEvents = "none";       // so the letterbox under the card can be found
+  card.style.transform = `translate(${dx}px, ${dy}px)`;
+  const box = boxAt(e);
+  document.querySelectorAll(".over").forEach(c => c.classList.toggle("over", c === box));
+  if (box) box.classList.add("over");
+});
+function letGo(e, drop) {
+  if (!mail || e.pointerId !== mail.id) return;
+  const { moved } = mail, box = drop && moved && boxAt(e), card = $("mail");
+  mail = null;
+  document.querySelectorAll(".over").forEach(c => c.classList.remove("over"));
+  if (card) { card.style.transform = card.style.pointerEvents = ""; card.classList.remove("held"); }
+  if (!card || index >= deck.length) return;
+  if (box) choose(Number(box.dataset.value), box);
+  else if (!moved) playSequence([`w-${deck[index].word}`]); // a tap on the card says its name
+}
+document.addEventListener("pointerup", e => letGo(e, true));
+document.addEventListener("pointercancel", e => letGo(e, false));
 /* ---------- tracing ---------- */
 // A free activity (R7): the ink follows a finger along the path. Wobbles are fine, lifting the finger is fine (go on
 // from the dot), and leaving the path only means the ink waits there. Nothing is ever undone.
@@ -1171,7 +1391,7 @@ document.addEventListener("keydown", e => {
 // Swipe left for next question, right for previous
 let swipeX = null, swipeY = null;
 document.addEventListener("touchstart", e => {
-  if (e.target.closest && e.target.closest("#pad")) { swipeX = null; return; } // tracing is not a swipe
+  if (e.target.closest && e.target.closest("#pad, #mail")) { swipeX = null; return; } // tracing is not a swipe
   const t = e.changedTouches[0];
   swipeX = t.clientX; swipeY = t.clientY;
 }, { passive: true });
@@ -1236,7 +1456,7 @@ document.querySelectorAll(".chip[data-group]").forEach(b => {
       c.setAttribute("aria-pressed", c === b ? "true" : "false");
     });
     if (g === "mode") mode = b.dataset.val;
-    if (g === "level") level = b.dataset.val;
+    if (g === "level") { level = b.dataset.val; saveLevel("letter-friends", level); showLevel(level); showModes(); }
     if (g === "order") { order = b.dataset.val; abcAt = 0; }
     if (g === "round") roundSize = Number(b.dataset.val);
     audio();
@@ -1247,6 +1467,16 @@ $("voice").addEventListener("change", () => { audio(); sayPrompt(); });
 
 // Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
 addEventListener("pagehide", stopAudio);
+// The games that listen for more than a first sound are only offered on Hard.
+function showModes() {
+  document.querySelectorAll('.chip[data-group="mode"]').forEach(c => { c.hidden = HARD_ONLY.includes(c.dataset.val) && level !== "hard"; });
+  if (HARD_ONLY.includes(mode) && level !== "hard") {
+    mode = "all";
+    document.querySelectorAll('.chip[data-group="mode"]').forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === mode)));
+  }
+}
+showLevel(level);
+showModes();
 newGame();
 </script>
 </body>

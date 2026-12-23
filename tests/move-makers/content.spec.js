@@ -131,28 +131,28 @@ test("clips exist in both voices, or CLIPS_RECORDED says they aren't recorded ye
 test("generated activities are always playable, for every game and level", async ({ page }) => {
   const problems = await page.evaluate(() => {
     const out = [];
-    for (const m of ["move", "listen", "freeze", "dance", "mix"]) for (const lv of ["little", "big"]) {
+    for (const m of ["move", "listen", "freeze", "dance", "mix"]) for (const lv of ["easy", "medium"]) {
       mode = m; level = lv;
       const lens = new Set(), answers = new Set(), moves = new Set();
       makeDeck(60).forEach((q, i) => {
         const tag = `${m}/${lv} ${q.type}`, small = MOVES.filter((x) => !x.big).map((x) => x.k);
-        if (q.type !== (m === "mix" ? TYPES[i % 4] : m)) out.push(`${tag}: type`);
+        if (q.type !== (m === "mix" ? LEVELS[lv].all[i % 4] : m)) out.push(`${tag}: type`);
         if (q.kids.length !== 2 || q.kids[0] === q.kids[1] || q.kids.some((k) => !KIDS[k])) out.push(`${tag}: kids`);
-        if (q.type === "move") { moves.add(q.k); if (lv === "little" && !small.includes(q.k)) out.push(`${tag}: Big move ${q.k}`); }
+        if (q.type === "move") { moves.add(q.k); if (lv === "easy" && !small.includes(q.k)) out.push(`${tag}: Medium move ${q.k}`); }
         if (q.type === "listen") {
           answers.add(q.answer);
-          if (!q.choices.includes(q.answer) || new Set(q.choices).size !== (lv === "big" ? 3 : 2)) out.push(`${tag}: choices`);
+          if (!q.choices.includes(q.answer) || new Set(q.choices).size !== (lv === "medium" ? 3 : 2)) out.push(`${tag}: choices`);
           if (q.choices.some((k) => !HEAR[q.about].ks.includes(k))) out.push(`${tag}: choice from another question`);
         }
         if (q.type === "freeze") {
-          if (q.stops.length !== (lv === "big" ? 4 : 3) || q.likes.length !== q.stops.length) out.push(`${tag}: stops`);
+          if (q.stops.length !== (lv === "medium" ? 4 : 3) || q.likes.length !== q.stops.length) out.push(`${tag}: stops`);
           q.stops.forEach((b) => { lens.add(b); if (b < 8 || b > 16) out.push(`${tag}: ${b} beats`); });
         }
-        if (q.type === "dance" && (q.size !== (lv === "big" ? 4 : 3) || q.tray.length !== (lv === "big" ? 7 : 5))) out.push(`${tag}: size`);
+        if (q.type === "dance" && (q.size !== (lv === "medium" ? 4 : 3) || q.tray.length !== (lv === "medium" ? 7 : 5))) out.push(`${tag}: size`);
       });
       if (m === "freeze" && lens.size < 5) out.push("freeze: the music always stops at the same time");
-      if (m === "listen" && answers.size !== (lv === "big" ? 9 : 6)) out.push(`listen/${lv}: answers ${[...answers]}`);
-      if (m === "move" && moves.size !== (lv === "big" ? 7 : 5)) out.push(`move/${lv}: moves ${[...moves]}`);
+      if (m === "listen" && answers.size !== (lv === "medium" ? 9 : 6)) out.push(`listen/${lv}: answers ${[...answers]}`);
+      if (m === "move" && moves.size !== (lv === "medium" ? 7 : 5)) out.push(`move/${lv}: moves ${[...moves]}`);
     }
     return [...new Set(out)];
   });

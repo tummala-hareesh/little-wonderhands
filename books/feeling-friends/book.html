@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Wonderhands Feeling Builders · book interior</title>
+<!--
+TEACHING DESIGN · Feeling Builders (goes with Feeling Friends)
+
+Big idea     I can see your face, but not your feeling. So I look, I say "maybe", and I ask.
+
+What children usually get wrong
+  1. They think everybody feels what they feel ("I like the slide, so you like the slide").
+  2. They think one face always means one feeling, and one thing always brings the same feeling.
+  3. They think a feeling can be bad, and has to go away quickly.
+  4. They think there is one right thing to say, or that telling a grown-up once is enough.
+
+The arc
+  Body      pages 4–5    Two people make faces at each other across the book.
+  Objects   pages 6–7    One real soft toy in the middle: we see different sides of the same thing.
+  Pictures  pages 8–27   The same thunder, swing and berries from two sides; clues in faces; what could help.
+  Symbols   pages 28–31  A drawn present, and words: "I didn't know that you…"
+
+The one original mechanic
+  THE BOOK LIES BETWEEN TWO PEOPLE, AND EACH HAS A SIDE. On the table spreads the book is open flat between a child (the sun
+  side) and a grown-up (the moon side), sitting across from each other. Each page faces its own reader, so the other
+  page is upside down, as another person's view always is. Both do their side, then: SPIN! The book turns round, and now
+  you are looking from where they were. The swing story is told once from Fox's side and once from Bunny's; the plate of
+  berries lies across the spine and belongs to both; a present drawn on one side is opened by the spin. On the last
+  page the book closes and the two sides touch: a book hug. The grown-up really plays, and draws their own feelings too.
+
+Practice behind it (ideas, unless a source is named)
+  Ask how a character feels and how you can tell, share your own feelings, calm down first and talk after, all feelings
+  are okay but not all actions: Penn State Extension, Better Kid Care, "Talking with preschoolers about emotions":
+  https://extension.psu.edu/programs/betterkidcare/early-care/tip-pages/all/talking-with-preschoolers-about-emotions
+  Worked example (12), then with less help (13), then alone (15). Words for the grown-up on every spread.
+  Ontario Kindergarten 2026 (linked to, not "covers"): C14.1, C14.2, C14.4, C15.4, C15.5, C16.4, C16.5, D20.3, D21.1, D21.2.
+
+Care        No feeling is ever scored, ranked, charted or called bad. Walking away is always a fine choice. The book is private:
+            page 32 says so. The one safety message is the game's own, word for word (page 26).
+Paper       Nothing in this book is cut or folded. Table spreads: 4–11, 16–17, 20–23, 28–31.
+-->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Print-on-demand interior: 8.5 × 11 in, black ink, no bleed. Not part of the website (tools/build-site.sh
+   doesn't publish books/). Make the PDF and the low-res previews with: node tools/book.js feeling-friends
+   Margins: KDP asks for ≥ 0.375 in inside (24–150 pages) and ≥ 0.25 in outside; these are wider on purpose. */
+@page { size: 8.5in 11in; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #ddd; }
+.page {
+  width: 8.5in; height: 11in; overflow: hidden; position: relative; background: #fff;
+  padding: 0.55in 0.5in 0.75in 0.75in; display: flex; flex-direction: column;
+  break-after: page; filter: grayscale(1);
+}
+.page.even { padding-left: 0.5in; padding-right: 0.75in; }  /* left-hand page: the spine is on the right */
+@media screen { .page { margin: 0.25in auto; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); } }
+@media print { body { background: #fff; } .page { margin: 0; } }
+.num { position: absolute; bottom: 0.4in; font-size: 10pt; color: #444; }
+.page:not(.even) .num { right: 0.5in; }
+.page.even .num { left: 0.5in; }
+
+h1 { font-size: 40pt; margin: 0 0 0.1in; line-height: 1.05; }
+h2 { font-size: 29pt; margin: 0 0 0.06in; line-height: 1.1; }
+h3 { font-size: 16pt; margin: 0 0 0.04in; line-height: 1.2; }
+p { font-size: 14pt; line-height: 1.35; margin: 0 0 0.1in; }
+.lead { font-size: 17pt; }
+.fill { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; min-height: 0; }
+.row { display: flex; align-items: center; gap: 0.2in; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+/* Line art: o = outline, w = outline filled white (covers what is behind), t = thin, d = dashed, k = black */
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+.line { border-bottom: 1.5pt solid #111; display: inline-block; height: 0.3in; min-width: 1.5in; }
+.ask { display: flex; gap: 0.12in; align-items: flex-end; font-size: 15pt; margin: 0.06in 0; }
+.box { border: 1.5pt solid #111; border-radius: 0.15in; padding: 0.1in 0.14in; }
+.drawbox { border: 1.5pt dashed #111; border-radius: 0.15in; padding: 0.08in 0.12in; font-size: 12pt; color: #333; }
+.grid { display: grid; gap: 0.14in; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1.2pt solid #111; padding: 0.05in 0.1in; font-size: 13pt; text-align: left; }
+/* The grown-up's words: one strip on every spread. */
+.gu { margin-top: auto; border-top: 1.5pt solid #111; padding-top: 0.07in; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.14in; }
+.gu p { margin: 0; font-size: 10pt; line-height: 1.28; }
+.gu b { display: block; font-size: 10.5pt; }
+/* A table page: turned so that it faces the person sitting at its outer edge. The spine is the middle of the table. */
+.turn { position: absolute; width: 9.6in; height: 7.25in; display: flex; flex-direction: column; transform-origin: 0 0; }
+.page:not(.even) .turn { left: 0.75in; top: 10.1in; transform: rotate(-90deg); }
+.page.even .turn { left: 7.75in; top: 0.5in; transform: rotate(90deg); }
+.turn h2 { display: flex; align-items: center; gap: 0.12in; }
+.spin { display: flex; align-items: center; gap: 0.12in; font-size: 15pt; line-height: 1.25; margin: 0.08in 0 0; }
+.big { font-size: 15.5pt; line-height: 1.38; margin-bottom: 0.13in; }
+.under { position: absolute; left: 0; top: 0; }
+.full { position: relative; flex: 1; display: flex; flex-direction: column; }
+.cell { border: 1.5pt solid #111; border-radius: 0.15in; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; text-align: center; }
+.cell p { margin: 0; line-height: 1.2; }
+/* Peek mode (?peek=N): one page, tiny, stamped PREVIEW: what tools/book.js photographs. */
+body.peek { background: #fff; }
+body.peek .page { display: none; margin: 0; box-shadow: none; }
+body.peek .page.shown { display: flex; transform: scale(var(--peek, 0.25)); transform-origin: 0 0; }
+body.peek .page.shown::after {
+  content: "PREVIEW"; position: absolute; top: 45%; left: -10%; right: -10%; text-align: center;
+  font-size: 110pt; font-weight: 700; color: rgba(0, 0, 0, 0.16); transform: rotate(-35deg); letter-spacing: 8pt;
+}
+</style>
+</head>
+<body>
+<div id="book"></div>
+<script>
+/* ---------- content (the friends, their feelings and their words match the game) ---------- */
+const BOOK = {
+  title: "Feeling Builders",
+  series: "Little Wonderhands",
+  app: "Feeling Friends",
+  subtitle: "Put the book between you, spin it, and see the other side: 32 pages about feelings for <span style=\"white-space:nowrap\">ages 4–6</span> and someone they love",
+  site: "tummala-hareesh.github.io/little-wonderhands",
+  // Interior pages shown as low-quality previews in the grown-ups extras page (apps/feeling-friends/extras/).
+  peeks: [3, 11, 14, 19],
+};
+
+/* ---------- drawing (sizes are hundredths of an inch: art(700, 300, …) prints 7 × 3 in) ---------- */
+// The Little Wonderhands logo (one colour: the book's interior is black ink).
+const LOGO = '<defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/>';
+const INK = "#111", W = "#fff", G = "#d2d2d2";
+let K = 1;   // line weight: big pictures want thinner lines
+const at = (x, y, s, inner, rot = 0) => `<g transform="translate(${x} ${y})${rot ? ` rotate(${rot})` : ""} scale(${s})">${inner}</g>`;
+const flip = (x, y, s, inner) => `<g transform="translate(${x} ${y}) scale(${-s} ${s})">${inner}</g>`;
+const T = (x, y, text, size = 16, anchor = "middle", weight = 600) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" font-weight="${weight}">${text}</text>`;
+const times = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+const n1 = v => Math.round(v * 100) / 100;
+const pen = (w = 2.5) => `stroke="${INK}" stroke-width="${n1(w * K)}" stroke-linejoin="round" stroke-linecap="round"`;
+const shape = (d, fill = W, w) => `<path d="${d}" fill="${fill}" ${pen(w)}/>`;
+const line = (d, w = 3) => `<path d="${d}" fill="none" ${pen(w)}/>`;
+const dash = (d, w = 2, gap = "5 5") => `<path d="${d}" fill="none" ${pen(w)} stroke-dasharray="${gap}"/>`;
+const ball = (x, y, r, fill = W, w) => `<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${fill}" ${pen(w)}/>`;
+const dot = (x, y, r) => `<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${INK}"/>`;
+const oval = (x, y, rx, ry, fill = W, w = 2.5) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${w ? pen(w) : ""}/>`;
+const rect = (x, y, w, h, r = 0, fill = W, sw = 2.5, more = "") => `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" rx="${r}" fill="${fill}" ${sw ? pen(sw) : ""} ${more}/>`;
+const svg = (inner, size, box = "0 0 200 200") => `<svg viewBox="${box}" style="width:${size};height:${size}" aria-hidden="true">${inner}</svg>`;
+const art = (w, h, inner) => `<svg viewBox="0 0 ${w} ${h}" style="width:${w / 100}in;height:${h / 100}in" aria-hidden="true">${inner}</svg>`;
+const blank = (w = "1.6in") => `<span class="line" style="min-width:${w}"></span>`;
+const drawbox = (text, h, more = "") => `<div class="drawbox" style="height:${h};${more}">${text}</div>`;
+// The strip of words for the grown-up.
+const grownUp = (say, notice, tricky, easy) => `<div class="gu"><p><b>Say</b>${say}</p><p><b>Notice</b>${notice}</p>` +
+  `<p><b>If it’s tricky</b>${tricky}</p><p><b>If it’s easy</b>${easy}</p></div>`;
+function titlePage(pic) {
+  return `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:0.16in">
+  ${svg(LOGO, "1.3in", "14 16 172 154")}
+  <p class="lead" style="letter-spacing:2pt;margin:0">${BOOK.series.toUpperCase()}</p>
+  <h1 style="font-size:54pt">${BOOK.title}</h1>
+  <p class="lead" style="max-width:6in">${BOOK.subtitle}</p>
+  ${pic}
+  <p style="margin-top:0.2in">This book belongs to: ${blank("3in")}</p></div>`;
+}
+// Draw a figure at a scale, with the line about the same thickness whatever the scale.
+function put(x, y, s, f, w = 1, rot = 0) { const k = K; K = Math.min(1.15, 1.1 * w / s); const g = at(x, y, s, f(), rot); K = k; return g; }
+const pages = [];
+const add = (html, opts = {}) => pages.push({ html, ...opts });
+
+/* ---------- the friends (the game's own, in black line) ---------- */
+// friend(who, feeling): 100 wide, 120 tall. Bear uses a wheelchair, Fox wears glasses, Bunny wears hearing aids.
+const FRIENDS = {
+  beaver: { say: "Beaver" }, fox: { say: "Fox", glasses: true }, bunny: { say: "Bunny", hearingAids: true },
+  bear: { say: "Bear", wheelchair: true }, raccoon: { say: "Raccoon" }, moose: { say: "Moose" },
+};
+const openEyes = (dx = 0, dy = 0, r = 6, p = 3) => [40, 60].map(x => ball(x, 37, r, W, 1.5) + dot(x + dx, 37 + dy, p)).join("");
+// How each feeling looks: the face, the arms and the lean of the body.
+const LOOKS = {
+  plain: { arms: "down", face: () => openEyes() + line("M45 51H55") },
+  blank: { arms: "down", face: () => "" },
+  happy: { arms: "up", face: () => openEyes(0, -0.5, 6, 3.6) + shape("M39 47Q50 50 61 47Q59 60 50 60Q41 60 39 47Z", INK) },
+  sad: { arms: "down", lean: 7, face: () => line("M33 29L44 25M67 29L56 25") + openEyes(0, 2, 6, 3) + line("M42 55Q50 47 58 55", 3.2) + shape("M36 44Q31 52 36 54Q41 52 36 44Z", W, 1.5) },
+  mad: { arms: "hips", face: () => line("M32 24L46 31M68 24L54 31", 4.5) + openEyes(0, 1, 5.5, 3) + shape("M40 56Q50 46 60 56Z") + line("M46 52V56M54 52V56", 1.8) },
+  scared: { arms: "cheeks", lean: -3, face: () => line("M34 24Q39 21 44 24M66 24Q61 21 56 24") + openEyes(0, 0, 8, 2) + line("M40 54q2.5 -4 5 0t5 0t5 0t5 0", 3) },
+  proud: { arms: "hips", chest: true, face: () => line("M34 38Q40 31 46 38M54 38Q60 31 66 38", 3.2) + line("M38 48Q50 59 62 48", 3.4) },
+  surprised: { arms: "out", face: () => line("M34 22Q40 17 46 22M66 22Q60 17 54 22") + openEyes(0, 0, 8, 3.5) + oval(50, 54, 5.5, 7, INK) },
+  shy: { arms: "together", lean: -9, face: () => openEyes(-2.5, 2.5, 6, 3) + line("M45 51Q50 54 55 51") + line("M27.5 46l3 -4M31 47l3 -4M66 47l3 -4M69.5 46l3 -4", 1.3) },
+  calm: { arms: "tummy", face: () => line("M34 36Q40 42 46 36M54 36Q60 42 66 36", 3.2) + line("M43 50Q50 55 57 50") },
+  frustrated: { arms: "head", face: () => line("M35 32L45 37L35 42M65 32L55 37L65 42", 3.4) + line("M39 54l5 -4l5 4l5 -4l6 4", 3) },
+  leftout: { arms: "hug", lean: 8, face: () => line("M33 29L44 26M67 29L56 26") + openEyes(3, 1.5, 6, 3) + line("M44 54Q50 50 56 54") },
+};
+const ARMS = {
+  down: ["M35 74Q26 86 28 98", 28, 99], up: ["M35 74Q18 68 13 50", 12, 48], hips: ["M35 74Q10 80 32 95", 33, 95],
+  cheeks: ["M35 76Q18 74 27 55", 27, 54], out: ["M35 74Q20 76 6 64", 5, 63], together: ["M35 76Q30 92 45 87", 46, 87],
+  tummy: ["M35 76Q24 92 42 95", 43, 95], head: ["M35 74Q4 52 27 24", 28, 23], hug: ["M35 76Q34 92 56 88", 58, 87],
+  fists: ["M35 76Q16 86 28 72", 28, 70], shrug: ["M33 66Q18 78 24 96", 24, 97],
+};
+const mirror = s => s + `<g transform="translate(100 0) scale(-1 1)">${s}</g>`;
+const EARS = {
+  beaver: () => ball(29, 20, 7, G) + ball(71, 20, 7, G),
+  bear: () => mirror(ball(28, 18, 9) + oval(28, 18, 4, 4, G, 0)),
+  fox: () => mirror(shape("M24 30L22 2L44 16Z") + `<path d="M27 18L25 8L34 14Z" fill="${INK}"/>`),
+  bunny: () => mirror(oval(37, 2, 8, 22) + oval(37, 4, 3.6, 14, G, 0)),
+  raccoon: () => mirror(shape("M25 28L24 6L42 15Z", G)),
+  moose: () => mirror(shape("M36 17Q20 16 14 6Q12 -4 4 -6Q0 4 6 12Q-2 10 -4 16Q4 24 16 23Q26 26 36 23Z") + oval(22, 30, 8, 4.5)),
+};
+const MASK = `<path d="M26 34Q36 27 47 34Q48 44 38 46Q28 46 26 34ZM74 34Q64 27 53 34Q52 44 62 46Q72 46 74 34Z" fill="${G}"/>`;
+const MUZZLE = {
+  beaver: () => oval(50, 49, 15, 11, W, 1.2), bear: () => oval(50, 49, 14, 11, W, 1.2),
+  fox: () => shape("M25 41Q38 40 50 45Q62 40 75 41", "none", 1.2),
+  bunny: () => oval(50, 50, 13, 9, W, 1.2), moose: () => oval(50, 52, 17, 12, W, 1.2),
+  raccoon: () => MASK + oval(50, 51, 13, 9, W, 1.2),
+};
+function faceOf(k, look) {
+  const big = ["scared", "surprised", "happy", "mad"].includes(look) || k === "moose";
+  const teeth = k === "beaver" && ["plain", "happy", "proud", "calm", "shy"].includes(look) ? shape("M46.5 51V59.5H53.5V51Z", W, 1.6) : "";
+  return MUZZLE[k]() + teeth + (big ? oval(50, 44.5, 3.2, 2.2, INK, 0) : oval(50, 45, 4, 2.8, INK, 0)) + LOOKS[look].face() +
+    (FRIENDS[k].glasses ? `<g fill="none" ${pen(2)}><circle cx="40" cy="37" r="9.5"/><circle cx="60" cy="37" r="9.5"/><path d="M49 35.5Q50 34 51 35.5M30.5 35L26 33M69.5 35L74 33"/></g>` : "");
+}
+function arms(k) {
+  const [d, x, y] = ARMS[k], o = 6.5 + 4.6 * K;
+  return mirror(`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${n1(o)}" stroke-linecap="round"/>` + ball(x, y, 5.5) + `<path d="${d}" fill="none" stroke="${W}" stroke-width="6.5" stroke-linecap="round"/>`);
+}
+// opts: arms = other arms, on = something on the head, belly = something on the tummy, noface = no face at all (to draw one).
+function head(k, look, opts = {}) {
+  const f = FRIENDS[k];
+  const aids = f.hearingAids ? [27, 73].map(x => { const d = `M${x} 22Q${x < 50 ? x - 7 : x + 7} 28 ${x} 36`; return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${n1(4.5 + 3.6 * K)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${W}" stroke-width="4" stroke-linecap="round"/>`; }).join("") : "";
+  return EARS[k]() + oval(50, 39, 27, 25) + (opts.noface ? (k === "raccoon" ? MASK : "") : faceOf(k, look)) + aids + (opts.on || "");
+}
+function friend(k, look, opts = {}) {
+  const f = FRIENDS[k], L = LOOKS[look], arm = opts.arms || L.arms, wide = L.chest ? 21 : 18;
+  const wheel = x => oval(x, 98, 7, 18, W, 3.6) + oval(x, 98, 2, 5, G, 1);
+  const chairBack = f.wheelchair ? line("M26 66H20M74 66H80", 5) + shape("M27 62H73V104H27Z", G) : "";
+  const chairFront = f.wheelchair ? wheel(17) + wheel(83) + line("M36 115H64", 4) : "";
+  const tail = { beaver: oval(77, 104, 14, 8, G), fox: shape("M66 104Q92 108 92 82Q80 84 66 96Z"), raccoon: shape("M66 106Q90 108 90 88L82 86Q80 98 66 98Z", G) }[k] || "";
+  const legs = f.wheelchair ? oval(41, 108, 8, 7) + oval(59, 108, 8, 7) : oval(40, 112, 10, 6) + oval(60, 112, 10, 6);
+  return (f.wheelchair ? chairBack : tail) + legs + oval(50, 88, wide, 24) + oval(50, 91, wide - 7, 16, W, 1.2) + (opts.belly || "") +
+    `<g transform="rotate(${L.lean || 0} 50 62)${arm === "shrug" ? " translate(0 3)" : ""}">${head(k, look, opts)}</g>` + chairFront + (arm === "none" ? "" : arms(arm));
+}
+const scarf = () => shape("M32 66Q50 76 68 66L68 73Q50 83 32 73Z", G) + shape("M58 74L66 94L56 94L52 77Z", G);
+const grownUpFriend = (k, look, o = {}) => friend(k, look, { belly: scarf(), ...o });
+// Things
+const heart = (x, y, s = 1, fill = W) => at(x, y, s, shape("M0 9C-14 0 -9 -11 0 -4C9 -11 14 0 0 9Z", fill));
+const hand = (x, y, s = 1) => at(x, y, s, shape("M-8 12Q-11 4 -13 -1Q-14 -5 -10 -4L-7 0V-11Q-5 -14 -3 -11V-14Q-1 -17 1 -14V-11Q3 -15 5 -11V-8Q8 -11 9 -7V4Q8 12 4 14H-5Z", W, 2) + line("M-3 -11V-3M1 -13V-3M5 -10V-3", 1.4));
+const block = (x, y, r = 0, mark = "") => `<g transform="translate(${x} ${y}) rotate(${r})">${rect(-11, -11, 22, 22, 3)}${mark}</g>`;
+const berry = (x, y, s = 1) => at(x, y, s, shape("M0 -7Q9 -9 9 0Q7 9 0 12Q-7 9 -9 0Q-9 -9 0 -7Z", W, 2) + shape("M-6 -8L0 -4L6 -8L3 -12H-3Z", G, 1.6) + line("M-4 -1v2M3 -1v2M0 4v2", 1.6));
+const playBall = (x, y, r = 12) => ball(x, y, r) + line(`M${x - r} ${y}Q${x} ${y - r * 0.7} ${x + r} ${y}M${x} ${y - r}Q${x + r * 0.6} ${y} ${x} ${y + r}`, 2);
+const drum = (x, y, s = 1) => at(x, y, s, shape("M-22 -22V0Q0 12 22 0V-22Z") + line("M-22 -18L-8 5L0 -12L8 5L22 -18", 1.8) + oval(0, -22, 22, 7));
+const sockHat = () => shape("M38 20V-6H60V6Q60 12 70 14Q80 18 74 24Q62 28 50 21Q44 17 38 20Z") + line("M38 0H60", 2);
+const hatOn = () => shape("M24 20Q50 10 76 20L74 24Q50 16 26 24Z", G) + shape("M34 17Q36 -8 50 -8Q64 -8 66 17Q50 11 34 17Z") + ball(50, -11, 6);
+const bubble = (x, y, w, h, tail, inner = "", up = false) => { const b = up ? y : y + h, s = up ? -1 : 1, c = x + w * tail; return `<path d="M${x + 9} ${y}H${x + w - 9}Q${x + w} ${y} ${x + w} ${y + 9}V${y + h - 9}Q${x + w} ${y + h} ${x + w - 9} ${y + h}H${x + 9}Q${x} ${y + h} ${x} ${y + h - 9}V${y + 9}Q${x} ${y} ${x + 9} ${y}Z" fill="${W}" ${pen(2.2)}/><path d="M${c - 6} ${b - s * 2}L${c - 2} ${b + s * 11}L${c + 7} ${b - s * 2}" fill="${W}"/><path d="M${c - 6} ${b}L${c - 2} ${b + s * 11}L${c + 7} ${b}" fill="none" ${pen(2.2)}/>${inner}`; };
+const tree = (x, y, s = 1) => at(x, y, s, shape("M-7 0V-46H7V0Z") + shape("M0 -112C18 -112 28 -100 28 -90C44 -86 48 -70 42 -58C38 -44 20 -38 0 -38C-20 -38 -38 -44 -42 -58C-48 -70 -44 -86 -28 -90C-28 -100 -18 -112 0 -112Z") + line("M-22 -78q5 -7 10 0M8 -86q5 -7 10 0M-8 -56q5 -7 10 0M20 -60q5 -7 10 0", 1.5));
+const cloud = (x, y, s = 1, fill = W) => at(x, y, s, shape("M-34 14C-50 14 -50 -8 -32 -8C-30 -26 -6 -30 2 -16C16 -28 36 -16 32 -2C48 -2 48 14 34 14Z", fill));
+const sun = (x, y, r = 10) => ball(x, y, r) + line(times(8, i => { const a = i * Math.PI / 4; return `M${n1(x + Math.cos(a) * r * 1.4)} ${n1(y + Math.sin(a) * r * 1.4)}L${n1(x + Math.cos(a) * r * 1.85)} ${n1(y + Math.sin(a) * r * 1.85)}`; }), 2.2);
+const moon = (x, y, s = 1) => at(x, y, s, shape("M4 -14A14 14 0 1 0 14 6A11 11 0 1 1 4 -14Z"));
+const balloon = (x, y, s = 1) => at(x, y, s, line("M0 18q-5 6 0 13t0 12", 1.8) + shape("M0 -20C-17 -20 -20 4 0 17C20 4 17 -20 0 -20Z") + shape("M-4 16H4L0 21Z", INK, 1) + line("M-10 -8Q-9 -13 -4 -14", 1.6));
+
+/* ---------- pages ---------- */
+const fr = (x, y, s, k, l, o, w) => put(x, y, s, () => friend(k, l, o), w);
+// The two sides of the table: the sun is the child, the moon is the other person.
+const SUN = art(54, 54, put(27, 27, 1, () => sun(0, 0, 13)));
+const MOON = art(54, 54, put(27, 29, 1.5, () => moon(0, 0)));
+const spinArt = art(60, 52, put(30, 26, 1, () => line("M-20 5A21 21 0 0 1 12 -16M20 -4A21 21 0 0 1 -12 17", 4) + shape("M9 -25L22 -13L6 -7Z", INK) + shape("M-9 25L-22 13L-6 7Z", INK)));
+const spin = (text) => `<div class="spin">${spinArt}<span><b>Spin!</b> ${text}</span></div>`;
+const side = (html) => add(`<div class="turn">${html}</div>`);
+const sun1 = (title) => `<h2>${SUN}${title}</h2>`, moon1 = (title) => `<h2>${MOON}${title}</h2>`;
+const cells = (cols, list, more = "") => `<div class="grid" style="grid-template-columns:repeat(${cols},1fr);flex:1;min-height:0;${more}">${list.map((c) => `<div class="cell">${c}</div>`).join("")}</div>`;
+
+// 1 · title
+add(titlePage(art(600, 360, at(0, 34, 1, put(300, 236, 1, () => oval(0, 40, 285, 46)) + put(300, 262, 1, () => shape("M-96 0Q-48 -16 0 -2Q48 -16 96 0L108 22Q54 6 0 20Q-54 6 -108 22Z")) + fr(36, 30, 1.75, "bunny", "happy", { arms: "out" }, 1.2) + fr(388, 30, 1.75, "bear", "calm", { arms: "tummy" }, 1.2)))), { bare: true });
+
+// 2 · grown-ups
+add(`<h2>For the person on the moon side</h2>
+  <p class="big">This book goes with <b>${BOOK.app}</b>, a free, voice-narrated game in the Little Wonderhands playroom (${BOOK.site}).</p>
+  <p class="big"><b>How it works.</b> On the table pages the book lies open between you. Your child sits at the sun side. You sit at the moon side, and you
+  really play: draw your own faces, tell your own feelings, in words a child can hold. Then spin the book and look from the other side.</p>
+  <p class="big"><b>Say “maybe”.</b> Nobody can see a feeling. We see a face, we guess, and we ask. So there are no right answers here, and every feeling is
+  okay. What we <i>do</i> with a feeling is the part we can choose. “You’re mad. That’s okay. Hitting isn’t. What could help?”</p>
+  <p class="big"><b>Calm first, talk after.</b> In the middle of a big feeling, close the book and just be there. Come back another day.</p>
+  <p class="big"><b>Please don’t</b> use these pages as a chart, a test, or a way to earn something. If your child wants to skip a page or stay quiet,
+  that’s a good choice too.</p>
+  <p class="big"><b>If your child tells you something that worries you,</b> stay calm, listen, say “I’m glad you told me”, and get help from
+  someone you trust, such as your doctor or school.</p>
+  <p class="big"><b>What you need.</b> Two people, a table or some floor, crayons, and one soft toy for page 6. A brother, sister or friend can sit at the moon side too.</p>
+  <p style="margin:auto 0 0;font-size:10pt;color:#444">Asking “How can you tell?”, sharing your own feelings and calming down before talking are suggested by Penn State Extension,
+  Better Kid Care, <i>Talking with preschoolers about emotions</i> (extension.psu.edu). The pages, stories and drawings are our own.<br>
+  ${BOOK.series} ${BOOK.title}. Text and drawings © 2026 Little Wonderhands. The game is free, with no accounts, no ads and no tracking.</p>`);
+
+// 3 · how to sit
+add(`<h2>This book has two sides</h2><p class="lead">Sit across from each other. Put the book in the middle.</p>
+  <div class="fill">${art(700, 330, fr(48, 40, 1.9, "bunny", "happy", { arms: "together" }, 1.2) + fr(462, 40, 1.9, "beaver", "happy", { arms: "together", belly: scarf() }, 1.2) + put(350, 232, 1, () => shape("M-250 0H250L320 58H-320Z") + shape("M-300 58V94H-270V58M270 58V94H300V58") + shape("M-96 24Q-48 6 0 22Q48 6 96 24L108 46Q54 28 0 44Q-54 28 -108 46Z") + line("M0 22V44", 2)) + put(290, 80, 1.8, () => sun(0, 0, 13)) + put(408, 84, 2.2, () => moon(0, 0)))}
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);width:100%">
+    <div class="cell" style="height:2.75in;padding:0.1in">${art(80, 80, put(40, 40, 1.6, () => sun(0, 0, 13)))}<h3>The sun side is yours</h3><p>Those pages look at you.</p></div>
+    <div class="cell" style="height:2.75in;padding:0.1in">${art(80, 80, put(40, 44, 2.3, () => moon(0, 0)))}<h3>The moon side is theirs</h3><p>It looks upside down to you!</p></div>
+    <div class="cell" style="height:2.75in;padding:0.1in">${spinArt.replace("width:0.6in;height:0.52in", "width:0.95in;height:0.82in")}<h3>Then… spin!</h3><p>Turn the book. Now you see their side.</p></div></div>
+  <p class="lead" style="margin:0;text-align:center">Try it now. Turn the page, and say <b>“Spin!”</b></p></div>`);
+
+// 4–5 · face to face
+const faceGame = (list) => cells(4, list.map(([k, l]) => `${art(210, 300, fr(15, 52, 1.8, k, l, {}, 1.2))}<p style="font-size:17pt"><b>${l}</b></p>`), "margin:0.04in 0");
+side(`${moon1("Face to face")}<p style="margin:0">Pick one. Don’t say which! Make that face at the sun side, with your whole body.</p>
+  ${faceGame([["fox", "happy"], ["raccoon", "mad"], ["bunny", "shy"], ["beaver", "surprised"]])}
+  ${grownUp("“Maybe you feel… surprised? How could I tell?”", "Same face, different guesses? That happens to everyone, all day long.", "Make the face together first, in a mirror.", "Show only your eyes. Hide the rest behind your hand.")}`);
+side(`${sun1("Face to face")}<p class="lead" style="margin:0">Pick one. Don’t say which! Make that face. Can the moon side guess?</p>
+  ${faceGame([["beaver", "sad"], ["moose", "scared"], ["bear", "proud"], ["bear", "calm"]])}
+  <p class="lead" style="margin:0.06in 0 0">They say: <b>“Maybe you feel…”</b> You say: “Yes!” or “Guess again!”</p>${spin("Now try the faces on the other side.")}`);
+
+// 6–7 · one toy, two sides
+side(`${moon1("One toy, two sides")}<p style="margin:0 0 0.06in">Stand a soft toy right in the middle, looking at the sun side. Draw what <b>you</b> see from here.</p>
+  ${drawbox("From the moon side", "auto", "flex:1")}
+  ${grownUp("“What can you see that I can’t?”", "Children this age often draw what they <i>know</i>, not what they see. Enjoy it.", "Go and sit where the other person sits. Look again.", "Guess the other drawing before you spin.")}`);
+side(`${sun1("One toy, two sides")}<p class="lead" style="margin:0 0 0.06in">The toy looks at you. Draw what <b>you</b> see from here.</p>
+  ${drawbox("From the sun side", "auto", "flex:1")}${spin("Look at the other drawing. It’s the same toy! Did they see a tail? Did you?")}`);
+
+// 8–9 · same thing, two feelings
+const THINGS = [
+  ["loud thunder", art(140, 84, put(66, 34, 0.95, () => cloud(0, 0, 1, G)) + put(68, 60, 1, () => shape("M4 -14L-10 6H0L-6 22L14 0H4L10 -14Z", W, 2.2)))],
+  ["a tall slide", art(140, 84, put(4, 2, 0.53, () => line("M200 150V20M232 150V20M200 45H232M200 72H232M200 99H232M200 126H232", 5) + `<path d="M200 28Q150 36 122 92Q98 142 30 144" fill="none" stroke="#111" stroke-width="22"/><path d="M196 28Q148 38 122 92Q98 142 36 144" fill="none" stroke="#fff" stroke-width="13"/>`))],
+  ["a big dog", art(140, 84, put(12, 4, 0.8, () => line("M118 40Q138 34 134 14", 8) + shape("M46 34Q86 26 118 38Q126 58 118 68V96H104V72H62V96H48V60Z") + shape("M50 44Q26 48 10 40Q4 30 14 26L28 24Q34 8 50 10Q66 14 62 36Q58 44 50 44Z") + shape("M50 12Q68 8 70 28Q70 40 60 38Q54 30 50 12Z", G) + dot(36, 24, 3) + shape("M4 30Q4 24 12 25Q14 32 8 34Z", INK, 1)))],
+  ["a dark room", art(140, 84, put(16, 2, 1, () => rect(0, 0, 108, 80, 5, "#444") + rect(12, 10, 40, 36, 2) + line("M32 10V46M12 28H52", 2)) + put(38, 22, 0.55, () => moon(0, 0)) + put(82, 40, 1, () => rect(-12, -6, 48, 14, 4) + rect(-12, 6, 48, 18, 3, G)))],
+  ["a new food", art(140, 84, put(70, 48, 1, () => line("M-14 -26q4 -5 0 -10M2 -28q4 -5 0 -10M18 -26q4 -5 0 -10", 2) + shape("M-34 -4Q-20 -22 0 -20Q22 -22 34 -4Z", G) + shape("M-46 -4H46Q42 28 0 28Q-42 28 -46 -4Z") + line("M-30 8q8 6 15 0t15 0t15 0t15 0", 2)))],
+  ["a noisy party", art(140, 84, put(30, 26, 1, () => balloon(0, 0)) + put(108, 24, 1, () => balloon(0, 0)) + put(70, 52, 1, () => shape("M-26 6H26V28H-26Z") + line("M-26 14q6 7 13 0t13 0t13 0t13 0M0 6V-8", 2) + shape("M0 -20Q6 -12 0 -9Q-6 -12 0 -20Z", W, 1.6)))],
+];
+const thingGrid = cells(3, THINGS.map(([n, pic]) => `<div class="row" style="gap:0.08in">${pic}${art(104, 104, put(52, 52, 1, () => ball(0, 0, 47)))}</div><p style="font-size:14pt"><b>${n}</b></p>`), "gap:0.1in;margin:0.04in 0");
+side(`${moon1("Same thing, two feelings")}<p style="margin:0">Draw <b>your</b> face for each one. Be honest! Don’t peek at the sun side.</p>${thingGrid}
+  ${grownUp("“I feel a bit wobbly at noisy parties. What about you?”", "Two feelings at once is fine: draw both on one face.", "Point to a face on page 4 or 5 instead of drawing.", "“Did you ever change your mind about one of these?”")}`);
+side(`${sun1("Same thing, two feelings")}<p class="lead" style="margin:0">How might <b>you</b> feel? Draw a face for each one.</p>${thingGrid}
+  ${spin("Which faces match? Which don’t? Friends can feel different things. That’s okay.")}`);
+
+// 10–11 · one swing, two stories
+const swingArt = (k, l, tail) => art(400, 330, put(290, 10, 1.9, () => line("M-54 164L-32 6H32L54 164", 5) + line("M-15 6V116M15 6V116", 2) + rect(-22, 114, 44, 9, 3)) + fr(4, 112, 1.65, k, l, {}, 1.2) + (tail || ""));
+side(`${moon1("The swing: Fox’s side")}<div class="row" style="flex:1;gap:0.3in;align-items:center">${swingArt("fox", "frustrated")}
+  <div style="flex:1"><p class="lead">Fox ran all the way to the park. All morning, Fox had thought about just one thing: the swing!</p>
+  <p class="lead">And look, nobody was on it! Fox was so happy. Then Bunny came back and said, “That’s mine!”</p><p class="lead">Fox thought, <b>“That’s not fair!”</b></p></div></div>
+  ${grownUp("Read your side in Fox’s voice. Then read the sun side in Bunny’s.", "“Bunny didn’t know that Fox…” Knowing what someone else doesn’t know is hard, clever work.", "Act it out with a chair for the swing.", "“Can both of them be a little bit right?”")}`);
+side(`${sun1("The swing: Bunny’s side")}<div class="row" style="flex:1;gap:0.3in;align-items:center">${swingArt("bunny", "mad")}
+  <div style="flex:1"><p class="lead">Bunny was on the swing first. Bunny only got off to tie a shoe.</p>
+  <p class="lead">When Bunny looked up, Fox was standing there, holding the swing!</p><p class="lead">Bunny thought, <b>“I wasn’t finished!”</b></p></div></div>
+  ${spin("Hear the other story. What didn’t Bunny know? What didn’t Fox know? What could help them both?")}`);
+
+// 12 · clues, worked
+const clue = (x, y, tx, ty, a, b, anchor) => put(0, 0, 1, () => line(`M${x} ${y}L${tx + (anchor === "start" ? -8 : 8)} ${ty - 6}`, 2) + ball(x, y, 5, INK)) + T(tx, ty, a, 21, anchor, 700) + (b ? T(tx, ty + 25, b, 18, anchor, 400) : "");
+add(`<h2>Look for clues</h2><p class="lead">We can’t see a feeling. But a body leaves clues!</p>
+  <div class="fill">${art(720, 520, fr(180, 70, 3.55, "moose", "scared", {}, 1.5) + clue(404, 196, 560, 120, "Eyes", "open wide", "start") + clue(382, 262, 560, 268, "Mouth", "all wobbly", "start") + clue(450, 268, 560, 400, "Hands", "up on the cheeks", "start") + clue(222, 100, 30, 230, "Antlers", "no clue here!", "start").replace("M222 100L22 224", "M222 100L92 208"))}
+  <div class="box" style="width:100%"><p class="lead" style="margin:0"><b>Maybe</b> Moose feels scared. How could we find out? <b>Ask!</b> “Moose, are you scared?”</p></div></div>
+  ${grownUp("“What do you notice?” before “How do they feel?”", "Children often look only at the mouth. Eyes, hands and shoulders talk too.", "Make Moose’s face yourself. How does it feel from inside?", "“What else could it be? Could Moose be surprised?”")}`);
+// 13 · clues, on your own
+add(`<h2>Now you find the clues</h2><p class="lead">Draw a line from each dot to a clue on Raccoon. Tell what you see.</p>
+  <div class="fill">${art(720, 560, fr(170, 60, 3.8, "raccoon", "mad", {}, 1.5) + [["Eyebrows", 40, 150, "start"], ["Mouth", 40, 330, "start"], ["Arms", 680, 330, "end"], ["Eyes", 680, 150, "end"]].map(([t, x, y, a]) => T(x, y, t, 23, a, 700) + put(0, 0, 1, () => ball(a === "start" ? x + 132 : x - 78, y - 8, 7, INK))).join(""))}
+  <div class="ask" style="margin:0">Maybe Raccoon feels ${blank("3.6in")}</div>
+  <p class="lead" style="margin:0;text-align:center">Someone took Raccoon’s truck and did not ask.<br>Does that change your guess?</p></div>`);
+
+// 14 · one face, two stories
+const frame = (w, h, inner) => art(w, h, put(0, 0, 1, () => rect(3, 3, w - 6, h - 6, 14)) + inner);
+add(`<h2>One face, two stories</h2><p class="lead">It’s the very same face! Is it the same feeling?</p>
+  <div class="fill">${frame(710, 300, fr(60, 34, 2.05, "beaver", "surprised", {}, 1.25) + put(500, 268, 1, () => rect(-80, -86, 150, 86, 6) + shape("M70 -86L128 -118L112 -138L58 -98Z", G)) + put(488, 186, 1, () => line("M0 0q-24 -10 0 -19t0 -19t0 -17", 4) + ball(0, -84, 34) + ball(-18, -114, 13) + ball(18, -114, 13) + dot(-18, -114, 5) + dot(18, -114, 5) + line("M-18 -78Q0 -62 18 -78", 3)))}
+  <p class="lead" style="margin:0">Pop! A toy frog jumps out of the box.</p>
+  ${frame(710, 300, fr(60, 34, 2.05, "beaver", "surprised", {}, 1.25) + put(500, 236, 1.6, () => block(-70, 9, 0) + block(-38, 9, 12) + block(-2, 8, -10) + block(34, 9, 30) + block(66, 9, 0) + block(-54, -18, 28) + block(14, -20, -24) + line("M-50 -74v16M-14 -84v20M24 -70v16", 2)))}
+  <p class="lead" style="margin:0">Crash! Beaver’s tall tower fell down.</p></div>
+  ${grownUp("“What might Beaver say in this one? And in that one?”", "The story around a face tells us as much as the face does.", "Say each story with a big “POP!” and “CRASH!” first.", "“Can you think of a third story for this face?”")}`);
+// 15 · what happened before?
+add(`<h2>What happened before?</h2><p class="lead">Here are the faces. <b>You</b> draw what happened first!</p>
+  <div class="fill" style="align-items:stretch">${[["bunny", "happy"], ["fox", "sad"]].map(([k, l]) => `<div class="row" style="gap:0.15in">${drawbox("First…", "3.55in", "flex:1")}${art(50, 40, put(25, 20, 1, () => line("M-20 0H16M4 -12L17 0L4 12", 5)))}${art(250, 300, fr(8, 50, 2.1, k, l, {}, 1.3))}</div>`).join("")}</div>
+  <p class="lead" style="margin:0.06in 0 0;text-align:center">Tell your story. The grown-up asks: “And then what?”</p>`);
+
+// 16–17 · one plate of berries, over the spine
+const plate = (even, spots) => `<svg class="under" viewBox="0 0 850 1100" style="width:8.5in;height:11in" aria-hidden="true">${put(even ? 850 : 0, 530, 1, () => ball(0, 0, 262) + ball(0, 0, 222, "none", 1.4))}${spots.map(([dx, dy]) => put((even ? 850 - dx : dx), 530 + dy, 2.5, () => berry(0, 0), 1, even ? 90 : -90)).join("")}</svg>`;
+const bowl = (name, pic) => `<div class="cell" style="width:3.1in;height:3.3in;justify-content:space-between;padding:0.06in">${pic}${art(270, 110, put(135, 8, 1, () => shape("M-120 4H120Q108 96 0 96Q-108 96 -120 4Z")))}<b style="font-size:15pt">${name}</b></div>`;
+add(`${plate(true, [[118, -130], [156, -45], [118, 40], [152, 122]])}<div class="turn"><div style="height:2.0in"></div>
+  <div class="row" style="flex:1;justify-content:space-between;align-items:center">${bowl("Raccoon’s bowl", art(150, 158, fr(12, 14, 1.2, "raccoon", "happy", { arms: "together" })))}
+  <div style="flex:1;padding:0.35in 0.1in 0"><h2>${MOON}Share the berries</h2><p style="margin:0">Berries on both sides, and one plate for two! You talk for <b>Raccoon</b>. Raccoon already had a snack today.</p></div></div>
+  ${grownUp("Bargain a little: “I’d like five.” Then let your child talk you round.", "Same for both is one kind of fair. More for the hungry one is another.", "Use ten real blocks and move them.", "“What if there were eleven?”")}</div>`);
+add(`${plate(false, [[112, -150], [160, -92], [112, -30], [166, 34], [112, 92], [146, 150]])}<div class="turn"><div style="height:2.0in"></div>
+  <div class="row" style="flex:1;justify-content:space-between;align-items:center">${bowl("Moose’s bowl", art(150, 158, fr(15, 14, 1.2, "moose", "plain", { arms: "together" })))}
+  <div style="flex:1;padding:0.35in 0.1in 0"><h2>${SUN}Share the berries</h2><p class="lead" style="margin:0 0 0.08in">You talk for <b>Moose</b>. Moose had no lunch.</p><p class="lead" style="margin:0">Draw berries in the bowls until <b>both</b> sides say: “That’s fair!”</p></div></div>
+  ${spin("Look at the other bowl. Do you still say it’s fair?")}</div>`);
+
+// 18 · hand trail
+const bigHand = `M120 420C92 372 58 330 40 292C28 264 58 246 80 268L122 316V120C122 86 168 86 168 120V76C168 40 216 40 216 76V104C216 70 262 70 262 106V150C262 118 306 118 306 152V318C306 370 288 400 276 420Z`;
+add(`<h2>A trail on your hand</h2><p class="lead">Put your hand here. A grown-up draws around it. That’s your calm trail!</p>
+  ${drawbox("My hand", "5.6in")}
+  <div class="row" style="gap:0.3in;margin-top:0.16in">${art(190, 200, put(4, 0, 0.46, () => shape(bigHand, W, 5) + line("M168 120V250M216 104V250M262 150V250", 4)) + put(0, 0, 1, () => line("M46 50L46 24M40 31L46 22L52 31", 2.6)))}
+  <div style="flex:1"><p class="lead" style="margin-bottom:0.06in">Slide a finger <b>up</b> a finger: breathe in. Slide <b>down</b>: breathe out, nice and slow.</p><p style="margin:0">Go over your whole hand. You can stop any time. You always have this trail with you!</p></div></div>
+  ${grownUp("“Shall I do it with you?” Trace your own hand too.", "Slow and easy. Nobody needs to hold their breath.", "Trace your child’s hand gently with your finger, if they like that.", "“Where could you use your hand trail? In the car? At bedtime?”")}`);
+// 19 · what helps me
+add(`<h2>What helps me?</h2><p class="lead">Different things help different people. Try them! Circle the ones <b>you</b> like.</p>
+  ${cells(2, [
+    `${art(150, 176, fr(6, 24, 1.25, "beaver", "calm", { arms: "tummy" }))}<h3>Balloon breaths</h3>`,
+    `${art(150, 176, fr(12, 24, 1.25, "raccoon", "calm", { arms: "fists" }))}<h3>Squeeze, let go</h3>`,
+    `${art(240, 176, put(24, 150, 1, () => times(5, (i) => at(i * 46, 0, 1.4, line("M0 0V-34", 2) + [0, 72, 144, 216, 288].map((r) => `<circle cx="0" cy="-51" r="7.5" fill="#fff" ${pen(1.8)} transform="rotate(${r} 0 -42)"/>`).join("") + ball(0, -42, 5, G)))))}<h3>Count five flowers</h3>`,
+    `${art(240, 176, fr(4, 38, 1.1, "fox", "calm", { arms: "out" }) + fr(108, 24, 1.22, "bear", "calm", { arms: "out", belly: scarf() }))}<h3>Ask for a hug</h3>`,
+    `${art(240, 176, put(120, 166, 1, () => shape("M-106 0L0 -156L106 0Z") + shape("M-40 0L0 -100L40 0Z", G)) + fr(84, 78, 0.72, "bunny", "calm"))}<h3>A quiet place</h3>`,
+    `<h3>My own way</h3><p style="font-size:13pt;color:#333">Draw it!</p><div style="height:1.5in"></div>`], "margin-bottom:0.05in")}`);
+
+// 20–21 · spin drawing
+const starts = [art(330, 200, put(0, 0, 1, () => line("M30 160Q60 20 130 110T250 90Q300 70 300 30", 5))), art(330, 200, put(0, 0, 1, () => line("M60 150A60 60 0 1 1 180 150M180 150L290 60", 5)))];
+const spins = `<div class="row" style="gap:0.08in"><b style="font-size:13pt">Colour one each time you spin:</b>${art(250, 38, times(6, (i) => put(20 + i * 42, 19, 1, () => ball(0, 0, 15))))}</div>`;
+side(`${moon1("The spinning picture")}<p style="margin:0 0 0.05in">What could this squiggle be? Add <b>one</b> thing. Then spin, and add one thing to theirs.</p>
+  <div class="drawbox" style="flex:1;display:flex;align-items:center;justify-content:center">${starts[0]}</div><div style="margin:0.06in 0">${spins}</div>
+  ${grownUp("Say nothing at all while you draw. Just smile and spin.", "It’s hard to let someone change your picture! “Did you want to keep that part?”", "Take turns with one crayon, so it’s clear whose turn it is.", "Tell the story of the finished pictures together.")}`);
+side(`${sun1("The spinning picture")}<p class="lead" style="margin:0 0 0.05in">Add <b>one</b> thing to this squiggle. Then spin, and add one thing to theirs!</p>
+  <div class="drawbox" style="flex:1;display:flex;align-items:center;justify-content:center">${starts[1]}</div><div style="margin:0.06in 0">${spins}</div>
+  <p class="lead" style="margin:0">Six spins, and you made two pictures <b>together</b>. Give them a name!</p>`);
+
+// 22–23 · ring, ring
+const ring = (list) => cells(3, list.map(([k, l, a, b]) => `${art(260, 270, fr(40, 38, 1.8, k, l, {}, 1.2))}<p style="font-size:14.5pt"><b>“${a}<br>${b}”</b></p>`), "margin:0.05in 0");
+const REPLY = [["Want to play?", put(60, 40, 2, () => playBall(0, 0, 14))], ["Can I help?", put(60, 60, 1.2, () => block(-14, 0) + block(14, 0) + block(0, -24, 10))], ["Can I have a turn next?", put(60, 40, 1.4, () => line("M-22 -8H20M12 -16L21 -8L12 0M22 10H-20M-12 2L-21 10L-12 18", 4))],
+  ["Thank you!", put(60, 40, 2.4, () => heart(0, 0))], ["Stop, please.", put(60, 42, 2.4, () => hand(0, 0))], ["I’ll tell a grown-up.", fr(14, 0, 0.72, "bear", "calm", { belly: scarf() })]];
+side(`${moon1("Ring, ring!")}<p style="margin:0">Hold a pretend phone. Call the sun side, and say one of these.</p>
+  ${ring([["moose", "leftout", "I have no one", "to play with."], ["bear", "sad", "Oh no! My tower", "fell down."], ["fox", "mad", "Someone keeps", "splashing me!"]])}
+  ${grownUp("“Hello? It’s Moose.” Then wait. A quiet phone is fine.", "More than one answer can be kind. Words your child makes up count most.", "Your child points to a picture, and you say the words together.", "Call back later: “I tried it! Guess what happened.”")}`);
+side(`${sun1("Ring, ring!")}<p class="lead" style="margin:0">Pick up your phone! Who is it? What could you say?</p>
+  ${cells(3, REPLY.map(([t, pic]) => `${art(120, 84, pic)}<p style="font-size:14.5pt"><b>${t}</b></p>`), "margin:0.05in 0;gap:0.1in")}${spin("Now you call, and the other person answers.")}`);
+
+// 24 · something new
+add(`<h2>Something new</h2><p class="lead">The drum is new to Raccoon, and it looks tricky. What would <b>you</b> do?</p>
+  <div class="fill">${art(700, 236, fr(150, 6, 1.9, "raccoon", "shy", {}, 1.2) + put(470, 196, 3.1, () => drum(0, 0) + line("M34 -8L58 -26M34 2L62 -8", 3), 1.2))}
+  <div class="grid" style="grid-template-columns:1fr 1fr;width:100%">${[
+    ["Try a little bit", art(150, 150, fr(0, 26, 1.02, "raccoon", "happy", { arms: "out" }) + put(124, 134, 0.8, () => drum(0, 0)))], ["Watch a friend first", art(190, 150, fr(0, 40, 0.9, "raccoon", "plain", { arms: "tummy" }) + fr(84, 32, 0.95, "beaver", "happy", { arms: "out" }) + put(172, 136, 0.62, () => drum(0, 0)))],
+    ["Go together", art(190, 150, fr(0, 40, 0.9, "raccoon", "happy", { arms: "out" }) + fr(88, 26, 1, "bear", "happy", { arms: "out", belly: scarf() }))], ["Not today", art(150, 150, fr(16, 26, 1.02, "raccoon", "calm") + put(126, 26, 0.9, () => sun(0, 0, 12)))]]
+    .map(([t, pic]) => `<div class="cell" style="height:2.3in">${pic}<b style="font-size:16pt">${t}</b></div>`).join("")}</div>
+  <p class="lead" style="margin:0;text-align:center">All four are fine! What is new for you? Which way would you pick?</p></div>
+  ${grownUp("“You can feel shy <i>and</i> want to try.”", "“Not today” is an answer. Offer again another day, with no push.", "You go first, badly. Laugh, and try again.", "“What used to be new, and is easy now?”")}`);
+// 25 · stop, please
+add(`<h2>Your stop sign</h2><p class="lead">Someone keeps splashing, and you don’t like it. Hold this page up, and say it strong:</p>
+  <div class="fill">${art(700, 520, put(350, 262, 1, () => shape("M-106 -256H106L256 -106V106L106 256H-106L-256 106V-106Z", W, 7) + shape("M-98 -236H98L236 -98V98L98 236H-98L-236 98V-98Z", W, 2)) + put(352, 196, 8, () => hand(0, 0), 2.6) + T(350, 410, "Stop, please.", 48, "middle", 700) + T(350, 452, "I don’t like that.", 30))}</div>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr)">${["You can say it again.", "You can walk away.", "You can tell a grown-up you trust."].map((t) => `<div class="cell" style="height:0.95in;padding:0.06in"><p class="lead"><b>${t}</b></p></div>`).join("")}</div>
+  <p class="lead" style="margin:0.12in 0 0;text-align:center">And when a friend says “Stop!” to you? Stop right away, and give some space.</p>`);
+
+// 26 · keep telling
+const strip = (inner, words) => `<div class="cell" style="padding:0.08in">${inner}<p style="font-size:15pt">${words}</p></div>`;
+add(`<h2>Fox keeps telling</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr;flex:1;margin:0.06in 0 0.12in">
+  ${strip(art(250, 216, fr(56, 34, 1.4, "fox", "scared", {}, 1.1)), "Fox has a worried feeling inside. It won’t go away.")}
+  ${strip(art(310, 216, fr(4, 76, 1.05, "fox", "sad") + put(0, 0, 1, () => bubble(40, 6, 74, 48, 0.42, dot(58, 30, 5) + dot(77, 30, 5) + dot(96, 30, 5))) + fr(158, 14, 1.5, "beaver", "plain", { belly: scarf(), arms: "together" }) + put(233, 150, 1, () => rect(-44, -26, 88, 52, 5, G) + line("M-54 30H54", 5))), "Fox tells a grown-up. “Not now, Fox. I’m busy.”")}
+  ${strip(art(310, 216, fr(12, 62, 1.15, "fox", "proud", { arms: "down" }) + fr(146, 18, 1.5, "moose", "calm", { belly: scarf(), arms: "out" })), "So Fox tells someone else: “I have a worried feeling.”")}
+  ${strip(art(310, 216, fr(20, 62, 1.15, "fox", "calm", { arms: "out" }) + fr(126, 18, 1.5, "moose", "happy", { belly: scarf(), arms: "out" }) + put(60, 36, 2.2, () => heart(0, 0))), "“I’m glad you told me,” says Moose. “Let’s sort it out.”")}</div>
+  <div class="box" style="border-width:3pt"><p class="lead" style="margin:0"><b>If something makes you feel worried or unsafe, tell a grown-up you trust. Keep telling until someone helps.</b></p></div>
+  <div style="height:0.12in"></div>${grownUp("“Did Fox do the right thing? What did Moose say that helped?”", "Telling is never tattling when someone feels unsafe.", "Act it out: you be the busy one, then the listening one.", "“What if the second grown-up is busy too?”")}`);
+// 27 · my people
+add(`<h2>My people</h2><p class="lead">Who could <b>you</b> tell? Draw someone you trust in each window.</p>
+  <div class="fill">${art(720, 700, put(0, 0, 1, () => shape("M60 690V230L360 20L660 230V690Z", W, 4) + shape("M500 116V40H556V156Z", W, 3) + line("M24 254L360 18L696 254", 6) + [[110, 262], [410, 262], [110, 470]].map(([x, y]) => rect(x, y, 200, 150, 8) + line(`M${x - 10} ${y + 158}H${x + 210}`, 5)).join("") + ball(360, 166, 66) + shape("M410 690V500Q410 462 510 462Q610 462 610 500V690Z", W, 3) + ball(588, 590, 7, INK)))}</div>
+  <p class="lead" style="margin:0;text-align:center">Maybe a mom, a dad, a stepdad, a foster mom or a grandma. Maybe an uncle, a teacher or a neighbour.</p>
+  <p style="margin:0.05in 0 0;text-align:center">Pick people from different places: one at home, one at school, one somewhere else.</p>`);
+
+// 28–29 · a present
+const gift = () => `<div class="fill">${art(900, 400, put(450, 66, 1.25, () => rect(-350, 6, 700, 256, 8, W, 4) + shape("M-8 0C-60 -66 -120 -34 -92 -4C-76 8 -30 6 -8 0ZM8 0C60 -66 120 -34 92 -4C76 8 30 6 8 0Z", G, 3) + ball(0, 0, 13, W, 3)))}</div>`;
+side(`${moon1("A present for the sun side")}<p style="margin:0 0 0.05in">Draw something they would love in the box. Think about <b>them</b>, not you!</p>${gift()}
+  <div class="ask" style="margin:0.06in 0">I picked it because you ${blank("5.2in")}</div>
+  ${grownUp("Tell them why out loud: “You always stop to look at worms.”", "Is the present for you, or for them? Children this age mix the two. So do we.", "“What does Grandpa love? What does he do all day?”", "“What present can’t you buy or hold?”")}`);
+side(`${sun1("A present for the moon side")}<p class="lead" style="margin:0 0 0.05in">What would <b>they</b> love? Draw it in the box. Shh, no telling!</p>${gift()}
+  <div class="ask" style="margin:0.06in 0">I picked it because you ${blank("5.2in")}</div>${spin("Open your present! What could you say?")}`);
+
+// 30–31 · today, from two sides
+const today = `<div class="grid" style="grid-template-columns:repeat(3,1fr);flex:1;margin:0.04in 0 0.08in">${["Something nice", "Something hard", "Something that helped"].map((t) => `<div class="drawbox"><b style="font-size:14pt;color:#111">${t}</b></div>`).join("")}</div><div class="ask" style="margin:0 0 0.06in">I didn’t know that you ${blank("5.6in")}</div>`;
+side(`${moon1("Today, from the moon side")}<p style="margin:0">Draw three bits of <b>your</b> day. Small ones are best. Write the last line after you spin.</p>${today}
+  ${grownUp("“My hard bit was the bus. I felt frustrated, and then I sang.”", "You are showing that grown-ups have feelings too, and get through them.", "Start with the nice one. Leave a box empty if you like.", "“Was one thing nice for me and hard for you?”")}`);
+side(`${sun1("Today, from the sun side")}<p class="lead" style="margin:0">Draw three bits of <b>your</b> day. You can leave one empty.</p>${today}
+  ${spin("Look at their day. Now finish the last line, and say it.")}`);
+
+// 32 · book hug
+add(`<h2>A book hug</h2><p class="lead">Close the book, slowly. Look! The sun side and the moon side are touching.<br>That’s a book hug. Do you want a real one too?</p>
+  <div class="fill">${art(700, 400, fr(140, 98, 2.35, "bunny", "calm", { arms: "out" }, 1.3) + fr(312, 74, 2.55, "bear", "calm", { arms: "out" }, 1.3) + put(338, 36, 3.2, () => heart(0, 0), 1.2))}
+  <div class="grid" style="grid-template-columns:1fr 1fr;width:100%"><div class="box"><h3>Do you remember? No peeking!</h3><p style="margin:0">Who had no lunch? What did Fox do when the grown-up was busy? What helps <b>you</b>?</p></div>
+  <div class="box"><h3>This book is mine</h3><p style="margin:0">I can show it to someone, or keep it closed. Both are okay.</p><div class="ask" style="margin-bottom:0">Sun side: ${blank("1.7in")}</div></div></div></div>
+  <p style="margin:0.1in 0 0;font-size:10.5pt;color:#333"><b>For the moon side.</b> There are no answers to check in this book. Page 13: eyebrows point down, eyes stare, teeth show, hands are on the hips. Mad fits; so could frustrated.
+  Pages 16–17: ten berries in all. Five and five is fair, and so is more for Moose, if both sides agree. Page 32: Moose had no lunch; Fox told someone else.
+  Come back in a few months, with another colour, and do the faces on pages 8 and 9 again. Feelings change.</p>`);
+
+/* ---------- lay out ---------- */
+document.getElementById("book").innerHTML = pages.map((p, i) => {
+  const n = i + 1;
+  return `<section class="page${n % 2 ? "" : " even"}" data-n="${n}">${p.html}${p.bare ? "" : `<span class="num">${n}</span>`}</section>`;
+}).join("");
+
+const peek = Number(new URLSearchParams(location.search).get("peek"));
+if (peek) {
+  document.body.classList.add("peek");
+  document.querySelector(`.page[data-n="${peek}"]`).classList.add("shown");
+}
+</script>
+</body>
+</html>

@@ -1,71 +1,63 @@
-# tools/voices: Kokoro voice clips
+# 🎙️ Voice clips
 
-Makes an app's built-in **girl** (`audio/`) and **boy** (`audio-m/`) clips with
-[Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0, runs on CPU). Build time only:
-nothing in this folder is deployed (`tools/build-site.sh` publishes only `index.html`, `apps/`, `hub/`), and the
-apps keep playing plain `.wav` files with no runtime dependencies.
+Makes every game's **girl** (`audio/`) and **boy** (`audio-m/`) clips with
+[Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0, no graphics card needed). It runs on your computer only.
+Nothing here is published, and the games just play the finished `.wav` files.
 
-Kokoro has no child voices. "Girl" and "boy" are a bright, friendly female and male voice (`voices.json`).
+> Kokoro has no child voices. "Girl" and "boy" are a bright, friendly female and male voice, set in `voices.json`.
 
-## Setup (once)
+## 🧰 Set up (once)
 
 ```bash
 cd tools/voices
-uv venv --python 3.12 .venv          # kokoro does not support Python 3.13 yet
-VIRTUAL_ENV=$PWD/.venv uv pip install --index-url https://download.pytorch.org/whl/cpu torch   # CPU build: ~200 MB, not ~3 GB of CUDA
+uv venv --python 3.12 .venv          # Kokoro does not support Python 3.13 yet
+VIRTUAL_ENV=$PWD/.venv uv pip install --index-url https://download.pytorch.org/whl/cpu torch   # ~200 MB, not ~3 GB
 VIRTUAL_ENV=$PWD/.venv uv pip install -r requirements.txt
 ```
 
-The first run downloads the model (~330 MB) to the Hugging Face cache; after that it runs offline.
-For words its dictionary doesn't know, Kokoro can fall back to `espeak-ng` (optional, a dev tool only).
+The first run downloads the model (about 330 MB). After that it works offline.
 
-## Make clips for an app
-
-```bash
-node tools/voices/manifest.js number-pals              # clip names + text, read from the app itself
-tools/voices/.venv/bin/python tools/voices/make_clips.py number-pals
-```
-
-- The clip list is `tests/<app>/clips.js` (the same list the content test checks) and the words come from the
-  app's `clipText()`, so clips, device-voice text and tests can't drift apart. Change a word in the app, re-run.
-- Output: 16-bit PCM mono 22050 Hz, silence trimmed (30 ms lead), peak-normalised to -1 dBFS.
-- Existing clips are **skipped**. `--force` redoes them, **including hand recordings**; `--only n-3 p-0` limits the run.
-- `--skip` protects clips even with `--force` (repeatable). An argument ending in `-` is a prefix (`--skip ipa-`
-  = every `ipa-*` clip); anything else is one exact clip name (`--skip w-ox` keeps `w-ox`, not `w-oxen`).
-  If a `--skip` matches no clip in the manifest (a typo such as `--skip ipa` without the dash), the run stops
-  **before writing anything** and suggests the prefix. The summary line reports `protected N (--skip ipa-: matched N)`.
-- Apps with hand recordings to keep: Word Pictures' phonics sounds are hand-recorded, so regenerate it with
-  `make_clips.py word-pictures --force --skip ipa-`, then check `git diff --stat` shows no `ipa-*` changes.
-- Listen-through: open `tools/voices/out/<app>/listen.html` (every clip in both voices, plus the sentences the
-  game builds from them). Then play a full game in both voices before setting `CLIPS_RECORDED = true`.
-
-Every app and the hub use this generator:
-
-| Target | Command | Notes |
-|---|---|---|
-| Number Pals, Sign Spotters, Shape Friends | `make_clips.py <app>` (`--force` to redo) | every clip is Kokoro |
-| Word Pictures | `make_clips.py word-pictures --force --skip ipa-` | phonics `ipa-*` stay hand-recorded |
-| Playroom hub | `node tools/voices/manifest.js hub` → `make_clips.py hub` | `hub/audio{,-m}/app-<id>.wav` say each `APPS[].say`; then remove `clips: false` |
-
-## Picking voices
+## 🎬 Make clips
 
 ```bash
-tools/voices/.venv/bin/python tools/voices/make_clips.py number-pals --audition
+node tools/voices/manifest.js <id>                                    # reads the words from the game
+tools/voices/.venv/bin/python tools/voices/make_clips.py <id>         # makes only the missing clips
 ```
 
-renders the first five clips with every `candidates` voice into `out/<app>/audition/audition.html`. Put the
-chosen pair in `voices.json` (`girl.voice`, `boy.voice`) and re-run `make_clips.py <app> --force` (add `--skip`
-for any hand recordings that app keeps, e.g. `--skip ipa-` for Word Pictures).
+`<id>` is a game's folder name, or `hub` for the game names in the playroom.
 
-## A new app
+| Add | To |
+|---|---|
+| `--only n-3 p-0` | make just these clips |
+| `--force` | redo clips that exist, **hand recordings too** |
+| `--skip ipa-` | protect clips, even with `--force`. A final `-` means "starts with"; without it, one exact name |
+| `--audition` | hear the first clips in every candidate voice |
 
-Add `tests/<app>/clips.js` exporting `TABLES` (the app globals `allClips` reads), `allClips(C)` and optional
-`SAMPLES` (clip sequences for the listen page), use it from `tests/<app>/content.spec.js`, then run the two
-commands above. Then make its hub name clip: re-run `node tools/voices/manifest.js hub && make_clips.py hub`
-(existing name clips are skipped) and drop `clips: false` from its `APPS` entry.
+> ⚠️ **Word Pictures' letter sounds are recorded by hand.** Always use `make_clips.py word-pictures --force --skip ipa-`,
+> then check that `git diff --stat` shows no `ipa-*` files. A `--skip` that matches nothing stops the run before it writes.
 
-## Tests
+## 👂 Listen
+
+Open `tools/voices/out/<id>/listen.html`: every clip in both voices, and the sentences the game builds from them. Then play a
+full round in each voice.
+
+## ➕ A new game
+
+1. Add `tests/<id>/clips.js` with `TABLES`, `allClips(C)` and, if you like, `SAMPLES` for the listen page.
+2. Make the game's clips, then the `hub` ones for its name.
+3. Set `CLIPS_RECORDED = true` in the game, and remove `clips: false` from its `APPS` entry.
+
+The words come from the game's own `clipText()`, so clips, on-screen text and tests can't drift apart.
+
+## 🔁 Change the voices
+
+Listen with `--audition` (it writes `out/<id>/audition/audition.html`), put your pair in `voices.json`, then run every game again
+with `--force` (and `--skip ipa-` for Word Pictures).
+
+## ✅ Test
 
 ```bash
-tools/voices/.venv/bin/pytest tools/voices        # fake synthesiser, no model needed
+tools/voices/.venv/bin/pytest tools/voices        # no model needed
 ```
+
+Clips are 16-bit mono at 22,050 Hz, trimmed and evened out to -1 dBFS.

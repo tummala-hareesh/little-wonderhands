@@ -282,9 +282,9 @@ test("settings: the level, the game and the round size each start a new game", a
     expect(await page.evaluate(() => [index, deck.every((q) => q.type === mode)])).toEqual([0, true]);
   }
   expect(await page.evaluate(() => deck.every((q) => q.opts.length === 2))).toBe(true);
-  await chip("level", "big").click();
+  await chip("level", "medium").click();
   expect(await page.evaluate(() => deck.every((q) => q.opts.length === 3))).toBe(true);
-  await expect(chip("level", "big")).toHaveAttribute("aria-pressed", "true");
+  await expect(chip("level", "medium")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("no missing audio (404) during play in either voice", async ({ page }) => {
@@ -340,7 +340,7 @@ for (const [w, h] of [[320, 568], [568, 320], [360, 740], [390, 844], [768, 1024
     await page.setViewportSize({ width: w, height: h });
     const problems = await page.evaluate(() => {
       const out = [], hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-      level = "big";
+      level = "medium";
       const qs = [...THINGS.map((t) => ({ type: "float", items: [t.k], opts: ["float", "sink"], a: 0 })),
         { type: "float", ask: "sink", items: ["bottle", "brick", "woodspoon"], opts: ["bottle", "brick", "woodspoon"], a: 1 },
         ...RACES.map((r) => ({ type: "ramp", race: r.k, opts: r.more ? [...r.lanes, r.more] : r.lanes, a: 0 })),

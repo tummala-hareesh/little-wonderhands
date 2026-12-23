@@ -1,5 +1,5 @@
-// Content-table integrity for World Explorer: continents, Level 1 foods and animals (one right home each),
-// Level 2 country counts, top-5 countries and their flags, the Toronto → Hyderabad flight, grammar and rounds.
+// Content-table integrity for World Explorer: continents, Easy foods and animals (one right home each),
+// Medium country counts, top-5 countries and their flags, the Toronto → Hyderabad flight, grammar and rounds.
 const { test, expect } = require("@playwright/test");
 const { openApp, missingClips } = require("../helpers");
 const { allClips: sharedAllClips } = require("./clips");
@@ -8,7 +8,7 @@ let C;
 
 test.beforeEach(async ({ page }) => {
   await openApp(page, "world-explorer");
-  C = await page.evaluate(() => ({ CONTINENTS, ITEMS, TOP, FLAGS, FLIGHT, MODES, PRAISE, PHRASES, DEVICE_PHRASES, CLIPS_RECORDED }));
+  C = await page.evaluate(() => ({ CONTINENTS, ITEMS, TOP, FLAGS, FLIGHT, MODES, PLACES, DIRS, RIDDLES, PRAISE, PHRASES, DEVICE_PHRASES, CLIPS_RECORDED }));
 });
 
 /** Every clip name the game can play, derived from the content tables (shared with tools/voices). */
@@ -76,7 +76,7 @@ test("each outline is in the right place on the map", () => {
 });
 
 // Correctness trap 1: "Where is it from?" must have exactly one right answer.
-test("Level 1: 2–3 things per continent, each from exactly one continent, and the list is the agreed one", () => {
+test("Easy: 2–3 things per continent, each from exactly one continent, and the list is the agreed one", () => {
   expect(C.ITEMS.map((a) => [a.k, a.home, a.kind])).toEqual([
     ["bison", "north-america", "animal"], ["popcorn", "north-america", "food"], ["pancakes", "north-america", "food"],
     ["llama", "south-america", "animal"], ["potato", "south-america", "food"], ["pineapple", "south-america", "food"],
@@ -102,7 +102,7 @@ test("Level 1: 2–3 things per continent, each from exactly one continent, and 
   expect(C.ITEMS.find((a) => a.k === "emperor-penguin").call).toBe("An emperor penguin!");
 });
 
-test("Level 1: every thing stands on its own continent on the map, and no two cover each other", () => {
+test("Easy: every thing stands on its own continent on the map, and no two cover each other", () => {
   for (const a of C.ITEMS) {
     expect(a.at[0] >= 0 && a.at[0] <= 400 && a.at[1] >= 0 && a.at[1] <= 200, a.k).toBe(true);
     expect(nearest(unproject(a.at)), a.k).toBe(a.home);
@@ -133,7 +133,7 @@ test("grammar: what each thing says, and where it's from, ending with its contin
   }
 });
 
-test("Level 2: how many countries each continent has (Oceania for Australia's), and Antarctica has none", async ({ page }) => {
+test("Medium: how many countries each continent has (Oceania for Australia's), and Antarctica has none", async ({ page }) => {
   expect(Object.fromEntries(C.CONTINENTS.map((c) => [c.k, c.count]))).toEqual({
     "north-america": 23, "south-america": 12, europe: 44, africa: 54, asia: 48, australia: 14, antarctica: 0,
   });
@@ -146,7 +146,7 @@ test("Level 2: how many countries each continent has (Oceania for Australia's), 
   ]);
 });
 
-test("Level 2: five well-known countries per continent, each on its own continent, with a drawn flag", async ({ page }) => {
+test("Medium: five well-known countries per continent, each on its own continent, with a drawn flag", async ({ page }) => {
   expect(Object.fromEntries(KS.map((k) => [k, C.TOP.filter((t) => t.home === k).map((t) => t.name)]))).toEqual({
     "north-america": ["Canada", "United States", "Mexico", "Cuba", "Jamaica"],
     "south-america": ["Brazil", "Argentina", "Peru", "Chile", "Colombia"],
@@ -198,15 +198,16 @@ test("the flight: Toronto to Hyderabad on the great circle, over the far north, 
   expect(r.seen).toBe(true);
 });
 
-test("US spelling; 'Oceania' only where Level 2 explains it", () => {
+test("US spelling; 'Oceania' only where Medium explains it", () => {
   const text = JSON.stringify([C.CONTINENTS.map((c) => [c.name, c.line]), C.PHRASES, C.PRAISE, C.ITEMS]);
   expect(text).not.toMatch(/colour|Oceania/i);
 });
 
 test("each level has its own games", () => {
   expect(C.MODES).toEqual({
-    little: ["meet", "find", "home", "puzzle", "mix"],
-    big: ["countries", "fly", "find", "puzzle", "mix"],
+    easy: ["meet", "find", "home", "puzzle", "mix"],
+    medium: ["countries", "fly", "find", "puzzle", "mix"],
+    hard: ["route", "riddle", "puzzle", "mix"],
   });
 });
 
@@ -234,7 +235,7 @@ test("clips exist in both voices, or CLIPS_RECORDED says they aren't recorded ye
 test("every clip the game can ask for is in the content tables", async ({ page }) => {
   const asked = await page.evaluate(() => {
     const out = new Set(["great", "try-again", "pick-piece", "met-all", "seen-all", "station", "fly-curve", "fly-why", "fly-globe"]);
-    for (const lv of ["little", "big"]) {
+    for (const lv of ["easy", "medium"]) {
       level = lv;
       for (const m of MODES[lv]) {
         mode = m;
@@ -249,7 +250,7 @@ test("every clip the game can ask for is in the content tables", async ({ page }
     }
     for (const c of CONTINENTS) { out.add(`c-${c.k}`); out.add(`meet-${c.k}`); out.add(`n-${c.k}`); }
     TOP.forEach((t) => out.add(`ctry-${t.k}`));
-    level = "little"; mode = "mix";
+    level = "easy"; mode = "mix";
     PRAISE.forEach((_, i) => out.add(`p-${i}`));
     return [...out];
   });
@@ -260,7 +261,7 @@ test("every clip the game can ask for is in the content tables", async ({ page }
 test("generated rounds fit the mode and level, and cover the pool before repeating", async ({ page }) => {
   const problems = await page.evaluate(() => {
     const out = [];
-    for (const lv of ["little", "big"]) {
+    for (const lv of ["easy", "medium"]) {
       for (const m of MODES[lv]) {
         for (const size of [4, 6, 8]) {
           for (let r = 0; r < 30; r++) {
@@ -268,13 +269,13 @@ test("generated rounds fit the mode and level, and cover the pool before repeati
             const d = makeDeck();
             const types = d.map((q) => q.type);
             const want = { meet: 1, puzzle: 1, countries: 1, fly: 1, find: size, home: size,
-              mix: lv === "little" ? 1 + size : 2 + size / 2 }[m];
+              mix: lv === "easy" ? 1 + size : 2 + size / 2 }[m];
             if (d.length !== want) out.push(`${lv}/${m}/${size}: ${d.length} items`);
-            if (m === "mix" && lv === "little") {
+            if (m === "mix" && lv === "easy") {
               if (types[0] !== "meet") out.push("little mix: meet comes first");
               if (types.some((t) => !["meet", "find", "home"].includes(t))) out.push(`little mix: ${types}`);
             }
-            if (m === "mix" && lv === "big") {
+            if (m === "mix" && lv === "medium") {
               if (types[0] !== "countries" || types[types.length - 1] !== "fly") out.push(`big mix: ${types}`);
               if (types.slice(1, -1).some((t) => t !== "find")) out.push(`big mix: ${types}`);
             }
@@ -289,7 +290,7 @@ test("generated rounds fit the mode and level, and cover the pool before repeati
         }
       }
     }
-    mode = "mix"; level = "little"; roundSize = 4;
+    mode = "mix"; level = "easy"; roundSize = 4;
     return [...new Set(out)].slice(0, 20);
   });
   expect(problems).toEqual([]);

@@ -116,6 +116,10 @@ main {
 .card[aria-pressed="true"] { background: #e3fcef; box-shadow: inset 0 0 0 4px var(--ok); }
 .card.done { background: #e3fcef; box-shadow: inset 0 0 0 4px var(--ok); }
 .card:active { transform: translateY(4px); }
+.card.lit, .step.lit { background: var(--hl); }
+/* Fix the mix-up (Hard): the whole routine in one row of cards. */
+#choices.row { --cardw: clamp(52px, min(calc((100vw - 44px) / 5), 15vh), 112px); flex-wrap: nowrap; gap: clamp(4px, 1.2vw, 12px); max-width: none; }
+#choices.row .card { border-radius: 16px; padding: 2px; }
 .card.wobble { animation: wobble 0.45s; }
 .card.hint { animation: pulse 0.8s ease-in-out infinite; outline: 5px solid var(--hl); }
 .skip {
@@ -174,6 +178,11 @@ main {
   #choices { max-width: calc(4 * var(--cardw) + 42px); }
   #choices.few { --cardw: clamp(72px, min(12vw, 30vh), 110px); max-width: calc(3 * var(--cardw) + 28px); }
 }
+@media (max-height: 500px) and (min-width: 560px) {
+  main[data-type="mixed"] { grid-template-columns: 1fr; grid-template-areas: "progress" "prompt" "stage" "choices" "msg" "buttons"; }
+  main[data-type="mixed"] #choices { --cardw: clamp(52px, min(14vw, 19vh), 84px); }
+  main[data-type="mixed"] #stage > svg { height: 18vh; }
+}
 /* The very smallest phones on their side (568 × 320): smaller words and pictures, buttons as icons. */
 @media (max-height: 340px) and (min-width: 560px) {
   header { padding: 2px 16px; }
@@ -206,6 +215,9 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
 .tried { opacity: 0.4; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- level (the same in every game) ---------- */
+#levelNote { flex-basis: 100%; margin: 0; text-align: center; font-size: 0.95rem; color: var(--soft); }
+/* ---------- end level ---------- */
 /* ---------- settings gate (the same in every game) ---------- */
 #settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 #settingsBtn.holding { background: #ffd23f; }
@@ -258,11 +270,22 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 </header>
 
 <div id="setup" aria-label="Settings">
+  <!-- level (the same in every game) -->
+  <div class="opt level" role="group" aria-label="Level">
+    <span>Level</span>
+    <button class="chip" data-group="level" data-val="easy" aria-pressed="false">Easy</button>
+    <button class="chip" data-group="level" data-val="medium" aria-pressed="false">Medium</button>
+    <button class="chip" data-group="level" data-val="hard" aria-pressed="false">Hard</button>
+    <p id="levelNote"></p>
+  </div>
+  <!-- end level -->
   <div class="opt">
     <span>Game</span>
     <button class="chip" data-group="mode" data-val="ready" aria-pressed="false">Get ready</button>
     <button class="chip" data-group="mode" data-val="plate" aria-pressed="false">Fill the plate</button>
     <button class="chip" data-group="mode" data-val="gear" aria-pressed="false">Gear up</button>
+    <button class="chip" data-group="mode" data-val="missing" aria-pressed="false">What's missing?</button>
+    <button class="chip" data-group="mode" data-val="mixed" aria-pressed="false">Fix the mix-up</button>
     <button class="chip" data-group="mode" data-val="all" aria-pressed="true">All</button>
   </div>
   <div class="opt">
@@ -309,12 +332,31 @@ const ROUTINES = [
   { k: "hands", name: "Wash your hands!", done: "Clean hands! Ready to eat!", steps: ["wet", "soap", "scrub", "rinse", "dry"] },
   { k: "teeth", name: "Brush your teeth!", done: "Your teeth are clean!", steps: ["paste", "brush", "spit", "tidy"] },
   { k: "bed", name: "Get ready for bed!", done: "Good night! Sleep tight!", steps: ["pyjamas", "teeth", "story", "sleep"], free: true },
+  { k: "day", name: "Plan your day!", done: "What a good day! Good night!", steps: ["wake", "breakfast", "play", "supper", "sleep"], hard: true },
 ];
+// What each level changes. left: how many steps are still to do (the first ones are done already). gear: cards to choose from.
+const TYPES = ["ready", "plate", "gear"];
+const LEVELS = {
+  easy: { left: 3, gear: 2, all: TYPES },
+  medium: { left: 9, gear: 3, all: TYPES },
+  hard: { left: 9, gear: 3, all: ["missing", "mixed", "ready", "plate", "gear"] },
+};
+const LEVEL_NOTES = {
+  easy: "Three steps to put in order",
+  medium: "All the steps in order",
+  hard: "Find the missing step, fix a mix-up, and plan a whole day",
+};
+const MODE_LEVELS = { missing: ["hard"], mixed: ["hard"] };
+// Hard. "What's missing?": steps from other routines that would never fit here (none for the day: they might).
+const STRANGERS = { hands: ["paste", "story", "play"], teeth: ["soap", "play"], day: [] };
+// "Fix the mix-up": where two neighbours may change places. Only pairs whose order really matters.
+const SWAPS = { hands: [1, 2, 3], teeth: [0, 1], day: [0, 3] };
 // Each step's picture is STEP_ART[<k>].
 const STEPS = {
   wet: "Wet your hands.", soap: "Put on some soap.", scrub: "Scrub your hands.", rinse: "Rinse the soap off.", dry: "Dry your hands.",
   paste: "Put a little toothpaste on the brush.", brush: "Brush all your teeth.", spit: "Spit it out.", tidy: "Rinse your brush.",
   pyjamas: "Put on your pyjamas.", teeth: "Brush your teeth.", story: "Read a story.", sleep: "Turn off the light and go to sleep.",
+  wake: "Wake up and stretch.", breakfast: "Eat your breakfast.", play: "Go outside and play.", supper: "Eat your supper.",
 };
 // While the hands scrub: SCRUB_SECONDS long, one line every SCRUB_SECONDS / 4 (the clips scrub-0..3).
 const SCRUB_SECONDS = 20;
@@ -376,6 +418,8 @@ const PHRASES = {
   "plate": "Fill the plate! Pick what you like.", "plate-more": "What else will you pick?",
   "plate-done": "Your plate is ready! Half is vegetables and fruits.",
   "need": "What do you need?", "try-again": "Try again!", "here-it-is": "Here it is!",
+  "missing": "One step is missing! Which one?", "did-that": "We did that already.",
+  "mixed": "Two steps are mixed up! Tap one.", "in-order": "Now the steps are in order!",
   "all-right": "You got them all! Here is your shield!",
   "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!",
 };
@@ -385,7 +429,6 @@ const DEVICE_PHRASES = {};
 // (tests/healthy-heroes/content.spec.js fails if this is out of date either way).
 let CLIPS_RECORDED = true;
 const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff8fab"];
-const TYPES = ["ready", "plate", "gear"];
 
 /* ---------- drawing people ---------- */
 const INK = "#1d3557";
@@ -458,6 +501,12 @@ const STEP_ART = {
   sleep: svg("0 0 64 64", `<rect x="2" y="2" width="60" height="60" rx="12" fill="#33507e"/><path d="M48 7A9 9 0 1 0 57 20A9 9 0 0 1 48 7Z" fill="#ffd23f"/><circle cx="14" cy="11" r="1.6" fill="#ffd23f"/><circle cx="31" cy="8" r="1.6" fill="#ffd23f"/><path d="M5 22V58M59 42V58" stroke="#8a5a3c" stroke-width="5" stroke-linecap="round"/><rect x="7" y="31" width="25" height="15" rx="6" fill="#fffdf8" ${O}/><circle cx="20" cy="31" r="10" fill="#8d5a3b" ${O}/><path d="M10 29C9 17 31 17 30 29C24 24 16 24 10 29Z" fill="#2b2320"/><path d="M14 32Q16 34 18 32M22 32Q24 34 26 32M18 37Q20 38.5 22 37" fill="none" stroke="${INK}" stroke-width="1.7" stroke-linecap="round"/><path d="M6 43C24 38 44 38 58 43V54H6Z" fill="#ff8a9e" ${O}/>`),
 };
 STEP_ART.teeth = STEP_ART.brush;
+// The day: the window shows the time of day.
+const windowAt = (x, night) => `<rect x="${x}" y="4" width="26" height="22" rx="4" fill="${night ? "#33507e" : "#bfe9fa"}" ${O}/>` + (night ? `<path d="M${x + 14} 8A7 7 0 1 0 ${x + 21} 18A7 7 0 0 1 ${x + 14} 8Z" fill="#ffd23f"/>` : `<circle cx="${x + 13}" cy="16" r="6" fill="#ffc93c"/>`);
+STEP_ART.wake = svg("0 0 64 64", `${windowAt(35, false)}<path d="M4 34V60M4 52H60V60" fill="none" stroke="#8a5a3c" stroke-width="5" stroke-linecap="round"/><path d="M22 44H56C60 44 60 52 60 53H22Z" fill="#3fb8e6" ${O}/><path d="M14 40L6 26M28 40L34 28" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M14 40L6 26M28 40L34 28" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/><path d="M12 38H30V53H12Z" fill="#ffc93c" ${O}/><circle cx="21" cy="27" r="10" fill="#c98f62" ${O}/><path d="M11 25C12 12 30 12 31 25C25 20 17 20 11 25Z" fill="#3a2a20"/><path d="M17 31Q21 35 25 31" fill="none" ${O}/>`);
+STEP_ART.breakfast = svg("0 0 64 64", `${windowAt(5, false)}<path d="M2 56H62" stroke="#8a5a3c" stroke-width="6" stroke-linecap="round"/><path d="M8 34H42C42 48 36 53 25 53C14 53 8 48 8 34Z" fill="#e05252" ${O}/><path d="M8 34C12 28 38 28 42 34Z" fill="#fff6e6" ${O}/><circle cx="19" cy="32" r="2.6" fill="#4a6fc0"/><circle cx="27" cy="31" r="2.6" fill="#4a6fc0"/><circle cx="33" cy="33" r="2.6" fill="#4a6fc0"/><path d="M47 32H59L57 53H49Z" fill="#fffdf8" ${O}/>`);
+STEP_ART.play = svg("0 0 64 64", `<circle cx="51" cy="13" r="8" fill="#ffc93c" ${O}/><path d="M2 54C20 48 44 48 62 54V62H2Z" fill="#9fd39a"/><circle cx="52" cy="48" r="8" fill="#e05252" ${O}/><g transform="translate(24 17) scale(0.56)">${person({ skin: "#c98f62", hair: "#3a2a20", top: "#ffc93c", arms: [[-24, 14], [24, 14]], legs: [[[-6, 46], [-14, 70]], [[6, 46], [22, 62]]] })}</g>`);
+STEP_ART.supper = svg("0 0 64 64", `${windowAt(33, true)}<path d="M2 58H62" stroke="#8a5a3c" stroke-width="6" stroke-linecap="round"/><ellipse cx="32" cy="44" rx="20" ry="10" fill="#fffdf8" ${O}/><path d="M20 43C18 36 26 33 28 38C32 34 36 38 34 43Z" fill="#4fae5f" ${O}/><path d="M35 43C35 36 45 36 45 42Z" fill="#d9772f" ${O}/><path d="M6 32V52M3 32V38H9V32M58 32V52M58 32C54 34 54 41 58 42" fill="none" ${O}/>`);
 const bowl = (inside, c) => `<ellipse cx="32" cy="27" rx="26" ry="10" fill="${inside}" ${O}/><path d="M6 27C7 47 17 55 32 55C47 55 57 47 58 27C54 40 10 40 6 27Z" fill="${c}" ${O}/>`;
 const dots = (pts, c, r, extra = "") => pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${c}" stroke="${INK}" stroke-width="1.6" ${extra}/>`).join("");
 const FOOD_BODY = {
@@ -567,6 +616,7 @@ function playScene(k, on) { return svg("0 0 220 140", PLAY_ART[k](on)); }
 // The end of each routine: clean hands, clean teeth, fast asleep.
 const sparkle = (x, y, r) => `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z" fill="#ffc93c" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
 const DONE_ART = {
+  get day() { return DONE_ART.bed; },
   hands: `<rect width="220" height="140" fill="#d5eefa"/><path d="M0 122H220" stroke="#b9ddec" stroke-width="36"/>` +
     person({ x: 110, y: 46, s: 1.15, skin: "#c98f62", hair: "#2b2320", style: "short", top: "#ffc93c", arms: [[-32, 6], [32, 6]] }) +
     hand(66, 42, -18, "#c98f62", 1.05) + hand(154, 42, 18, "#c98f62", 1.05) + sparkle(40, 26, 11) + sparkle(182, 28, 11) + sparkle(30, 68, 7) + sparkle(192, 70, 7),
@@ -596,6 +646,22 @@ function scrubScene() {
 
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
+/* ---------- level (the same in every game) ---------- */
+// Easy, Medium or Hard, chosen by a grown-up: here for this game (ll.level.<game>), or in the playroom's grown-ups
+// corner for every game (ll.level). This browser only. Nothing chosen yet: the game starts at its own first level.
+function savedLevel(game, first) {
+  for (const key of ["ll.level." + game, "ll.level"]) {
+    try { const v = localStorage.getItem(key); if (["easy", "medium", "hard"].includes(v)) return v; } catch (e) {}
+  }
+  return first;
+}
+function saveLevel(game, v) { try { localStorage.setItem("ll.level." + game, v); } catch (e) {} }
+function showLevel(v) {
+  document.querySelectorAll('.chip[data-group="level"]').forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === v)));
+  $("levelNote").textContent = LEVEL_NOTES[v];
+}
+/* ---------- end level ---------- */
+let level = savedLevel("healthy-heroes", "medium");
 let mode = "all", roundSize = 5;
 let deck = [];       // questions in this round
 let states = [];     // per question: { solved, lost, tries, wrong: [choice indexes], done: steps done in order, plate: { part: [foods] } }
@@ -641,6 +707,9 @@ function recordRound(app, stars) {
 }
 function routineOf(q) { return ROUTINES.find(r => r.k === q.routine); }
 function playOf(q) { return PLAYS.find(p => p.k === q.play); }
+const isQuiz = q => q.type === "gear" || q.type === "missing" || q.type === "mixed";
+// The mixed-up row as it is shown, and as it should be.
+function mixedRow(q) { const s = routineOf(q).steps.slice(); [s[q.at], s[q.at + 1]] = [s[q.at + 1], s[q.at]]; return s; }
 function gearOf(k) { return GEAR.find(g => g.k === k); }
 function foodOf(k) { return FOODS.find(f => f.k === k); }
 
@@ -648,29 +717,37 @@ function foodOf(k) { return FOODS.find(f => f.k === k); }
 // Gear: something to do, and 3 kinds of gear (the right one and two that don't fit).
 function makeQuestion(type, k) {
   if (type === "ready") {
-    const r = ROUTINES.find(x => x.k === k) || pick(ROUTINES);
-    return { type, routine: r.k, cards: shuffle(r.steps.slice()) };
+    const r = ROUTINES.find(x => x.k === k) || pick(ROUTINES.filter(x => level === "hard" || !x.hard));
+    const done = r.steps.slice(0, Math.max(0, r.steps.length - LEVELS[level].left));
+    return { type, routine: r.k, cards: shuffle(r.steps.slice()), ...(done.length && { given: done }) };
+  }
+  if (type === "missing" || type === "mixed") {
+    const r = ROUTINES.find(x => x.k === k && SWAPS[k]) || pick(ROUTINES.filter(x => SWAPS[x.k]));
+    if (type === "mixed") return { type, routine: r.k, at: pick(SWAPS[r.k]) };
+    const step = pick(r.steps), shown = shuffle(r.steps.filter(s => s !== step)), other = shuffle(STRANGERS[r.k].slice());
+    return { type, routine: r.k, missing: step, choices: shuffle([step, ...[...other.slice(0, 1), ...shown].slice(0, 2)]) };
   }
   if (type === "plate") {
     const tray = Object.keys(TRAY).flatMap(p => shuffle(FOODS.filter(f => f.part === p)).slice(0, TRAY[p]).map(f => f.k));
     return { type, tray: shuffle(tray) };
   }
   const p = PLAYS.find(x => x.k === k) || pick(PLAYS);
-  const others = shuffle(GEAR.map(g => g.k).filter(g => g !== p.gear && !p.not.includes(g))).slice(0, 2);
+  const others = shuffle(GEAR.map(g => g.k).filter(g => g !== p.gear && !p.not.includes(g))).slice(0, LEVELS[level].gear - 1);
   return { type: "gear", play: p.k, choices: shuffle([p.gear, ...others]) };
 }
 // A round: the chosen game, or all three in turn, going through every routine and activity before one comes back.
 function makeRound() {
-  const types = mode === "all" ? shuffle(Array.from({ length: roundSize }, (_, i) => TYPES[i % TYPES.length])) : Array(roundSize).fill(mode);
-  const bag = { ready: [], gear: [], plate: [] };
-  const from = { ready: ROUTINES, gear: PLAYS, plate: [] };
+  const types = mode === "all" ? shuffle(Array.from({ length: roundSize }, (_, i) => LEVELS[level].all[i % LEVELS[level].all.length])) : Array(roundSize).fill(mode);
+  const bag = { ready: [], gear: [], plate: [], missing: [], mixed: [] };
+  const swaps = ROUTINES.filter(r => SWAPS[r.k]);
+  const from = { ready: ROUTINES.filter(r => level === "hard" || !r.hard), gear: PLAYS, plate: [], missing: swaps, mixed: swaps };
   return types.map(t => {
     if (!bag[t].length) bag[t] = shuffle(from[t].map(x => x.k));
     return makeQuestion(t, bag[t].pop());
   });
 }
-function answerOf(q) { return q.choices.indexOf(playOf(q).gear); }
-function freshState() { return { solved: false, lost: false, tries: 0, wrong: [], done: [], plate: { veg: [], protein: [], grain: [], water: [] } }; }
+function answerOf(q) { return q.choices.indexOf(q.type === "missing" ? q.missing : playOf(q).gear); }
+function freshState(q) { return { solved: false, lost: false, tries: 0, wrong: [], done: q && q.given ? q.given.slice() : [], plate: { veg: [], protein: [], grain: [], water: [] } }; }
 // The steps still to do, and whether step s can come now.
 function stepsLeft(q, st) { return q.cards.filter(s => !st.done.includes(s)); }
 function canComeNow(q, st, s) {
@@ -768,19 +845,23 @@ function playBlocked() {
 // Spoken prompt: "Wash your hands! What comes first?" / "Fill the plate! Pick what you like." / "Let's ride a bike! What do you need?"
 function promptClips(q, st) {
   if (q.type === "ready") return [`r-${q.routine}`, st.done.length ? "next" : "first"];
+  if (q.type === "missing" || q.type === "mixed") return [`r-${q.routine}`, q.type];
   if (q.type === "plate") return [platesFoods(st).length ? "plate-more" : "plate"];
   return [`a-${q.play}`, "need"];
 }
 function promptText(q) {
-  return q.type === "ready" ? routineOf(q).name : q.type === "plate" ? "Fill the plate!" : playOf(q).say;
+  return q.routine ? routineOf(q).name : q.type === "plate" ? "Fill the plate!" : playOf(q).say;
 }
 function platesFoods(st) { return Object.values(st.plate).flat(); }
 // What is said about a finished question.
 function doneClips(q) {
+  if (q.type === "missing") return [`s-${q.missing}`];
+  if (q.type === "mixed") return ["in-order"];
   return [q.type === "ready" ? `d-${q.routine}` : q.type === "plate" ? "plate-done" : `y-${playOf(q).gear}`];
 }
 function msgText(q, st) {
   if (isLocked(st)) return (st.lost ? "Here it is! " : "") + doneClips(q).map(clipText).join(" ");
+  if (q.type === "missing" || q.type === "mixed") return PHRASES[q.type];
   if (q.type === "ready") return PHRASES[st.done.length ? "next" : "first"];
   return q.type === "plate" ? (platesFoods(st).length ? PHRASES["plate-more"] : "Pick what you like.") : PHRASES.need;
 }
@@ -855,6 +936,10 @@ function renderDots() {
 function pictureHTML(q, st, justNow) {
   if (q.type === "plate") return plateScene(st.plate, justNow);
   if (q.type === "gear") return playScene(q.play, isLocked(st));
+  if (q.type === "mixed") return svg("0 0 220 140", DONE_ART[q.routine]);
+  if (q.type === "missing") return `<ol id="steps">${routineOf(q).steps.map(s => s === q.missing && !isLocked(st)
+    ? `<li class="step now" data-k="${s}" aria-label="Missing step">?</li>`
+    : `<li class="step on${s === q.missing ? (st.lost ? " answer" : " new") : ""}" data-k="${s}" aria-label="${STEPS[s]}">${STEP_ART[s]}</li>`).join("")}</ol>`;
   const n = q.cards.length, done = st.solved && !st.done.length ? routineOf(q).steps : st.done;
   return `<ol id="steps">${Array.from({ length: n }, (_, i) => done[i]
     ? `<li class="step on${done[i] === justNow ? " new" : ""}" aria-label="${STEPS[done[i]]}">${STEP_ART[done[i]]}</li>`
@@ -862,7 +947,8 @@ function pictureHTML(q, st, justNow) {
     (st.solved ? svg("0 0 220 140", DONE_ART[q.routine]) : "");
 }
 function stageLabel(q, st) {
-  if (q.type === "ready") return "";
+  if (q.type === "ready" || q.type === "missing") return "";
+  if (q.type === "mixed") return routineOf(q).name;
   if (q.type === "gear") return playOf(q).say;
   return PARTS.map(p => `${p.name}: ${st.plate[p.k].map(k => foodOf(k).name).join(" and ") || "empty"}`).join(". ");
 }
@@ -879,7 +965,16 @@ function cardButton(k, art, label, cls, pressed) {
 function renderChoices(q, st) {
   const box = $("choices");
   box.innerHTML = "";
-  box.className = q.type === "plate" ? "" : "few";
+  box.className = q.type === "plate" ? "" : q.type === "mixed" ? "row" : "few";
+  document.querySelector("main").dataset.type = q.type;
+  if (q.type === "mixed") {
+    const right = routineOf(q).steps, now = isLocked(st) ? right : mixedRow(q);
+    now.forEach((s, i) => {
+      const off = i === q.at || i === q.at + 1;
+      box.appendChild(cardButton(s, STEP_ART[s], `${i + 1}. ${STEPS[s]}` + (off && st.lost ? " Fixed" : ""), off && isLocked(st) ? (st.solved ? " done" : " answer") : !isLocked(st) && st.wrong.includes(i) ? " tried" : ""));
+    });
+    return;
+  }
   if (q.type === "ready") {
     if (!st.solved) stepsLeft(q, st).forEach(s => box.appendChild(cardButton(s, STEP_ART[s], STEPS[s], "")));
   } else if (q.type === "plate") {
@@ -888,7 +983,7 @@ function renderChoices(q, st) {
     q.choices.forEach((g, i) => {
       const right = i === answerOf(q);
       const cls = right ? (st.solved ? " done" : st.lost ? " answer" : "") : (st.wrong.includes(i) ? " tried" : "");
-      box.appendChild(cardButton(g, GEAR_ART[g], gearOf(g).name + (right && st.lost ? ", the answer" : ""), cls));
+      box.appendChild(cardButton(g, q.type === "missing" ? STEP_ART[g] : GEAR_ART[g], (q.type === "missing" ? STEPS[g] : gearOf(g).name) + (right && st.lost ? ", the answer" : ""), cls));
     });
   }
 }
@@ -910,6 +1005,7 @@ function renderQuestion(justNow) {
 }
 function renderFinish() {
   const n = solvedCount();
+  delete document.querySelector("main").dataset.type;
   if (!logged && anyAnswered()) { logged = true; recordRound("healthy-heroes", n); }
   $("progress").innerHTML = "";
   $("progress").setAttribute("aria-label", "All done");
@@ -1030,19 +1126,31 @@ function endScrub() {
 }
 
 /* ---------- Gear up (a quiz question: one retry, then lock) ---------- */
+// The clue after a miss or for Help me. A missing step: what comes before and after it. A mix-up: the row as it is.
+function clueClips(q) {
+  if (q.type === "gear") return [];
+  if (q.type === "mixed") return mixedRow(q).slice(0, q.at + 2).map(s => `s-${s}`);
+  const r = routineOf(q).steps, i = r.indexOf(q.missing);
+  return [i ? `s-${r[i - 1]}` : "first", null, ...(r[i + 1] ? [`s-${r[i + 1]}`] : [])];
+}
+// Say clips; the card or picture of each step lights up as it is said.
+function playSteps(names) {
+  playSequence([...names, null], k => document.querySelectorAll("#steps [data-k], #choices.row .card").forEach(c => c.classList.toggle("lit", names[k] === `s-${c.dataset.k}`)));
+}
 function chooseGear(i, btn) {
   const q = deck[index], st = states[index];
   if (isLocked(st) || st.wrong.includes(i) || tapBusy()) return;
-  if (i !== answerOf(q)) {
+  if (q.type === "mixed" ? i !== q.at && i !== q.at + 1 : i !== answerOf(q)) {
     st.tries++;
     st.wrong.push(i);
     if (st.tries > RETRIES) { lockMissed(); return; }
     restart(btn, "wobble");
     btn.classList.add("tried");
     beep(220, 0.15, "sine");
-    $("msg").textContent = "Try again!";
-    playSequence(["try-again"]);
-    resetHint();
+    const same = q.type === "missing" && routineOf(q).steps.includes(btn.dataset.k);
+    $("msg").textContent = `Try again!${same ? " " + PHRASES["did-that"] : ""}`;
+    playSteps(["try-again", ...(same ? ["did-that"] : []), ...clueClips(q)]);
+    resetHint(q.type === "gear" ? 10000 : 18000);
     return;
   }
   celebrate();
@@ -1066,7 +1174,7 @@ function lockMissed() {
   clearTimeout(hintTimer);
   renderQuestion();
   if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
-  playSequence(["here-it-is", ...doneClips(q)]);
+  playSteps(["here-it-is", ...(q.type === "mixed" ? routineOf(q).steps.map(s => `s-${s}`) : doneClips(q))]);
 }
 function celebrate(justNow) {
   const q = deck[index], st = states[index];
@@ -1084,11 +1192,11 @@ function celebrate(justNow) {
 }
 
 /* ---------- help ---------- */
-function resetHint() {
+function resetHint(wait = 10000) {
   clearTimeout(hintTimer);
   document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
   if (index < deck.length && !isLocked(states[index])) {
-    hintTimer = setTimeout(autoHint, 10000);
+    hintTimer = setTimeout(autoHint, wait);
   }
 }
 function autoHint() {
@@ -1111,12 +1219,15 @@ function showHint() {
     const p = emptyPart(st);
     keys = q.tray.filter(f => foodOf(f).part === p.k && !st.plate[p.k].includes(f));
     clips = [`g-${p.k}`];
+  } else if (q.type === "missing" || q.type === "mixed") {
+    keys = q.type === "missing" ? [q.missing] : mixedRow(q).slice(q.at, q.at + 2);
+    clips = clueClips(q);
   } else {
     keys = [playOf(q).gear];
     clips = [`w-${keys[0]}`];
   }
   keys.forEach(k => { const b = $("choices").querySelector(`[data-k="${k}"]`); if (b) b.classList.add("hint"); });
-  playSequence(clips);
+  playSteps(clips);
 }
 
 /* ---------- sound effects and confetti ---------- */
@@ -1263,6 +1374,15 @@ document.addEventListener("click", e => {
   if ($("setup").contains(e.target) || $("settingsBtn").contains(e.target)) return;
   setSettings(false);
 });
+// Games that belong to one level only are offered there; leaving that level goes back to the mix.
+function showModes() {
+  const off = v => !!MODE_LEVELS[v] && !MODE_LEVELS[v].includes(level);
+  if (off(mode)) mode = "all";
+  document.querySelectorAll('.chip[data-group="mode"]').forEach(c => {
+    c.hidden = off(c.dataset.val);
+    c.setAttribute("aria-pressed", String(c.dataset.val === mode));
+  });
+}
 document.querySelectorAll(".chip[data-group]").forEach(b => {
   b.addEventListener("click", () => {
     const g = b.dataset.group;
@@ -1270,6 +1390,7 @@ document.querySelectorAll(".chip[data-group]").forEach(b => {
       c.setAttribute("aria-pressed", c === b ? "true" : "false");
     });
     if (g === "mode") mode = b.dataset.val;
+    if (g === "level") { level = b.dataset.val; saveLevel("healthy-heroes", level); showLevel(level); showModes(); }
     if (g === "round") roundSize = Number(b.dataset.val);
     audio();
     newGame();
@@ -1279,6 +1400,8 @@ $("voice").addEventListener("change", () => { audio(); sayPrompt(); });
 
 // Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
 addEventListener("pagehide", () => { stopScrub(); stopAudio(); });
+showLevel(level);
+showModes();
 newGame();
 </script>
 </body>

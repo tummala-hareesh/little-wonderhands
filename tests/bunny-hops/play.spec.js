@@ -92,7 +92,7 @@ test("Hop there: the first run that misses is the one retry; the cards stay to f
   await go(page).click();
   await idle(page);
   expect(await st(page)).toMatchObject({ solved: false, lost: false, tries: 1 });
-  await expect(page.locator("#msg")).toHaveText("Try again!");
+  await expect(page.locator("#msg")).toHaveText("Try again! Bunny didn't land on the carrot. Look at the path!");
   await expect.poll(() => spoken(page)).toContain("Try again!");
   await expect(cards(page)).toHaveCount(2);
   expect(await page.evaluate(() => bunnyAt)).toEqual([1, 2]); // stays where the run ended, to see what happened
@@ -191,7 +191,7 @@ test("Fix it: a card that is fine wobbles, says Try again and dims; the mixed-up
   await card(page, 0).click();
   await expect(card(page, 0)).toHaveClass(/wobble/);
   await expect(card(page, 0)).toHaveClass(/tried/);
-  await expect(page.locator("#msg")).toHaveText("Try again!");
+  await expect(page.locator("#msg")).toHaveText("Try again! Press Go, and watch where Bunny hops!");
   expect(await st(page)).toMatchObject({ tries: 1 });
   await page.waitForTimeout(TAP_GAP);
   await card(page, 2).click();
@@ -222,7 +222,7 @@ test("Fix it: an arrow that doesn't fix it runs, misses and uses the retry; a se
   await dir(page, "left").click();
   await idle(page);
   expect(await st(page)).toMatchObject({ tries: 1, solved: false, lost: false });
-  await expect(page.locator("#msg")).toHaveText("Try again!");
+  await expect(page.locator("#msg")).toHaveText("Try again! Bunny didn't land on the carrot. Look at the path!");
   await expect(card(page, 2)).toHaveAttribute("data-dir", "down"); // back to how it was
   await expect(dir(page, "left")).toHaveClass(/tried/);
   await page.waitForTimeout(TAP_GAP);
@@ -393,9 +393,9 @@ test("settings: game, level and round size each start a new game", async ({ page
   expect(await page.evaluate(() => deck.every((q) => q.type === "fix"))).toBe(true);
   await chip("mode", "hop").click();
   expect(await page.evaluate(() => deck.every((q) => q.type === "hop"))).toBe(true);
-  await chip("level", "big").click();
-  expect(await page.evaluate(() => deck.every((q) => q.size === LEVELS.big.size))).toBe(true);
-  await expect(page.locator("#board .cell")).toHaveCount(await page.evaluate(() => LEVELS.big.size ** 2));
+  await chip("level", "medium").click();
+  expect(await page.evaluate(() => deck.every((q) => q.size === LEVELS.medium.size))).toBe(true);
+  await expect(page.locator("#board .cell")).toHaveCount(await page.evaluate(() => LEVELS.medium.size ** 2));
   await page.locator("h1").click();
   await expect(page.locator("#setup")).not.toHaveClass(/open/);
 });
@@ -439,7 +439,7 @@ for (const [w, h] of [[320, 568], [360, 740], [412, 915], [1280, 720], [740, 360
     test.skip(isMobile, "viewport set explicitly; run once");
     await page.setViewportSize({ width: w, height: h });
     const problems = [];
-    for (const lv of ["little", "big"]) {
+    for (const lv of ["easy", "medium"]) {
       await page.evaluate((lv) => { level = lv; }, lv);
       const L = await page.evaluate((lv) => LEVELS[lv], lv);
       const q = { type: "hop", size: L.size, start: [0, L.size - 1], goal: [1, L.size - 1], trees: [], path: ["right"] };

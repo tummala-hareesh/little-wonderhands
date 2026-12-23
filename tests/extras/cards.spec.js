@@ -108,6 +108,10 @@ for (const g of GAMES) {
 }
 
 const SF = "/apps/shape-friends/extras/index.html";
+const config = {};
+vm.runInNewContext(fs.readFileSync(path.join(ROOT, "hub", "extras-config.js"), "utf8"), config);
+/** How many prints the owner shows for Shape Friends (hub/extras-config.js). */
+const SHOWS = config.EXTRAS_PRINTS["shape-friends"].length;
 
 test("Print prints; Back returns to the page with that card; the buttons stay off the paper", async ({ page }) => {
   await prepare(page);
@@ -122,7 +126,7 @@ test("Print prints; Back returns to the page with that card; the buttons stay of
   await page.locator(".tools a").click();
   await expect(page.locator('.card[data-slug="box-truck"]')).toBeVisible();
   await page.goto(`${SF}?print=all`);
-  await expect(page.locator(".also a")).toHaveCount(5);
+  await expect(page.locator(".also a")).toHaveCount(SHOWS);   // every print the owner shows
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".also")).toBeHidden();
 });
@@ -146,7 +150,7 @@ test("an unknown card shows the normal page", async ({ page }) => {
   for (const q of ["?print=nothing-like-this", "?print="]) {
     await page.goto(SF + q);
     await expect(page.locator(".sheet")).toHaveCount(0);
-    await expect(page.locator("#prints a"), q).toHaveCount(5);
+    await expect(page.locator("#prints a"), q).toHaveCount(Math.min(SHOWS, 6));   // the first page holds up to 6
   }
 });
 
@@ -163,7 +167,7 @@ test("the page's slug() is the one in tools/catalogue.js, and no two cards of a 
 
 test("print buttons work from disk (file://)", async ({ page }) => {
   await prepare(page);
-  await page.goto("file://" + path.join(ROOT, SF) + "?page=2");
+  await page.goto("file://" + path.join(ROOT, SF) + "?step=do");
   await page.locator(".print-card").first().click();
   await expect(page.locator(".sheet h1")).toHaveText("Mystery shape bag");
   await page.locator(".tools a").click();

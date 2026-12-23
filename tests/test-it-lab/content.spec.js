@@ -57,7 +57,7 @@ test("every clip has text, and the list stays lean", async ({ page }) => {
   expect(await page.evaluate((names) => names.filter((n) => !clipText(n)), allClips())).toEqual([]);
   expect(await page.evaluate(() => ["i-apple", "r-steep", "m-foil", "b-fold", "fact-sink", "fact-rug", "o-float", "p-9", "i-nope"].map(clipText)))
     .toEqual(["a whole apple", "the steep ramp", "the foil", "the folded paper", C.FACTS.sink, C.RACES.find((r) => r.k === "rug").fact, "Float.", "", ""]);
-  expect(allClips().length).toBeLessThanOrEqual(90);
+  expect(allClips().length).toBeLessThanOrEqual(110);
 });
 
 test("no word says a guess was wrong", () => {
@@ -71,11 +71,11 @@ test("clips exist in both voices, or CLIPS_RECORDED says they aren't recorded ye
   else expect(missing.length, "every clip exists: set CLIPS_RECORDED = true").toBeGreaterThan(0);
 });
 
-test("generated experiments have exactly one right answer, at both levels", async ({ page }) => {
+test("generated experiments have exactly one right answer, on Easy and Medium", async ({ page }) => {
   const problems = await page.evaluate(() => {
     const out = [];
     for (let i = 0; i < 800; i++) {
-      level = i % 2 ? "big" : "little";
+      level = i % 2 ? "medium" : "easy";
       const type = TYPES[(i >> 1) % 4], q = makeQuestion(type), st = freshState(), tag = `${level} ${JSON.stringify(q)}`;
       if (type === "bridge") {
         if (optsOf(q, st).length !== 3) out.push(`${tag}: shapes`);
@@ -86,7 +86,7 @@ test("generated experiments have exactly one right answer, at both levels", asyn
         continue;
       }
       const o = optsOf(q, st);
-      const n = type === "float" ? (level === "big" ? 3 : 2) : type === "ramp" ? (level === "big" && q.race === "steep" ? 3 : 2) : level === "big" ? 3 : 2;
+      const n = type === "float" ? (level === "medium" ? 3 : 2) : type === "ramp" ? (level === "medium" && q.race === "steep" ? 3 : 2) : level === "medium" ? 3 : 2;
       if (o.length !== n || new Set(o).size !== n) out.push(`${tag}: choices`);
       const ok = o.filter((k) => type === "float" ? (q.ask ? thingOf(k).floats === (q.ask === "float") : (k === "float") === thingOf(q.items[0]).floats)
         : type === "ramp" ? LANES[k].go === Math.max(...o.map((x) => LANES[x].go)) : soakerOf(k).soaks);

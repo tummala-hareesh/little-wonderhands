@@ -90,9 +90,9 @@ test("Find the sign: a wrong sign wobbles and says Let's look again, never Wrong
   await setDeck(page, [{ find: "school", choices: ["school", "stop", "crossing"] }]);
   await choice(page, "crossing").click();
   await expect(choice(page, "crossing")).toHaveClass(/wobble/);
-  await expect(page.locator("#msg")).toHaveText("Let's look again!");
+  await expect(page.locator("#msg")).toHaveText("Let's look again! It's a triangle.");
   await expect(page.locator("#stars")).toHaveText("⭐ 0");
-  await expect.poll(() => spoken(page)).toEqual(["Let's look again!", "Find the", "school sign"]);
+  await expect.poll(() => spoken(page)).toEqual(["Let's look again!", "It's a", "triangle", "Find the", "school sign"]);
   await page.waitForTimeout(TAP_GAP);
   await choice(page, "school").click();
   await expect(page.locator("#stars")).toHaveText("⭐ 1");
@@ -122,7 +122,7 @@ test("Road trip: a green light, the car drives on; a school sign, it slows down"
   await page.locator("#next").click();
   await expect(page.locator("#prompt")).toHaveText("School sign! What does the car do?");
   await choice(page, "go").click();
-  await expect(page.locator("#msg")).toHaveText("Let's look again!");
+  await expect(page.locator("#msg")).toHaveText("Let's look again! Children may be near the road.");
   await expect(page.locator("#car")).not.toHaveClass(/gone|slow/);
   await page.waitForTimeout(TAP_GAP);
   await choice(page, "slow").click();
@@ -164,7 +164,7 @@ test("keys: S and G answer Road trip, 1–3 pick a sign", async ({ page, isMobil
   test.skip(isMobile, "keyboard is a desktop feature");
   await setDeck(page, [{ trip: "red" }, { trip: "green" }, { find: "no-entry", choices: ["stop", "walk", "no-entry"] }]);
   await page.keyboard.press("g");
-  await expect(page.locator("#msg")).toHaveText("Let's look again!");
+  await expect(page.locator("#msg")).toHaveText("Let's look again! Red tells cars to wait.");
   await page.waitForTimeout(TAP_GAP);
   await page.keyboard.press("s");
   await expect(page.locator("#stars")).toHaveText("⭐ 1");
