@@ -7,7 +7,7 @@ let C;
 
 test.beforeEach(async ({ page }) => {
   await openApp(page, "animal-detectives");
-  C = await page.evaluate(() => ({ GROUPS, ANIMALS, CHANGES, PRAISE, PHRASES, DEVICE_PHRASES, CLIPS_RECORDED }));
+  C = await page.evaluate(() => ({ GROUPS, ANIMALS, CLUES, SUSPECTS, CHANGES, PRAISE, PHRASES, DEVICE_PHRASES, CLIPS_RECORDED }));
 });
 
 /** Every clip name the game can play, derived from the content tables (shared with tools/voices). */
@@ -37,9 +37,9 @@ test("five groups, two clue beats each, and the name only comes after the clues"
   expect(C.CHANGES.length).toBe(change.steps + 1);
 });
 
-test("every animal has a group, a clue and one picture (a safe emoji or a drawing); four per group", async ({ page }) => {
+test("every animal has a group, a clue and one picture (a safe emoji or a drawing); four per group, and more on Hard", async ({ page }) => {
   expect(new Set(C.ANIMALS.map((a) => a.k)).size).toBe(C.ANIMALS.length);
-  for (const g of C.GROUPS) expect(C.ANIMALS.filter((a) => a.group === g.k).length, g.k).toBe(4);
+  for (const g of C.GROUPS) expect(C.ANIMALS.filter((a) => a.group === g.k && !a.hard).length, g.k).toBe(4);
   for (const a of C.ANIMALS) {
     expect(a.clue, a.k).toMatch(/^It.*\.$/);
     expect(a.clue, `${a.k}: the clue doesn't say the group`).not.toMatch(/mammal|\bbirds?\b|reptile|amphibian|is a fish/i);
@@ -102,7 +102,8 @@ test("clips exist in both voices, or CLIPS_RECORDED says they aren't recorded ye
 
 test("every clip the game can ask for is in the content tables", async ({ page }) => {
   const asked = await page.evaluate(() => {
-    const out = new Set(["great", "try-again", "pick-animal", "which-group", "here-it-is", "all-right", "practise-again", "lets-practise"]);
+    const out = new Set(["great", "try-again", "pick-animal", "which-group", "here-it-is", "all-right", "practise-again", "lets-practise", "ask-clue", "next-clue", "cross-off"]);
+    CLUES.forEach((c) => ["ask", "yes", "not", "too", "nor"].forEach((s) => out.add(`${s}-${c.k}`)));
     GROUPS.forEach((g) => {
       out.add(`is-${g.k}`);
       out.add(`grp-${g.k}`);
@@ -128,13 +129,13 @@ test("every clip the game can ask for is in the content tables", async ({ page }
 test("generated rounds fit the mode and level: three answers, no repeats, pairs side by side", async ({ page }) => {
   const problems = await page.evaluate(() => {
     const out = [];
-    for (const lv of ["little", "big"]) for (const m of ["meet", "quiz", "both"]) for (const size of [4, 6, 8]) for (const meets of [1, 2, 5]) {
+    for (const lv of ["easy", "medium"]) for (const m of ["meet", "quiz", "both"]) for (const size of [4, 6, 8]) for (const meets of [1, 2, 5]) {
       for (let r = 0; r < 25; r++) {
         mode = m; level = lv; roundSize = size; meetSize = meets;
         const d = makeDeck();
         const met = d.filter((q) => q.type === "meet"), quiz = d.filter((q) => q.type === "quiz");
         const id = `${lv}/${m}/${size}/${meets}`;
-        if (met.length !== (m === "quiz" ? 0 : Math.min(meets, lv === "big" ? 5 : 3))) out.push(`${id}: ${met.length} meets`);
+        if (met.length !== (m === "quiz" ? 0 : Math.min(meets, lv === "medium" ? 5 : 3))) out.push(`${id}: ${met.length} meets`);
         if (quiz.length !== (m === "meet" ? 0 : size)) out.push(`${id}: ${quiz.length} questions`);
         if (m === "both" && d.slice(0, met.length).some((q) => q.type !== "meet")) out.push(`${id}: meets come first`);
         if (new Set(quiz.map((q) => q.animal)).size !== quiz.length) out.push(`${id}: repeated animal`);
@@ -147,12 +148,12 @@ test("generated rounds fit the mode and level: three answers, no repeats, pairs 
           if (!q.choices.includes(a.group)) out.push(`${id}: answer not offered`);
           if (q.choices.length !== 3 || new Set(q.choices).size !== 3) out.push(`${id}: ${q.choices}`);
           if (q.choices.join() !== on.filter((k) => q.choices.includes(k)).join()) out.push(`${id}: order ${q.choices}`);
-          if (lv === "little" && q.choices.join() !== "mammal,bird,fish") out.push(`${id}: ${q.choices}`);
+          if (lv === "easy" && q.choices.join() !== "mammal,bird,fish") out.push(`${id}: ${q.choices}`);
           if (a.like && quiz[i + 1] && quiz[i + 1].animal === a.like && q.choices.join() !== quiz[i + 1].choices.join()) out.push(`${id}: pair choices differ`);
         });
-        if (quiz.length && lv === "little" && Object.keys(per).length < 3) out.push(`${id}: a group is missing`);
+        if (quiz.length && lv === "easy" && Object.keys(per).length < 3) out.push(`${id}: a group is missing`);
         const pairs = quiz.filter((q, i) => quiz[i + 1] && animalOf(q.animal).like === quiz[i + 1].animal).length;
-        if (quiz.length && lv === "big" && pairs < Math.max(1, Math.floor(size / 4))) out.push(`${id}: ${pairs} pairs`);
+        if (quiz.length && lv === "medium" && pairs < Math.max(1, Math.floor(size / 4))) out.push(`${id}: ${pairs} pairs`);
       }
     }
     return [...new Set(out)].slice(0, 20);
