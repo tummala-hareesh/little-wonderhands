@@ -14,7 +14,7 @@ const allClips = () => sharedAllClips(C);
 const unique = (list) => expect(new Set(list).size).toBe(list.length);
 
 test("routines: 3 to 5 known steps in order, each with words and a drawing", async ({ page }) => {
-  expect(C.ROUTINES.map((r) => r.k)).toEqual(["hands", "teeth", "bed"]);
+  expect(C.ROUTINES.map((r) => r.k)).toEqual(["hands", "teeth", "bed", "day"]);
   for (const r of C.ROUTINES) {
     expect(r.steps.length, r.k).toBeGreaterThanOrEqual(3);
     expect(r.steps.length, r.k).toBeLessThanOrEqual(5);
@@ -83,7 +83,7 @@ test("helmets follow Parachute's chart: bicycle helmet on wheels, hockey helmet 
 test("five praise lines, one per p-<i> clip; a lean clip list with no repeats", () => {
   expect(C.PRAISE.length).toBe(5);
   unique(allClips());
-  expect(allClips().length).toBeLessThan(90);
+  expect(allClips().length).toBeLessThan(100);
 });
 
 test("every clip has text for the device voices", async ({ page }) => {
