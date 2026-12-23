@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Wonderhands Market Builders · book interior</title>
+<!--
+TEACHING DESIGN · Market Builders (goes with Coin Buddies)
+
+Big idea     A coin's worth is a promise everybody agrees on. You can't see it in the size: you know it, count it and
+             trade it. The same amount can be made in more than one way.
+
+What children usually get wrong
+  1. Bigger coin, more money: so a nickel must beat a dime.
+  2. More coins, more money: so three loonies must beat two toonies.
+  3. They count every coin as one, whatever its number.
+  4. They think a price has only one right set of coins.
+
+The arc
+  Body      pages 4–6    Hop a loonie once and a toonie twice; a nickel is one hand, a dime is two.
+  Objects   pages 7–15   Make paper money round a mug, trade it, pay with it at a stall.
+  Pictures  pages 16–27  The market, purses, tills, stepping stones, a shop of your own, jars.
+  Symbols   pages 28–32  Remember, invent a coin, plan a whole market day with ten dollars.
+
+The one original mechanic
+  EVERY RIGHT-HAND PAGE HAS A TICKET. The book is a pretend market, and to go in you pay at the gate: a strip along the
+  top of the page shows the price of the ticket and a handful of drawn coins. The child colours the coins that make it
+  exactly, then the page is "open". It takes half a minute, there is nearly always more than one way, and it comes
+  back thirteen times, a tiny bit harder each time: $1, $2 … $5, then 5¢ to 25¢, then $6, $8 and $10. Paying becomes a
+  habit with a reason, not a page of sums.
+
+Practice behind it (ideas, unless a source is named)
+  Pretending to shop, open a store or invent a country with its own money: US Consumer Financial Protection Bureau,
+  Pretend play, https://files.consumerfinance.gov/f/documents/cfpb_parents_pretend-play-activity.pdf
+  Jars or envelopes to divide money up: Financial Consumer Agency of Canada, Teaching children about money,
+  https://www.canada.ca/en/financial-consumer-agency/services/teaching-children-money.html
+  Remember page with no peeking (28). One strip of grown-up words on every spread.
+  Ontario Kindergarten 2026 (linked to, not "covers"): A6.13.
+
+Coins      Simple pretend drawings with a value on them, never the real designs, in the coins' real order of size.
+           The book never asks for real money.
+Paper      Nothing in this book is cut. Page 8 makes paper money from other paper.
+-->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Print-on-demand interior: 8.5 × 11 in, black ink, no bleed. Not part of the website (tools/build-site.sh
+   doesn't publish books/). Make the PDF and the low-res previews with: node tools/book.js coin-buddies
+   Margins: KDP asks for ≥ 0.375 in inside (24–150 pages) and ≥ 0.25 in outside; these are wider on purpose. */
+@page { size: 8.5in 11in; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #ddd; }
+.page {
+  width: 8.5in; height: 11in; overflow: hidden; position: relative; background: #fff;
+  padding: 0.55in 0.5in 0.75in 0.75in; display: flex; flex-direction: column;
+  break-after: page; filter: grayscale(1);
+}
+.page.even { padding-left: 0.5in; padding-right: 0.75in; }  /* left-hand page: the spine is on the right */
+@media screen { .page { margin: 0.25in auto; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); } }
+@media print { body { background: #fff; } .page { margin: 0; } }
+.num { position: absolute; bottom: 0.4in; font-size: 10pt; color: #444; }
+.page:not(.even) .num { right: 0.5in; }
+.page.even .num { left: 0.5in; }
+
+h1 { font-size: 40pt; margin: 0 0 0.1in; line-height: 1.05; }
+h2 { font-size: 29pt; margin: 0 0 0.06in; line-height: 1.1; }
+h3 { font-size: 16pt; margin: 0 0 0.04in; line-height: 1.2; }
+p { font-size: 14pt; line-height: 1.35; margin: 0 0 0.1in; }
+.lead { font-size: 17pt; }
+.fill { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; min-height: 0; }
+.row { display: flex; align-items: center; gap: 0.2in; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+/* Line art: o = outline, w = outline filled white (covers what is behind), t = thin, d = dashed, k = black */
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+.line { border-bottom: 1.5pt solid #111; display: inline-block; height: 0.3in; min-width: 1.5in; }
+.ask { display: flex; gap: 0.12in; align-items: flex-end; font-size: 15pt; margin: 0.06in 0; }
+.box { border: 1.5pt solid #111; border-radius: 0.15in; padding: 0.1in 0.14in; }
+.drawbox { border: 1.5pt dashed #111; border-radius: 0.15in; padding: 0.08in 0.12in; font-size: 12pt; color: #333; }
+.grid { display: grid; gap: 0.14in; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1.2pt solid #111; padding: 0.05in 0.1in; font-size: 13pt; text-align: left; }
+/* The grown-up's words: one strip on every spread. */
+.gu { margin-top: auto; border-top: 1.5pt solid #111; padding-top: 0.07in; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.14in; }
+.gu p { margin: 0; font-size: 10pt; line-height: 1.28; }
+.gu b { display: block; font-size: 10.5pt; }
+/* The ticket at the gate of every right-hand page. */
+.ticket { display: flex; align-items: center; gap: 0.16in; border: 1.8pt dashed #111; border-radius: 0.14in; padding: 0.05in 0.16in; margin-bottom: 0.12in; }
+.ticket b { font-size: 17pt; white-space: nowrap; }
+.ticket small { font-size: 10.5pt; line-height: 1.2; max-width: 1.25in; }
+/* Peek mode (?peek=N): one page, tiny, stamped PREVIEW: what tools/book.js photographs. */
+body.peek { background: #fff; }
+body.peek .page { display: none; margin: 0; box-shadow: none; }
+body.peek .page.shown { display: flex; transform: scale(var(--peek, 0.25)); transform-origin: 0 0; }
+body.peek .page.shown::after {
+  content: "PREVIEW"; position: absolute; top: 45%; left: -10%; right: -10%; text-align: center;
+  font-size: 110pt; font-weight: 700; color: rgba(0, 0, 0, 0.16); transform: rotate(-35deg); letter-spacing: 8pt;
+}
+</style>
+</head>
+<body>
+<div id="book"></div>
+<script>
+/* ---------- content (the words match the game: nickel, dime, quarter, loonie, toonie, worth more, pay) ---------- */
+const BOOK = {
+  title: "Market Builders",
+  series: "Little Wonderhands",
+  app: "Coin Buddies",
+  subtitle: "A pretend market in a book! Pay a ticket at the gate, trade, save and open a shop of your own: 32 pages for <span style=\"white-space:nowrap\">ages 4–6</span>",
+  site: "tummala-hareesh.github.io/little-wonderhands",
+  // Interior pages shown as low-quality previews in the grown-ups extras page (apps/coin-buddies/extras/).
+  peeks: [3, 7, 16, 27],
+};
+
+/* ---------- drawing: black line art, each small picture in a 100 × 100 box ---------- */
+const at = (x, y, s, inner, rot = 0) => `<g transform="translate(${+x.toFixed(2)} ${+y.toFixed(2)})${rot ? ` rotate(${rot})` : ""} scale(${s})">${inner}</g>`;
+const T = (x, y, text, size = 16, anchor = "middle", weight = 600) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" font-weight="${weight}">${text}</text>`;
+const times = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+const E = (x, y, rx, ry = rx, c = "w") => `<ellipse class="${c}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
+const P = (d, c = "w", more = "") => `<path class="${c}" d="${d}"${more}/>`;
+const R = (x, y, w, h, r = 0, c = "w") => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
+let clips = 0;
+/** A pattern drawn only inside a shape: stripes, dots, hearts or plain. */
+const PATTERN = {
+  plain: () => "",
+  stripes: () => times(9, (i) => P(`M-10 ${8 + i * 13}H130`, "o", ' style="stroke-width:5"')),
+  dots: () => times(8, (r) => times(8, (c) => E(8 + c * 18 + (r % 2) * 9, 6 + r * 14, 3.6, 3.6, "k"))),
+  hearts: () => times(6, (r) => times(6, (c) => P(`M${10 + c * 22 + (r % 2) * 11} ${20 + r * 18}l-6 -6a3.6 3.6 0 0 1 6 -5a3.6 3.6 0 0 1 6 5Z`, "k"))),
+};
+const filled = (d, pattern, dx = 0, dy = 0) => { const id = "c" + ++clips;
+  return P(d) + (pattern === "plain" ? "" : `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(${dx} ${dy})">${PATTERN[pattern]()}</g></g>`) + P(d, "o"); };
+const EYES = (x1, x2, y, r = 3.6) => E(x1, y, r, r, "k") + E(x2, y, r, r, "k");
+
+/** A friendly bear, 120 × 186 (from y = -14). */
+const bear = ({ tummy = "plain", hat = false, scarf = false, arms = "down", eyes = "open", mouth = "smile", bow = false } = {}) => {
+  const arm = arms === "up" ? "M36 100C20 96 4 82 8 70C12 58 26 64 34 74L44 90Z" : "M36 92C18 100 6 120 12 132C18 142 30 136 40 118Z";
+  const flip = (g) => `<g transform="translate(120 0) scale(-1 1)">${g}</g>`;
+  return P(arm) + flip(P(arms === "wave" ? "M36 100C20 96 4 82 8 70C12 58 26 64 34 74L44 90Z" : arm)) +
+    P("M28 150C16 150 12 168 24 172H50C56 162 50 150 42 148Z") + flip(P("M28 150C16 150 12 168 24 172H50C56 162 50 150 42 148Z")) +
+    E(60, 122, 35, 39) + filled("M60 97C80 97 84 114 84 126C84 144 74 152 60 152C46 152 36 144 36 126C36 114 40 97 60 97Z", tummy, 0, 94) +
+    E(33, 24, 13) + E(87, 24, 13) + E(33, 24, 6, 6, "t") + E(87, 24, 6, 6, "t") + E(60, 50, 37, 34) + E(60, 62, 16, 12) +
+    (eyes === "shut" ? P("M40 46Q46 51 52 46M68 46Q74 51 80 46", "o") : EYES(46, 74, 45, 4)) + P("M54 56H66L60 62Z", "k") +
+    P(mouth === "o" ? "M60 62V64M56 68a4 3.500 0 1 0 8 0a4 3.500 0 1 0 -8 0" : "M60 62V66M52 67Q56 72 60 67Q64 72 68 67", "t") +
+    (hat ? P("M28 28C28 -4 92 -4 92 28Z") + P("M44 26C44 10 50 5 60 4M76 26C76 10 70 5 60 4", "t") + R(22, 24, 76, 13, 6) + times(8, (i) => P(`M${31 + i * 8.300} 25V36`, "t")) + E(60, 0, 8.5) : "") +
+    (bow ? P("M60 16C48 2 36 4 38 16C36 28 48 30 60 16C72 30 84 28 82 16C84 4 72 2 60 16Z") + E(60, 16, 6) : "") +
+    (scarf ? P("M30 78C44 90 76 90 90 78L94 90C78 104 42 104 26 90Z") + P("M72 95L94 92L98 128H78Z") + P("M80 122V134M87 122V134M94 122V134", "o") + P("M44 88L42 100M58 90V103M75 107L95 104", "t") : "");
+};
+const bearFace = (o = {}) => { const h = { ...o };
+  return E(20, 24, 13) + E(80, 24, 13) + E(20, 24, 6, 6, "t") + E(80, 24, 6, 6, "t") + E(50, 52, 40, 38) + E(50, 65, 17, 13) + (h.eyes === "shut" ? P("M28 47Q34 52 40 47M60 47Q66 52 72 47", "o") : EYES(35, 65, 46, 4)) + P("M44 58H56L50 64Z", "k") +
+    P(h.mouth === "flat" ? "M50 64V68M43 71H57" : h.mouth === "huh" ? "M50 64V67M43 72Q47 68 50 71T57 71" : "M50 64V68M42 69Q46 74 50 69Q54 74 58 69", "t") +
+    (h.hat ? P("M17 26C17 -6 83 -6 83 26Z") + R(11, 21, 78, 13, 6) + times(8, (i) => P(`M${20 + i * 8.5} 22V33`, "t")) + E(50, -2, 8) : "") + (h.bow ? P("M50 16C38 2 26 4 28 16C26 28 38 30 50 16C62 30 74 28 72 16C74 4 62 2 50 16Z") + E(50, 16, 6) : ""); };
+
+const PIC = {
+  apple: P("M50 32C38 20 14 26 16 54C18 80 36 94 50 86C64 94 82 80 84 54C86 26 62 20 50 32Z") + P("M50 32C50 22 52 16 56 10", "o") + P("M56 20C64 8 78 10 80 14C76 24 64 26 56 20Z") + P("M26 50C26 42 30 38 36 36", "t"),
+  strawberry: P("M50 94C28 82 12 54 18 36C26 24 40 26 50 30C60 26 74 24 82 36C88 54 72 82 50 94Z") + [[32, 46], [50, 44], [68, 46], [40, 60], [60, 60], [50, 76], [34, 66], [66, 66]].map(([x, y]) => E(x, y, 1.8, 3, "k")).join("") + P("M50 30L30 34L36 22L24 14L42 14L50 4L58 14L76 14L64 22L70 34Z"),
+  tomato: P("M50 26C22 18 8 38 10 58C12 82 32 92 50 92C68 92 88 82 90 58C92 38 78 18 50 26Z") + P("M50 30L30 38L38 26L26 16L43 19L50 6L57 19L74 16L62 26L70 38Z") + P("M20 56C20 48 24 42 28 40", "t"),
+  banana: P("M20 14C22 50 44 74 84 72C90 72 92 80 86 84C46 100 8 66 10 18C10 12 20 10 20 14Z") + P("M10 18H20M84 72L88 82", "o") + P("M15 26C20 58 46 82 80 78", "t"),
+  lemon: P("M10 52C12 46 18 46 22 40C36 18 64 18 78 40C82 46 88 46 90 52C88 58 82 58 78 64C64 86 36 86 22 64C18 58 12 58 10 52Z") + [[40, 40], [56, 38], [48, 54], [64, 54], [36, 58], [54, 68]].map(([x, y]) => E(x, y, 1.6, 1.6, "k")).join(""),
+  broccoli: P("M40 56C42 74 40 84 36 94H64C60 84 58 74 60 56Z") + P("M24 64C8 64 4 46 16 38C12 22 30 14 38 20C46 6 66 8 68 20C82 16 92 28 86 40C98 50 88 66 76 62C70 70 58 68 54 62C46 70 32 70 24 64Z") + P("M28 40q6 -8 12 0M52 30q6 -8 12 0M46 50q6 -8 12 0M68 48q5 -7 10 0M42 72L48 62M58 72L52 62", "t"),
+  cucumber: P("M14 40C20 20 34 14 46 26L84 62C96 74 88 92 72 86C48 80 22 66 14 40Z") + P("M26 38l6 6M40 46l6 6M36 60l6 5M56 58l6 6M54 74l6 4M72 74l5 5", "t") + P("M22 24C18 18 16 14 18 8", "o"),
+  ladybug: P("M20 46L6 38M16 60H2M20 74L8 84M80 46L94 38M84 60H98M80 74L92 84M42 18L34 6M58 18L66 6", "o") + P("M28 36C28 8 72 8 72 36Z", "k") + E(41, 24, 4) + E(59, 24, 4) + P("M50 32C78 28 90 48 84 68C78 90 62 94 50 94C38 94 22 90 16 68C10 48 22 28 50 32Z") + P("M50 32V94", "o") + [[34, 48, 6], [66, 48, 6], [30, 68, 6], [70, 68, 6], [41, 82, 4.5], [59, 82, 4.5]].map((a) => E(a[0], a[1], a[2], a[2], "k")).join(""),
+  chick: P("M42 88V97M42 97H32M42 97H50M58 88V97M58 97H48M58 97H68", "o") + P("M18 56C8 52 6 44 8 38C18 44 28 44 38 42C34 22 48 10 62 12C78 14 84 28 80 40C90 60 80 90 50 90C28 90 16 74 18 56Z") + P("M80 28L96 33L81 39Z") + E(66, 28, 3.6, 3.6, "k") + P("M30 60C36 52 54 52 60 62C54 74 38 76 30 60Z") + P("M56 12C54 6 58 4 60 2M62 12C64 6 66 6 68 4", "o"),
+  frog: E(24, 78, 16, 12) + E(76, 78, 16, 12) + P("M14 56C14 34 32 26 50 26C68 26 86 34 86 56C86 78 68 86 50 86C32 86 14 78 14 56Z") + E(28, 26, 14) + E(72, 26, 14) + EYES(29, 71, 26, 6) + P("M24 56Q50 78 76 56", "o") + EYES(45, 55, 44, 1.6) + P("M22 90H40M60 90H78", "o"),
+  turtle: P("M22 66L18 86H34L38 68Z") + P("M58 68L60 86H76L72 66Z") + P("M76 60C78 46 82 34 90 36C100 38 98 54 88 58L80 68Z") + E(90, 45, 2.8, 2.8, "k") + P("M93 52Q95 53 97 50", "t") + P("M16 66L4 72L18 72Z") + P("M12 68C12 32 34 20 48 20C64 20 82 32 82 68Z") + P("M38 34H58L64 50L56 64H40L32 50ZM38 34L30 26M58 34L66 26M64 50H80M32 50H15", "t"),
+  dog: E(50, 54, 33, 36) + P("M26 26C10 20 2 34 6 54C8 68 20 70 24 58C26 48 24 40 32 30Z") + P("M74 26C90 20 98 34 94 54C92 68 80 70 76 58C74 48 76 40 68 30Z") + E(50, 68, 19, 15) + EYES(38, 62, 46, 4.2) + P("M42 58H58C58 66 42 66 42 58Z", "k") + P("M50 64V70M40 71Q45 77 50 70Q55 77 60 71", "t") + P("M45 76V84C45 90 55 90 55 84V76"),
+  cat: P("M16 44L14 8L38 22H62L86 8L84 44C92 72 74 90 50 90C26 90 8 72 16 44Z") + P("M21 28L20 18L30 24M79 28L80 18L70 24", "t") + EYES(34, 66, 48, 4.2) + P("M45 58H55L50 64Z", "k") + P("M50 64V68M40 69Q45 75 50 68Q55 75 60 69", "t") + P("M4 58L24 62M4 72L24 69M96 58L76 62M96 72L76 69M44 22V32M50 22V34M56 22V32", "t"),
+  fish: P("M70 50L94 28C90 44 90 56 94 72Z") + P("M6 50C20 22 54 20 76 50C54 80 20 78 6 50Z") + E(24, 44, 3.6, 3.6, "k") + P("M36 32Q46 50 36 68", "o") + P("M50 42q6 6 0 12M60 42q6 6 0 12M14 58Q20 60 22 57M80 44L88 40M80 56L88 60", "t") + P("M42 28C46 14 58 16 62 34Z"),
+  car: P("M4 72C4 54 10 52 24 48L36 28H66L80 48C94 50 96 56 96 72Z") + P("M31 48L40 34H49V48ZM54 48V34H63L72 48Z", "t") + E(26, 73, 12) + E(75, 73, 12) + E(26, 73, 4, 4, "t") + E(75, 73, 4, 4, "t") + P("M52 54V68M57 56H62", "t"),
+  bus: R(6, 20, 88, 56, 9) + R(13, 28, 15, 18, 2, "t") + R(33, 28, 15, 18, 2, "t") + R(53, 28, 15, 18, 2, "t") + R(74, 28, 14, 42, 2, "t") + P("M6 54H72", "o") + E(27, 77, 11) + E(68, 77, 11) + E(27, 77, 4, 4, "t") + E(68, 77, 4, 4, "t"),
+  bike: E(22, 66, 19) + E(78, 66, 19) + P("M22 66L38 38H66L50 66ZM38 38L50 66M66 38L78 66M38 38L35 30M28 30H42M66 38L62 24H74", "o") + E(50, 66, 5) + P("M50 66L56 76M52 77H60", "o"),
+  plane: P("M40 46L22 14H34L62 46ZM40 58L26 90H38L62 58Z") + P("M10 52L4 30H14L24 44H72C88 44 96 50 96 53C96 58 86 62 72 62H22C14 62 10 58 10 52Z") + times(4, (i) => E(36 + i * 10, 52, 2.6, 2.6, "t")) + P("M80 46L82 53L93 53", "t"),
+  train: P("M10 18H40V34H62V22H58V12H78V22H74V34C88 34 92 44 92 58V72H10Z") + R(16, 25, 17, 18, 2, "t") + P("M10 52H92M50 34V52", "t") + P("M88 72L98 82H84Z") + E(24, 78, 10) + E(48, 78, 10) + E(72, 78, 10) + P("M24 78H72", "o") + P("M66 8C62 0 74 -2 76 4C84 0 88 8 82 10", "t"),
+  boat: P("M46 6V64", "o") + P("M42 12V58H10C24 48 36 32 42 12Z") + P("M52 18C66 28 76 42 80 58H52Z") + P("M6 66H94C90 82 82 88 74 88H26C18 88 10 82 6 66Z") + P("M14 74H86", "t") + P("M0 96q8 -8 16 0t16 0t16 0t16 0t16 0t16 0", "t"),
+  star: P("M50 8L62 37L94 40L70 61L77 92L50 75L23 92L30 61L6 40L38 37Z"),
+  sunflower: P("M50 60V98M50 84C38 74 30 78 26 82C34 90 44 90 50 84M50 90C60 78 70 80 74 84C68 94 58 94 50 90", "o") + times(12, (i) => `<g transform="rotate(${i * 30} 50 38)">${P("M50 26C42 18 44 8 50 3C56 8 58 18 50 26Z")}</g>`) + E(50, 38, 14) + P("M42 32L58 44M40 40L52 48M48 28L60 37M58 32L42 44M60 40L48 48M52 28L40 37", "t"),
+  clover: P("M50 52C52 72 56 84 64 96", "o") + times(4, (i) => `<g transform="rotate(${i * 90} 50 46)">${P("M50 46C34 38 26 24 36 16C42 11 48 14 50 20C52 14 58 11 64 16C74 24 66 38 50 46Z")}${P("M50 40V28", "t")}</g>`),
+  ball: E(50, 50, 42) + P("M50 34L65 45L59 63H41L35 45ZM50 34V9M65 45L89 35M59 63L74 84M41 63L26 84M35 45L11 35", "o"),
+  teddy: P("M22 64C10 60 6 74 14 80L30 78ZM78 64C90 60 94 74 86 80L70 78Z") + E(34, 90, 12, 8) + E(66, 90, 12, 8) + E(50, 74, 23, 20) + E(50, 76, 12, 11, "t") + E(29, 16, 9) + E(71, 16, 9) + E(50, 34, 26, 24) + E(50, 42, 11, 8) + EYES(40, 60, 31, 3) + P("M46 38H54L50 42Z", "k") + P("M44 45Q50 50 56 45", "t"),
+  kite: P("M52 4L82 38L46 74L22 30Z") + P("M52 4L46 74M22 30L82 38", "t") + P("M46 74C34 82 60 88 44 98", "o") + P("M34 80L48 90V78L36 90Z"),
+  sticker: P("M50 6L60 20L77 16L79 33L95 41L86 56L93 72L76 77L70 93L54 86L39 95L30 80L13 79L15 62L3 50L16 39L14 22L31 21L38 6Z") + EYES(38, 62, 44, 4) + P("M32 58Q50 76 68 58", "o"),
+  cupcake: P("M22 52H78L70 92H30Z") + P("M34 54L38 91M46 54L47 91M58 54L55 91M68 54L63 91", "t") + P("M18 54C6 48 14 34 26 36C24 22 40 18 46 22C54 12 74 18 72 32C88 32 94 50 82 54Z") + E(52, 14, 8) + P("M52 6C54 2 58 1 62 2", "o") + P("M30 46l6 -3M46 34l6 3M62 44l6 -3M46 47l5 1", "o"),
+  crayon: `<g transform="rotate(45 50 50)">${P("M40 6L44 -8H56L60 6Z") + R(36, 6, 28, 88, 3) + P("M36 20H64M36 80H64", "o") + P("M36 26H64M36 74H64M44 60C52 56 44 48 52 44S44 34 54 34", "t")}</g>`,
+  balloon: P("M50 4C74 4 84 24 80 42C76 58 62 68 50 70C38 68 24 58 20 42C16 24 26 4 50 4Z") + P("M50 70L43 78H57Z") + P("M50 78C40 86 60 90 48 99", "o") + P("M32 32C32 22 38 16 44 15", "t"),
+  book: P("M18 12C18 8 22 6 26 6H82V82H26C20 82 18 86 18 88Z") + P("M18 88C18 82 22 82 26 82H82V94H26C20 94 18 92 18 88Z") + P("M30 6V82", "t") + P("M56 24L60 34L71 35L63 42L65 53L56 47L47 53L49 42L41 35L52 34Z", "t") + P("M28 88H80", "t"),
+  cookie: E(50, 50, 40) + [[36, 34], [60, 30], [70, 52], [46, 54], [30, 60], [58, 72]].map(([x, y]) => E(x, y, 5, 5, "k")).join(""),
+  clock: P("M28 84L20 95M72 84L80 95", "o") + E(24, 20, 12) + E(76, 20, 12) + E(50, 54, 38) + E(50, 54, 30, 30, "t") + P("M50 54V34M50 54L64 62", "o") + times(4, (i) => { const a = i * Math.PI / 2; return E(50 + 25 * Math.cos(a), 54 + 25 * Math.sin(a), 2, 2, "k"); }),
+  honey: P("M20 34C8 50 8 84 26 92H74C92 84 92 50 80 34Z") + R(16, 20, 68, 15, 6) + P("M26 35C26 48 34 48 34 40S44 38 44 50S54 54 54 42S62 38 64 46S74 46 74 35", "o") + T(50, 78, "honey", 19),
+  berries: E(34, 40, 19) + E(66, 42, 19) + E(50, 68, 19) + [[34, 36], [66, 38], [50, 64]].map(([x, y]) => P(`M${x} ${y - 6}l2 4l5 0l-4 3l2 5l-5 -3l-5 3l2 -5l-4 -3l5 0Z`, "k")).join("") + P("M44 24C50 14 60 8 70 10C68 20 58 26 48 24Z"),
+  bread: P("M22 90V48C6 44 6 16 30 14H70C94 16 94 44 78 48V90Z") + P("M30 82V42C16 38 18 22 32 22H68C82 22 84 38 70 42V82Z", "t"),
+  cloud: P("M24 80A21 21 0 0 1 22 40A29 29 0 0 1 74 34A23 23 0 0 1 80 80Z"),
+  drum: P("M10 32V74C10 92 90 92 90 74V32Z") + E(50, 32, 40, 14) + P("M10 46L28 88L44 46L58 90L74 46L88 82", "t") + P("M34 28L12 6M62 26L90 6", "o") + E(36, 29, 4) + E(60, 28, 4),
+  moose: P("M36 26C20 30 4 20 6 4C12 6 14 10 16 14C16 6 20 2 24 0C26 6 26 10 27 14C30 8 34 8 38 8C38 16 40 20 42 24ZM64 26C80 30 96 20 94 4C88 6 86 10 84 14C84 6 80 2 76 0C74 6 74 10 73 14C70 8 66 8 62 8C62 16 60 20 58 24Z") + P("M34 36L16 32C16 42 24 48 34 46ZM66 36L84 32C84 42 76 48 66 46Z") + P("M34 34C36 22 64 22 66 34C68 48 68 54 72 68C78 92 62 98 50 98C38 98 22 92 28 68C32 54 32 48 34 34Z") + EYES(42, 58, 42, 3.4) + E(40, 76, 3.500, 5, "k") + E(60, 76, 3.500, 5, "k") + P("M40 88Q50 93 60 88", "o"),
+};
+/** Clothes with a pattern. */
+const WEAR = {
+  sock: (p) => filled("M36 8H66V46C66 54 72 58 80 62C94 70 92 92 72 92C54 92 36 82 36 62Z", p) + P("M34 6H68V20H34Z") + P("M41 7V19M48 7V19M55 7V19M62 7V19", "t"),
+  shirt: (p) => filled("M34 10C40 20 60 20 66 10L96 28L86 50L74 43V92H26V43L14 50L4 28Z", p) + P("M34 10C40 24 60 24 66 10", "o"),
+  pants: (p) => filled("M27 8H73L82 94H57L50 42L43 94H18Z", p) + P("M26 6H74V18H26Z"),
+  mitten: (p) => filled("M30 76V38C30 10 70 10 70 38V48C76 38 92 40 90 54C88 66 74 70 70 80Z", p) + R(26, 76, 48, 16, 5) + P("M34 77V91M42 77V91M50 77V91M58 77V91M66 77V91", "t"),
+  hat: (p) => filled("M16 66C16 14 84 14 84 66Z", p) + R(10, 62, 80, 20, 9) + times(8, (i) => P(`M${19 + i * 9} 63V81`, "t")) + E(50, 18, 10),
+};
+
+/* ---------- pretend coins: value, size and a simple bird, as in the game ---------- */
+const COINS = { nickel: { v: 5, mm: 21.2 }, dime: { v: 10, mm: 18 }, quarter: { v: 25, mm: 23.9 }, loonie: { v: 100, mm: 26.5 }, toonie: { v: 200, mm: 28 } };
+const money = (c) => c >= 100 ? `$${c / 100}` : `${c}¢`;
+/** r = the toonie's radius; the others keep their real size next to it. blank = a ring to fill in. */
+const coin = (k, x, y, r, o = {}) => { const c = COINS[k], s = (o.same ? 1 : c.mm / 28) * r / 50, label = o.label ?? money(c.v);
+  const ngon = (q, cls) => `<polygon class="${cls}" points="${times(11, (i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 11; return `${(q * Math.cos(a)).toFixed(1)},${(q * Math.sin(a)).toFixed(1)} `; }).trim()}"/>`;
+  const sw = `style="stroke-width:${(Math.min(3, 2.6 / s)).toFixed(2)}"`, thin = `style="stroke-width:${(Math.min(1.8, 1.5 / s)).toFixed(2)}"`;
+  const body = k === "loonie" ? ngon(48, "w").replace("/>", ` ${sw}/>`) + ngon(40, "t").replace("/>", ` ${thin}/>`) + P(`M-17 ${-17 - (o.lift || 0)}q8-7 20-3l6-5q6-1 7 3l-4 3q-4 9-17 8q-9-1-12-6z`, "k")
+    : E(0, 0, 48).replace("/>", ` ${sw}/>`) + E(0, 0, k === "toonie" ? 32 : 40, k === "toonie" ? 32 : 40, "t").replace("/>", ` ${k === "toonie" ? sw : thin}/>`) + (k === "toonie" ? times(24, (i) => { const a = i * Math.PI / 12; return P(`M${(37 * Math.cos(a)).toFixed(1)} ${(37 * Math.sin(a)).toFixed(1)}L${(43 * Math.cos(a)).toFixed(1)} ${(43 * Math.sin(a)).toFixed(1)}`, "t", " " + thin); }) : "");
+  return `<g transform="translate(${+x.toFixed(2)} ${+y.toFixed(2)}) scale(${s.toFixed(4)})">${body}${T(0, (k === "loonie" ? 26 : 11) - (o.lift || 0), label, label.length > 2 ? 29 : 33, "middle", 700)}</g>`; };
+
+/** A child or a grown-up, 120 × 200. hair: short, curls, braids, scarf (a hijab), bun, bald. arms: down, up, wave. */
+const person = ({ hair = "short", arms = "down", top = "plain", glasses = false, beard = false, apron = false, legs = "pants" } = {}) => {
+  const flip = (g) => `<g transform="translate(120 0) scale(-1 1)">${g}</g>`;
+  const dn = P("M40 92C28 96 22 112 18 134L29 138C33 122 38 114 44 110Z") + E(23, 141, 7.5), up = P("M42 94C28 88 18 74 12 58L22 53C30 66 38 74 48 80Z") + E(15, 50, 7.5);
+  const back = { braids: P("M26 40C14 60 16 84 14 96C20 104 28 100 28 92C32 74 34 60 34 50ZM94 40C106 60 104 84 106 96C100 104 92 100 92 92C88 74 86 60 86 50Z") + P("M15 88L28 90M105 88L92 90M17 72L30 70M103 72L90 70", "t"),
+    curls: [[30, 34], [90, 34], [27, 52], [93, 52], [40, 20], [80, 20], [60, 14], [34, 68], [86, 68]].map(([x, y]) => E(x, y, 15)).join(""), scarf: P("M60 4C24 4 20 44 26 70C26 88 18 100 24 106C44 116 76 116 96 106C102 100 94 88 94 70C100 44 96 4 60 4Z"), bun: E(60, 4, 13) }[hair] || "";
+  const front = { short: P("M31 46C26 10 94 10 89 46C84 34 74 30 66 30C56 34 40 32 31 46Z"), braids: P("M30 48C26 12 94 12 90 48C84 34 72 30 60 26C48 30 36 34 30 48Z") + P("M60 16V26", "t"), bun: P("M30 48C26 12 94 12 90 48C80 32 40 32 30 48Z"),
+    curls: [[40, 27], [54, 22], [68, 22], [81, 28]].map(([x, y]) => E(x, y, 9)).join(""), scarf: "" }[hair] || "";
+  return back + (legs === "skirt" ? P("M46 160V182M74 160V182", "o") : P("M42 138H78L82 182H64L60 154L56 182H38Z")) + P("M36 182H56V192H30C30 186 32 182 36 182ZM84 182H64V192H90C90 186 88 182 84 182Z") +
+    (arms === "down" ? dn : up) + flip(arms === "up" ? up : dn) + (hair === "scarf" ? "" : P("M52 76H68V92H52Z")) + filled(legs === "skirt" ? "M40 88C48 84 72 84 80 88L92 164H28Z" : "M40 88C48 84 72 84 80 88L82 144H38Z", top, 0, 82) +
+    (apron ? P("M46 100H74V116H80V150H40V116H46Z") + P("M46 100L52 86M74 100L68 86M50 128H70", "t") : "") + E(60, 48, 30, 32) + (hair === "scarf" ? "" : E(29, 52, 5, 6, "t") + E(91, 52, 5, 6, "t")) + front +
+    (hair === "scarf" ? P("M30 48C28 16 92 16 90 48C84 30 36 30 30 48Z") + P("M34 66C44 88 76 88 86 66C92 84 84 96 60 98C36 96 28 84 34 66Z") : "") +
+    EYES(49, 71, 48, 3.2) + (glasses ? E(49, 48, 9, 9, "t") + E(71, 48, 9, 9, "t") + P("M58 47H62", "t") : "") + P("M59 54Q56 59 61 59", "t") + (beard ? P("M34 58C36 88 84 88 86 58C78 66 70 62 60 63C50 62 42 66 34 58Z") + P("M52 69Q60 75 68 69", "o") : P("M50 65Q60 74 70 65", "o")); };
+
+/* ---------- page helpers (sizes are hundredths of an inch: art(700, 300, …) prints 7 × 3 in) ---------- */
+// The Little Wonderhands logo (one colour: the book's interior is black ink).
+const LOGO = '<defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/>';
+const art = (w, h, inner) => `<svg viewBox="0 0 ${w} ${h}" style="width:${w / 100}in;height:${h / 100}in" aria-hidden="true">${inner}</svg>`;
+const pic = (inner, s = 0.8) => `<svg viewBox="0 0 100 100" style="width:${s}in;height:${s}in" aria-hidden="true">${inner}</svg>`;
+const blank = (w = "1.6in") => `<span class="line" style="min-width:${w}"></span>`;
+const drawbox = (text, h, more = "") => `<div class="drawbox" style="height:${h};${more}">${text}</div>`;
+const tick = art(34, 34, R(3, 3, 28, 28, 6, "o"));
+// The strip of words for the grown-up.
+const grownUp = (say, notice, tricky, easy) => `<div class="gu"><p><b>Say</b>${say}</p><p><b>Notice</b>${notice}</p>` +
+  `<p><b>If it’s tricky</b>${tricky}</p><p><b>If it’s easy</b>${easy}</p></div>`;
+function titlePage(pic) {
+  return `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:0.16in">
+  <svg viewBox="14 16 172 154" style="width:1.3in;height:1.3in" aria-hidden="true">${LOGO}</svg>
+  <p class="lead" style="letter-spacing:2pt;margin:0">${BOOK.series.toUpperCase()}</p>
+  <h1 style="font-size:54pt">${BOOK.title}</h1>
+  <p class="lead" style="max-width:6in">${BOOK.subtitle}</p>
+  ${pic}
+  <p style="margin-top:0.2in">This book belongs to: ${blank("3in")}</p></div>`;
+}
+const pages = [];
+const add = (html, opts = {}) => pages.push({ html, ...opts });
+
+/* ---------- the ticket: colour the coins that pay for the page ---------- */
+const TICKETS = { 5: [100, "LTL"], 7: [200, "LTL"], 9: [300, "LTLL"], 11: [400, "TLTL"], 13: [500, "TLTL"], 15: [5, "NDN"], 17: [10, "NDN"], 19: [15, "NDNN"], 21: [20, "DNDN"], 23: [25, "DQDN"], 25: [600, "TLTTL"], 27: [800, "TLTLTL"], 29: [1000, "TLTTLTL"] };
+const KIND = { N: "nickel", D: "dime", Q: "quarter", L: "loonie", T: "toonie" };
+const ticket = (n) => TICKETS[n] ? `<div class="ticket"><b>Ticket: ${money(TICKETS[n][0])}</b><small>Colour the coins that pay for it.</small>${art([...TICKETS[n][1]].length * 60 + 4, 60, [...TICKETS[n][1]].map((c, i) => coin(KIND[c], 32 + i * 60, 30, 28)).join(""))}</div>` : "";
+const corner = () => "";
+const row = (codes, r = 30, gap = 6) => { const w = 2 * r + gap; return art(codes.length * w + 4, 2 * r + 4, [...codes].map((c, i) => coin(KIND[c], 2 + r + i * w, r + 2, r)).join("")); };
+const tag = (t, s = 1) => art(76 * s, 38 * s, `<g transform="scale(${s})">${P("M2 19L18 3H73V35H18Z") + E(16, 19, 3.5, 3.5) + T(46, 27, t, 22, "middle", 700)}</g>`);
+const label = (x, y, t, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${P("M0 16L14 2H62V30H14Z") + E(12, 16, 2.500, 2.500) + T(38, 23, t, 19, "middle", 700)}</g>`;
+/** A market stall, 340 × 330: a seller behind a counter; goods = [picture, price]. */
+const stall = (name, who, goods) => at(110, 58, 0.98, person(who)) + P("M18 70H28V320H18ZM312 70H322V320H312Z") + times(8, (i) => P(`M${10 + i * 40} 34V72A20 20 0 0 0 ${50 + i * 40} 72V34Z`) + (i % 2 ? P(`M${20 + i * 40} 36V88M${30 + i * 40} 36V91M${40 + i * 40} 36V88`, "t") : "")) + R(84, 6, 172, 40, 9) + T(170, 34, name, 24) +
+  R(4, 206, 332, 18, 5) + P("M12 224H328V320H12Z") + goods.map(([p, c], i) => at(16 + i * (312 / goods.length) + (312 / goods.length - 62) / 2, 146, 0.62, p) + label(16 + i * (312 / goods.length) + (312 / goods.length - 62) / 2, 238, money(c), 1)).join("") + P("M24 284H316", "t") + times(9, (i) => P(`M${40 + i * 32} 284V320`, "t"));
+const purse = (codes) => art(190, 160, P("M34 44C6 60 2 150 30 154H160C188 150 184 60 156 44Z") + R(28, 32, 134, 18, 8) + E(86, 26, 7) + E(104, 26, 7) + [...codes].map((c, i, a) => coin(KIND[c], a.length < 4 ? 95 + (i - (a.length - 1) / 2) * 52 : 58 + (i % 3) * 38, a.length < 4 ? 102 : 78 + (i / 3 | 0) * 44, a.length < 4 ? 25 : 20)).join(""));
+
+// A cat or a dog sitting down, 100 × 152.
+const sitting = (head, tail) => P(tail, "o", ' style="stroke-width:11"') + P(tail, "o", ' style="stroke-width:5;stroke:#fff"') + P("M32 76C12 100 10 140 26 150H74C90 140 88 100 68 76Z") + P("M38 150V118M62 150V118M50 150V126", "o") + head;
+
+/* ---------- pages ---------- */
+// 1 · title
+add(titlePage(art(700, 340, at(0, 4, 1, stall("Apples", { hair: "bun", apron: true, glasses: true, arms: "wave" }, [[PIC.apple, 100], [PIC.lemon, 100], [PIC.berries, 200]])) + at(400, 88, 1.18, person({ hair: "curls", top: "stripes" })) + at(545, 88, 1.18, person({ hair: "scarf", arms: "wave", top: "hearts" })))), { bare: true });
+// 2 · grown-ups
+add(`<h2>For grown-ups</h2>
+  <p>This book goes with <b>${BOOK.app}</b>, a free, voice-narrated game in the Little Wonderhands playroom (${BOOK.site}).</p>
+  <p><b>The big idea.</b> You can’t see what a coin is worth by its size. A little dime is worth more than a big nickel, because people agreed so. Children need to meet that surprise many times, count it on fingers, and pay with it.</p>
+  <p><b>A ticket on every right-hand page.</b> The book is a pretend market. To go in, your child colours the coins that pay for the ticket. There is often more than one way, so ask “Is there another way?” If the total is a bit too much or not quite enough, just count again together.</p>
+  <p><b>Pretend money only.</b> Real coins are easy to choke on, so this book never asks for them. On page 8 you make big paper ones together. Keep them in an envelope: they’re handy on nearly every page.</p>
+  <p><b>What you need.</b> Crayons, paper, a mug to draw around, safe things from the kitchen for a shop, an envelope.</p>
+  <p><b>Age 4:</b> loonies and toonies, counting to 5. <b>Ages 5–6:</b> to $10, and counting by fives with cents.</p>
+  <p><b>Talking about money.</b> Families have different amounts of it, and that’s nobody’s fault. The market here is for playing, choosing, taking turns and being kind.</p>
+  <p style="margin-top:auto;font-size:10.5pt;color:#444"><b>Where the ideas come from.</b> Pretending to shop, open a store or invent a country with its own money: <i>Pretend play</i>, US Consumer Financial Protection Bureau. Jars to divide money up: <i>Teaching children about money</i>, Financial Consumer Agency of Canada. The tickets are our own idea. The coins are simple pretend drawings, not pictures of real ones.<br>
+  ${BOOK.series} ${BOOK.title}. Text and drawings © 2026 Little Wonderhands. The game is free, with no accounts, no ads and no tracking.</p>`);
+// 3 · how it works
+add(`<h2>Welcome to the market!</h2><p class="lead">This book is a market. Some pages have a <b>gate</b>. You pay for your ticket, and then you can go in.</p>
+  <div class="fill"><div style="width:100%"><h3>Watch me first:</h3><div class="ticket" style="margin:0"><b>Ticket: $3</b><small>Colour the coins that pay for it.</small>${art(248, 60, coin("toonie", 32, 30, 28) + coin("loonie", 92, 30, 28) + coin("loonie", 152, 30, 28) + coin("toonie", 212, 30, 28) + `<circle cx="32" cy="30" r="27" fill="#111" opacity="0.3"/><circle cx="92" cy="30" r="25" fill="#111" opacity="0.3"/>`)}</div>
+  <p style="margin:0.1in 0 0">A toonie is <b>2</b>. One more loonie makes <b>3</b>. That’s it! Leave the rest.</p></div>
+  ${art(700, 330, P("M20 60H200V320H20Z") + P("M6 60L40 14H180L214 60Z") + T(110, 46, "Tickets", 24) + R(48, 96, 124, 108, 10) + `<clipPath id="booth"><path d="M48 96H172V204H48Z"/></clipPath><g clip-path="url(#booth)">${at(44, 104, 1.1, person({ hair: "bald", beard: true, glasses: true }))}</g>` + R(48, 96, 124, 108, 10, "o") + R(36, 204, 148, 14, 5) + coin("loonie", 74, 262, 24) + coin("toonie", 138, 262, 24) +
+    at(250, 128, 0.98, person({ hair: "braids", legs: "skirt", top: "dots", arms: "wave" })) + at(370, 90, 1.18, person({ hair: "bun", top: "stripes" })) + P("M520 320V60M680 320V60", "o") + P("M508 60H692L680 24H520Z") + T(600, 50, "Market", 25) + P("M526 210C560 190 640 190 674 210M526 300H674M540 206V300M570 198V300M600 196V300M630 198V300M660 206V300", "o") + P("M6 320H694", "o"))}
+  <p class="lead" style="margin:0">The first gate is on page 5. Have your crayon ready!</p></div>
+  ${grownUp("“How did they know that was three?” Point and count: 1, 2… 3.", "Counting a toonie as “one, two” with two taps is just right.", "Put your finger on a toonie twice, on a loonie once.", "“Which coins are left? What do <i>they</i> make?” (Another $3!)")}`);
+// 4–5 · hop money, meet the buddies
+add(`<h2>Hop the money</h2><p class="lead">A loonie is <b>1 hop</b>. A toonie is <b>2 hops</b>. Hop each row out loud! Where do you land?</p>
+  <div class="fill" style="align-items:stretch">${["LL", "TL", "TT", "TLT", "LLLT"].map((c) => `<div class="row" style="justify-content:space-between;border-bottom:1pt solid #999;padding-bottom:0.12in">${row(c, 42, 14)}<span class="ask" style="font-size:18pt;margin:0">${blank("0.8in")} hops</span></div>`).join("")}</div>
+  ${grownUp("“One-two!” for a toonie: two hops, one breath.", "Three loonies look like more than two toonies. The hops tell the truth.", "Hold hands and hop together. You say the numbers.", "“Which row needs the most hops? Guess before you hop.”")}`);
+add(`<h2>Meet the Coin Buddies</h2><p>Give each one a smile, two eyes and some hair! Then say its name and what it’s worth.</p>
+  <div class="fill">${art(710, 616, [["toonie", 150, 140, "$2"], ["loonie", 450, 140, "$1"], ["dime", 112, 440, "10¢"], ["nickel", 340, 440, "5¢"], ["quarter", 586, 440, "25¢"]].map(([k, x, y, v]) => { const q = 132 * COINS[k].mm / 28;
+    const ring = (f, c) => k === "loonie" ? `<polygon class="${c}" points="${times(11, (i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 11; return `${(x + q * f * Math.cos(a)).toFixed(1)},${(y + q * f * Math.sin(a)).toFixed(1)} `; }).trim()}"/>` : E(x, y, +(q * f).toFixed(1), +(q * f).toFixed(1), c);
+    return ring(1, "w") + ring(k === "toonie" ? 0.68 : 0.86, "t") + T(x, y + q + 27, k, 26) + T(x, y + q + 51, v, 22, "middle", 400); }).join(""))}</div>
+  <p class="lead" style="margin:0">Colour the loonie gold. Make the toonie gold in the middle and silver outside. The others are silver.</p>`);
+// 6–7 · small but mighty
+add(`<h2>Small but mighty</h2><p class="lead">The dime is <b>smaller</b> than the nickel. But look at their hands!</p>
+  <div class="fill" style="align-items:stretch">${[["nickel", 1, "One hand of cents"], ["dime", 2, "Two hands of cents"]].map(([k, n, t]) => `<div class="box row" style="gap:0.35in;padding:0.18in 0.25in">${art(180, 180, coin(k, 90, 90, 112))}<div><h3 style="font-size:22pt">${k}</h3>${art(130 * n + 8, 152, times(n, (i) => at(4 + i * 130, 2, 1.26, P("M24 112C22 94 18 80 16 62L12 34C11 24 23 22 25 32L30 58V16C30 6 43 6 43 16L44 56L48 12C49 3 61 4 60 14L58 57L66 22C68 13 79 15 77 25L71 66C76 60 82 52 90 50C98 50 98 58 93 63L76 90C72 100 70 104 70 112Z"))))}<p class="lead" style="margin:0.06in 0 0">${t}: <b>${n * 5}¢</b></p></div></div>`).join("")}
+  <p class="lead" style="margin:0;text-align:center">Which would <b>you</b> rather have? Show it with your hands!</p></div>
+  ${grownUp("“How can the little one be worth more?”", "Nobody can see it. People agreed on it, a bit like the rules of a game.", "High-five for a nickel. Two hands for a dime.", "“How many nickels are the same as one dime?”")}`);
+add(`<h2>Who is worth more?</h2><p>Circle the coin that is worth <b>more</b>. Don’t let the size fool you!</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr;flex:1;align-content:space-evenly;gap:0.2in">${["LT", "ND", "QD", "LQ", "TN", "NQ"].map((c) => `<div class="box" style="display:flex;justify-content:center;padding:0.2in">${art(260, 150, coin(KIND[c[0]], 62, 75, 60) + coin(KIND[c[1]], 198, 75, 60))}</div>`).join("")}</div>
+  <p class="lead" style="margin:0.12in 0 0">Which coin beats <b>all</b> the others? ${blank("2in")}</p>`);
+// 8–9 · make money, trade it
+add(`<h2>Make your own money</h2><p class="lead">You can’t buy lunch with it, but it’s perfect for this market.</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr;flex:1;margin-bottom:0.12in">${[
+    ["1. Draw round a mug.", "Do it 9 times on thick paper.", P("M70 30H190V130C190 150 70 150 70 130Z") + P("M190 54C236 50 236 116 190 112M190 70C212 68 212 98 190 96", "o") + P("M40 146C40 178 220 178 220 146", "d")],
+    ["2. Write the numbers.", "5 loonies: $1. 4 toonies: $2.", coin("loonie", 84, 90, 62) + coin("toonie", 206, 90, 62)],
+    ["3. Colour and cut.", "Gold, or gold and silver. A grown-up cuts.", at(48, 12, 1.5, PIC.crayon) + E(208, 92, 50, 50, "d") + T(208, 100, "$1", 30)],
+    ["4. Find a home for it.", "An envelope makes a fine purse.", P("M60 60H232V156H60Z") + P("M60 60L146 122L232 60", "o") + coin("toonie", 116, 34, 26) + coin("loonie", 178, 30, 26) + P("M60 60H232", "o")],
+  ].map(([h, t, p]) => `<div class="box" style="display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center">${art(290, 184, p)}<div><h3>${h}</h3><p style="margin:0">${t}</p></div></div>`).join("")}</div>
+  <p class="lead" style="margin:0 0 0.1in;text-align:center">How much did you make altogether? Hop it! ${blank("0.9in")}</p>
+  ${grownUp("“These are ours. What shall we put on the back?”", "Writing $1 five times is real practice with a real reason.", "You write, they colour. Make just the loonies today.", "Make nickels, dimes and quarters too, round a smaller cup.")}`);
+add(`<h2>Fair trade!</h2><p>Two loonies are worth the <b>same</b> as one toonie. So you can swap! Draw what’s missing.</p>
+  <div class="fill" style="align-items:stretch">${[["T", 2, "LL"], ["TT", 4, ""], ["TL", 3, ""], ["TTT", 6, ""]].map(([c, n, ex]) => `<div class="row" style="justify-content:space-between"><div style="width:2.35in">${row(c, 34, 8)}</div><b style="font-size:30pt">=</b><div class="row" style="width:3.75in;gap:0.05in;flex-wrap:wrap">${ex ? row(ex, 32, 8) : `<div class="drawbox" style="height:0.95in;width:100%">loonies</div>`}</div></div>`).join("")}
+  <div class="box"><p class="lead" style="margin:0 0 0.08in">“I’ll give you <b>3 loonies</b> for your <b>2 toonies</b>.” Is that fair?</p><div class="row" style="gap:0.4in;font-size:15pt"><span class="row" style="gap:0.08in">${tick}Fair</span><span class="row" style="gap:0.08in">${tick}Not fair</span><span>Hop it to check!</span></div></div></div>`);
+// 10–11 · order, purses
+add(`<h2>The coin parade</h2><p class="lead">Who walks at the front? Start with the coin worth the <b>least</b>. Write 1, 2, 3, 4, 5.</p>
+  <div class="fill">${art(710, 330, ["loonie", "nickel", "toonie", "dime", "quarter"].map((k, i) => { const x = 76 + i * 140, r = COINS[k].mm / 28 * 58, y = 150 - r; return P(`M${x - 14} ${150}L${x - 20} 186H${x - 36}M${x + 14} 150L${x + 20} 186H${x + 36}M${x - r + 6} ${y + 12}L${x - r - 12} ${y + 34}M${x + r - 6} ${y + 12}L${x + r + 12} ${y - 14}`, "o") + coin(k, x, y, 58) + P(`M${x + r + 12} ${y - 14}V${y - 58}`, "o") + P(`M${x + r + 12} ${y - 58}L${x + r - 14} ${y - 48}L${x + r + 12} ${y - 38}Z`) + T(x, 218, k, 20) + R(x - 32, 240, 64, 64, 12, "o"); }).join("") + P("M0 188H710", "o"))}
+  <div class="box" style="width:100%"><p class="lead" style="margin:0">Now line them up by <b>size</b> instead. Say them: smallest first. Is it the same parade?</p></div></div>
+  ${grownUp("“Who’s last in the worth parade? Who’s last in the size parade?”", "The nickel and the dime swap places. That’s the surprise.", "Do only nickel, loonie and toonie.", "“Where would a coin worth 50¢ walk?”")}`);
+add(`<h2>Whose purse pays?</h2><p>Each shopper has exactly the right money. Draw a line from each purse to the thing it buys.</p>
+  <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;align-items:center">${[["TT", "ball", 300], ["TL", "cupcake", 200], ["TTL", "teddy", 400], ["LL", "book", 500]].map(([c, k, v]) => `<div class="row" style="gap:0.2in">${purse(c)}<b style="font-size:26pt">●</b></div><div class="row" style="gap:0.3in;justify-content:flex-end"><b style="font-size:26pt">●</b><div class="row" style="gap:0.1in;width:2.3in">${pic(PIC[k], 1.15)}${tag(money(v), 1.15)}</div></div>`).join("")}</div>`);
+// 12–13 · pay, two ways
+add(`<h2>At the fruit stall</h2><p>Draw the coins you’ll pay with. A loonie is a 1 in a circle. A toonie is a 2 in two circles.</p>
+  <div class="row" style="justify-content:center;gap:0.5in"><span class="row" style="gap:0.1in">${art(60, 60, E(30, 30, 26) + T(30, 39, "1", 26))}loonie</span><span class="row" style="gap:0.1in">${art(60, 60, E(30, 30, 27) + E(30, 30, 18, 18, "t") + T(30, 38, "2", 23))}toonie</span></div>
+  <table style="flex:1;margin:0.1in 0">${[["apple", "an apple", 100], ["lemon", "2 lemons", 200], ["berries", "berries", 300], ["broccoli", "broccoli", 400], ["banana", "lots of bananas", 500]].map(([k, n, v]) => `<tr><td style="width:1.1in">${pic(PIC[k], 0.8)}</td><td style="width:1.3in;font-size:14pt">${n}</td><td style="width:1in">${tag(money(v))}</td><td style="font-size:10.5pt;color:#555;vertical-align:top">${v === 100 ? "I pay with:" : ""}</td></tr>`).join("")}</table>
+  ${grownUp("“That’s three dollars, please!” Hold out your hand and count aloud.", "Did they use only loonies? That works perfectly well.", "Lay your paper money on the row first, then draw it.", "“Could you pay with fewer coins?”")}`);
+add(`<h2>Another way!</h2><p class="lead">There’s more than one way to pay. Draw two <b>different</b> ways.</p>
+  <div class="fill" style="align-items:stretch">${[["kite", 400], ["drum", 500]].map(([k, v]) => `<div class="row" style="gap:0.2in;align-items:stretch;height:3in"><div style="width:1.35in;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0.08in">${pic(PIC[k], 1.3)}${tag(money(v), 1.3)}</div>${["One way", "Another way"].map((t) => drawbox(t, "100%", "flex:1")).join("")}</div>`).join("")}
+  <p class="lead" style="margin:0">Which way used the <b>fewest</b> coins? Put a star on it.</p></div>`);
+// 14–15 · cents
+add(`<h2>Counting by hands</h2><p class="lead">Count the cents. One hand is <b>5</b>. Clap a hand for each nickel!</p>
+  <div class="fill" style="align-items:stretch"><div>${art(710, 170, times(5, (i) => coin("nickel", 72 + i * 141, 58, 76) + T(72 + i * 141, 152, (i + 1) * 5, 34, "middle", 700)).replace(/>(15|25)<\/text>(?=$|<g)/g, ">$1</text>"))}</div>
+  ${[["NN", 2], ["NNN", 3], ["DN", 0], ["DD", 0], ["DDN", 0]].map(([c]) => `<div class="row" style="justify-content:space-between;border-top:1pt solid #999;padding-top:0.1in">${row(c, 40, 12)}<span class="ask" style="font-size:18pt;margin:0">${blank("0.8in")} cents</span></div>`).join("")}</div>
+  ${grownUp("“5, 10, 15…” Slowly. Pause before each number.", "A dime is two hands, so jump two fives: 5, <i>10</i>.", "Do just the top row, clapping, for a few days.", "“What comes after 25? Keep going!”")}`);
+add(`<h2>Quarter quest</h2><p class="lead">A quarter is <b>25¢</b>. Which piles are worth the <b>same</b> as a quarter? Tick them.</p>
+  <div class="fill"><div class="row" style="gap:0.3in">${art(150, 150, coin("quarter", 75, 75, 84))}<p class="lead" style="margin:0">25¢ is five hands:<br>5, 10, 15, 20, 25.</p></div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;width:100%">${["NNNNN", "DDN", "DNN", "DNNN"].map((c, i) => `<div class="box" style="height:2.1in;display:flex;align-items:center;justify-content:space-between">${art(260, 150, [...c].map((q, j) => coin(KIND[q], 46 + (j % 3) * 84, c.length < 4 ? 75 : 38 + (j / 3 | 0) * 76, 40)).join(""))}${tick}</div>`).join("")}</div>
+  <p class="lead" style="margin:0">One pile needs one more nickel. Draw it in!</p></div>`);
+// 16–17 · the market
+add(`<h2>Market morning</h2><p>The market is open! Point to things and say what they cost.</p>
+  <div class="fill">${art(710, 660, at(4, 6, 1, stall("Fruit", { hair: "scarf", arms: "wave" }, [[PIC.apple, 100], [PIC.banana, 100], [PIC.berries, 300]])) + at(364, 6, 1, stall("Bakery", { hair: "bald", beard: true, apron: true }, [[PIC.bread, 400], [PIC.cupcake, 200], [PIC.cookie, 100]])) + P("M0 326H710", "o") +
+    at(40, 392, 1.22, person({ hair: "curls", top: "stripes", arms: "wave" })) + at(200, 372, 1.32, person({ hair: "bun", glasses: true, legs: "skirt" })) + at(380, 484, 0.96, sitting(PIC.dog, "M82 138C100 134 104 118 98 106")) + at(520, 392, 1.22, person({ hair: "short", arms: "up", top: "hearts" })) + at(605, 357, 0.9, PIC.balloon) + P("M4 652H706", "o"))}</div>
+  <p class="lead" style="margin:0 0 0.12in">You have <b>$5</b>. What would you buy? ${blank("2.8in")}</p>
+  ${grownUp("“What can we get for one toonie?” There’s more than one answer.", "Choosing is hard work! Let there be a long, quiet think.", "“Which thing costs the most here? Which costs the least?”", "“What two things could you buy and have nothing left?”")}`);
+add(`<h2>Market afternoon</h2>
+  <div class="fill">${art(710, 330, at(4, 2, 1, stall("Toys", { hair: "braids", top: "stripes" }, [[PIC.kite, 500], [PIC.ball, 300], [PIC.crayon, 100]])) + at(364, 2, 1, stall("Books", { hair: "short", glasses: true, arms: "wave" }, [[PIC.book, 400], [PIC.sticker, 200]])))}
+  <div style="width:100%;font-size:16pt">${["Which costs <b>more</b>: the ball or the book?", "Which costs the <b>least</b> of all?", "Amir has two toonies. What can he buy with <b>nothing left</b>?", "Lou wants a crayon <b>and</b> a sticker. How much is that?"].map((q, i) => `<div style="margin:0.13in 0"><b>${i + 1}.</b> ${q} ${i === 2 ? "<br>" : ""}${blank("1.7in")}</div>`).join("")}</div>
+  ${drawbox("The market needs one more stall. Draw it! What does it sell?", "2.2in", "width:100%")}</div>`);
+// 18–19 · stepping stones, enough?
+const STONES = { want: 25, v: [..."NDNDNDDNNNND"] };
+add(`<h2>Stepping stones</h2><p>Hop across the pond, only <b>up</b> or to the <b>right</b>. Add the cents you land on. Only one way makes exactly <b>${STONES.want}¢</b>!</p>
+  <div class="fill">${art(710, 590, P("M80 30C250 4 460 4 630 30C700 60 706 540 630 562C460 590 250 590 80 562C4 540 10 60 80 30Z") + [[205, 210], [355, 392], [505, 212], [205, 394], [664, 300], [38, 300]].map(([x, y]) => P(`M${x - 22} ${y}q11 -8 22 0t22 0`, "t")).join("") +
+    STONES.v.map((c, i) => { const x = 130 + (i % 4) * 150, y = 480 - (i / 4 | 0) * 180, last = i === 11; return P(`M${x - 62} ${y + 6}C${x - 66} ${y - 50} ${x - 30} ${y - 66} ${x + 6} ${y - 60}C${x + 50} ${y - 62} ${x + 66} ${y - 28} ${x + 62} ${y + 8}C${x + 60} ${y + 50} ${x + 26} ${y + 62} ${x - 6} ${y + 58}C${x - 42} ${y + 60} ${x - 60} ${y + 42} ${x - 62} ${y + 6}Z`) + (i === 0 ? T(x, y + 8, "Start", 24) : last ? at(x - 36, y - 40, 0.74, PIC.frog) : coin(KIND[c], x, y, 50)); }).join(""))}</div>
+  <p class="lead" style="margin:0 0 0.12in;text-align:center">Frog is waiting on the last stone. Say hello!</p>
+  ${grownUp("“5… then a dime… that’s 15!” Say it as you hop.", "Trying a way, and then another, is exactly how to do this one.", "Hop any way across and add it up together.", "“Which way across is worth the least?”")}`);
+add(`<h2>Do I have enough?</h2><p>You have <b>$5</b> in your purse. Could you buy it? Tick yes or no.</p>
+  <div class="row" style="justify-content:center">${purse("TTL")}</div>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr;flex:1;margin-top:0.1in">${[["apple", 100], ["drum", 900], ["cupcake", 200], ["teddy", 600], ["book", 500], ["bike", 1000]].map(([k, v]) => `<div class="box" style="display:flex;flex-direction:column;align-items:center;justify-content:space-evenly">${pic(PIC[k], 1.1)}${tag(money(v), 1.15)}<div class="row" style="gap:0.2in;font-size:15pt"><span class="row" style="gap:0.06in">${tick}yes</span><span class="row" style="gap:0.06in">${tick}no</span></div></div>`).join("")}</div>
+  <p class="lead" style="margin:0.12in 0 0">Which one costs <b>all</b> your money? ${blank("2in")}</p>`);
+// 20–21 · fix the till, my shop
+add(`<h2>Fix the till</h2><p>The shopper paid, but is it right? <b>Cross out</b> a coin if it’s too much. <b>Draw</b> one if we need a bit more.</p>
+  <div class="fill" style="align-items:stretch">${[["ball", 300, "TT"], ["cupcake", 200, "TL"], ["kite", 500, "TL"], ["apple", 100, "L"]].map(([k, v, c]) => `<div class="box row" style="justify-content:space-between;gap:0.15in">${pic(PIC[k], 1)}${tag(money(v), 1.15)}<div style="flex:1;border:1.8pt solid #111;border-radius:0.1in;height:1.1in;display:flex;align-items:center;padding:0 0.1in">${row(c, 36, 10)}</div><span class="row" style="gap:0.06in;font-size:13pt">${tick}just right</span></div>`).join("")}</div>
+  ${grownUp("“We need a bit more!” “That’s a bit too much!” Just like the game.", "The first one is sneaky: crossing out a toonie leaves $2, so what could you swap?", "Do the apple first, then the cupcake.", "“You pay, and trick <i>me</i>. I’ll check it.”")}`);
+add(`<h2>My own shop</h2>
+  <div style="flex:1;position:relative;display:flex;flex-direction:column">${art(710, 200, R(60, 8, 590, 96, 16) + P("M90 78H620", "o") + T(355, 32, "The name of my shop", 14, "middle", 400) + times(10, (i) => P(`M${5 + i * 70} 116V160A35 28 0 0 0 ${75 + i * 70} 160V116Z`) + (i % 2 ? P(`M${22 + i * 70} 118V182M${40 + i * 70} 118V188M${58 + i * 70} 118V182`, "t") : "")))}
+  <div class="grid" style="grid-template-columns:1fr 1fr;flex:1;gap:0.16in;margin-top:0.08in">${times(4, () => `<div class="drawbox" style="position:relative;border-style:solid">Draw something you sell.<div style="position:absolute;right:0.12in;bottom:0.1in">${tag("$", 1.6).replace(">$<", "><").replace("</g></svg>", `${T(30, 27, "$", 22, "middle", 700)}</g></svg>`)}</div></div>`)}</div></div>
+  <p class="lead" style="margin:0.12in 0 0">Write the prices from $1 to $5. Is anything <b>free</b>?</p>`);
+// 22–23 · play shop, receipt
+const bubble = (t, left) => `<div style="align-self:${left ? "flex-start" : "flex-end"};max-width:4.7in;border:1.8pt solid #111;border-radius:0.24in;border-bottom-${left ? "left" : "right"}-radius:0;padding:0.12in 0.22in;font-size:17pt">${t}</div>`;
+add(`<h2>Let’s play shop!</h2><p>One of you sells, one of you shops. Then <b>swap</b>. Use your paper money and things from the kitchen.</p>
+  <div class="row" style="flex:1;gap:0.1in;align-items:center">${art(120, 200, at(0, 8, 0.95, person({ hair: "bun", apron: true })))}<div style="flex:1;display:flex;flex-direction:column;gap:0.3in">${bubble("Good morning! What would you like?", 1)}${bubble("Hello! May I have ${blank}, please?".replace("${blank}", blank("1.3in")), 0)}${bubble("Here you are. That’s ${blank} dollars.".replace("${blank}", blank("0.6in")), 1)}${bubble("One, two, three… there!", 0)}${bubble("Thank you! Have a lovely day.", 1)}${bubble("You too! Bye-bye!", 0)}</div>${art(120, 200, at(0, 8, 0.95, person({ hair: "curls", top: "stripes" })))}</div>
+  ${grownUp("Be a funny shopper: “Do you sell elephants?”", "Counting coins into someone’s hand, one at a time, is the real skill.", "Everything costs $1 today.", "Pay a bit too much on purpose. Will they notice?")}`);
+add(`<h2>What we sold</h2><p>Shops write things down. Play shop, then fill in your list. Drawings are fine!</p>
+  <table style="flex:1"><tr style="height:0.45in"><th style="width:45%">What</th><th>Who bought it</th><th style="width:1.4in">How much</th></tr>${times(5, () => `<tr><td></td><td></td><td style="text-align:right;font-size:15pt">dollars</td></tr>`)}</table>
+  <div class="box" style="margin-top:0.14in"><div class="ask" style="font-size:16pt">What sold the most? ${blank("3.4in")}</div><div class="ask" style="font-size:16pt">Tomorrow I’ll also sell ${blank("3.1in")}</div></div>`);
+// 24–25 · three jars, how many more
+const jar = `<path class="w" d="M30 50C10 64 6 80 6 96V270Q6 296 32 296H168Q194 296 194 270V96C194 80 190 64 170 50Z"/>` + R(26, 14, 148, 36, 9) + times(8, (i) => P(`M${42 + i * 17} 20V44`, "t"));
+add(`<h2>Three jars</h2><p>When money comes in, people often split it up. Draw something for each jar.</p>
+  <div class="fill"><div class="row" style="gap:0.28in">${[["Spend", "something soon"], ["Save", "something later"], ["Share", "something kind"]].map(([t, u]) => `<div style="text-align:center">${art(200, 300, jar)}<b style="font-size:20pt">${t}</b><p style="margin:0">${u}</p></div>`).join("")}</div>
+  <div class="box" style="width:100%"><p class="lead" style="margin:0 0 0.1in">You have <b>6 pretend loonies</b>. Draw them in the jars. You decide!</p><p style="margin:0">There’s no best answer. Tell your grown-up why you chose it.</p></div></div>
+  ${grownUp("“What could we share that isn’t money?” Time, a toy, a hug.", "Sharing equally isn’t the point here. Choosing on purpose is.", "Use two jars: now and later.", "“If you save 2 each week, how many weeks to get to 6?”")}`);
+add(`<h2>How many more?</h2><p class="lead">You’re saving up. Colour what you <b>have</b>. Count what you still <b>need</b>.</p>
+  <div class="fill" style="align-items:stretch">${[["kite", 5, 3], ["ball", 6, 4], ["drum", 8, 5]].map(([k, c, h]) => `<div class="box" style="padding:0.14in 0.2in"><div class="row" style="justify-content:space-between"><div class="row" style="gap:0.15in">${pic(PIC[k], 0.9)}${tag("$" + c, 1.15)}</div><b style="font-size:16pt">You have $${h}.</b><span class="ask" style="font-size:16pt;margin:0">I need ${blank("0.6in")} more</span></div>${art(660, 84, times(c, (i) => coin("loonie", 42 + i * 80, 42, 38, { label: String(i + 1) })))}</div>`).join("")}</div>
+  <p class="lead" style="margin:0.05in 0 0">What are <b>you</b> waiting for? Is waiting easy or hard?</p>`);
+// 26–27 · ask a grown-up, spot the differences
+add(`<h2>When you were little</h2><p class="lead">You’re the reporter! Ask a grown-up. Draw or write what they say.</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr;flex:1;margin-bottom:0.12in">${["What did you save up for?", "What was your favourite shop?", "What could you buy with a dollar?", "Did you ever make or sell something?"].map((q, i) => `<div class="drawbox" style="color:#111"><b style="font-size:15pt">${i + 1}. ${q}</b></div>`).join("")}</div>
+  <div class="ask" style="margin-bottom:0.1in;font-size:16pt">I asked ${blank("3in")}</div>
+  ${grownUp("Tell a true story, even a small one. A silly one is best.", "Money from another country? Show a picture. What’s it called?", "Pick one question. You do the drawing.", "Phone a grandparent or a neighbour and ask them too.")}`);
+add(`<h2>Two stalls, five differences</h2><p>These stalls look the same… but they aren’t! Circle 5 things that are different.</p>
+  <div class="fill">${[0, 1].map((b) => art(700, 330, at(180, 0, 1, stall("Café", { hair: "scarf", arms: b ? "down" : "wave" }, [[PIC.cupcake, 200], [b ? PIC.cookie : PIC.apple, 100], [PIC.bread, b ? 300 : 100]])) + at(16, 176, 0.72, person({ hair: "short", top: b ? "dots" : "stripes" })) + (b ? "" : at(576, 40, 0.9, PIC.balloon)) + at(570, 202, 0.8, sitting(PIC.cat, "M82 140C106 138 108 116 96 104")) + P("M4 324H696", "o"))).join("")}</div>`);
+// 28–29 · remember, invent a coin
+add(`<h2>Remember? No peeking!</h2><p>Don’t turn back. See what your brain kept.</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr;flex:1;margin-bottom:0.12in">
+  <div class="box"><h3>1 · Small but mighty</h3><p style="margin:0">Which is worth more? How many hands?</p><div class="row" style="justify-content:center;margin-top:0.2in">${row("ND", 50, 20)}</div></div>
+  <div class="box"><h3>2 · Fair trade</h3><p style="margin:0">How many loonies would you swap for this?</p><div class="row" style="justify-content:center;margin-top:0.2in">${row("T", 50)}</div></div>
+  <div class="box"><h3>3 · Two ways</h3><p style="margin:0">Tell two ways to pay $3.</p></div>
+  <div class="box"><h3>4 · At the till</h3><p style="margin:0">The ball costs $3. The shopper gives you this. What do you say?</p><div class="row" style="justify-content:center;margin-top:0.2in">${row("LL", 46, 12)}</div></div></div>
+  ${grownUp("“Tell me anything you remember.” Then look back together.", "Trying to remember first is the useful part, right or not.", "Use your paper money and hop it.", "Your child makes up a question for you.")}`);
+add(`<h2>Invent a coin!</h2><p>In your own country, what does the money look like? Draw both sides.</p>
+  <div class="fill"><div class="row" style="gap:0.3in">${["front", "back"].map((t) => `<div style="text-align:center">${art(320, 320, E(160, 160, 155) + E(160, 160, 134, 134, "t"))}<b style="font-size:16pt">${t}</b></div>`).join("")}</div>
+  <div class="box" style="width:100%;font-size:16pt"><div class="ask" style="font-size:16pt">My country is ${blank("4.2in")}</div><div class="ask" style="font-size:16pt">My coin is called ${blank("3.9in")}</div><div class="ask" style="font-size:16pt">It’s worth ${blank("1.3in")} loonies. You can buy ${blank("1.6in")}</div></div></div>`);
+// 30–31 · ten dollars, invitation
+add(`<h2>A ten-dollar day</h2><p>You have <b>$10</b> for the whole market. Tick what you’ll buy. Can you spend it <b>all</b>, with nothing left?</p>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr);flex:1">${[["apple", 100], ["cupcake", 200], ["balloon", 100], ["ball", 300], ["book", 400], ["kite", 500], ["teddy", 600], ["berries", 200]].map(([k, v]) => `<div class="box" style="display:flex;flex-direction:column;align-items:center;justify-content:space-evenly">${pic(PIC[k], 1.05)}${tag(money(v))}${tick}</div>`).join("")}</div>
+  <div style="margin:0.14in 0 0.08in">${art(710, 72, times(10, (i) => coin("loonie", 36 + i * 71, 36, 34, { label: String(i + 1) })))}<p style="margin:0">Colour a loonie for every dollar you spend.</p></div>
+  ${grownUp("“You’ve spent 7. How many are left?” Count the white ones.", "There are lots of ways to make 10. Ask for another tomorrow!", "Spend $5 instead: colour only the first five.", "“What’s the most things you could buy with $10?”")}`);
+add(`<h2>Come to my market!</h2><p>Make a poster. Then set up a shop at home, invite your family and hand out paper money.</p>
+  <div style="flex:1;border:3pt solid #111;border-radius:0.25in;padding:0.25in;display:flex;flex-direction:column;align-items:center">${art(620, 80, times(9, (i) => P(`M${4 + i * 68} 12H${68 + i * 68}L${36 + i * 68} 72Z`)) + P("M0 12H620", "o"))}<b style="font-size:38pt">Market day!</b>
+  <div class="drawbox" style="flex:1;width:100%;margin:0.12in 0">Draw what you will sell.</div>
+  <div style="width:100%"><div class="ask" style="font-size:17pt">When: ${blank("4.6in")}</div><div class="ask" style="font-size:17pt">Where: ${blank("4.5in")}</div><div class="ask" style="font-size:17pt">The shopkeeper: ${blank("3.6in")}</div></div></div>`);
+// 32 · goodbye
+add(`<div class="fill">${art(640, 220, times(5, (i) => coin(["nickel", "dime", "quarter", "loonie", "toonie"][i], 70 + i * 125, 120, 62)))}<h1 style="text-align:center;margin:0">Market Builder!</h1>
+  <p class="lead" style="margin:0;text-align:center;font-size:20pt">${blank("4in")}</p>
+  <p class="lead" style="margin:0;text-align:center;max-width:5.8in">paid at thirteen gates, traded fairly, and knows that a little dime can be mighty.</p>
+  <p class="lead" style="margin:0">Date: ${blank("2in")}</p>
+  <div class="box" style="max-width:6in"><p style="margin:0;text-align:center">The best thing in my shop was ${blank("2.8in")}</p></div></div>
+  <p style="margin:0;font-size:10.5pt;color:#333"><b>For grown-ups.</b> Page 4: 2, 3, 4, 5, 5. Page 7: toonie, dime, quarter, loonie, toonie, quarter; the toonie beats all. Page 8: $13. Page 9: 4, 3 and 6 loonies; not fair (3 for 4). Page 10: loonie 4, nickel 1, toonie 5, dime 2, quarter 3.
+  Page 11: teddy, ball, book, cupcake. Page 14: 10, 15, 15, 20, 25. Page 15: the 1st, 2nd and 4th piles; the 3rd needs a nickel. Page 17: the book; the crayon; the book; $3. Page 18: up, right, up, right, right. Page 19: yes to the apple, cupcake and book (all your money).
+  Page 20: swap a toonie for a loonie; cross out the loonie; draw a toonie (or 2 loonies); just right. Page 25: 2, 2, 3. Page 27: the waving arm, the cookie, the $3 tag, the dotty shirt, the balloon.</p>`);
+
+/* ---------- lay out ---------- */
+document.getElementById("book").innerHTML = pages.map((p, i) => {
+  const n = i + 1;
+  return `<section class="page${n % 2 ? "" : " even"}" data-n="${n}">${ticket(n)}${p.html}${p.bare ? "" : `<span class="num">${n}</span>` + corner(n)}</section>`;
+}).join("");
+
+const peek = Number(new URLSearchParams(location.search).get("peek"));
+if (peek) {
+  document.body.classList.add("peek");
+  document.querySelector(`.page[data-n="${peek}"]`).classList.add("shown");
+}
+</script>
+</body>
+</html>

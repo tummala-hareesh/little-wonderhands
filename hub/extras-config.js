@@ -21,4 +21,6 @@ var EXTRAS_PRINTS = {
   "story-steps": ["put-the-story-back", "stick-puppets", "fold-out-theatre", "who-said-woo-maze", "little-story-book", "story-cube", "draw-the-feeling", "spot-6-changes"],
   "feeling-friends": ["face-changer", "what-could-help", "kind-words-phone", "flip-puppets", "walk-to-the-lake", "calm-trail", "guess-and-peek", "my-day"],
   "move-makers": ["whose-tracks", "mix-up-dancers", "paper-stage", "dance-score", "move-log", "sound-map", "freeze-shapes", "air-paint"],
+  "sorting-bears": ["stand-up-bears", "bear-race", "whats-my-rule", "laundry-day", "food-trail", "messy-den", "toy-vote", "whose-graph"],
+  "coin-buddies": ["build-a-shop", "pretend-money", "toy-shop-trail", "fold-a-wallet", "cafe-menu", "coin-riddles", "market-match", "saving-up"],
 };

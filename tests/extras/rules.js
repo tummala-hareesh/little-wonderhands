@@ -8,5 +8,6 @@ const REFERENCE_HOSTS = [
   "www.birdscanada.org", "wow.osu.edu", "www.montessorialbum.com", "cangeoeducation.ca",
   "extension.purdue.edu", "preschoolmath.stanford.edu", "dreme.stanford.edu", "cdn.vanderbilt.edu",
   "extension.psu.edu", "caringforkids.cps.ca",
+  "files.consumerfinance.gov", "www.canada.ca",
 ];
 module.exports = { SMALL_PARTS, REFERENCE_HOSTS };
