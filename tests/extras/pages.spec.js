@@ -109,6 +109,9 @@ test("more than fits: the rest continue on page 2, 3…, every page fits a phone
 
 test("the step links open the page where a step starts, and ?step= does the same", async ({ page }) => {
   await prepare(page);
+  // Five prints, so that they fill page 1 alone, whatever the owner shows today.
+  await page.route("**/hub/extras-config.js", (r) => r.fulfill({ contentType: "text/javascript",
+    body: 'var EXTRAS_PRINTS = { "shape-friends": ["flat-shapes", "solid-shapes", "match-shapes", "build-a-truck", "shape-hunt"] };' }));
   await page.goto("/apps/shape-friends/extras/index.html");
   await page.locator("#steps a", { hasText: "Build it real" }).click();
   await expect(page.locator("#crafts .card")).toHaveCount(3);
