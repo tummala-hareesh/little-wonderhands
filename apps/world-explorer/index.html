@@ -202,6 +202,47 @@ main {
   .ctry .flag { width: 28px; height: 19px; }
   .ctry .em { font-size: 1.15rem; }
 }
+/* Follow the way: a map of twelve places joined by roads, then the compass and the steps to go. */
+#scene.hidden { display: none; }
+#trail {
+  position: relative; width: min(100%, 640px, calc((100vh - 330px) * 2)); min-width: min(300px, 100%); aspect-ratio: 2 / 1; border-radius: 22px; overflow: hidden;
+  display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); background: #bfe5b0; box-shadow: 0 8px 0 rgba(29, 53, 87, 0.15);
+}
+#trail[hidden], #way[hidden] { display: none; }
+#trail svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#trail .road { stroke: #f4e3b5; stroke-width: 12; stroke-linecap: round; fill: none; }
+#trail .walk { fill: none; stroke: var(--accent); stroke-width: 9; stroke-linejoin: round; stroke-linecap: round; }
+#trail .walk.shown { stroke: var(--ink); stroke-dasharray: 2 16; }
+.place {
+  position: relative; border: none; background: transparent; padding: 0; min-width: 0; min-height: 0; cursor: pointer; color: inherit; border-radius: 16px;
+  display: grid; place-items: center; line-height: 1; font-size: clamp(1.6rem, min(7vw, 5vh), 3rem);
+}
+.place.been::before { content: ""; position: absolute; inset: 8%; border-radius: 16px; background: rgba(255, 253, 248, 0.85); z-index: 0; }
+.place > span { position: relative; }
+.place .me { position: absolute; right: 6%; bottom: 4%; font-size: 0.62em; }
+.place.faded { opacity: 0.45; }
+.place.hint { box-shadow: inset 0 0 0 5px var(--hl); animation: pulse 0.8s ease-in-out infinite; }
+.place:focus-visible { outline: 4px solid var(--ink); outline-offset: -4px; }
+#way { display: flex; align-items: center; justify-content: center; gap: 8px; }
+#way .compass { width: 72px; height: 72px; flex: none; }
+.leg { width: 44px; height: 44px; border-radius: 14px; background: var(--card); color: var(--ink); display: grid; place-items: center; box-shadow: 0 3px 0 rgba(29, 53, 87, 0.15); }
+.leg svg { width: 30px; height: 30px; }
+.leg.now { outline: 4px solid var(--hl); }
+.leg.done { background: var(--ok); }
+/* Phones on their side, Hard: the map on the left, the question on the right. */
+@media (max-height: 500px) and (min-width: 560px) {
+  main.side {
+    max-width: 1000px; display: grid; grid-template-columns: minmax(300px, 1.6fr) minmax(136px, 1fr); column-gap: 10px; row-gap: 6px;
+    grid-template-areas: "stage progress" "stage prompt" "stage way" "stage msg" "stage buttons"; align-content: center; align-items: center; justify-items: center; padding: 0 58px 4px;
+  }
+  main.side.map { grid-template-columns: minmax(224px, 1.1fr) minmax(190px, 1fr); }
+  .side #progress { grid-area: progress; } .side #prompt { grid-area: prompt; min-height: 34px; padding: 3px 12px; font-size: 1rem; line-height: 1.15; } .side #stage { grid-area: stage; }
+  .side #way { grid-area: way; gap: 6px; } .side #msg { grid-area: msg; font-size: 0.85rem; line-height: 1.15; } .side .buttons { grid-area: buttons; flex-wrap: nowrap; }
+  .side .buttons .btn { min-width: 52px; padding: 4px 12px; } .side .buttons .lbl { display: none; }
+  .side #scene { width: 100%; }
+  .side #trail { width: min(100%, 92vh); min-width: 0; aspect-ratio: 4 / 3; }
+  #way .compass { width: 60px; height: 60px; } .leg { width: 34px; height: 34px; } .leg svg { width: 24px; height: 24px; }
+}
 canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 @keyframes pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
@@ -228,6 +269,9 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
 .tried { opacity: 0.4; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- level (the same in every game) ---------- */
+#levelNote { flex-basis: 100%; margin: 0; text-align: center; font-size: 0.95rem; color: var(--soft); }
+/* ---------- end level ---------- */
 /* ---------- settings gate (the same in every game) ---------- */
 #settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 #settingsBtn.holding { background: #ffd23f; }
@@ -280,16 +324,22 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 </header>
 
 <div id="setup" aria-label="Settings">
-  <div class="opt">
+  <!-- level (the same in every game) -->
+  <div class="opt level" role="group" aria-label="Level">
     <span>Level</span>
-    <button class="chip" data-group="level" data-val="little" aria-pressed="true">Little explorer · 3–4</button>
-    <button class="chip" data-group="level" data-val="big" aria-pressed="false">Big explorer · 5–6</button>
+    <button class="chip" data-group="level" data-val="easy" aria-pressed="false">Easy</button>
+    <button class="chip" data-group="level" data-val="medium" aria-pressed="false">Medium</button>
+    <button class="chip" data-group="level" data-val="hard" aria-pressed="false">Hard</button>
+    <p id="levelNote"></p>
   </div>
+  <!-- end level -->
   <div class="opt">
     <span>Game</span>
     <button class="chip" data-group="mode" data-val="meet" aria-pressed="false">Meet</button>
     <button class="chip" data-group="mode" data-val="countries" aria-pressed="false">Countries</button>
     <button class="chip" data-group="mode" data-val="fly" aria-pressed="false">Fly</button>
+    <button class="chip" data-group="mode" data-val="route" aria-pressed="false">Follow the way</button>
+    <button class="chip" data-group="mode" data-val="riddle" aria-pressed="false">What am I?</button>
     <button class="chip" data-group="mode" data-val="find" aria-pressed="false">Find</button>
     <button class="chip" data-group="mode" data-val="home" aria-pressed="false">Where's it from?</button>
     <button class="chip" data-group="mode" data-val="puzzle" aria-pressed="false">Puzzle</button>
@@ -328,6 +378,7 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
       <div id="hits"></div>
       <div id="plane" hidden aria-hidden="true"><span>✈️</span><span id="rider"></span></div>
     </div>
+    <div id="trail" role="group" aria-label="A map of places" hidden></div>
     <div id="tray" aria-label="Puzzle pieces"></div>
     <div id="countries" aria-label="Countries"></div>
     <div id="flybar" hidden>
@@ -338,6 +389,7 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
         aria-label="A globe: the way from Toronto to Hyderabad is a straight line"></svg>
     </div>
   </div>
+  <div id="way" aria-label="The way to go" hidden></div>
   <div id="msg" aria-live="polite"></div>
   <div class="buttons">
     <button class="btn" id="sayBtn" aria-label="Say it">🔊<span class="lbl"> Say it</span></button>
@@ -433,7 +485,7 @@ const CONTINENTS = [
        [70, -68], [90, -66], [110, -66], [130, -66], [150, -68], [165, -71], [170, -77], [180, -78], [180, -90]],
     ] },
 ];
-// Level 1 "Where's it from?": animals and foods, each from exactly ONE continent, so the answer is never
+// Easy "Where's it from?": animals and foods, each from exactly ONE continent, so the answer is never
 // ambiguous: no elephants or lions (Africa and Asia), no polar bears (the Arctic, never Antarctica), no plain
 // "penguins" or "seals" (many seas). Foods say where they first came from. A grown-up checked this list;
 // tests/world-explorer/content.spec.js pins it.
@@ -479,7 +531,7 @@ const ITEMS = [
   { k: "weddell-seal", kind: "animal", e: "🦭", home: "antarctica", at: [156, 190],
     call: "A Weddell seal!", from: "Weddell seals live in Antarctica!" },
 ];
-// Level 2 "Countries": five countries children hear about most, per continent, at [longitude, latitude].
+// Medium "Countries": five countries children hear about most, per continent, at [longitude, latitude].
 // k = flag key and clip ctry-<k>. Russia and Turkey (in both Europe and Asia) are left out on purpose.
 // Australia's five are Oceania's: the continent and the islands near it.
 const TOP = [
@@ -579,14 +631,38 @@ const FLAGS = {
     `<path d="M0,20L30,0" stroke="#fcd116" stroke-width="2.2"/>` +
     [[3.5, 3], [8, 3], [5.8, 5.3], [3.5, 7.6], [8, 7.6]].map(([x, y]) => star_(x, y, 1, "#fff")).join(""),
 };
-// Level 2 "Fly": from Toronto to Hyderabad. The plane follows the great circle (the shortest way on a ball),
+// Medium "Fly": from Toronto to Hyderabad. The plane follows the great circle (the shortest way on a ball),
 // which on this flat map bends up over Greenland, the top of Norway and Russia.
 const FLIGHT = {
   from: { name: "Toronto", flag: "ca", at: [-79.63, 43.68] },
   to: { name: "Hyderabad", flag: "in", at: [78.43, 17.24] },
 };
 // The games of each level (Settings shows only these).
-const MODES = { little: ["meet", "find", "home", "puzzle", "mix"], big: ["countries", "fly", "find", "puzzle", "mix"] };
+const MODES = { easy: ["meet", "find", "home", "puzzle", "mix"], medium: ["countries", "fly", "find", "puzzle", "mix"], hard: ["route", "riddle", "puzzle", "mix"] };
+const MODE_LEVELS = Object.fromEntries([...new Set(Object.values(MODES).flat())].map(m => [m, Object.keys(MODES).filter(l => MODES[l].includes(m))]));
+const LEVEL_NOTES = { easy: "Meet the seven continents, and take things home", medium: "Countries, flags, and a flight around the world", hard: "Follow the way on a map, and solve a riddle" };
+// Hard, "Follow the way": a map of a small place, north at the top. pl-<k> says `say`.
+const PLACES = [
+  { k: "house", e: "🏠", say: "The house!" }, { k: "tent", e: "⛺", say: "The tent!" }, { k: "tree", e: "🌳", say: "The big tree!" },
+  { k: "pond", e: "🦆", say: "The duck pond!" }, { k: "mountain", e: "⛰️", say: "The mountain!" }, { k: "beach", e: "🏖️", say: "The beach!" },
+  { k: "boat", e: "⛵", say: "The sailboat!" }, { k: "train", e: "🚂", say: "The train!" }, { k: "wheel", e: "🎡", say: "The Ferris wheel!" },
+  { k: "flowers", e: "🌻", say: "The sunflowers!" }, { k: "school", e: "🏫", say: "The school!" }, { k: "castle", e: "🏰", say: "The castle!" },
+];
+const COLS = 4, ROWS = 3, ROUTE_STEPS = 3;
+const DIRS = { // dir-<k> says `say`; turn = degrees from north
+  n: { dx: 0, dy: -1, turn: 0, name: "North", say: "Go north, up the map!" }, e: { dx: 1, dy: 0, turn: 90, name: "East", say: "Go east, to the right!" },
+  s: { dx: 0, dy: 1, turn: 180, name: "South", say: "Go south, down the map!" }, w: { dx: -1, dy: 0, turn: 270, name: "West", say: "Go west, to the left!" },
+};
+// Hard, "What am I?": r-<k> says it. Only facts from the tables above, and only ones true of one continent.
+const RIDDLES = {
+  "north-america": "I am icy in the north and warm in the south. Maple syrup comes from me!",
+  "south-america": "I am long and thin, with a big rainforest. Llamas live here!",
+  "europe": "I am small, with lots of countries close together. Pizza comes from me!",
+  "africa": "I am big and hot, with deserts and grasslands. Zebras live here!",
+  "asia": "I am the biggest of all, with the most people. Pandas live here!",
+  "australia": "I am a continent and a country too. Kangaroos live here!",
+  "antarctica": "I am at the bottom of the world, icy and cold. Emperor penguins live here!",
+};
 const PLANE_START = [160, 62]; // over the Atlantic Ocean
 // Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
 // a right answer; pickPraise(true) is for free play, where no choice is wrong.
@@ -600,6 +676,7 @@ const PHRASES = {
   "find": "Find", "take-me-home": "Take me home!", "try-again": "Try again!",
   "puzzle-start": "Put the world back together!", "pick-piece": "Pick a piece!",
   "puzzle-done": "You put the whole world together!",
+  "route-q": "Follow the way! North is at the top of the map.", "route-done": "You followed the map all the way!", "what-am-i": "What am I?",
   "great": "Great exploring! Look at a map or a globe with a grown-up.",
   "where-from": "Where am I from?",
   "tap-countries": "Tap a continent to see its countries!", "seen-all": "You visited every continent!",
@@ -618,10 +695,27 @@ const TILE_COLORS = ["#f39c3d", "#f28bb0", "#e2534b", "#5bb55b", "#f4d03f", "#a4
 
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
-let mode = "mix", level = "little", roundSize = 4;
+/* ---------- level (the same in every game) ---------- */
+// Easy, Medium or Hard, chosen by a grown-up: here for this game (ll.level.<game>), or in the playroom's grown-ups
+// corner for every game (ll.level). This browser only. Nothing chosen yet: the game starts at its own first level.
+function savedLevel(game, first) {
+  for (const key of ["ll.level." + game, "ll.level"]) {
+    try { const v = localStorage.getItem(key); if (["easy", "medium", "hard"].includes(v)) return v; } catch (e) {}
+  }
+  return first;
+}
+function saveLevel(game, v) { try { localStorage.setItem("ll.level." + game, v); } catch (e) {} }
+function showLevel(v) {
+  document.querySelectorAll('.chip[data-group="level"]').forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === v)));
+  $("levelNote").textContent = LEVEL_NOTES[v];
+}
+/* ---------- end level ---------- */
+let level = savedLevel("world-explorer", "easy");
+let mode = "mix", roundSize = 4;
 // deck: this round's items. { type: "meet" } = tap every continent once; { type: "find", k } = "Find Africa!";
 // { type: "home", a } = take thing a (animal or food) home; { type: "puzzle" } = put the lifted-out pieces back;
-// Level 2: { type: "countries" } = visit every continent's countries; { type: "fly" } = Toronto to Hyderabad.
+// Hard: { type: "route", cells, path } = walk the map; { type: "riddle", k } = which continent is it?
+// Medium: { type: "countries" } = visit every continent's countries; { type: "fly" } = Toronto to Hyderabad.
 let deck = [];
 // states[i]: { solved, tries, missed, met (meet), placed + sel (puzzle), seen + zoom + pick (countries),
 //   stage 0 ready / 1 flying / 2 landed + prog (fly: how far along the path) }
@@ -782,8 +876,28 @@ function fromBag(keys, n) {
 }
 function findItems(n) { return fromBag(pool(), n).map(k => ({ type: "find", k })); }
 function homeItems(n) { return fromBag(itemPool(), n).map(a => ({ type: "home", a })); }
-// Mix, Level 1: meet them first (so the names are fresh), then Find and Where's it from? take turns.
-// Mix, Level 2: visit the countries, a few Finds, then the flight.
+function riddleItems(n) { return fromBag(pool(), n).map(k => ({ type: "riddle", k })); }
+// A way of ROUTE_STEPS steps, one square at a time, never back over itself; every square has a place on it.
+function routeItem() {
+  const cells = shuffle(PLACES.map(p => p.k)).slice(0, COLS * ROWS);
+  const path = [Math.floor(Math.random() * cells.length)];
+  while (path.length <= ROUTE_STEPS) {
+    const at = path[path.length - 1];
+    const ways = shuffle(Object.keys(DIRS)).map(d => stepTo(at, d)).filter(c => c !== null && !path.includes(c));
+    if (!ways.length) { path.length = 1; continue; }
+    path.push(ways[0]);
+  }
+  return { type: "route", cells, path };
+}
+// The square one step that way, or null off the map; and the way from one square to the next.
+function stepTo(cell, d) {
+  const x = cell % COLS + DIRS[d].dx, y = Math.floor(cell / COLS) + DIRS[d].dy;
+  return x < 0 || y < 0 || x >= COLS || y >= ROWS ? null : y * COLS + x;
+}
+function dirOf(q, i) { return Object.keys(DIRS).find(d => stepTo(q.path[i], d) === q.path[i + 1]); }
+function placeAt(q, cell) { return PLACES.find(p => p.k === q.cells[cell]); }
+// Mix, Easy: meet them first (so the names are fresh), then Find and Where's it from? take turns.
+// Mix, Medium: visit the countries, a few Finds, then the flight.
 function makeDeck() {
   if (!MODES[level].includes(mode)) mode = "mix";
   if (mode === "meet") return [{ type: "meet" }];
@@ -792,17 +906,20 @@ function makeDeck() {
   if (mode === "puzzle") return [{ type: "puzzle" }];
   if (mode === "countries") return [{ type: "countries" }];
   if (mode === "fly") return [{ type: "fly" }];
-  if (level === "big") return [{ type: "countries" }, ...findItems(roundSize / 2), { type: "fly" }];
+  if (mode === "route") return Array.from({ length: roundSize }, routeItem);
+  if (mode === "riddle") return riddleItems(roundSize);
+  if (level === "hard") return riddleItems(roundSize / 2).flatMap(r => [routeItem(), r]);
+  if (level === "medium") return [{ type: "countries" }, ...findItems(roundSize / 2), { type: "fly" }];
   const finds = findItems(roundSize / 2), homes = homeItems(roundSize / 2);
   const out = [{ type: "meet" }];
   for (let i = 0; i < roundSize / 2; i++) out.push(finds[i], homes[i]);
   return out;
 }
 function freshState() {
-  return { solved: false, lost: false, tries: 0, missed: [], met: [], placed: [], sel: null, seen: [], zoom: null, pick: null, stage: 0, prog: 0 };
+  return { solved: false, lost: false, tries: 0, missed: [], met: [], placed: [], sel: null, seen: [], zoom: null, pick: null, stage: 0, prog: 0, at: 0 };
 }
 // The continent that answers the item (Find and Take them home), else null.
-function answerOf(q) { return q.type === "find" ? q.k : q.type === "home" ? itemOf(q.a).home : null; }
+function answerOf(q) { return q.type === "find" || q.type === "riddle" ? q.k : q.type === "home" ? itemOf(q.a).home : null; }
 
 /* ---------- audio ---------- */
 function stopAudio() {
@@ -819,6 +936,9 @@ function clipText(name) {
   if ((m = name.match(/^a-(.+)$/))) { const a = itemOf(m[1]); return a ? a.call : ""; }
   if ((m = name.match(/^home-(.+)$/))) { const a = itemOf(m[1]); return a ? a.from : ""; }
   if ((m = name.match(/^ctry-(.+)$/))) { const t = TOP.find(x => x.k === m[1]); return t ? `${t.name}!` : ""; }
+  if ((m = name.match(/^r-(.+)$/))) return RIDDLES[m[1]] || "";
+  if ((m = name.match(/^dir-(.+)$/))) return DIRS[m[1]] ? DIRS[m[1]].say : "";
+  if ((m = name.match(/^pl-(.+)$/))) { const p = PLACES.find(x => x.k === m[1]); return p ? p.say : ""; }
   if (name.startsWith("p-")) return PRAISE[Number(name.slice(2))] || "";
   return PHRASES[name] || DEVICE_PHRASES[name] || "";
 }
@@ -882,6 +1002,8 @@ function playBlocked() {
 function promptClips(q, st) {
   if (q.type === "meet") return [st.solved ? "met-all" : "tap-meet"];
   if (q.type === "find") return ["find", `c-${q.k}`];
+  if (q.type === "riddle") return isLocked(st) ? [`c-${q.k}`] : [`r-${q.k}`, "what-am-i"];
+  if (q.type === "route") return isLocked(st) ? routeClips(q) : [...(st.at ? [] : ["route-q"]), `dir-${dirOf(q, st.at)}`];
   if (q.type === "home") return [`a-${q.a}`, itemOf(q.a).kind === "food" ? "where-from" : "take-me-home"];
   if (q.type === "countries") return [st.solved ? "seen-all" : "tap-countries"];
   if (q.type === "fly") return st.stage === 2 ? ["fly-why", "fly-globe"] : ["fly-start", "fly-tap"];
@@ -891,6 +1013,8 @@ function promptClips(q, st) {
 function promptText(q, st) {
   if (q.type === "meet") return st.solved ? "You met them all! 🌍" : PHRASES["tap-meet"];
   if (q.type === "find") return `Find ${contOf(q.k).name}!`;
+  if (q.type === "riddle") return isLocked(st) ? `I am ${contOf(q.k).name}!` : PHRASES["what-am-i"];
+  if (q.type === "route") return isLocked(st) ? "The way on the map!" : `${DIRS[dirOf(q, st.at)].say}`;
   if (q.type === "home") {
     const a = itemOf(q.a);
     return st.solved ? a.from : `${a.e} ${a.kind === "food" ? PHRASES["where-from"] : PHRASES["take-me-home"]}`;
@@ -953,6 +1077,7 @@ function flagSvg(k, cls = "flag") {
 function renderMap() {
   const finished = index >= deck.length;
   const q = deck[index], st = states[index];
+  renderRoute();
   const pz = !finished && q.type === "puzzle";
   const zoom = !finished && q.type === "countries" ? st.zoom : null;
   $("map").setAttribute("viewBox", (zoom ? zoomBox(zoom) : FULL).join(" "));
@@ -980,7 +1105,76 @@ function renderMap() {
   $("map").setAttribute("aria-label", mapLabel(pins));
   renderPlane();
 }
-// Level 2 drawings on the map: the zoomed continent's flags (or Antarctica's research station), or the flight.
+/* ---------- Hard: follow the way ---------- */
+function routeClips(q) { return q.path.slice(1).map(c => `pl-${q.cells[c]}`); }
+const arrowSvg = d => `<svg viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><path transform="rotate(${DIRS[d].turn})" d="M0 9V-7M-6 -2L0 -8L6 -2" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+// The compass, with the way to go now in colour, then the steps of the whole way.
+function compassSvg(now) {
+  return `<svg class="compass" viewBox="-30 -30 60 60" aria-hidden="true" focusable="false"><circle r="28" fill="#fffdf8" stroke="#1d3557" stroke-width="2"/>` +
+    Object.entries(DIRS).map(([k, d]) => `<path transform="rotate(${d.turn})" d="M0 -16L5 0H-5Z" fill="${k === now ? "#d1495b" : "#b9c8d8"}"/><text x="${d.dx * 21.5}" y="${d.dy * 21.5}" dy="3.6" text-anchor="middle" font-size="10" font-weight="700" fill="#1d3557">${d.name[0]}</text>`).join("") + `</svg>`;
+}
+function renderRoute() {
+  const q = deck[index], st = states[index];
+  const on = index < deck.length && q.type === "route";
+  $("scene").classList.toggle("hidden", on);
+  $("trail").hidden = $("way").hidden = !on;
+  document.querySelector("main").className = on ? "side map" : index < deck.length && q.type === "riddle" ? "side" : "";
+  $("trail").innerHTML = $("way").innerHTML = "";
+  if (!on) return;
+  const over = isLocked(st), done = over ? ROUTE_STEPS : st.at;
+  const xy = c => [c % COLS * 100 + 50, Math.floor(c / COLS) * 100 + 50];
+  const roads = q.cells.map((_, c) => ["e", "s"].filter(d => stepTo(c, d) !== null).map(d => `M${xy(c)}L${xy(stepTo(c, d))}`).join("")).join("");
+  $("trail").innerHTML = `<svg viewBox="0 0 ${COLS * 100} ${ROWS * 100}" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="road" d="${roads}"/>` +
+    `<polyline class="${st.lost ? "walk shown" : "walk"}" points="${q.path.slice(0, done + 1).map(c => xy(c)).join(" ")}"/></svg>`;
+  q.cells.forEach((_, c) => {
+    const p = placeAt(q, c), here = c === q.path[done], b = document.createElement("button");
+    b.className = "place" + (q.path.slice(0, done + 1).includes(c) ? " been" : "") + (here ? " here" : "") + (!over && st.missed.includes(c) ? " faded" : "");
+    b.dataset.cell = c;
+    b.setAttribute("aria-label", p.say.replace("!", "") + (here ? ": you are here" : ""));
+    b.innerHTML = `<span aria-hidden="true">${p.e}</span>` + (here ? '<span class="me" aria-hidden="true">🧒</span>' : "");
+    $("trail").appendChild(b);
+  });
+  $("way").innerHTML = compassSvg(over ? null : dirOf(q, st.at)) + q.path.slice(1).map((_, i) => {
+    const d = dirOf(q, i);
+    return `<span class="leg${i < done ? " done" : i === st.at ? " now" : ""}" role="img" aria-label="${DIRS[d].name}">${arrowSvg(d)}</span>`;
+  }).join("");
+}
+function tapPlaceOnWay(cell) {
+  if (index >= deck.length || deck[index].type !== "route") return;
+  const q = deck[index], st = states[index], name = `pl-${q.cells[cell]}`;
+  if (isLocked(st)) { if (!praising()) playSequence([name]); return; }
+  if (st.missed.includes(cell) || tapBusy()) return;
+  if (q.path.slice(0, st.at + 1).includes(cell)) { playSequence([name, `dir-${dirOf(q, st.at)}`]); return; } // where the child has been
+  if (cell !== q.path[st.at + 1]) {
+    st.tries++;
+    st.missed.push(cell);
+    if (st.tries > RETRIES) { lockMissed(); return; }
+    beep(220, 0.15, "sine");
+    renderQuestion();
+    focusPlace(q.path[st.at]);
+    $("msg").textContent = `${placeAt(q, cell).say} Try again!`;
+    playSequence([name, "try-again", `dir-${dirOf(q, st.at)}`]);
+    return;
+  }
+  st.at++;
+  st.missed = [];
+  if (st.at < ROUTE_STEPS) {
+    beep(660, 0.2);
+    renderQuestion();
+    focusPlace(cell);
+    playSequence([name, `dir-${dirOf(q, st.at)}`]);
+    return;
+  }
+  const pi = pickPraise();
+  win();
+  renderQuestion();
+  focusPlace(cell);
+  $("msg").textContent = `${PRAISE[pi]} ${PHRASES["route-done"]}`;
+  playSequence([`p-${pi}`, name, "route-done"]);
+  holdPraise();
+}
+function focusPlace(cell) { const b = document.querySelector(`#trail .place[data-cell="${cell}"]`); if (b) b.focus({ preventScroll: true }); }
+// Medium drawings on the map: the zoomed continent's flags (or Antarctica's research station), or the flight.
 function renderOverlay() {
   const box = $("over");
   box.innerHTML = "";
@@ -1232,8 +1426,10 @@ function msgFor(q, st) {
     if (st.stage === 1) return PHRASES["fly-curve"];
     return PHRASES["fly-why"];
   }
-  if (st.solved) return q.type === "find" ? `That's ${contOf(q.k).name}!` : "";
-  if (st.lost) return q.type === "find" ? `Here it is! That's ${contOf(q.k).name}!` : `Here it is! ${itemOf(q.a).from}`;
+  if (q.type === "route") return st.solved ? PHRASES["route-done"] : st.lost ? "Here it is! Look at the whole way." : st.at ? "Tap the next place!" : "Start at the child, and tap the next place!";
+  if (q.type === "riddle" && !isLocked(st)) return RIDDLES[q.k];
+  if (st.solved) return q.type !== "home" ? `That's ${contOf(q.k).name}!` : "";
+  if (st.lost) return q.type !== "home" ? `Here it is! That's ${contOf(q.k).name}!` : `Here it is! ${itemOf(q.a).from}`;
   return "Tap a continent!";
 }
 function renderQuestion() {
@@ -1332,11 +1528,11 @@ function tapLand(k) {
   if (st.missed.includes(k) || tapBusy()) return;
   if (k === answerOf(q)) {
     const pi = pickPraise();
-    const said = q.type === "find" ? [`p-${pi}`, `c-${k}`] : [`p-${pi}`, `home-${q.a}`];
+    const said = q.type !== "home" ? [`p-${pi}`, `c-${k}`] : [`p-${pi}`, `home-${q.a}`];
     if (q.type === "home") freshPin = q.a;
     win();
     renderQuestion();
-    $("msg").textContent = q.type === "find" ? `${PRAISE[pi]} That's ${contOf(k).name}!` : PRAISE[pi];
+    $("msg").textContent = q.type !== "home" ? `${PRAISE[pi]} That's ${contOf(k).name}!` : PRAISE[pi];
     playSequence(said);
     holdPraise();
     return;
@@ -1359,7 +1555,7 @@ function lockMissed() {
   clearTimeout(hintTimer);
   renderQuestion();
   if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
-  playSequence(["here-it-is", q.type === "find" ? `c-${q.k}` : `home-${q.a}`]);
+  playSequence(["here-it-is", ...(q.type === "route" ? routeClips(q) : [q.type === "home" ? `home-${q.a}` : `c-${q.k}`])]);
   holdPraise();
 }
 // After a right answer (or a shown one), more taps on the map don't cut the praise off: they wait until it has
@@ -1383,7 +1579,7 @@ function meet(k) {
   playSequence(clips);
 }
 
-/* ---------- Level 2: countries ---------- */
+/* ---------- Medium: countries ---------- */
 // Tapping a continent zooms in: its name and how many countries it has, and five flags to tap.
 function visit(k) {
   const st = states[index];
@@ -1416,7 +1612,7 @@ function pickCountry(k) {
   playSequence([k === "station" ? "station" : `ctry-${k}`]);
 }
 
-/* ---------- Level 2: fly from Toronto to Hyderabad ---------- */
+/* ---------- Medium: fly from Toronto to Hyderabad ---------- */
 const FLY_MS = 4000;
 function stopFlight() {
   if (flight === null) return;
@@ -1562,6 +1758,7 @@ function markHint() {
   document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
   const q = deck[index], st = states[index];
   let k = answerOf(q);
+  if (q.type === "route") { const b = document.querySelector(`#trail .place[data-cell="${q.path[st.at + 1]}"]`); if (b) b.classList.add("hint"); return; }
   if (q.type === "meet") k = pool().find(p => !st.met.includes(p));
   if (q.type === "fly") { $("flyBtn").classList.add("hint"); return; }
   if (q.type === "countries") {
@@ -1675,6 +1872,7 @@ $("countries").addEventListener("click", e => {
   audio();
   if (b.id === "zoomOut") zoomOut(); else pickCountry(b.dataset.k);
 });
+$("trail").addEventListener("click", e => { const b = e.target.closest(".place"); if (b) { audio(); tapPlaceOnWay(Number(b.dataset.cell)); } });
 $("flyBtn").addEventListener("click", () => { audio(); if (index < deck.length && deck[index].type === "fly") fly(); });
 $("tray").addEventListener("click", e => {
   const b = e.target.closest(".piece");
@@ -1686,7 +1884,7 @@ $("tray").addEventListener("pointerup", endDrag);
 $("tray").addEventListener("pointercancel", e => { if (drag && e.pointerId === drag.id) { drag = null; renderQuestion(); } });
 // Up/Down move between the continents (west to east, Antarctica last), then the pieces. Enter/Space taps.
 function moveFocus(step) {
-  const items = [...document.querySelectorAll(".hit:not(:disabled), #tray .piece, #countries .ctry, #flyBtn:not(:disabled)")]
+  const items = [...document.querySelectorAll(".hit:not(:disabled), #trail .place, #tray .piece, #countries .ctry, #flyBtn:not(:disabled)")]
     .filter(el => el.offsetParent !== null);
   if (!items.length) return;
   const at = items.indexOf(document.activeElement);
@@ -1763,6 +1961,15 @@ document.addEventListener("click", e => {
   if ($("setup").contains(e.target) || $("settingsBtn").contains(e.target)) return;
   setSettings(false);
 });
+// Games that belong to one level only are offered there; leaving that level goes back to the mix.
+function showModes() {
+  const off = v => !!MODE_LEVELS[v] && !MODE_LEVELS[v].includes(level);
+  if (off(mode)) mode = "mix";
+  document.querySelectorAll('.chip[data-group="mode"]').forEach(c => {
+    c.hidden = off(c.dataset.val);
+    c.setAttribute("aria-pressed", String(c.dataset.val === mode));
+  });
+}
 document.querySelectorAll(".chip[data-group]").forEach(b => {
   b.addEventListener("click", () => {
     const g = b.dataset.group;
@@ -1770,24 +1977,18 @@ document.querySelectorAll(".chip[data-group]").forEach(b => {
       c.setAttribute("aria-pressed", c === b ? "true" : "false");
     });
     if (g === "mode") mode = b.dataset.val;
-    if (g === "level") { level = b.dataset.val; if (!MODES[level].includes(mode)) mode = "mix"; showModes(); }
+    if (g === "level") { level = b.dataset.val; saveLevel("world-explorer", level); showLevel(level); showModes(); }
     if (g === "round") roundSize = Number(b.dataset.val);
     audio();
     newGame();
   });
 });
 $("voice").addEventListener("change", () => { audio(); sayPrompt(); });
-// Settings shows only the games of the chosen level.
-function showModes() {
-  document.querySelectorAll('.chip[data-group="mode"]').forEach(c => {
-    c.hidden = !MODES[level].includes(c.dataset.val);
-    c.setAttribute("aria-pressed", String(c.dataset.val === mode));
-  });
-}
 
 // Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
 addEventListener("pagehide", stopAudio);
 migratePlays();
+showLevel(level);
 showModes();
 newGame();
 </script>
