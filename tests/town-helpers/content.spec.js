@@ -55,14 +55,14 @@ test("ways to help: at least 4, each with a label, words and drawings", async ({
 });
 
 test("the words never point out how somebody looks, dresses or moves", () => {
-  const words = JSON.stringify([C.HELPERS, C.PLACES, C.WAYS, C.PRAISE, C.PHRASES]);
+  const words = JSON.stringify([C.HELPERS, C.TEAMS, C.PLACES, C.WAYS, C.PRAISE, C.PHRASES]);
   expect(words).not.toMatch(/wheelchair|hijab|turban|skin|glasses|\bold\b|\blady\b|fireman|mailman|policeman/i);
 });
 
 test("five praise lines, one per p-<i> clip; a lean clip list with no repeats", () => {
   expect(C.PRAISE.length).toBe(5);
   unique(allClips());
-  expect(allClips().length).toBeLessThan(90);
+  expect(allClips().length).toBeLessThan(110);
 });
 
 test("every clip has text for the device voices", async ({ page }) => {

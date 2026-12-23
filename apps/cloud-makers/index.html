@@ -143,6 +143,17 @@ main {
 #scene.cond #t-wind { animation: blow 1.4s ease-in-out 2; }
 #scene.cond #t-wind.glow { animation: glow 1.2s ease-in-out infinite; }
 
+/* Make the circle: the same size as the picture. */
+#ring { position: relative; width: min(100%, 440px, 50vh); aspect-ratio: 8 / 5; }
+#ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.spot {
+  position: absolute; transform: translate(-50%, -50%); width: 23%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  font-size: clamp(1.5rem, min(9vw, 5.6vh), 2.6rem); line-height: 1; font-weight: 700; color: var(--ink); background: rgba(255, 253, 248, 0.6); border: 3px dashed #6f93b8;
+}
+.spot.in { background: var(--card); border: 3px solid var(--card); box-shadow: 0 4px 0 rgba(29, 53, 87, 0.15); }
+.spot.now { border-color: var(--ink); box-shadow: 0 0 0 4px var(--hl); }
+.spot.ok { border-color: var(--ok); } .spot.shown { border: 3px dashed var(--ink); }
+.s0 { left: 50%; top: 19%; } .s1 { left: 85%; top: 50%; } .s2 { left: 50%; top: 81%; } .s3 { left: 15%; top: 50%; }
 #word {
   min-height: 1.3em; font-size: clamp(1.3rem, min(6vw, 4.6vh), 2rem); font-weight: 700; color: #2f6fb0;
   text-align: center; letter-spacing: 0.02em;
@@ -197,6 +208,26 @@ main {
   .target { width: 48px; height: 48px; font-size: 1.8rem; }
   #t-sun { font-size: 2.1rem; }
 }
+/* Phones on their side: the picture on the left, the question and the answers on the right. */
+@media (max-height: 500px) and (min-width: 560px) {
+  header { padding: 2px 16px; }
+  main {
+    max-width: 1000px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr); column-gap: 14px; row-gap: 4px;
+    grid-template-areas: "stage progress" "stage prompt" "stage word" "stage msg" "stage choices" "stage buttons";
+    align-content: center; align-items: center; justify-items: center; padding: 0 64px 4px;
+  }
+  #progress { grid-area: progress; } #prompt { grid-area: prompt; min-height: 32px; padding: 3px 14px; font-size: 1rem; line-height: 1.15; } #stage { grid-area: stage; }
+  #word { grid-area: word; font-size: 1.05rem; } #msg { grid-area: msg; font-size: 0.85rem; line-height: 1.12; min-height: 1.12em; } .buttons { grid-area: buttons; } #choices { grid-area: choices; gap: 6px; }
+  #scene, #ring { width: min(100%, 96vh); }
+  .spot { font-size: 1.5rem; }
+  .choice { min-width: 0; padding: 4px 6px; min-height: 52px; font-size: 0.74rem; border-radius: 18px; }
+  .choice .emo { font-size: 1.4rem; }
+  .buttons .btn { min-width: 52px; padding: 4px 14px; font-size: 1rem; }
+}
+@media (max-height: 340px) and (min-width: 560px) {
+  #progress { min-height: 12px; } .dot { width: 10px; height: 10px; } #word { font-size: 0.9rem; } #msg { font-size: 0.74rem; } .buttons .lbl { display: none; }
+  .choice { font-size: 0.66rem; }
+}
 canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 @keyframes pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
@@ -228,6 +259,9 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
 .tried { opacity: 0.4; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- level (the same in every game) ---------- */
+#levelNote { flex-basis: 100%; margin: 0; text-align: center; font-size: 0.95rem; color: var(--soft); }
+/* ---------- end level ---------- */
 /* ---------- settings gate (the same in every game) ---------- */
 #settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 #settingsBtn.holding { background: #ffd23f; }
@@ -280,16 +314,22 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 </header>
 
 <div id="setup" aria-label="Settings">
+  <!-- level (the same in every game) -->
+  <div class="opt level" role="group" aria-label="Level">
+    <span>Level</span>
+    <button class="chip" data-group="level" data-val="easy" aria-pressed="false">Easy</button>
+    <button class="chip" data-group="level" data-val="medium" aria-pressed="false">Medium</button>
+    <button class="chip" data-group="level" data-val="hard" aria-pressed="false">Hard</button>
+    <p id="levelNote"></p>
+  </div>
+  <!-- end level -->
   <div class="opt">
     <span>Game</span>
     <button class="chip" data-group="mode" data-val="make" aria-pressed="false">Make it rain</button>
     <button class="chip" data-group="mode" data-val="quiz" aria-pressed="false">What's happening?</button>
+    <button class="chip" data-group="mode" data-val="order" aria-pressed="false">Make the circle</button>
+    <button class="chip" data-group="mode" data-val="before" aria-pressed="false">What came before?</button>
     <button class="chip" data-group="mode" data-val="both" aria-pressed="true">Both</button>
-  </div>
-  <div class="opt">
-    <span>Level</span>
-    <button class="chip" data-group="level" data-val="little" aria-pressed="true">Little explorer</button>
-    <button class="chip" data-group="level" data-val="big" aria-pressed="false">Big explorer</button>
   </div>
   <div class="opt">
     <span>Quiz questions</span>
@@ -391,7 +431,7 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 <script>
 /* ---------- content ---------- */
 // The water cycle, in order. k = clip key: step-<k> says `line`, word-<k> says `word`; snow-<k> says `snow`
-// (Big explorer, cold air: snow instead of rain). target = what the child taps in Make it rain.
+// (from Medium on, cold air: snow instead of rain). target = what the child taps in Make it rain.
 // The big word always comes last, after the child made it happen. A grown-up checks every line before release.
 // Clouds are tiny drops of water, not vapor: vapor is invisible ("so tiny you can't see it").
 const STEPS = [
@@ -406,11 +446,15 @@ const STEPS = [
     line: "The rain runs down the hill back to the sea. That's called collection!",
     snow: "The snow melts and runs down the hill back to the sea. That's called collection!" },
 ];
-// Big explorer only: before the rain, the child picks warm or cold air (cold = snow).
+// From Medium on: before the rain, the child picks warm or cold air (cold = snow).
 const AIRS = [
   { k: "warm", e: "☀️", say: "Warm", label: "Warm air" },
   { k: "cold", e: "❄️", say: "Cold", label: "Cold air" },
 ];
+// Hard: put the four steps in the circle, starting from any of them, and say which step came just before.
+const LEVELS = { easy: { big: false }, medium: { big: true }, hard: { big: true, mix: ["order", "before", "quiz", "before"] } };
+const LEVEL_NOTES = { easy: "Make it rain, with two answers", medium: "Cold air and snow, with three answers", hard: "Put the circle in order yourself, and think back one step" };
+const MODE_LEVELS = { order: ["hard"], before: ["hard"] };
 const FILL_TAPS = 3; // taps on the cloud until it is full, grey and rains
 // Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
 // a right answer; pickPraise(true) is for free play, where no choice is wrong.
@@ -422,6 +466,8 @@ const PHRASES = {
   "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!",
   "tap-sun": "Tap the sun!", "tap-wind": "Blow the cold wind!", "tap-cloud": "Fill the cloud!",
   "tap-sea": "Where does the water go? Tap the sea!", "warm-or-cold": "Warm air or cold air?",
+  "circle-q": "The water goes round and round. Fill the circle!", "what-next": "What comes next?",
+  "what-before": "What came just before this?", "comes-before": "comes just before",
   "whats-happening": "What's happening?", "try-again": "Try again!",
   "cycle": "Round and round it goes. That's the water cycle!",
   "great": "Great cloud making! Look at the sky with a grown-up. Can you spot a cloud?",
@@ -435,8 +481,24 @@ const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff
 
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
-let mode = "both", level = "little", roundSize = 4;
-// deck: this round's items. { type: "make", steps: [step keys, plus "air" at Big explorer] } is one whole loop
+/* ---------- level (the same in every game) ---------- */
+// Easy, Medium or Hard, chosen by a grown-up: here for this game (ll.level.<game>), or in the playroom's grown-ups
+// corner for every game (ll.level). This browser only. Nothing chosen yet: the game starts at its own first level.
+function savedLevel(game, first) {
+  for (const key of ["ll.level." + game, "ll.level"]) {
+    try { const v = localStorage.getItem(key); if (["easy", "medium", "hard"].includes(v)) return v; } catch (e) {}
+  }
+  return first;
+}
+function saveLevel(game, v) { try { localStorage.setItem("ll.level." + game, v); } catch (e) {} }
+function showLevel(v) {
+  document.querySelectorAll('.chip[data-group="level"]').forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === v)));
+  $("levelNote").textContent = LEVEL_NOTES[v];
+}
+/* ---------- end level ---------- */
+let level = savedLevel("cloud-makers", "easy");
+let mode = "both", roundSize = 4;
+// deck: this round's items. { type: "make", steps: [step keys, plus "air" from Medium on] } is one whole loop
 // the child performs; { type: "quiz", step, cold, choices } is one "What's happening?" question.
 let deck = [];
 // states[i]: { solved, tries, missed, at (make: steps done), fill (cloud taps), cold, picked (quiz: heard first) }
@@ -483,12 +545,12 @@ function recordRound(app, stars) {
 }
 
 /* ---------- rounds ---------- */
-// Make it rain: 2 loops (Little explorer) or 3 (Big explorer). What's happening?: roundSize questions.
+// Make it rain: 2 loops (Easy) or 3 (Medium). What's happening?: roundSize questions.
 // Both: one loop first (so the words are fresh), then the quiz.
-function loopCount() { return level === "big" ? 3 : 2; }
+function loopCount() { return LEVELS[level].big ? 3 : 2; }
 function makeLoop() {
   const steps = STEPS.map(s => s.k);
-  if (level === "big") steps.splice(steps.indexOf("prec"), 0, "air");
+  if (LEVELS[level].big) steps.splice(steps.indexOf("prec"), 0, "air");
   return { type: "make", steps };
 }
 // Quiz steps come from a shuffled bag, so all four words come up before any repeats (and never twice in a row).
@@ -501,24 +563,39 @@ function quizItems(n) {
     const prev = out.length ? out[out.length - 1].step : null;
     if (bag[i] === prev && bag.length > 1) i--;
     const step = bag.splice(i, 1)[0];
-    const cold = level === "big" && (step === "prec" || step === "coll") && Math.random() < 0.5;
+    const cold = LEVELS[level].big && (step === "prec" || step === "coll") && Math.random() < 0.5;
     out.push({ type: "quiz", step, cold, choices: quizChoices(step) });
   }
   return out;
 }
-// The right word plus one other (Little explorer) or two others (Big explorer), shuffled.
+// The right word plus one other (Easy) or two others (Medium), shuffled.
 function quizChoices(step) {
-  const others = shuffle(STEPS.map(s => s.k).filter(k => k !== step)).slice(0, level === "big" ? 2 : 1);
+  const others = shuffle(STEPS.map(s => s.k).filter(k => k !== step)).slice(0, LEVELS[level].big ? 2 : 1);
   return shuffle([step, ...others]);
+}
+// A step n places along the circle (after the last one comes the first).
+function along(k, n) { const i = STEPS.findIndex(s => s.k === k); return STEPS[(i + n + 4) % 4].k; }
+function hardItems(kinds) {
+  const bags = {};
+  const deal = t => { if (!bags[t] || !bags[t].length) bags[t] = shuffle(STEPS.map(s => s.k)); return bags[t].pop(); };
+  return kinds.map(type => {
+    const step = deal(type), others = STEPS.map(s => s.k).filter(k => k !== step);
+    if (type === "quiz") return { type, step, cold: false, choices: quizChoices(step) };
+    return { type, step, cold: false, choices: shuffle(others) }; // the three other steps: one of them is just before, or next
+  });
 }
 function makeDeck() {
   if (mode === "make") return Array.from({ length: loopCount() }, makeLoop);
   if (mode === "quiz") return quizItems(roundSize);
+  const mix = LEVELS[level].mix;
+  if (MODE_LEVELS[mode]) return hardItems(Array(roundSize).fill(mode));
+  if (mix) return hardItems(Array.from({ length: roundSize }, (_, i) => mix[i % mix.length]));
   return [makeLoop(), ...quizItems(roundSize)];
 }
 function freshState() { return { solved: false, lost: false, tries: 0, missed: [], at: 0, fill: 0, cold: false, picked: null }; }
-function answerOf(q) { return q.type === "quiz" ? q.step : null; }
-function choiceKeys(q) { return q.type === "quiz" ? q.choices : []; }
+// What came just before; or in the circle, the step after the ones already in (st.at of them, after the first).
+function answerOf(q, st) { return q.type === "make" ? null : q.type === "before" ? along(q.step, -1) : q.type === "order" ? along(q.step, st.at + 1) : q.step; }
+function choiceKeys(q) { return q.type !== "make" ? q.choices : []; }
 // The step a Make it rain loop is waiting for ("air" = the warm/cold pick), or null when the loop is done.
 function currentStep(q, st) { return st.at < q.steps.length ? q.steps[st.at] : null; }
 function lineClip(k, cold) { return cold && stepOf(k).snow ? `snow-${k}` : `step-${k}`; }
@@ -596,12 +673,23 @@ function playBlocked() {
 ["click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, playBlocked, true));
 // What the game says to start (or repeat) the current item.
 function promptClips(q, st) {
-  if (q.type === "quiz") return ["whats-happening"];
+  if (q.type === "order") return st.at ? ["what-next"] : ["circle-q", `word-${q.step}`, "what-next"];
+  if (q.type === "before") return [lineClip(q.step, q.cold), "what-before"];
+  if (q.type !== "make") return ["whats-happening"];
   if (st.solved) return ["cycle"];
   return [promptClip(currentStep(q, st))];
 }
+// What is said about a finished question.
+function doneClips(q) {
+  if (q.type === "order") return ["cycle"];
+  if (q.type === "before") return [`word-${along(q.step, -1)}`, "comes-before", `word-${q.step}`];
+  return [lineClip(q.step, q.cold)];
+}
+function doneText(q) { return q.type === "order" ? PHRASES.cycle : q.type === "before" ? `${doneClips(q).slice(0, 2).map(clipText).join(" ")} ${stepOf(q.step).word.toLowerCase()}!` : lineText(q.step, q.cold); }
 function promptText(q, st) {
-  if (q.type === "quiz") return st.solved ? `${stepOf(q.step).word}!` : PHRASES["whats-happening"];
+  if (q.type === "order") return isLocked(st) ? "The water cycle!" : "Fill the circle!";
+  if (q.type === "before") return PHRASES["what-before"];
+  if (q.type !== "make") return st.solved ? `${stepOf(q.step).word}!` : PHRASES["whats-happening"];
   if (st.solved) return st.cold ? "You made it snow! ❄️" : "You made it rain! 🌧️";
   return PHRASES[promptClip(currentStep(q, st))];
 }
@@ -612,7 +700,7 @@ function promptText(q, st) {
 function sceneClasses(q, st) {
   const c = [];
   const rainOrSnow = cold => (cold ? ["snow", "cold"] : ["rain"]);
-  if (q.type === "quiz") {
+  if (q.type !== "make") {
     const k = q.step;
     if (k === "evap") c.push("evap");
     if (k === "cond") c.push("cond", "gather");
@@ -635,8 +723,8 @@ function sceneClasses(q, st) {
   return c.filter(Boolean);
 }
 function sceneLabel(q, st) {
-  const k = q.type === "quiz" ? q.step : [...q.steps.slice(0, st.at)].reverse().find(s => s !== "air");
-  const cold = q.type === "quiz" ? q.cold : st.cold;
+  const k = q.type !== "make" ? q.step : [...q.steps.slice(0, st.at)].reverse().find(s => s !== "air");
+  const cold = q.type !== "make" ? q.cold : st.cold;
   const parts = ["The sun, the sea, a hill and the sky"];
   if (k === "evap") parts.push("water floating up from the sea");
   if (k === "cond") parts.push("tiny drops making a cloud");
@@ -644,10 +732,24 @@ function sceneLabel(q, st) {
   if (k === "coll") parts.push("water running down the hill into the sea");
   return parts.join(", ");
 }
+// Make the circle: four places with arrows between them, going round the way a clock does.
+function ringHTML(q, st) {
+  const n = isLocked(st) ? 4 : st.at + 1;
+  const spots = [0, 1, 2, 3].map(i => {
+    const s = stepOf(along(q.step, i));
+    return `<span class="spot s${i}${i < n ? " in" : i === n ? " now" : ""}${isLocked(st) && i ? (st.solved ? " ok" : " shown") : ""}">${i < n ? s.e : "?"}</span>`;
+  }).join("");
+  const arrows = [[0, 236, 32, 330, 88], [1, 330, 168, 240, 222], [2, 164, 222, 70, 168], [3, 70, 88, 160, 32]].map(([i, x, y, X, Y]) => `<path d="M${x} ${y}Q${i === 0 || i === 1 ? 312 : 88} ${i === 0 || i === 3 ? 36 : 214} ${X} ${Y}" marker-end="url(#tip)"/>`).join("");
+  return `<div id="ring" role="img" aria-label="A circle: ${[0, 1, 2, 3].map(i => i < n ? stepOf(along(q.step, i)).word : "empty").join(", then ")}, and round again"><svg viewBox="0 0 400 250" aria-hidden="true"><defs><marker id="tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#2f6fb0"/></marker></defs><g fill="none" stroke="#2f6fb0" stroke-width="7" stroke-linecap="round">${arrows}</g></svg>${spots}</div>`;
+}
 // replay: restart the animations (a new step, or "Say it" in the quiz).
 function renderScene(replay) {
   const q = deck[index], st = states[index];
   const scene = $("scene");
+  const fin = $("finish"), old = $("ring");
+  if (fin) fin.remove();
+  if (old) old.remove();
+  if (q.type === "order") { scene.className = "hidden"; $("stage").insertAdjacentHTML("beforeend", ringHTML(q, st)); return; }
   const cls = sceneClasses(q, st);
   if (replay) { scene.className = ""; void scene.offsetWidth; }
   scene.className = cls.join(" ");
@@ -672,7 +774,9 @@ function showWord(text) {
 }
 // The newest big word on screen: the last step done (Make it rain) or the solved quiz step.
 function wordFor(q, st) {
-  if (q.type === "quiz") return st.solved ? stepOf(q.step).word : "";
+  if (q.type === "order") return st.solved ? "Water cycle" : stepOf(along(q.step, st.at)).word;
+  if (q.type === "before") return stepOf(q.step).word;
+  if (q.type !== "make") return st.solved ? stepOf(q.step).word : "";
   if (st.solved) return "Water cycle";
   const k = [...q.steps.slice(0, st.at)].reverse().find(s => s !== "air");
   return k ? stepOf(k).word : "";
@@ -732,9 +836,9 @@ function newGame() {
 function sayPrompt() {
   if (index >= deck.length) return;
   const q = deck[index], st = states[index];
-  if (q.type === "quiz") {
+  if (q.type !== "make") {
     renderScene(true);
-    playSequence(st.solved ? [lineClip(q.step, q.cold)] : promptClips(q, st));
+    playSequence(isLocked(st) ? doneClips(q) : promptClips(q, st));
     return;
   }
   playSequence(promptClips(q, st));
@@ -764,10 +868,12 @@ function renderChoices(q, st) {
     });
     return;
   }
-  q.choices.forEach(k => {
+  if (q.type === "order" && isLocked(st)) return; // they are all in the circle
+  const answer = answerOf(q, st), inside = q.type === "order" ? [1, 2, 3].filter(i => i <= st.at).map(i => along(q.step, i)) : [];
+  q.choices.filter(k => !inside.includes(k)).forEach(k => {
     const s = stepOf(k);
     const b = document.createElement("button");
-    b.className = "choice" + (k === q.step ? (st.solved ? " done" : st.lost ? " answer" : "") : "") +
+    b.className = "choice" + (k === answer ? (st.solved ? " done" : st.lost ? " answer" : "") : "") +
       (!isLocked(st) && st.missed.includes(k) ? " faded" : "");
     b.dataset.value = k;
     b.setAttribute("aria-label", s.word);
@@ -776,7 +882,7 @@ function renderChoices(q, st) {
   });
 }
 function msgFor(q, st) {
-  if (q.type === "quiz") return st.solved ? lineText(q.step, q.cold) : st.lost ? `Here it is! ${lineText(q.step, q.cold)}` : "Tap what's happening!";
+  if (q.type !== "make") return st.solved ? doneText(q) : st.lost ? `Here it is! ${doneText(q)}` : q.type === "order" ? PHRASES["what-next"] : q.type === "before" ? "Look at the picture, and think back!" : "Tap what's happening!";
   if (st.solved) return PHRASES.cycle;
   const k = [...q.steps.slice(0, st.at)].reverse().find(s => s !== "air");
   return k ? lineText(k, st.cold) : "Let's make a cloud!";
@@ -804,6 +910,7 @@ function renderFinish() {
   $("stars").textContent = "⭐ " + n;
   $("prompt").textContent = "All done!";
   $("scene").className = "hidden";
+  if ($("ring")) $("ring").remove();
   let fin = $("finish");
   if (!fin) {
     fin = document.createElement("div");
@@ -918,17 +1025,27 @@ function choose(value, btn) {
   const st = states[index];
   const q = deck[index];
   st.picked = null;
-  if (value !== answerOf(q)) {
+  if (value !== answerOf(q, st)) {
     st.tries++;
     if (!st.missed.includes(value)) st.missed.push(value);
     if (st.tries > RETRIES) { lockMissed(); return; }
     if (btn) btn.classList.add("faded");
     wobble(btn);
     beep(220, 0.15, "sine");
-    $("msg").textContent = "Try again!";
+    $("msg").textContent = q.type === "order" ? `Try again! What comes after ${stepOf(along(q.step, st.at)).word.toLowerCase()}?` : "Try again!";
     renderScene(true);
-    playSequence([`word-${value}`, "try-again", ...promptClips(q, st)]);
+    // In the circle: hear again what just happened. What came before: what is happening in the picture.
+    playSequence([`word-${value}`, "try-again", ...(q.type === "order" ? [lineClip(along(q.step, st.at), false), "what-next"] : promptClips(q, st))]);
     resetHint();
+    return;
+  }
+  if (q.type === "order" && ++st.at < 3) {
+    st.missed = [];
+    renderQuestion();
+    const next = $("choices").querySelector(".choice");
+    if (next) next.focus({ preventScroll: true });
+    beep(660, 0.2);
+    playSequence([lineClip(value, false), "what-next"]);
     return;
   }
   celebrate();
@@ -940,7 +1057,7 @@ function lockMissed() {
   clearTimeout(hintTimer);
   renderQuestion();
   if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
-  playSequence(["here-it-is", lineClip(q.step, q.cold)]);
+  playSequence(["here-it-is", ...(q.type === "order" ? [0, 1, 2, 3].map(i => `word-${along(q.step, i)}`) : []), ...doneClips(q)]);
 }
 function celebrate() {
   const q = deck[index], st = states[index];
@@ -950,9 +1067,10 @@ function celebrate() {
   popStars();
   const done = $("choices").querySelector(".done");
   if (done) { done.classList.add("grow"); done.focus(); }
+  else if (q.type === "order") $("next").focus({ preventScroll: true });
   const pi = pickPraise();
-  $("msg").textContent = `${PRAISE[pi]} ${lineText(q.step, q.cold)}`;
-  playSequence([`p-${pi}`, lineClip(q.step, q.cold)]);
+  $("msg").textContent = `${PRAISE[pi]} ${doneText(q)}`;
+  playSequence([`p-${pi}`, ...doneClips(q)]);
   fanfare();
   burst();
 }
@@ -974,8 +1092,8 @@ function autoHint() {
 function markHint() {
   document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
   const q = deck[index], st = states[index];
-  if (q.type === "quiz") {
-    const right = $("choices").querySelector(`.choice[data-value="${q.step}"]`);
+  if (q.type !== "make") {
+    const right = $("choices").querySelector(`.choice[data-value="${answerOf(q, st)}"]`);
     if (right) right.classList.add("hint");
     return;
   }
@@ -992,7 +1110,7 @@ function showHint() {
   }
   markHint();
   $("msg").textContent = "Here's a clue! 💡";
-  if (q.type === "quiz") renderScene(true);
+  if (q.type !== "make") renderScene(true);
   playSequence(promptClips(q, st));
 }
 
@@ -1149,6 +1267,15 @@ document.addEventListener("click", e => {
   if ($("setup").contains(e.target) || $("settingsBtn").contains(e.target)) return;
   setSettings(false);
 });
+// Games that belong to one level only are offered there; leaving that level goes back to the mix.
+function showModes() {
+  const off = v => !!MODE_LEVELS[v] && !MODE_LEVELS[v].includes(level);
+  if (off(mode)) mode = "both";
+  document.querySelectorAll('.chip[data-group="mode"]').forEach(c => {
+    c.hidden = off(c.dataset.val);
+    c.setAttribute("aria-pressed", String(c.dataset.val === mode));
+  });
+}
 document.querySelectorAll(".chip[data-group]").forEach(b => {
   b.addEventListener("click", () => {
     const g = b.dataset.group;
@@ -1156,7 +1283,7 @@ document.querySelectorAll(".chip[data-group]").forEach(b => {
       c.setAttribute("aria-pressed", c === b ? "true" : "false");
     });
     if (g === "mode") mode = b.dataset.val;
-    if (g === "level") level = b.dataset.val;
+    if (g === "level") { level = b.dataset.val; saveLevel("cloud-makers", level); showLevel(level); showModes(); }
     if (g === "round") roundSize = Number(b.dataset.val);
     audio();
     newGame();
@@ -1166,6 +1293,8 @@ $("voice").addEventListener("change", () => { audio(); sayPrompt(); });
 
 // Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
 addEventListener("pagehide", stopAudio);
+showLevel(level);
+showModes();
 newGame();
 </script>
 </body>

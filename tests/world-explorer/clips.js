@@ -3,7 +3,7 @@
 // tests always agree on the list).
 
 /** Globals of apps/world-explorer/index.html that allClips() reads. */
-const TABLES = ["CONTINENTS", "ITEMS", "TOP", "PRAISE", "PHRASES", "DEVICE_PHRASES"];
+const TABLES = ["CONTINENTS", "ITEMS", "TOP", "PLACES", "DIRS", "RIDDLES", "PRAISE", "PHRASES", "DEVICE_PHRASES"];
 
 /** Clip names from the content tables C (an object holding the TABLES). */
 function allClips(C) {
@@ -19,6 +19,9 @@ function allClips(C) {
     names.add(`home-${a.k}`);
   }
   for (const t of C.TOP) names.add(`ctry-${t.k}`);
+  for (const p of C.PLACES) names.add(`pl-${p.k}`);
+  for (const k of Object.keys(C.DIRS)) names.add(`dir-${k}`);
+  for (const k of Object.keys(C.RIDDLES)) names.add(`r-${k}`);
   return [...names];
 }
 
@@ -42,6 +45,8 @@ const SAMPLES = [
   ["c-australia", "n-australia"], ["c-antarctica", "n-antarctica"], ["station"],
   ["seen-all"],
   ["fly-start", "fly-tap"], ["fly-curve", "fly-why", "fly-globe"],
+  ["route-q", "dir-n"], ["pl-tree", "dir-e"], ["pl-tent", "try-again", "dir-w"], ["p-0", "pl-castle", "route-done"],
+  ["r-asia", "what-am-i"], ["p-1", "c-asia"],
   ["great"],
 ];
 

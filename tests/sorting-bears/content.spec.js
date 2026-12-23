@@ -122,7 +122,7 @@ test("generated questions are always answerable, for every type", async ({ page 
         const bins = BINS[q.by].map((b) => b.k);
         if (q.bins.length < 2 || q.bins.length > 3) out.push(`${tag}: ${q.bins.length} bins`);
         if (q.bins.some((b) => !bins.includes(b))) out.push(`${tag}: unknown bin`);
-        if (q.items.length !== SORT_ITEMS) out.push(`${tag}: ${q.items.length} items`);
+        if (q.items.length !== (q.then ? 4 : SORT_ITEMS)) out.push(`${tag}: ${q.items.length} items`);
         if (q.items.some((t) => !q.bins.includes(t[q.by]))) out.push(`${tag}: an item has no bin`);
         if (q.bins.some((b) => !q.items.some((t) => t[q.by] === b))) out.push(`${tag}: an empty bin`);
         if (new Set(q.items).size !== q.items.length) out.push(`${tag}: an item twice`);

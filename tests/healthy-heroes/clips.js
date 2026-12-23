@@ -18,6 +18,7 @@ function allClips(C) {
 
 /** Sentences the game builds from clips, for the listen-through page (tools/voices). */
 const SAMPLES = [
+  ["r-hands", "missing"], ["try-again", "did-that", "s-soap", "s-rinse"], ["r-teeth", "mixed"], ["p-0", "in-order"], ["r-day", "first"], ["p-3", "d-day"],
   ["r-hands", "first"], ["s-soap", "next"], ["s-dry", "later"], ["p-0", "d-hands"],
   ["scrub-0", "scrub-1", "scrub-2", "scrub-3"],
   ["plate"], ["f-lentils", "g-protein"], ["f-roti", "g-grain"], ["p-2", "plate-done"],

@@ -31,6 +31,8 @@ const SAMPLES = [
   ["word-evap"], ["word-cond"], ["word-prec"], ["word-coll"],
   ["try-again", "whats-happening"],
   ["p-1", "step-cond"],
+  ["circle-q", "word-cond", "what-next"], ["step-prec", "what-next"], ["p-0", "cycle"],
+  ["step-prec", "what-before"], ["p-1", "word-cond", "comes-before", "word-prec"],
   ["great"],
 ];
 

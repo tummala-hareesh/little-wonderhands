@@ -63,9 +63,9 @@ test("How do they feel? The right face on the first tap: praise, and the game sa
   await expect.poll(async () => (await said(page)).slice(1)).toEqual(await text(page, "a-sad"));
 });
 
-test("Big: four faces, and the friend's face waits until the child has thought about it", async ({ page }) => {
+test("Medium: four faces, and the friend's face waits until the child has thought about it", async ({ page }) => {
   await toggleSettings(page);
-  await chip(page, "level", "big").click();
+  await chip(page, "level", "medium").click();
   await page.keyboard.press("Escape");
   await expect(page.locator("#stage .choice")).toHaveCount(4);
   await setDeck(page, [["feel", "ball", "happy", "calm", "leftout", "proud"]]);
@@ -375,14 +375,15 @@ for (const [w, h] of [[320, 568], [390, 844], [568, 320], [844, 390], [768, 1024
         if (document.documentElement.scrollWidth > innerWidth) out.add(`${name}: sideways scroll`);
       };
       stopAudio();
-      for (const lv of ["little", "big"]) {
+      for (const lv of ["easy", "medium", "hard"]) {
         level = lv;
-        deck = [...SCENES.filter(inLevel).map(makeFeel), ...MOMENTS.filter(inLevel).map(makeHelp)].slice();
+        deck = [...SCENES.filter(inLevel).map(makeFeel), ...MOMENTS.filter(inLevel).map(makeHelp), ...(lv === "hard" ? PAIRS.map(makeTwo) : [])];
         const all = deck;
         for (const q of all) {
           deck = [q, all[0], all[1], all[2], all[3], all[4], all[5], all[6]];
           states = deck.map(freshState); index = 0;
           renderQuestion(); check(`${lv} ${q.k}`);
+          if (q.type === "two") { states[0].tries = 1; states[0].got = [q.ok[0]]; renderQuestion(); check(`${lv} ${q.k} half`); states[0].got = q.ok; }
           states[0].chosen = q.ok[0]; states[0].solved = true;
           renderQuestion(); check(`${lv} ${q.k} answered`);
         }

@@ -130,7 +130,7 @@ test("Animal groups: articles are right (An owl is a bird)", async ({ page }) =>
 
 test("Big explorer adds scales and six legs; An ant is an insect", async ({ page }) => {
   await toggleSettings(page);
-  await chip(page, "level", "big").click();
+  await chip(page, "level", "medium").click();
   await chip(page, "mode", "groups").click();
   await page.keyboard.press("Escape");
   await expect(page.locator("#choices .choice")).toHaveCount(5);
@@ -271,9 +271,9 @@ test("settings: game type, level and round size each start a new game; Esc close
   expect(await page.evaluate(() => deck.every((q) => q.type === "winter"))).toBe(true);
   await chip(page, "mode", "groups").click();
   expect(await page.evaluate(() => deck.every((q) => q.type === "groups"))).toBe(true);
-  await chip(page, "level", "big").click();
+  await chip(page, "level", "medium").click();
   await expect(page.locator("#choices .choice")).toHaveCount(5);
-  await expect(chip(page, "level", "big")).toHaveAttribute("aria-pressed", "true");
+  await expect(chip(page, "level", "medium")).toHaveAttribute("aria-pressed", "true");
 
   await page.keyboard.press("Escape");
   await expect(page.locator("#setup")).not.toHaveClass(/open/);
@@ -314,7 +314,7 @@ for (const [w, h] of [[320, 568], [360, 740], [412, 915], [1280, 720]]) {
   test(`at ${w}×${h} no card, answer or button sits under the ◀ ▶ arrows`, async ({ page, isMobile }) => {
     test.skip(isMobile, "viewport set explicitly; run once");
     await page.setViewportSize({ width: w, height: h });
-    await page.evaluate(() => { level = "big"; });
+    await page.evaluate(() => { level = "medium"; });
     const problems = [];
     for (const q of [{ winter: "butterfly" }, { groups: "crocodile" }]) {
       await setDeck(page, [q]);

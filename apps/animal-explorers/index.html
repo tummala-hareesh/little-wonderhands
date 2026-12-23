@@ -120,6 +120,12 @@ main {
 @media (prefers-reduced-motion: no-preference) { .choice:hover { transform: translateY(-3px); } } /* no lift with calm motion: at its edge it would flicker */
 .choice:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(29, 53, 87, 0.2); }
 .choice.faded { opacity: 0.45; }
+.choice.saying { outline: 4px solid var(--blue); }
+.choice .emo svg { height: 1em; width: auto; display: block; }
+.choice .name { line-height: 1.05; }
+#choices.four .choice { width: clamp(118px, 34vw, 150px); }
+#choices.four { max-width: 340px; }
+@media (min-width: 560px) { #choices.four { max-width: 660px; } #choices.four .choice { width: 104px; } }
 .choice.wobble { animation: wobble 0.45s; }
 .choice.hint { animation: pulse 0.8s ease-in-out infinite; outline: 5px solid var(--hl); opacity: 1; }
 .choice.done { background: var(--ok); opacity: 1; }
@@ -152,6 +158,23 @@ main {
   .buttons .lbl { display: none; }
   .choice { min-width: 0; width: calc((100vw - 60px) / 3); }
 }
+/* Phones on their side: the animal on the left, the question and the answers on the right. */
+@media (max-height: 500px) and (min-width: 560px) {
+  header { padding: 2px 16px; }
+  main {
+    max-width: 1000px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 12px; row-gap: 5px;
+    grid-template-areas: "stage progress" "stage prompt" "stage msg" "stage choices" "stage buttons";
+    align-content: center; align-items: center; justify-items: center; padding: 0 64px 4px;
+  }
+  #progress { grid-area: progress; } #prompt { grid-area: prompt; min-height: 34px; padding: 3px 14px; font-size: 1.05rem; line-height: 1.15; } #stage { grid-area: stage; }
+  #msg { grid-area: msg; font-size: 0.9rem; line-height: 1.15; min-height: 1.15em; } .buttons { grid-area: buttons; } #choices, #choices.four { grid-area: choices; max-width: 100%; gap: 6px; }
+  #card { height: 46vh; }
+  #choices .choice, #choices.four .choice { min-width: 0; width: 76px; min-height: 60px; padding: 4px 3px; font-size: 0.78rem; border-radius: 18px; }
+  #choices.four { flex-wrap: nowrap; } #choices.four .choice { width: 66px; font-size: 0.7rem; }
+  .choice .emo { font-size: 1.5rem; }
+  .buttons .btn { min-width: 52px; padding: 4px 14px; font-size: 1rem; }
+}
+@media (max-height: 340px) and (min-width: 560px) { #progress { min-height: 12px; } .dot { width: 10px; height: 10px; } #msg { font-size: 0.8rem; } .buttons .lbl { display: none; } }
 canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 @keyframes pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
@@ -175,6 +198,9 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
 .tried { opacity: 0.4; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- level (the same in every game) ---------- */
+#levelNote { flex-basis: 100%; margin: 0; text-align: center; font-size: 0.95rem; color: var(--soft); }
+/* ---------- end level ---------- */
 /* ---------- settings gate (the same in every game) ---------- */
 #settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 #settingsBtn.holding { background: #ffd23f; }
@@ -227,16 +253,22 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 </header>
 
 <div id="setup" aria-label="Settings">
+  <!-- level (the same in every game) -->
+  <div class="opt level" role="group" aria-label="Level">
+    <span>Level</span>
+    <button class="chip" data-group="level" data-val="easy" aria-pressed="false">Easy</button>
+    <button class="chip" data-group="level" data-val="medium" aria-pressed="false">Medium</button>
+    <button class="chip" data-group="level" data-val="hard" aria-pressed="false">Hard</button>
+    <p id="levelNote"></p>
+  </div>
+  <!-- end level -->
   <div class="opt">
     <span>Game</span>
     <button class="chip" data-group="mode" data-val="winter" aria-pressed="false">Winter ways</button>
     <button class="chip" data-group="mode" data-val="groups" aria-pressed="false">Animal groups</button>
+    <button class="chip" data-group="mode" data-val="plan" aria-pressed="false">Winter plan</button>
+    <button class="chip" data-group="mode" data-val="same" aria-pressed="false">Who does the same?</button>
     <button class="chip" data-group="mode" data-val="both" aria-pressed="true">Both</button>
-  </div>
-  <div class="opt">
-    <span>Groups</span>
-    <button class="chip" data-group="level" data-val="little" aria-pressed="true">Little explorer</button>
-    <button class="chip" data-group="level" data-val="big" aria-pressed="false">Big explorer</button>
   </div>
   <div class="opt">
     <span>Questions per round</span>
@@ -284,7 +316,7 @@ const WAYS = [
 ];
 // Animal groups (clip grp-<k> says `k`). cue: what a child can see or feel, shown on the button;
 // e: a sample animal for the button, never one of the ANIMALS (so the button doesn't just match the card).
-// big: only in the "Big explorer" setting.
+// big: from Medium on.
 // Amphibians are left out for now: 🐸 is the only amphibian emoji old phones show, so the group would be one animal.
 const GROUPS = [
   { k: "mammal", cue: "Fur", e: "🐶" },
@@ -342,6 +374,39 @@ const FACTS = {
   owl: "Owls fluff up their feathers to keep warm.",
   wolf: "Wolves have thick fur to keep warm in the snow.",
 };
+// Winter plan (Hard): what an animal needs for winter. need = the two right things, no = one that belongs to other animals
+// (the fourth is always something for people). Checked 2026-12-23 on en.wikipedia.org: American black bear (eats almost all
+// day in fall, winter den), Little brown bat (caves, fat reserves), Coccinellidae (gather in clumps under dead vegetation),
+// Monarch butterfly migration (nectar on the way, fir trees in Mexico), Bird migration (flocks, warmer places), Red fox
+// (dense winter fur, hunts under snow), Wolf (winter fur, packs).
+const PLANS = [
+  { k: "bear", need: ["food", "den"], no: "flock" },
+  { k: "bat", need: ["food", "cave"], no: "mice" },
+  { k: "ladybug", need: ["friends", "leaves"], no: "mice" },
+  { k: "butterfly", need: ["nectar", "firs"], no: "den" },
+  { k: "duck", need: ["flock", "south"], no: "den" },
+  { k: "fox", need: ["fur", "mice"], no: "nectar" },
+  { k: "wolf", need: ["fur", "pack"], no: "south" },
+];
+const FUR = '<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M4 30Q2 12 10 8L12 3L17 7L21 1L25 6L30 1L33 7L39 3L40 9Q47 14 44 30L40 37L36 31L31 38L26 31L21 38L17 31L11 37Z" fill="#c98a4b" stroke="#1d3557" stroke-width="2" stroke-linejoin="round"/><path d="M13 14l3 6M22 12l3 6M31 13l3 6M17 23l3 5M27 22l3 5" stroke="#8a5a3b" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const THINGS = [ // clip t-<k> says `say`; people: true = for people, never right
+  { k: "food", e: "🍽️", say: "lots of food in fall", label: "Lots of food" }, { k: "den", e: "🕳️", say: "a cozy den", label: "A den" },
+  { k: "cave", e: "⛰️", say: "a quiet cave", label: "A cave" }, { k: "friends", e: "🐞🐞", say: "a big group of ladybugs", label: "A big group" },
+  { k: "leaves", e: "🍂", say: "a pile of old leaves", label: "Old leaves" }, { k: "nectar", e: "🌼", say: "sweet nectar from flowers", label: "Sweet nectar" },
+  { k: "firs", e: "🌲🌲", say: "tall trees in Mexico", label: "Far-away trees" }, { k: "flock", e: "🦆🦆", say: "a flock to fly with", label: "A flock" },
+  { k: "south", e: "🌴", say: "a warm place far away", label: "A warm place" }, { k: "fur", art: FUR, say: "thick, warm fur", label: "Thick fur" },
+  { k: "mice", e: "🐭", say: "mice under the snow", label: "Snow mice" }, { k: "pack", e: "🐺🐺", say: "a pack to hunt with", label: "A pack" },
+  { k: "mittens", e: "🧤", say: "red mittens", label: "Mittens", people: true }, { k: "skis", e: "🎿", say: "a pair of skis", label: "Skis", people: true },
+  { k: "boots", e: "👢", say: "winter boots", label: "Boots", people: true }, { k: "umbrella", e: "☂️", say: "an umbrella", label: "Umbrella", people: true },
+];
+const WHY = { // why it helps (clip why-<way>)
+  sleep: "Sleeping helps, because there is not much food in winter.",
+  trip: "The trip helps, because it is warmer there, with food to eat.",
+  stay: "A warm animal can stay, and find food in the snow.",
+};
+const LEVELS = { easy: { big: false, all: ["winter", "groups"] }, medium: { big: true, all: ["winter", "groups"] }, hard: { big: true, all: ["plan", "same", "groups"] } };
+const LEVEL_NOTES = { easy: "Three animal groups, and what animals do in winter", medium: "Reptiles and insects join in", hard: "Plan for winter, and find who does the same" };
+const MODE_LEVELS = { winter: ["easy", "medium"], plan: ["hard"], same: ["hard"] };
 // Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
 // a right answer; pickPraise(true) is for free play, where no choice is wrong.
 const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super exploring!"];
@@ -351,6 +416,8 @@ const PHRASES = {
   "here-it-is": "Here it is!", "all-right": "You got them all! Here is your shield!",
   "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!",
   "winter-q": "What does it do in winter?", "which-group": "Which group is it in?", "try-again": "Try again!",
+  "plan-q": "Help me get ready for winter! Pick two things.", "one-more": "Yes! What else?", "for-people": "That one is for people!", "for-other": "That one is for another animal.",
+  "who-same": "Who else does the same?",
   "is-a": "is a", "is-an": "is an",
   "great": "Great exploring! Can you spot a bird outside, with a grown-up?",
 };
@@ -363,7 +430,23 @@ const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff
 
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
-let mode = "both", level = "little", roundSize = 8;
+/* ---------- level (the same in every game) ---------- */
+// Easy, Medium or Hard, chosen by a grown-up: here for this game (ll.level.<game>), or in the playroom's grown-ups
+// corner for every game (ll.level). This browser only. Nothing chosen yet: the game starts at its own first level.
+function savedLevel(game, first) {
+  for (const key of ["ll.level." + game, "ll.level"]) {
+    try { const v = localStorage.getItem(key); if (["easy", "medium", "hard"].includes(v)) return v; } catch (e) {}
+  }
+  return first;
+}
+function saveLevel(game, v) { try { localStorage.setItem("ll.level." + game, v); } catch (e) {} }
+function showLevel(v) {
+  document.querySelectorAll('.chip[data-group="level"]').forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === v)));
+  $("levelNote").textContent = LEVEL_NOTES[v];
+}
+/* ---------- end level ---------- */
+let level = savedLevel("animal-explorers", "easy");
+let mode = "both", roundSize = 8;
 let deck = [];       // questions in this round: { type: "winter" | "groups", animal }
 let states = [];     // per question: { solved, tries, missed: [values tapped wrong] }
 let index = 0;       // deck.length means the finish screen
@@ -412,29 +495,43 @@ function isClip(word) { return article(word) === "an" ? "is-an" : "is-a"; }
 function animalOf(k) { return ANIMALS.find(a => a.k === k); }
 function wayOf(k) { return WAYS.find(w => w.k === k); }
 function groupOf(k) { return GROUPS.find(g => g.k === k); }
-// The groups on offer: three for Little explorer, all of them for Big explorer.
-function activeGroups() { return GROUPS.filter(g => level === "big" || !g.big); }
+// The groups on offer: three on Easy, then all of them.
+function thingOf(k) { return THINGS.find(t => t.k === k); }
+function planOf(q) { return PLANS.find(p => p.k === q.animal.k); }
+function activeGroups() { return GROUPS.filter(g => LEVELS[level].big || !g.big); }
 function winterAnimals() { return ANIMALS.filter(a => a.way); }
 function groupAnimals() { const ks = activeGroups().map(g => g.k); return ANIMALS.filter(a => ks.includes(a.group)); }
 
 // A round: question types by mode; animals come from shuffled bags so none repeats until all are used.
 function makeDeck(size) {
-  const types = Array.from({ length: size }, () => mode === "both" ? (Math.random() < 0.5 ? "winter" : "groups") : mode);
-  const bags = { winter: [], groups: [] };
+  const types = Array.from({ length: size }, (_, i) => mode === "both" ? LEVELS[level].all[i % LEVELS[level].all.length] : mode);
+  if (mode === "both") shuffle(types);
+  const bags = { winter: [], groups: [], plan: [], same: [] };
   const used = new Set();
   return types.map(type => {
-    if (!bags[type].length) bags[type] = shuffle(type === "winter" ? winterAnimals() : groupAnimals());
-    // In "Both", skip an animal the other game already asked this round while there are others left.
+    if (!bags[type].length) bags[type] = shuffle(type === "groups" ? groupAnimals() : type === "plan" ? PLANS.map(p => animalOf(p.k)) : winterAnimals());
+    // In a mix, skip an animal the other game already asked this round while there are others left.
     let i = bags[type].length - 1;
     while (i > 0 && used.has(bags[type][i].k)) i--;
     const animal = bags[type].splice(i, 1)[0];
     used.add(animal.k);
+    if (type === "plan") {
+      const p = PLANS.find(x => x.k === animal.k);
+      return { type, animal, opts: shuffle([...p.need, p.no, shuffle(THINGS.filter(t => t.people))[0].k]) };
+    }
+    if (type === "same") { // one animal that does the same, and one from each of the other ways
+      const one = way => shuffle(winterAnimals().filter(a => a.way === way && a.k !== animal.k))[0].k;
+      return { type, animal, opts: shuffle(WAYS.map(w => one(w.k))) };
+    }
     return { type, animal };
   });
 }
-function freshState() { return { solved: false, lost: false, tries: 0, missed: [] }; }
-function answerOf(q) { return q.type === "winter" ? q.animal.way : q.animal.group; }
-function choiceKeys(q) { return q.type === "winter" ? WAYS.map(w => w.k) : activeGroups().map(g => g.k); }
+function freshState() { return { solved: false, lost: false, tries: 0, missed: [], got: [] }; }
+// The right answers that are left: a winter plan needs two things.
+function wanted(q, st) { return q.type === "plan" ? planOf(q).need.filter(k => !st.got.includes(k)) : [answerOf(q)]; }
+function rights(q) { return q.type === "plan" ? planOf(q).need : [answerOf(q)]; }
+function answerOf(q) { return q.type === "same" ? q.opts.find(k => animalOf(k).way === q.animal.way) : q.type === "winter" ? q.animal.way : q.animal.group; }
+function choiceKeys(q) { return q.opts ? q.opts : q.type === "winter" ? WAYS.map(w => w.k) : activeGroups().map(g => g.k); }
 
 /* ---------- audio ---------- */
 function stopAudio() {
@@ -449,6 +546,8 @@ function clipText(name) {
   if ((m = name.match(/^fact-(.+)$/))) return FACTS[m[1]] || "";
   if ((m = name.match(/^way-(.+)$/))) { const w = wayOf(m[1]); return w ? w.line : ""; }
   if ((m = name.match(/^grp-(.+)$/))) return groupOf(m[1]) ? m[1] : "";
+  if ((m = name.match(/^t-(.+)$/))) return thingOf(m[1]) ? thingOf(m[1]).say : "";
+  if ((m = name.match(/^why-(.+)$/))) return WHY[m[1]] || "";
   if (name.startsWith("p-")) return PRAISE[Number(name.slice(2))] || "";
   return PHRASES[name] || DEVICE_PHRASES[name] || "";
 }
@@ -507,22 +606,30 @@ function playBlocked() {
 }
 ["click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, playBlocked, true));
 // "Bear. What does it do in winter?" / "Whale. Which group is it in?"
-function promptClips(q) {
+function promptClips(q, st) {
+  if (q.type === "plan") return [`a-${q.animal.k}`, st && st.got.length ? "one-more" : "plan-q", ...q.opts.filter(k => !st || (!st.got.includes(k) && !st.missed.includes(k))).map(k => `t-${k}`)];
+  if (q.type === "same") return [`a-${q.animal.k}`, `way-${q.animal.way}`, "who-same", ...q.opts.map(k => `a-${k}`)];
   return [`a-${q.animal.k}`, q.type === "winter" ? "winter-q" : "which-group"];
 }
 // "Sleep! That's called hibernating. Bears sleep all winter in a cozy den." / "whale is a mammal"
 function answerClips(q) {
   const a = q.animal;
+  if (q.type === "plan") return [...planOf(q).need.map(k => `t-${k}`), `why-${a.way}`];
+  if (q.type === "same") return [`a-${answerOf(q)}`, `way-${a.way}`, `fact-${answerOf(q)}`];
   if (q.type === "winter") return [`way-${a.way}`, `fact-${a.k}`];
   return [`a-${a.k}`, isClip(a.group), `grp-${a.group}`];
 }
 function answerText(q) {
   const a = q.animal;
+  if (q.type === "plan") return WHY[a.way];
+  if (q.type === "same") return FACTS[answerOf(q)];
   if (q.type === "winter") return `${wayOf(a.way).line} ${FACTS[a.k]}`;
   return `${Article(a.say)} ${a.say} is ${article(a.group)} ${a.group}!`;
 }
 function promptText(q, st) {
   const a = q.animal;
+  if (q.type === "plan") return `${cap(a.say)}! ${isLocked(st) ? "Ready for winter!" : "Get me ready for winter!"}`;
+  if (q.type === "same") return `${cap(a.say)}: ${wayOf(a.way).label}!`;
   if (q.type === "winter") {
     return st.solved ? `${cap(a.say)}: ${wayOf(a.way).label}!` : `${cap(a.say)}! What does it do in winter?`;
   }
@@ -583,7 +690,9 @@ function newGame() {
 function sayPrompt() {
   if (index >= deck.length) return;
   const q = deck[index];
-  playSequence(states[index].solved ? answerClips(q) : promptClips(q));
+  if (isLocked(states[index])) { playSequence(answerClips(q)); return; }
+  const clips = promptClips(q, states[index]);
+  playSequence(clips, q.opts ? i => lightUp(clips[i]) : undefined);
 }
 function renderDots() {
   const box = $("progress");
@@ -595,13 +704,15 @@ function renderDots() {
   });
   box.setAttribute("aria-label", `Question ${Math.min(index + 1, deck.length)} of ${deck.length}`);
 }
+// Name each picture as it lights up, so a child who can't read can choose.
+function lightUp(clip) { document.querySelectorAll("#choices .choice").forEach(b => b.classList.toggle("saying", !!clip && b.dataset.clip === clip)); }
 // After the right Winter ways answer: Zzz for sleep, off it goes for a trip, a scarf for stay.
 function renderStage() {
   const q = deck[index], st = states[index];
   const a = q.animal;
-  const way = q.type === "winter" && st.solved ? wayOf(a.way) : null;
+  const way = q.type !== "groups" && st.solved ? wayOf(a.way) : null;
   $("stage").innerHTML =
-    `<div id="card" class="${q.type === "winter" ? "winter" : ""}" role="img" aria-label="${Article(a.say)} ${a.say}">` +
+    `<div id="card" class="${q.type !== "groups" ? "winter" : ""}" role="img" aria-label="${Article(a.say)} ${a.say}">` +
     `<span id="animal" class="${way && way.k === "trip" ? "away" : "enter"}" aria-hidden="true">${a.e}</span>` +
     `<span id="fx" aria-hidden="true">${way ? way.fx : ""}</span></div>`;
 }
@@ -617,12 +728,18 @@ function renderQuestion() {
 
   const box = $("choices");
   box.innerHTML = "";
-  const answer = answerOf(q);
+  const answers = rights(q);
+  box.className = q.type === "plan" ? "four" : "";
   choiceKeys(q).forEach(k => {
     const b = document.createElement("button");
-    b.className = "choice" + (k === answer ? (st.solved ? " done" : st.lost ? " answer" : "") : (!isLocked(st) && st.missed.includes(k) ? " faded" : ""));
+    b.className = "choice" + (answers.includes(k) ? (st.solved || st.got.includes(k) ? " done" : st.lost ? " answer" : "") : (!isLocked(st) && st.missed.includes(k) ? " faded" : ""));
     b.dataset.value = k;
-    if (q.type === "winter") {
+    if (q.type === "plan" || q.type === "same") {
+      const t = q.type === "plan" ? thingOf(k) : animalOf(k);
+      b.dataset.clip = (q.type === "plan" ? "t-" : "a-") + k;
+      b.setAttribute("aria-label", t.label || t.say);
+      b.innerHTML = `<span class="emo" aria-hidden="true">${t.art || t.e}</span><span class="name" aria-hidden="true">${t.label || cap(t.say)}</span>`;
+    } else if (q.type === "winter") {
       const w = wayOf(k);
       b.setAttribute("aria-label", w.label);
       b.innerHTML = `<span class="emo" aria-hidden="true">${w.e}</span><span aria-hidden="true">${w.say}</span>`;
@@ -637,7 +754,7 @@ function renderQuestion() {
 
   if (st.solved) $("msg").textContent = answerText(q);
   else if (st.lost) $("msg").textContent = `Here it is! ${answerText(q)}`;
-  else $("msg").textContent = q.type === "winter" ? "Tap what it does!" : "Tap its group!";
+  else $("msg").textContent = q.type === "plan" ? (st.got.length ? PHRASES["one-more"] : "Pick two things!") : q.type === "same" ? PHRASES["who-same"] : q.type === "winter" ? "Tap what it does!" : "Tap its group!";
   setNav();
   resetHint();
 }
@@ -689,18 +806,32 @@ function choose(value, btn) {
   if (index >= deck.length) return;
   const st = states[index];
   const q = deck[index];
-  if (isLocked(st) || st.missed.includes(value) || tapBusy()) return;
-  if (value !== answerOf(q)) {
+  if (isLocked(st) || st.missed.includes(value) || st.got.includes(value) || tapBusy()) return;
+  if (!wanted(q, st).includes(value)) {
     st.tries++;
     if (!st.missed.includes(value)) st.missed.push(value);
     if (st.tries > RETRIES) { lockMissed(); return; }
     wobble(btn);
     if (btn) btn.classList.add("faded");
     beep(220, 0.15, "sine");
-    $("msg").textContent = "Try again!";
-    playSequence(["try-again", ...promptClips(q)]);
+    // The reason: who the thing is for, or what the animal really does in winter.
+    const why = q.type === "plan" ? (thingOf(value).people ? "for-people" : "for-other") : q.type === "same" ? `fact-${value}` : null;
+    lightUp();
+    $("msg").textContent = why ? `Try again! ${clipText(why)}` : "Try again!";
+    playSequence(why ? ["try-again", why] : ["try-again", ...promptClips(q)]);
     resetHint();
     return;
+  }
+  if (q.type === "plan") {
+    st.got.push(value);
+    if (st.got.length < 2) {
+      renderQuestion();
+      const b = $("choices").querySelector(`.choice[data-value="${value}"]`);
+      if (b) b.focus({ preventScroll: true });
+      beep(660, 0.2);
+      playSequence([`t-${value}`, "one-more"]);
+      return;
+    }
   }
   celebrate();
 }
@@ -721,7 +852,7 @@ function celebrate() {
   clearTimeout(hintTimer);
   const q = deck[index];
   renderQuestion();
-  if (q.type === "winter") {
+  if (q.type !== "groups") {
     // Draw the animal where it was, then play its winter move.
     const an = $("animal"), fx = $("fx");
     an.className = "";
@@ -758,7 +889,7 @@ function autoHint() {
 // Make the right answer glow.
 function markHint() {
   document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
-  const right = $("choices").querySelector(`.choice[data-value="${answerOf(deck[index])}"]`);
+  const right = $("choices").querySelector(`.choice[data-value="${wanted(deck[index], states[index])[0]}"]`);
   if (right) right.classList.add("hint");
 }
 function showHint() {
@@ -771,7 +902,7 @@ function showHint() {
   const q = deck[index];
   markHint();
   $("msg").textContent = "Here's a clue! 💡";
-  playSequence(promptClips(q));
+  playSequence(promptClips(q, st).slice(0, q.type === "plan" ? 2 : q.type === "same" ? 3 : undefined));
 }
 
 /* ---------- sound effects and confetti ---------- */
@@ -922,6 +1053,15 @@ document.addEventListener("click", e => {
   if ($("setup").contains(e.target) || $("settingsBtn").contains(e.target)) return;
   setSettings(false);
 });
+// Games that belong to one level only are offered there; leaving that level goes back to the mix.
+function showModes() {
+  const off = v => !!MODE_LEVELS[v] && !MODE_LEVELS[v].includes(level);
+  if (off(mode)) mode = "both";
+  document.querySelectorAll('.chip[data-group="mode"]').forEach(c => {
+    c.hidden = off(c.dataset.val);
+    c.setAttribute("aria-pressed", String(c.dataset.val === mode));
+  });
+}
 document.querySelectorAll(".chip[data-group]").forEach(b => {
   b.addEventListener("click", () => {
     const g = b.dataset.group;
@@ -929,7 +1069,7 @@ document.querySelectorAll(".chip[data-group]").forEach(b => {
       c.setAttribute("aria-pressed", c === b ? "true" : "false");
     });
     if (g === "mode") mode = b.dataset.val;
-    if (g === "level") level = b.dataset.val;
+    if (g === "level") { level = b.dataset.val; saveLevel("animal-explorers", level); showLevel(level); showModes(); }
     if (g === "round") roundSize = Number(b.dataset.val);
     audio();
     newGame();
@@ -939,6 +1079,8 @@ $("voice").addEventListener("change", () => { audio(); sayPrompt(); });
 
 // Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
 addEventListener("pagehide", stopAudio);
+showLevel(level);
+showModes();
 newGame();
 </script>
 </body>
