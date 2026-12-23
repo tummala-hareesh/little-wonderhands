@@ -80,7 +80,7 @@ test("a wrong tap wobbles, dims and says Try again; the second miss locks and sh
   await expect(choice(page, 0)).toHaveClass(/wobble/);
   await expect(choice(page, 0)).toHaveClass(/tried/);
   await expect(page.locator("#msg")).toHaveText("Try again!");
-  await expect.poll(() => spoken(page)).toEqual(["Try again!", "Find the letter", "B."]);
+  await expect.poll(() => spoken(page)).toEqual(["Try again!", "That one is", "D.", "Find the letter", "B."]);
   await page.waitForTimeout(TAP_GAP);
   await clearSpoken(page);
   await choice(page, 1).click();
@@ -111,7 +111,7 @@ test("right on the second tap still counts (R4); a double tap or mashing counts 
   expect(await page.evaluate(() => [index, states[0].solved, states[0].tries])).toEqual([0, true, 1]);
 });
 
-test("Match: the big letter looks for its little one, then they stand together; Big pals also look for the big one", async ({ page }) => {
+test("Match: the big letter looks for its little one, then they stand together; on Medium the little one also looks for its big one", async ({ page }) => {
   await setDeck(page, [["match", "g", false, ["t", "g", "r"]], ["match", "p", true, ["b", "r", "p", "s"]]]);
   await expect(page.locator(".parent")).toHaveAttribute("aria-label", "big G");
   await expect(page.locator(".parent .friend")).toHaveCount(1);
@@ -366,7 +366,7 @@ test("settings: game, level, letters and round size each start a new game; Esc c
     await chip(page, "mode", m).click();
     expect(await page.evaluate(() => deck.map((q) => q.type)), m).toEqual([m, m, m, m]);
   }
-  await chip(page, "level", "big").click();
+  await chip(page, "level", "medium").click();
   await expect(page.locator("#stage .choice")).toHaveCount(4);
   await chip(page, "order", "abc").click();
   expect(await page.evaluate(() => deck.map((q) => q.l).join(""))).toBe("abcd");

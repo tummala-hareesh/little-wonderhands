@@ -55,6 +55,7 @@ h1 { margin: 0; font-size: clamp(1.2rem, 4vw, 1.7rem); font-weight: 700; }
   font-family: inherit; font-size: 1.05rem; font-weight: 600; min-width: 48px; min-height: 44px; padding: 6px 12px;
   border: none; border-radius: 999px; background: var(--slot); color: var(--ink); cursor: pointer;
 }
+.chip[hidden] { display: none; }
 .chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
 button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 
@@ -123,7 +124,15 @@ main {
   display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-items: center;
   background: var(--card); border-radius: 18px; box-shadow: inset 0 0 0 3px #b9d7a3;
 }
-#prog.answer { box-shadow: inset 0 0 0 3px var(--ink); }
+/* The repeat box: Bunny does the cards inside it 2 or 3 times; a dot fills for each time. */
+#prog.loop { box-shadow: inset 0 0 0 4px #7a5bd0; }
+.times { height: 44px; min-width: 60px; padding: 0 8px; border-radius: 12px; background: #ece6fb; display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; column-gap: 4px; font-weight: 700; font-size: 1.35rem; line-height: 1; }
+.times svg { width: 24px; height: 24px; }
+.times .dots { grid-column: 1 / -1; display: flex; gap: 4px; justify-content: center; }
+.times i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 2px #5b3fb0; }
+.times i.on { background: #5b3fb0; }
+.cell .berry.got { visibility: hidden; }
+#prog.answer { box-shadow: inset 0 0 0 4px var(--ink); }
 .ghost { width: 44px; height: 44px; border-radius: 12px; border: 3px dashed #9cbf86; opacity: 0.8; }
 .card, .dir {
   width: 44px; height: 44px; padding: 0; border: none; border-radius: 12px; cursor: pointer;
@@ -208,6 +217,9 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
 .tried { opacity: 0.4; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- level (the same in every game) ---------- */
+#levelNote { flex-basis: 100%; margin: 0; text-align: center; font-size: 0.95rem; color: var(--soft); }
+/* ---------- end level ---------- */
 /* ---------- settings gate (the same in every game) ---------- */
 #settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 #settingsBtn.holding { background: #ffd23f; }
@@ -260,16 +272,21 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 </header>
 
 <div id="setup" aria-label="Settings">
+  <!-- level (the same in every game) -->
+  <div class="opt level" role="group" aria-label="Level">
+    <span>Level</span>
+    <button class="chip" data-group="level" data-val="easy" aria-pressed="false">Easy</button>
+    <button class="chip" data-group="level" data-val="medium" aria-pressed="false">Medium</button>
+    <button class="chip" data-group="level" data-val="hard" aria-pressed="false">Hard</button>
+    <p id="levelNote"></p>
+  </div>
+  <!-- end level -->
   <div class="opt">
     <span>Game</span>
     <button class="chip" data-group="mode" data-val="hop" aria-pressed="false">Hop there</button>
     <button class="chip" data-group="mode" data-val="fix" aria-pressed="false">Fix it</button>
-    <button class="chip" data-group="mode" data-val="both" aria-pressed="true">Both</button>
-  </div>
-  <div class="opt">
-    <span>Level</span>
-    <button class="chip" data-group="level" data-val="little" aria-pressed="true">Little hopper</button>
-    <button class="chip" data-group="level" data-val="big" aria-pressed="false">Big hopper</button>
+    <button class="chip" data-group="mode" data-val="loop" aria-pressed="false" hidden>Do it again</button>
+    <button class="chip" data-group="mode" data-val="both" aria-pressed="true">Mix</button>
   </div>
   <div class="opt">
     <span>Puzzles per round</span>
@@ -331,13 +348,21 @@ const DIRS = {
   down: { dx: 0, dy: 1, say: "down", turn: 180, key: "ArrowDown" },
   left: { dx: -1, dy: 0, say: "left", turn: 270, key: "ArrowLeft" },
 };
-// Levels: board size (cells per side), shortest path length [min, max], trees in the way [min, max],
-// and the most cards the child can lay down.
+// Levels: board size (cells per side), shortest path length [min, max], trees in the way [min, max], and the most
+// cards the child can lay down. Hard is new ideas, not longer paths: `berry` = pick up the strawberry on the way, and
+// `loops` = a box of cards that Bunny does again and again ([cards in the box, times]; `fixLoops`: the ones to mend).
 const LEVELS = {
-  little: { size: 4, steps: [2, 3], trees: [0, 0], maxCards: 5 },
-  big: { size: 5, steps: [3, 6], trees: [2, 4], maxCards: 8 },
+  easy: { size: 4, steps: [2, 3], trees: [0, 0], maxCards: 5, mix: ["hop", "fix"] },
+  medium: { size: 5, steps: [3, 6], trees: [2, 4], maxCards: 8, mix: ["hop", "fix"] },
+  hard: { size: 5, steps: [3, 6], trees: [1, 3], maxCards: 8, mix: ["hop", "loop", "fix"], berry: true,
+    loops: [[1, 3], [2, 2], [2, 3]], fixLoops: [[3, 2]], loopCards: 3 },
 };
-const PICS = { bunny: "🐰", carrot: "🥕", tree: "🌳" };
+const LEVEL_NOTES = {
+  easy: "A small garden and short paths",
+  medium: "A bigger garden with trees, and longer paths",
+  hard: "Do it 2 or 3 times, and pick up a strawberry on the way",
+};
+const PICS = { bunny: "🐰", carrot: "🥕", tree: "🌳", berry: "🍓" };
 // Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
 // a right answer; pickPraise(true) is for free play, where no choice is wrong.
 const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super coding!"];
@@ -356,6 +381,13 @@ const PHRASES = {
   "next": "Next,",
   "press-go": "Now press Go!",
   "take-out": "Tap this arrow to take it out.",
+  "berry-first": "First the strawberry, then the carrot!",
+  "do-2": "Bunny does your arrows two times!",
+  "do-3": "Bunny does your arrows three times!",
+  "bumped": "Bunny bumped into something. Change that arrow!",
+  "not-there": "Bunny didn't land on the carrot. Look at the path!",
+  "get-berry": "Bunny needs the strawberry first!",
+  "watch-path": "Press Go, and watch where Bunny hops!",
   "here-it-is": "Here it is!",
   "yum": "Yum! Bunny got the carrot!",
   "all-right": "You got them all! Here is your shield!",
@@ -368,10 +400,27 @@ const PHRASES = {
 let CLIPS_RECORDED = true;
 const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff8fab"];
 const ARROW_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 8.5h-5v10.5h-6V11H4z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+const AGAIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#5b3fb0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1"/><path d="M19.5 2.5v5h-5"/></svg>';
 
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
-let mode = "both", level = "little", roundSize = 5;
+/* ---------- level (the same in every game) ---------- */
+// Easy, Medium or Hard, chosen by a grown-up: here for this game (ll.level.<game>), or in the playroom's grown-ups
+// corner for every game (ll.level). This browser only. Nothing chosen yet: the game starts at its own first level.
+function savedLevel(game, first) {
+  for (const key of ["ll.level." + game, "ll.level"]) {
+    try { const v = localStorage.getItem(key); if (["easy", "medium", "hard"].includes(v)) return v; } catch (e) {}
+  }
+  return first;
+}
+function saveLevel(game, v) { try { localStorage.setItem("ll.level." + game, v); } catch (e) {} }
+function showLevel(v) {
+  document.querySelectorAll('.chip[data-group="level"]').forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === v)));
+  $("levelNote").textContent = LEVEL_NOTES[v];
+}
+/* ---------- end level ---------- */
+let level = savedLevel("bunny-hops", "easy");
+let mode = "both", roundSize = 5;
 let deck = [];       // puzzles in this round
 let states = [];     // per puzzle: { solved, lost, tries, prog: [cards], pick, triedCards, triedDirs }
 let index = 0;       // deck.length means the finish screen
@@ -421,25 +470,29 @@ function recordRound(app, stars) {
 function blockedCell(q, [x, y]) {
   return x < 0 || y < 0 || x >= q.size || y >= q.size || q.trees.some(t => t[0] === x && t[1] === y);
 }
+// Every hop the cards make: in a repeat box the same cards again and again.
+function hopsOf(q, prog) { return Array.from({ length: q.times || 1 }, () => prog).flat(); }
 // Follow the cards from the start. cells = where Bunny is after each step; bump = the card that hit an edge
-// or a tree (-1 if none; the run stops there); ok = every card ran and Bunny ends on the carrot.
+// or a tree (-1 if none; the run stops there); got = Bunny has the strawberry (or there is none);
+// ok = every card ran, Bunny has it and ends on the carrot.
 function simulate(q, prog) {
-  let at = q.start.slice();
-  const cells = [];
-  for (let k = 0; k < prog.length; k++) {
-    const d = DIRS[prog[k]];
+  let at = q.start.slice(), got = !q.berry;
+  const cells = [], all = hopsOf(q, prog);
+  for (let k = 0; k < all.length; k++) {
+    const d = DIRS[all[k]];
     const n = [at[0] + d.dx, at[1] + d.dy];
-    if (blockedCell(q, n)) return { ok: false, bump: k, end: at, cells };
+    if (blockedCell(q, n)) return { ok: false, bump: k, end: at, cells, got };
     at = n;
+    got = got || same(at, q.berry);
     cells.push(at);
   }
-  return { ok: prog.length > 0 && same(at, q.goal), bump: -1, end: at, cells };
+  return { ok: prog.length > 0 && got && same(at, q.goal), bump: -1, end: at, cells, got };
 }
-// Steps from every cell to the goal (breadth-first), going round trees.
-function distances(q) {
+// Steps from every cell to `goal` (breadth-first), going round trees.
+function distances(q, goal) {
   const key = p => p[0] + "," + p[1];
-  const dist = new Map([[key(q.goal), 0]]);
-  const todo = [q.goal];
+  const dist = new Map([[key(goal), 0]]);
+  const todo = [goal];
   while (todo.length) {
     const p = todo.shift();
     for (const d of Object.values(DIRS)) {
@@ -451,9 +504,15 @@ function distances(q) {
   }
   return { get: p => dist.get(key(p)) };
 }
-// A shortest path from `from` to the carrot, with as few turns as possible (straight runs are easier to read).
-function bestPath(q, from = q.start) {
-  const dist = distances(q);
+// A shortest path from `from` to the carrot, by way of the strawberry if Bunny still needs it.
+function bestPath(q, from = q.start, got = !q.berry) {
+  if (got) return pathTo(q, from, q.goal);
+  const a = pathTo(q, from, q.berry), b = pathTo(q, q.berry, q.goal);
+  return a && b && [...a, ...b];
+}
+// A shortest path from `from` to `goal`, with as few turns as possible (straight runs are easier to read).
+function pathTo(q, from, goal) {
+  const dist = distances(q, goal);
   const total = dist.get(from);
   if (total === undefined) return null;
   const order = shuffle(Object.keys(DIRS));
@@ -494,16 +553,19 @@ function mixUp(q) {
   }
   return null;
 }
-function makeQuestion() {
-  const type = mode === "both" ? (Math.random() < 0.5 ? "hop" : "fix") : mode;
+function makeQuestion(type = mode === "both" ? LEVELS[level].mix[randInt(0, LEVELS[level].mix.length - 1)] : mode) {
   const L = LEVELS[level];
+  if (type === "loop" || (type === "fix" && L.fixLoops)) return makeLoop(type);
   const all = [];
   for (let y = 0; y < L.size; y++) for (let x = 0; x < L.size; x++) all.push([x, y]);
   for (let attempt = 0; attempt < 2000; attempt++) {
     const cells = shuffle(all.slice());
     const q = { type, size: L.size, start: cells[0], goal: cells[1], trees: cells.slice(2, 2 + randInt(L.trees[0], L.trees[1])) };
+    if (L.berry) q.berry = cells[cells.length - 1];
     const path = bestPath(q);
     if (!path || path.length < L.steps[0] || path.length > L.steps[1]) continue;
+    // The strawberry is a real detour: Bunny doesn't pass the carrot on the way there.
+    if (q.berry && simulate({ ...q, berry: null }, path).cells.slice(0, -1).some(c => same(c, q.goal))) continue;
     q.path = path;
     if (type === "fix") {
       const m = mixUp(q);
@@ -514,6 +576,39 @@ function makeQuestion() {
   }
   throw new Error("no puzzle");
 }
+// A puzzle for the repeat box: q.path is what goes in the box, q.times how often Bunny does it.
+function makeLoop(type) {
+  const L = LEVELS[level], list = type === "fix" ? L.fixLoops : L.loops;
+  const all = [];
+  for (let y = 0; y < L.size; y++) for (let x = 0; x < L.size; x++) all.push([x, y]);
+  for (let attempt = 0; attempt < 5000; attempt++) {
+    const [cards, times] = list[randInt(0, list.length - 1)], ways = shuffle(Object.keys(DIRS));
+    const path = Array.from({ length: cards }, () => ways[randInt(0, 1)]); // two ways at most, so it is easy to read
+    if (cards > 1 && (new Set(path).size < 2 || DIRS[ways[0]].dx === -DIRS[ways[1]].dx)) continue;
+    const q = { type, size: L.size, start: all[randInt(0, all.length - 1)], goal: [-1, -1], trees: [], times, path };
+    const run = simulate(q, path);
+    if (run.bump >= 0) continue;
+    q.goal = run.end;
+    const free = shuffle(all.filter(c => !same(c, q.start) && !run.cells.some(p => same(p, c))));
+    q.trees = free.slice(0, randInt(L.trees[0], L.trees[1]));
+    if (type === "fix") {
+      const m = mixUp(q);
+      if (!m) continue;
+      q.prog = m.prog; q.mixAt = m.mixAt;
+    }
+    return q;
+  }
+  throw new Error("no puzzle");
+}
+// A round takes turns between the games, and each game goes from shorter paths to longer ones.
+function makeRound() {
+  const kinds = mode === "both" ? LEVELS[level].mix : [mode];
+  const types = Array.from({ length: roundSize }, (_, i) => kinds[i % kinds.length]);
+  const made = Object.fromEntries(kinds.map(k => [k, types.filter(t => t === k).map(t => makeQuestion(t))
+    .sort((a, b) => hopsOf(a, a.path).length - hopsOf(b, b.path).length)]));
+  return types.map(t => made[t].shift());
+}
+function maxCards(q) { return q.times ? LEVELS.hard.loopCards : levelOf(q).maxCards; }
 function levelOf(q) { return Object.values(LEVELS).find(l => l.size === q.size) || LEVELS[level]; }
 function freshState(q) {
   return { solved: false, lost: false, tries: 0, prog: q && q.type === "fix" ? q.prog.slice() : [], pick: -1, triedCards: [], triedDirs: [] };
@@ -597,8 +692,9 @@ function playBlocked() {
 function promptClips(q, st) {
   if (st.solved) return ["yum"];
   if (st.lost) return ["here-it-is"];
-  if (q.type === "hop") return ["hop-there", "tap-arrows"];
-  return st.pick >= 0 ? ["which-way"] : ["fix-it"];
+  const again = q.times ? [`do-${q.times}`] : [];
+  if (q.type !== "fix") return [q.berry ? "berry-first" : "hop-there", ...again, "tap-arrows"];
+  return st.pick >= 0 ? ["which-way"] : [...again, "fix-it"];
 }
 
 /* ---------- game flow ---------- */
@@ -645,7 +741,7 @@ document.addEventListener("click", e => { if (e.target.closest && e.target.close
 function newGame() {
   logged = false;
   stopAudio();
-  deck = Array.from({ length: roundSize }, makeQuestion);
+  deck = makeRound();
   states = deck.map(freshState);
   index = 0;
   renderQuestion();
@@ -667,7 +763,8 @@ function renderDots() {
 }
 function promptText(q, st) {
   if (st.solved) return PHRASES.yum;
-  return q.type === "hop" ? PHRASES["hop-there"] : PHRASES["fix-it"];
+  if (q.type === "fix") return PHRASES["fix-it"];
+  return q.times ? `Do it ${q.times} times to get to the carrot!` : PHRASES[q.berry ? "berry-first" : "hop-there"];
 }
 function where([x, y], n) { return `column ${x + 1}, row ${y + 1}`; }
 // Size the board to the room left for it (the controls keep their size; the board gets the rest).
@@ -700,6 +797,7 @@ function renderBoard() {
     c.dataset.x = x; c.dataset.y = y;
     c.setAttribute("aria-hidden", "true");
     if (same([x, y], q.goal)) c.innerHTML = `<span class="carrot">${PICS.carrot}</span>`;
+    else if (q.berry && same([x, y], q.berry)) c.innerHTML = `<span class="berry${isLocked(st) ? " got" : ""}">${PICS.berry}</span>`;
     else if (q.trees.some(t => same(t, [x, y]))) c.innerHTML = `<span class="tree">${PICS.tree}</span>`;
     board.appendChild(c);
   }
@@ -709,7 +807,7 @@ function renderBoard() {
   b.innerHTML = `<span class="b">${PICS.bunny}</span>`;
   board.appendChild(b);
   const at = isLocked(st) ? q.goal : q.start;
-  board.setAttribute("aria-label", `Bunny at ${where(at)}. Carrot at ${where(q.goal)}.` + (q.trees.length ? ` Trees at ${q.trees.map(t => where(t)).join("; ")}.` : ""));
+  board.setAttribute("aria-label", `Bunny at ${where(at)}. Carrot at ${where(q.goal)}.` + (q.berry ? ` Strawberry at ${where(q.berry)}.` : "") + (q.trees.length ? ` Trees at ${q.trees.map(t => where(t)).join("; ")}.` : ""));
   sizeBoard();
   placeBunny(at, true);
 }
@@ -719,9 +817,11 @@ function renderProg(override) {
   const box = $("prog");
   const prog = override || shownProg(q, st);
   box.innerHTML = "";
-  box.classList.toggle("answer", st.lost && q.type === "hop");
-  box.setAttribute("aria-label", "Bunny's path" + (st.lost && q.type === "hop" ? ", the answer" : ""));
-  if (!prog.length) { box.innerHTML = '<span class="ghost" aria-hidden="true"></span>'; sizeBoard(); return; }
+  box.classList.toggle("loop", !!q.times);
+  box.classList.toggle("answer", st.lost && q.type !== "fix");
+  box.setAttribute("aria-label", "Bunny's path" + (q.times ? `, ${q.times} times` : "") + (st.lost && q.type !== "fix" ? ", the answer" : ""));
+  if (q.times) box.innerHTML = `<span class="times" role="img" aria-label="${q.times} times">${AGAIN_SVG}<span>${q.times}</span><span class="dots">${"<i></i>".repeat(q.times)}</span></span>`;
+  if (!prog.length) { box.innerHTML += '<span class="ghost" aria-hidden="true"></span>'; sizeBoard(); return; }
   prog.forEach((d, i) => {
     const b = document.createElement("button");
     const answer = st.lost && q.type === "fix" && i === q.mixAt;
@@ -813,17 +913,19 @@ function restart(el, cls) {
 // "Bump!" if it hits an edge or a tree, then the after clips. onEnd(result) runs when the words are done.
 function runProgram(prog, lead, after, onEnd) {
   const q = deck[index], at = index, sim = simulate(q, prog);
-  const ran = sim.bump >= 0 ? sim.bump + 1 : prog.length;
-  const clips = [...lead, ...prog.slice(0, ran).map(d => "dir-" + d), ...(sim.bump >= 0 ? ["bump"] : []), ...after];
+  const hops = hopsOf(q, prog), ran = sim.bump >= 0 ? sim.bump + 1 : hops.length;
+  const clips = [...lead, ...hops.slice(0, ran).map(d => "dir-" + d), ...(sim.bump >= 0 ? ["bump"] : []), ...after];
   clearTimeout(hintTimer);
   document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
   document.querySelectorAll("#board .trail").forEach(c => c.classList.remove("trail"));
+  document.querySelectorAll("#board .got").forEach(c => c.classList.remove("got"));
   placeBunny(q.start, true);
   playSequence(clips, i => {
     if (index !== at) return;
     const k = i - lead.length;
     const cards = $("prog").querySelectorAll(".card");
-    cards.forEach((c, j) => c.classList.toggle("now", j === k));
+    cards.forEach((c, j) => c.classList.toggle("now", k >= 0 && k < ran && j === k % prog.length));
+    if (k >= 0 && k < ran) $("prog").querySelectorAll(".times i").forEach((d, j) => d.classList.toggle("on", j <= Math.floor(k / prog.length)));
     if (k < 0 || k >= ran) return;
     const b = $("bunny");
     if (k === sim.bump) { restart(b, "bump"); return; }
@@ -831,6 +933,8 @@ function runProgram(prog, lead, after, onEnd) {
     restart(b, "hop");
     const c = cellEl(sim.cells[k]);
     if (c) c.classList.add("trail");
+    const berry = c && c.querySelector(".berry");
+    if (berry) { berry.classList.add("got"); beep(880, 0.15); }
   }, () => {
     if (index !== at) return;
     running = false;
@@ -857,18 +961,20 @@ function pressGo() {
       resetHint();
       return;
     }
-    if (sim.ok) celebrate(); else missed($("prog"));
+    if (sim.ok) celebrate(); else missed($("prog"), whyNot(sim));
   });
 }
+// What the run showed: Bunny bumped, went by without the strawberry, or stopped somewhere else.
+function whyNot(sim) { return sim.bump >= 0 ? "bumped" : sim.got ? "not-there" : "get-berry"; }
 // A miss: the first one is the retry ("Try again!"), the second locks the puzzle (golden rules R2, R3).
-function missed(el) {
+function missed(el, why) {
   const st = states[index];
   st.tries++;
   if (st.tries > RETRIES) { lockMissed(); return; }
   restart(el, "wobble");
   beep(220, 0.15, "sine");
-  $("msg").textContent = PHRASES["try-again"];
-  playSequence(["try-again"]);
+  $("msg").textContent = `${PHRASES["try-again"]} ${PHRASES[why]}`;
+  playSequence(["try-again", why]);
   resetHint();
 }
 
@@ -878,7 +984,7 @@ function tapDir(d, btn) {
   const q = deck[index], st = states[index];
   if (isLocked(st)) return;
   if (q.type === "fix") { fixWith(d, btn); return; }
-  if (st.prog.length >= levelOf(q).maxCards) {
+  if (st.prog.length >= maxCards(q)) {
     restart($("prog"), "wobble");
     return;
   }
@@ -905,7 +1011,7 @@ function tapCard(i, btn) {
   if (index >= deck.length || running) return;
   const q = deck[index], st = states[index];
   if (isLocked(st) || i < 0 || i >= st.prog.length) return;
-  if (q.type === "hop") { removeCard(i); return; }
+  if (q.type !== "fix") { removeCard(i); return; }
   if (st.triedCards.includes(i)) return;
   if (i === q.mixAt) {           // found it: now pick the way it should go (not an answer yet)
     st.pick = i;
@@ -920,7 +1026,7 @@ function tapCard(i, btn) {
   if (tapBusy()) return;
   st.triedCards.push(i);
   renderProg();
-  missed($("prog").querySelector(`.card[data-i="${i}"]`));
+  missed($("prog").querySelector(`.card[data-i="${i}"]`), "watch-path");
 }
 function fixWith(d, btn) {
   const q = deck[index], st = states[index];
@@ -935,7 +1041,7 @@ function fixWith(d, btn) {
     st.triedDirs.push(d);
     renderProg();
     renderPalette();
-    missed($("prog").querySelector(`.card[data-i="${st.pick}"]`));
+    missed($("prog").querySelector(`.card[data-i="${st.pick}"]`), whyNot(sim));
   });
 }
 
@@ -975,9 +1081,10 @@ function autoHint() {
 }
 // The next arrow toward the carrot from where the cards so far leave Bunny (on the puzzle's own path if
 // the child is following it).
-function nextArrow(q, prog, end) {
+function nextArrow(q, prog, sim) {
   if (prog.every((d, i) => q.path[i] === d) && prog.length < q.path.length) return q.path[prog.length];
-  const p = bestPath(q, end);
+  if (q.times) return null;              // in the repeat box only its own cards are sure to work
+  const p = bestPath(q, sim.end, sim.got);
   return p && p.length ? p[0] : null;
 }
 function showHint() {
@@ -992,10 +1099,10 @@ function showHint() {
     else { el = $("palette").querySelector(`.dir[data-dir="${q.path[q.mixAt]}"]`); text = PHRASES["which-way"]; clips = ["which-way"]; }
   } else {
     const sim = simulate(q, st.prog);
-    const next = sim.bump < 0 && !sim.ok ? nextArrow(q, st.prog, sim.end) : null;
+    const next = !sim.ok && (sim.bump < 0 || q.times) ? nextArrow(q, st.prog, sim) : null;
     if (sim.ok) { el = $("goBtn"); text = PHRASES["press-go"]; clips = ["press-go"]; }
-    else if (sim.bump >= 0 || !next || st.prog.length >= levelOf(q).maxCards) {
-      el = card(sim.bump >= 0 ? sim.bump : st.prog.length - 1); text = PHRASES["take-out"]; clips = ["take-out"];
+    else if ((sim.bump >= 0 && !q.times) || !next || st.prog.length >= maxCards(q)) {
+      el = card(sim.bump >= 0 && !q.times ? sim.bump : st.prog.length - 1); text = PHRASES["take-out"]; clips = ["take-out"];
     } else { el = $("palette").querySelector(`.dir[data-dir="${next}"]`); text = `Next: ${DIRS[next].say}!`; clips = ["next", "dir-" + next]; }
   }
   if (el) el.classList.add("hint");
@@ -1097,7 +1204,7 @@ document.addEventListener("keydown", e => {
   if (KEY_DIRS[e.key]) { e.preventDefault(); audio(); tapDir(KEY_DIRS[e.key]); return; }
   if (e.key === "Backspace" || e.key === "Delete") {
     e.preventDefault();
-    if (deck[index].type === "hop" && states[index].prog.length) { audio(); tapCard(states[index].prog.length - 1); }
+    if (deck[index].type !== "fix" && states[index].prog.length) { audio(); tapCard(states[index].prog.length - 1); }
     return;
   }
   const onButton = e.target.closest && e.target.closest("button, a, select");
@@ -1167,7 +1274,7 @@ document.querySelectorAll(".chip[data-group]").forEach(b => {
       c.setAttribute("aria-pressed", c === b ? "true" : "false");
     });
     if (g === "mode") mode = b.dataset.val;
-    if (g === "level") level = b.dataset.val;
+    if (g === "level") { level = b.dataset.val; saveLevel("bunny-hops", level); showLevel(level); showModes(); }
     if (g === "round") roundSize = Number(b.dataset.val);
     audio();
     newGame();
@@ -1177,6 +1284,15 @@ $("voice").addEventListener("change", () => { audio(); sayPrompt(); });
 
 // Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
 addEventListener("pagehide", stopAudio);
+// The repeat box is a Hard idea: its game is only offered there.
+function showModes() {
+  const chips = [...document.querySelectorAll('.chip[data-group="mode"]')];
+  chips.find(c => c.dataset.val === "loop").hidden = level !== "hard";
+  if (mode === "loop" && level !== "hard") mode = "both";
+  chips.forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === mode)));
+}
+showLevel(level);
+showModes();
 newGame();
 </script>
 </body>

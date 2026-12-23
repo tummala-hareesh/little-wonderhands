@@ -71,6 +71,7 @@ main {
 }
 #setup.open { display: flex; }
 .opt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.opt[hidden] { display: none; }
 .opt > span { font-weight: 600; }
 .voice-select {
   font-family: inherit; font-size: 1rem; font-weight: 600; padding: 8px 12px; max-width: 240px;
@@ -86,6 +87,13 @@ main {
   box-shadow: 0 10px 0 rgba(29, 53, 87, 0.15);
   font-size: clamp(60px, min(20vw, 13vh), 130px); line-height: 1;
 }
+/* Change a letter: from this picture to that one */
+#pic.pair { width: auto; min-width: 200px; padding: 0 14px; font-size: clamp(46px, min(15vw, 11vh), 104px); }
+.from-to { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.from-to .was { opacity: 0.55; font-size: 0.72em; }
+.from-to svg { width: 0.5em; height: 0.5em; flex: none; }
+.slot.swap { border: 4px dashed var(--accent); background: #fff3c4; }
+.slot.try { border-style: solid; }
 #pic .q { font-weight: 700; color: var(--accent); }
 #pic .reveal { display: inline-block; animation: reveal 0.7s cubic-bezier(.2, 1.4, .4, 1) both; }
 #banner {
@@ -163,6 +171,9 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
 .tried { opacity: 0.4; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- level (the same in every game) ---------- */
+#levelNote { flex-basis: 100%; margin: 0; text-align: center; font-size: 0.95rem; color: var(--soft); }
+/* ---------- end level ---------- */
 /* ---------- settings gate (the same in every game) ---------- */
 #settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 #settingsBtn.holding { background: #ffd23f; }
@@ -215,13 +226,20 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 </header>
 
 <div id="setup" aria-label="Settings">
-  <div class="opt">
-    <span>Letters</span>
-    <button class="chip" data-group="len" data-val="2" aria-pressed="false">2</button>
-    <button class="chip" data-group="len" data-val="3" aria-pressed="true">3</button>
-    <button class="chip" data-group="len" data-val="4" aria-pressed="false">4</button>
-    <button class="chip" data-group="len" data-val="5" aria-pressed="false">5</button>
-    <button class="chip" data-group="len" data-val="6" aria-pressed="false">6</button>
+  <!-- level (the same in every game) -->
+  <div class="opt level" role="group" aria-label="Level">
+    <span>Level</span>
+    <button class="chip" data-group="level" data-val="easy" aria-pressed="false">Easy</button>
+    <button class="chip" data-group="level" data-val="medium" aria-pressed="false">Medium</button>
+    <button class="chip" data-group="level" data-val="hard" aria-pressed="false">Hard</button>
+    <p id="levelNote"></p>
+  </div>
+  <!-- end level -->
+  <div class="opt" id="modes" role="group" aria-label="Game" hidden>
+    <span>Game</span>
+    <button class="chip" data-group="mode" data-val="mix" aria-pressed="true">Mix</button>
+    <button class="chip" data-group="mode" data-val="spell" aria-pressed="false">Spell it</button>
+    <button class="chip" data-group="mode" data-val="swap" aria-pressed="false">Change a letter</button>
   </div>
   <div class="opt">
     <span>Words per round</span>
@@ -318,7 +336,21 @@ const PHONICS = {
   CARROT: [["k", 1], ["ae", 1], ["r", 2], ["schwa", 1], ["t", 1]],
   COOKIE: [["k", 1], ["oo_s", 2], ["k", 1], ["ee", 2]],
   DRAGON: [["d", 1], ["r", 1], ["ae", 1], ["g", 1], ["schwa", 1], ["n", 1]],
-  ROCKET: [["r", 1], ["ah", 1], ["k", 2], ["ih", 1], ["t", 1]]
+  ROCKET: [["r", 1], ["ah", 1], ["k", 2], ["ih", 1], ["t", 1]],
+  BAT: [["b", 1], ["ae", 1], ["t", 1]],
+  BAG: [["b", 1], ["ae", 1], ["g", 1]],
+  CAP: [["k", 1], ["ae", 1], ["p", 1]],
+  MAP: [["m", 1], ["ae", 1], ["p", 1]],
+  PAN: [["p", 1], ["ae", 1], ["n", 1]],
+  VAN: [["v", 1], ["ae", 1], ["n", 1]],
+  PEN: [["p", 1], ["eh", 1], ["n", 1]],
+  PIN: [["p", 1], ["ih", 1], ["n", 1]],
+  NET: [["n", 1], ["eh", 1], ["t", 1]],
+  JET: [["j", 1], ["eh", 1], ["t", 1]],
+  GOAT: [["g", 1], ["oh", 2], ["t", 1]],
+  BELL: [["b", 1], ["eh", 1], ["l", 2]],
+  PEAR: [["p", 1], ["eh", 3]],
+  COOK: [["k", 1], ["oo_s", 2], ["k", 1]]
 };
 const WORDS = [
   { w: "OX", e: "🐂" }, { w: "HI", e: "👋" }, { w: "UP", e: "⬆️" },
@@ -335,8 +367,41 @@ const WORDS = [
   { w: "GRAPE", e: "🍇" }, { w: "LEMON", e: "🍋" }, { w: "TIGER", e: "🐯" },
   { w: "ORANGE", e: "🍊" }, { w: "BANANA", e: "🍌" }, { w: "RABBIT", e: "🐰" }, { w: "TURTLE", e: "🐢" },
   { w: "MONKEY", e: "🐵" }, { w: "CARROT", e: "🥕" }, { w: "COOKIE", e: "🍪" },
-  { w: "DRAGON", e: "🐉" }, { w: "ROCKET", e: "🚀" }
+  { w: "DRAGON", e: "🐉" }, { w: "ROCKET", e: "🚀" },
+  { w: "BAT", e: "🦇" }, { w: "BAG", e: "👜" }, { w: "CAP", e: "🧢" }, { w: "MAP", e: "🗺️" }, { w: "PAN", e: "🍳" },
+  { w: "VAN", e: "🚐" }, { w: "PEN", e: "🖊️" }, { w: "PIN", e: "📌" }, { w: "NET", e: "🥅" }, { w: "JET", e: "✈️" },
+  { w: "GOAT", e: "🐐" }, { w: "BELL", e: "🔔" }, { w: "PEAR", e: "🍐" }, { w: "COOK", e: "🧑‍🍳" }
 ];
+// "Change a letter" (Hard): one letter turns `from` into `to`, both in WORDS. `also` = the two other letters offered,
+// each [letter, its IPA sound], because after a miss the child hears the word that letter would make.
+// Easiest first: the first sound changes, then the last, then the middle (readingrockets.org/article/development-phonological-skills).
+const SWAPS = [
+  { from: "CAT", to: "HAT", also: [["M", "m"], ["S", "s"]] },
+  { from: "HAT", to: "BAT", also: [["M", "m"], ["P", "p"]] },
+  { from: "BOX", to: "FOX", also: [["L", "l"], ["R", "r"]] },
+  { from: "HEN", to: "PEN", also: [["M", "m"], ["T", "t"]] },
+  { from: "PAN", to: "VAN", also: [["T", "t"], ["R", "r"]] },
+  { from: "MAP", to: "CAP", also: [["N", "n"], ["T", "t"]] },
+  { from: "NET", to: "JET", also: [["P", "p"], ["S", "s"]] },
+  { from: "BOAT", to: "GOAT", also: [["C", "k"], ["M", "m"]] },
+  { from: "BEAR", to: "PEAR", also: [["T", "t"], ["W", "w"]] },
+  { from: "BOOK", to: "COOK", also: [["H", "h"], ["L", "l"]] },
+  { from: "BUG", to: "BUS", also: [["D", "d"], ["N", "n"]] },
+  { from: "CAP", to: "CAT", also: [["B", "b"], ["N", "n"]] },
+  { from: "PIG", to: "PIN", also: [["T", "t"], ["P", "p"]] },
+  { from: "BAG", to: "BAT", also: [["N", "n"], ["P", "p"]] },
+  { from: "BAG", to: "BUG", also: [["E", "eh"], ["I", "ih"]] },
+  { from: "PEN", to: "PAN", also: [["I", "ih"], ["U", "uh"]] },
+  { from: "PIN", to: "PEN", also: [["A", "ae"], ["U", "uh"]] },
+  { from: "BALL", to: "BELL", also: [["I", "ih"], ["U", "uh"]] }
+];
+// What each level means here: how many letters the words have.
+const LEVELS = { easy: { len: [2, 3] }, medium: { len: [4] }, hard: { len: [5, 6] } };
+const LEVEL_NOTES = {
+  easy: "Words with 2 or 3 letters",
+  medium: "Words with 4 letters",
+  hard: "Words with 5 or 6 letters, and change one letter to make a new word",
+};
 const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff8fab"];
 // Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
 // a right answer; pickPraise(true) is for free play, where no choice is wrong.
@@ -353,15 +418,33 @@ const DEVICE_PHRASES = {
   keep: "Keep going!", nope: "Not that one. Look again!", first: "Find the first letter!",
   find: "Find the sound", done: "You already did this one!", great: "Great job! You are a super star!",
   "all-right": "You got them all! Here is your shield!", "practise-again": "Good job! Let's practise again.",
-  "lets-practise": "Let's practise!"
+  "lets-practise": "Let's practise!",
+  "this-says": "This says", "change-one": "Change one letter to make", "that-says": "That one says", "we-want": "Now listen to",
+  "here-it-is": "Here it is!"
 };
 
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
-let wordLens = new Set([3]);
+/* ---------- level (the same in every game) ---------- */
+// Easy, Medium or Hard, chosen by a grown-up: here for this game (ll.level.<game>), or in the playroom's grown-ups
+// corner for every game (ll.level). This browser only. Nothing chosen yet: the game starts at its own first level.
+function savedLevel(game, first) {
+  for (const key of ["ll.level." + game, "ll.level"]) {
+    try { const v = localStorage.getItem(key); if (["easy", "medium", "hard"].includes(v)) return v; } catch (e) {}
+  }
+  return first;
+}
+function saveLevel(game, v) { try { localStorage.setItem("ll.level." + game, v); } catch (e) {} }
+function showLevel(v) {
+  document.querySelectorAll('.chip[data-group="level"]').forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === v)));
+  $("levelNote").textContent = LEVEL_NOTES[v];
+}
+/* ---------- end level ---------- */
+let level = savedLevel("word-pictures", "easy");
+let mode = "mix";    // on Hard: "mix" | "spell" | "swap"; the other levels only spell
 let roundSize = 5;
 let deck = [];       // words in this round
-let states = [];     // per word: { scr, used, filled, solved }
+let states = [];     // per word: { scr, used, filled, solved }; a swap also has { tries, lost }, and used = tried
 let index = 0;       // deck.length means the finish screen
 let hintTimer = null;
 let seq = 0;         // changes whenever audio is stopped, so old callbacks do nothing
@@ -498,6 +581,7 @@ function clearHighlight() {
 function highlight(s) {
   clearHighlight();
   const banner = $("banner");
+  $("slots").querySelectorAll(".swap").forEach(x => { x.textContent = s.show || x.dataset.letter; x.classList.toggle("try", !!s.show); });
   if (s.all) { banner.classList.add("spell-all"); return; }
   if (s.from === undefined) return;
   for (let k = s.from; k < s.from + s.n; k++) {
@@ -510,8 +594,24 @@ function highlight(s) {
 
 /* ---------- game flow ---------- */
 function freshState(d) {
-  const scr = scramble(d.w);
-  return { scr, used: scr.map(() => false), filled: 0, solved: false };
+  const scr = d.swap ? shuffle([d.w[d.swap.at], ...d.swap.also.map(([l]) => l)]) : scramble(d.w);
+  return { scr, used: scr.map(() => false), filled: 0, solved: false, tries: 0, lost: false };
+}
+function swapQuestion(s) {
+  return { ...WORDS.find(x => x.w === s.to), swap: { ...s, at: [...s.to].findIndex((c, i) => c !== s.from[i]) } };
+}
+// A round goes from easier to harder: shorter words first; swaps in the order of SWAPS. Mix takes turns.
+function makeRound() {
+  const kind = level === "hard" ? mode : "spell";
+  const take = (list, n, order) => shuffle([...list]).slice(0, n).sort(order);
+  const swaps = kind === "spell" ? 0 : kind === "swap" ? roundSize : Math.floor(roundSize / 2);
+  const b = [];
+  for (const s of shuffle([...SWAPS])) if (b.length < swaps && !b.some(x => x.to === s.to)) b.push(s); // no word twice
+  b.sort((x, y) => SWAPS.indexOf(x) - SWAPS.indexOf(y));
+  const a = take(WORDS.filter(x => LEVELS[level].len.includes(x.w.length)), roundSize - swaps, (x, y) => x.w.length - y.w.length);
+  const out = [];
+  while (a.length || b.length) { if (a.length) out.push(a.shift()); if (b.length) out.push(swapQuestion(b.shift())); }
+  return out;
 }
 // The shared round rules call these two names.
 function renderQuestion() { renderWord(); }
@@ -560,8 +660,7 @@ document.addEventListener("click", e => { if (e.target.closest && e.target.close
 function newGame() {
   logged = false;
   stopAudio();
-  const pool = WORDS.filter(x => wordLens.has(x.w.length));
-  deck = shuffle([...pool]).slice(0, roundSize);
+  deck = makeRound();
   states = deck.map(freshState);
   index = 0;
   renderWord();
@@ -571,8 +670,23 @@ function newGame() {
 function sayWord() {
   if (index >= deck.length) return;
   const T = deck[index].w;
-  if (states[index].solved) spellSequence(T);
+  if (isLocked(states[index])) spellSequence(T);
+  else if (deck[index].swap) playSequence(swapSteps(deck[index]));
   else playClip("w-" + T.toLowerCase());
+}
+// "This says cat. Change one letter to make hat"
+function swapSteps(q) {
+  return ["this-says", "w-" + q.swap.from.toLowerCase(), "change-one", "w-" + q.w.toLowerCase()].map(clip => ({ clip }));
+}
+// The sounds of the word a tapped letter would make, seen in its slot meanwhile: "That one says m, a, t. Now listen to hat"
+function trySteps(q, letter, sound) {
+  const steps = [{ clip: "that-says", show: letter }];
+  let pos = 0;
+  groupsFor(q.w).forEach(([k, n]) => {
+    steps.push({ clip: groupClip(pos <= q.swap.at && q.swap.at < pos + n ? sound : k), from: pos, n, show: letter });
+    pos += n;
+  });
+  return steps.concat([{ clip: "we-want" }, { clip: "w-" + q.w.toLowerCase() }]);
 }
 function renderDots() {
   const box = $("progress");
@@ -595,18 +709,24 @@ function renderWord() {
 
   const slots = $("slots");
   slots.innerHTML = "";
+  const done = isLocked(st), swap = done ? null : it.swap;
+  slots.setAttribute("aria-label", swap ? `${swap.from}. Change letter ${swap.at + 1}` : done ? T : "Word spelling area");
+  if (swap || done) slots.setAttribute("role", "img"); else slots.removeAttribute("role");
   [...T].forEach((c, k) => {
     const d = document.createElement("div");
     d.className = "slot";
-    if (k < st.filled) { d.textContent = c; d.classList.add("filled"); }
+    if (swap && k === swap.at) { d.textContent = d.dataset.letter = swap.from[k]; d.classList.add("swap"); }
+    else if (swap || done || k < st.filled) { d.textContent = c; d.classList.add("filled"); }
+    if (st.lost && k === it.swap.at) d.classList.add("answer");
     slots.appendChild(d);
   });
 
   const tilesBox = $("tiles");
   tilesBox.innerHTML = "";
-  st.scr.forEach((ch, j) => {
+  if (!it.swap || !done) st.scr.forEach((ch, j) => {
     const b = document.createElement("button");
-    b.className = "tile" + (st.used[j] ? " gone" : "");
+    b.className = "tile" + (!st.used[j] ? "" : it.swap ? " tried" : " gone");
+    if (it.swap && st.used[j]) b.disabled = true;
     b.textContent = ch;
     b.style.background = TILE_COLORS[j % TILE_COLORS.length];
     b.dataset.j = j;
@@ -615,14 +735,15 @@ function renderWord() {
     tilesBox.appendChild(b);
   });
 
-  $("pic").innerHTML = st.solved ? `<span class="reveal">${it.e}</span>` : '<span class="q">?</span>';
-  $("msg").textContent = st.solved ? `Yes! ${T}!` : (st.filled === 0 ? "Find the first letter!" : "Keep going!");
+  $("pic").classList.toggle("pair", !!swap);
+  $("pic").innerHTML = done ? `<span class="reveal">${it.e}</span>` : swap ? fromToHTML(it) : '<span class="q">?</span>';
+  $("msg").textContent = st.solved ? `Yes! ${T}!` : st.lost ? `Here it is! ${T}!` : swap ? `Change one letter to make ${T}!` : (st.filled === 0 ? "Find the first letter!" : "Keep going!");
 
   const banner = $("banner");
   banner.innerHTML = "";
   banner.classList.remove("spell-all");
-  banner.classList.toggle("show", st.solved);
-  if (st.solved) [...T].forEach(c => {
+  banner.classList.toggle("show", done);
+  if (done) [...T].forEach(c => {
     const sp = document.createElement("span");
     sp.textContent = c;
     banner.appendChild(sp);
@@ -630,6 +751,11 @@ function renderWord() {
 
   setNav();
   resetHint();
+}
+function fromToHTML(q) {
+  return `<span class="from-to"><span class="was" role="img" aria-label="${q.swap.from}">${WORDS.find(x => x.w === q.swap.from).e}</span>` +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12H20M13 5l7 7-7 7"/></svg>' +
+    `<span role="img" aria-label="${q.w}">${q.e}</span></span>`;
 }
 function renderFinish() {
   const n = solvedCount();
@@ -640,6 +766,7 @@ function renderFinish() {
   $("slots").innerHTML = "";
   $("tiles").innerHTML = "";
   $("banner").classList.remove("show");
+  $("pic").classList.remove("pair");
   $("pic").innerHTML = finishHTML();
   $("msg").textContent = finishText();
   clearTimeout(hintTimer);
@@ -671,7 +798,8 @@ function goBack() {
 function placeLetter(tile) {
   if (index >= deck.length) return;
   const st = states[index];
-  if (st.solved) return;
+  if (isLocked(st)) return;
+  if (deck[index].swap) { swapLetter(tile); return; }
   const j = Number(tile.dataset.j);
   if (st.used[j]) return;
   const T = deck[index].w;
@@ -683,6 +811,7 @@ function placeLetter(tile) {
     tile.classList.add("wobble");
     beep(220, 0.15, "sine");
     $("msg").textContent = "Not that one. Look again!";
+    playSequence(nextSound(T, st.filled));
     resetHint();
     return;
   }
@@ -700,11 +829,45 @@ function placeLetter(tile) {
     resetHint();
   }
 }
+// The help after a miss: the sound to find next, then the whole word.
+function nextSound(T, at) {
+  let pos = 0;
+  const steps = [];
+  for (const [k, n] of groupsFor(T)) {
+    if (at < pos + n && k !== "silent") { steps.push({ clip: "find" }, { clip: groupClip(k) }); }
+    if (at < pos + n) break;
+    pos += n;
+  }
+  return steps.concat({ clip: "w-" + T.toLowerCase() });
+}
+/* ---------- changing a letter (a quiz: one retry, then it locks, R1-R5) ---------- */
+function swapLetter(tile) {
+  const q = deck[index], st = states[index], j = Number(tile.dataset.j), ch = tile.dataset.letter;
+  if (st.used[j] || tapBusy()) return;
+  if (ch === q.w[q.swap.at]) { celebrate(); return; }
+  st.tries++;
+  st.used[j] = true;
+  if (st.tries > RETRIES) { lockMissed(); return; }
+  tile.classList.add("tried", "wobble");
+  tile.disabled = true;
+  beep(220, 0.15, "sine");
+  $("msg").textContent = `Listen: ${q.w}. Try again!`;
+  playSequence(trySteps(q, ch, q.swap.also.find(([l]) => l === ch)[1]));
+  resetHint();
+}
+function lockMissed() {
+  states[index].lost = true;
+  clearTimeout(hintTimer);
+  renderWord();
+  if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped tile is gone: keep the keyboard's place
+  playSequence([{ clip: "here-it-is" }, ...spellSteps(deck[index].w)]);
+}
 function celebrate() {
   const st = states[index];
   st.solved = true;
   clearTimeout(hintTimer);
   renderWord();
+  if (deck[index].swap && document.activeElement === document.body) $("next").focus({ preventScroll: true });
   [...$("slots").children].forEach((s, i) => {
     s.style.animationDelay = (i * 0.12) + "s";
     s.classList.add("dance");
@@ -726,7 +889,7 @@ function tiles() { return [...document.querySelectorAll("#tiles .tile")]; }
 function resetHint() {
   clearTimeout(hintTimer);
   tiles().forEach(t => t.classList.remove("hint"));
-  if (index < deck.length && !states[index].solved) {
+  if (index < deck.length && !isLocked(states[index])) {
     hintTimer = setTimeout(showHint, 10000);
   }
 }
@@ -737,12 +900,13 @@ function showHint() {
     $("msg").textContent = "You already did this one! 🎉";
     return;
   }
-  const next = deck[index].w[st.filled];
+  if (st.lost) { sayWord(); return; }
+  const q = deck[index], next = q.w[q.swap ? q.swap.at : st.filled];
   tiles().forEach(t => t.classList.remove("hint"));
   const t = tiles().find(x => !st.used[Number(x.dataset.j)] && x.dataset.letter === next);
   if (t) t.classList.add("hint");
   $("msg").textContent = `Find the letter ${next}!`;
-  playClip("w-" + deck[index].w.toLowerCase());
+  playSequence(nextSound(q.w, q.swap ? q.swap.at : st.filled));
 }
 
 /* ---------- sound effects and confetti ---------- */
@@ -822,12 +986,19 @@ document.addEventListener("keydown", e => {
     if (e.key === "ArrowRight") goNext(); else goBack();
     return;
   }
-  if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "ArrowDown" || e.key === "ArrowUp")) { // between the letters
+    const list = tiles().filter(t => !t.disabled && !t.classList.contains("gone")), at = list.indexOf(document.activeElement);
+    if (!list.length) return;
+    e.preventDefault();
+    list[at < 0 ? 0 : (at + (e.key === "ArrowDown" ? 1 : -1) + list.length) % list.length].focus();
+    return;
+  }
+  if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   if (index >= deck.length) return;
   const st = states[index];
-  if (st.solved) return;
+  if (isLocked(st)) return;
   const k = e.key.toUpperCase();
-  if (k !== deck[index].w[st.filled]) return;
+  if (!deck[index].swap && k !== deck[index].w[st.filled]) return;
   const t = tiles().find(x => !st.used[Number(x.dataset.j)] && x.dataset.letter === k);
   if (t) placeLetter(t);
 });
@@ -890,19 +1061,12 @@ document.addEventListener("click", e => {
 document.querySelectorAll(".chip[data-group]").forEach(b => {
   b.addEventListener("click", () => {
     const g = b.dataset.group;
-    if (g === "len") {
-      // Multi-select: tap to add or remove, but keep at least one length
-      const on = b.getAttribute("aria-pressed") !== "true";
-      const active = document.querySelectorAll('.chip[data-group="len"][aria-pressed="true"]');
-      if (!on && active.length === 1) return;
-      b.setAttribute("aria-pressed", on ? "true" : "false");
-      wordLens = new Set([...document.querySelectorAll('.chip[data-group="len"][aria-pressed="true"]')].map(c => Number(c.dataset.val)));
-    } else {
-      document.querySelectorAll(`.chip[data-group="${g}"]`).forEach(c => {
-        c.setAttribute("aria-pressed", c === b ? "true" : "false");
-      });
-      roundSize = Number(b.dataset.val);
-    }
+    document.querySelectorAll(`.chip[data-group="${g}"]`).forEach(c => {
+      c.setAttribute("aria-pressed", c === b ? "true" : "false");
+    });
+    if (g === "level") { level = b.dataset.val; saveLevel("word-pictures", level); showLevel(level); showModes(); }
+    if (g === "mode") mode = b.dataset.val;
+    if (g === "count") roundSize = Number(b.dataset.val);
     audio();
     newGame();
   });
@@ -911,6 +1075,9 @@ $("voice").addEventListener("change", () => { audio(); sayWord(); });
 
 // Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
 addEventListener("pagehide", stopAudio);
+function showModes() { $("modes").hidden = level !== "hard"; } // changing a letter is a Hard idea
+showLevel(level);
+showModes();
 newGame();
 </script>
 </body>
