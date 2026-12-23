@@ -169,6 +169,28 @@ main {
 #card.look #glass { opacity: 1; animation: sweep 2s ease-in-out both; }
 #card.solved #glass { opacity: 1; }
 
+/* ---------- Secret animal (Hard): who could it be? Ask a clue, then cross off the ones it can't be ---------- */
+#suspects { display: grid; grid-template-columns: repeat(3, auto); gap: clamp(8px, 1.6vh, 14px); justify-content: center; }
+#suspects.four { grid-template-columns: repeat(2, auto); }
+.suspect {
+  position: relative; border: none; border-radius: 24px; background: var(--card); color: var(--ink); cursor: pointer; padding: 0;
+  width: clamp(88px, min(27vw, 17vh), 138px); height: clamp(76px, 13.5vh, 130px); display: grid; place-items: center;
+  font-size: clamp(2.6rem, min(13vw, 9vh), 4.4rem); line-height: 1; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.2);
+}
+.suspect svg { width: 1.2em; height: 1.2em; display: block; }
+.suspect.off { cursor: default; box-shadow: none; background: transparent; outline: 3px dashed var(--soft); outline-offset: -3px; }
+.suspect.off > span { opacity: 0.3; }
+.suspect.off::after { content: ""; position: absolute; inset: 18%;
+  background: linear-gradient(to top right, transparent 46%, var(--soft) 46% 54%, transparent 54%), linear-gradient(to top left, transparent 46%, var(--soft) 46% 54%, transparent 54%); }
+.suspect.keep { box-shadow: 0 0 0 4px var(--blue); }
+.suspect.wobble { animation: wobble 0.45s; }
+.suspect.hint { animation: pulse 0.8s ease-in-out infinite; outline: 5px solid var(--hl); }
+.suspect.done { background: var(--ok); }
+main.asking #choices { min-height: clamp(76px, 10vh, 104px); align-items: center; }
+.told { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 18px; background: var(--slot); font-weight: 700; }
+.told .cue { width: 40px; height: 40px; }
+.told b { font-size: 1.5rem; line-height: 1; }
+
 #word {
   min-height: 1.3em; font-size: clamp(1.3rem, min(6vw, 4.6vh), 2rem); font-weight: 700; color: #2f6fb0;
   text-align: center; letter-spacing: 0.02em;
@@ -237,6 +259,9 @@ main {
   #word:empty { display: none; }
   #msg { font-size: 0.85rem; line-height: 1.2; }
   #picker { gap: 10px; }
+  .suspect { width: clamp(80px, 13vw, 120px); height: clamp(76px, 27vh, 110px); font-size: clamp(2.4rem, 16vh, 3.8rem); }
+  main.asking #choices { min-height: 72px; }
+  .told { padding: 4px 8px; }
   .pick { width: 78px; height: 78px; }
   .pick .emo { font-size: 2.2rem; }
   .pick.met .emo { font-size: 1.7rem; }
@@ -289,6 +314,9 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
 .tried { opacity: 0.4; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- level (the same in every game) ---------- */
+#levelNote { flex-basis: 100%; margin: 0; text-align: center; font-size: 0.95rem; color: var(--soft); }
+/* ---------- end level ---------- */
 /* ---------- settings gate (the same in every game) ---------- */
 #settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 #settingsBtn.holding { background: #ffd23f; }
@@ -359,6 +387,24 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
     <path d="M30 33 q5 5 3 9" stroke="#2f5d34" stroke-width="3.5" fill="none" stroke-linecap="round"/>
     <ellipse cx="23" cy="31" rx="9" ry="7" fill="#3f7d45"/><circle cx="18" cy="29" r="2" fill="#fff"/><circle cx="18" cy="29" r="1" fill="#000"/>
   </symbol>
+  <symbol id="cue-wings" viewBox="0 0 48 48">
+    <path d="M24 30 C20 14 10 8 2 10 C4 16 6 18 9 19 C7 20 6 20 5 20 C8 26 11 27 14 27 C13 29 12 29 11 29 C15 34 21 35 24 34 C27 35 33 34 37 29 C36 29 35 29 34 27 C37 27 40 26 43 20 C42 20 41 20 39 19 C42 18 44 16 46 10 C38 8 28 14 24 30 Z" fill="#b388ff" stroke="#1d3557" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M8 40 h10 M20 44 h12 M32 40 h8" stroke="#4a7fc1" stroke-width="2.5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="cue-milk" viewBox="0 0 48 48">
+    <path d="M15 18 H33 V40 Q33 45 28 45 H20 Q15 45 15 40 Z" fill="#fff" stroke="#1d3557" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M16 28 H32 V40 Q32 44 28 44 H20 Q16 44 16 40 Z" fill="#dff1ff"/><path d="M27 24 h6 M27 30 h6 M27 36 h6" stroke="#4a7fc1" stroke-width="2"/>
+    <rect x="13" y="12" width="22" height="7" rx="3" fill="#ff8a9e" stroke="#1d3557" stroke-width="2"/><path d="M19 12 Q20 3 24 3 Q28 3 29 12 Z" fill="#ffd9a8" stroke="#1d3557" stroke-width="2" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="cue-legs" viewBox="0 0 48 48">
+    <path d="M40 14 q6 -2 5 -9" stroke="#1d3557" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M13 22 V42 H6 M20 24 V43 H13 M32 24 V42 H25 M39 22 V43 H32" stroke="#1d3557" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="25" cy="16" rx="19" ry="10" fill="#d9a066" stroke="#1d3557" stroke-width="2"/>
+  </symbol>
+  <symbol id="cue-egg" viewBox="0 0 48 48">
+    <path d="M24 5 C34 5 40 20 40 29 A16 15 0 0 1 8 29 C8 20 14 5 24 5 Z" fill="#fffaf0" stroke="#1d3557" stroke-width="2"/>
+    <path d="M9 25 l6 5 6 -6 6 6 6 -6 6 5" fill="none" stroke="#1d3557" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </symbol>
   <symbol id="glass-art" viewBox="0 0 100 100">
     <path d="M64 64 L90 90" stroke="#7a4c2a" stroke-width="13" stroke-linecap="round"/>
     <circle cx="42" cy="42" r="33" fill="rgba(255,255,255,.45)" stroke="#1d3557" stroke-width="7"/>
@@ -414,16 +460,21 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 </header>
 
 <div id="setup" aria-label="Settings">
+  <!-- level (the same in every game) -->
+  <div class="opt level" role="group" aria-label="Level">
+    <span>Level</span>
+    <button class="chip" data-group="level" data-val="easy" aria-pressed="false">Easy</button>
+    <button class="chip" data-group="level" data-val="medium" aria-pressed="false">Medium</button>
+    <button class="chip" data-group="level" data-val="hard" aria-pressed="false">Hard</button>
+    <p id="levelNote"></p>
+  </div>
+  <!-- end level -->
   <div class="opt">
     <span>Game</span>
     <button class="chip" data-group="mode" data-val="meet" aria-pressed="false">Meet the groups</button>
     <button class="chip" data-group="mode" data-val="quiz" aria-pressed="false">Which group?</button>
-    <button class="chip" data-group="mode" data-val="both" aria-pressed="true">Both</button>
-  </div>
-  <div class="opt">
-    <span>Level</span>
-    <button class="chip" data-group="level" data-val="little" aria-pressed="true">Little explorer</button>
-    <button class="chip" data-group="level" data-val="big" aria-pressed="false">Big explorer</button>
+    <button class="chip" data-group="mode" data-val="secret" data-only="hard" aria-pressed="false">Secret animal</button>
+    <button class="chip" data-group="mode" data-val="both" aria-pressed="true">Mix</button>
   </div>
   <div class="opt">
     <span>Groups to meet</span>
@@ -432,7 +483,7 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
     <button class="chip" data-group="meets" data-val="5" aria-pressed="true">All</button>
   </div>
   <div class="opt">
-    <span>Quiz questions</span>
+    <span>Questions</span>
     <button class="chip" data-group="round" data-val="4" aria-pressed="true">4</button>
     <button class="chip" data-group="round" data-val="6" aria-pressed="false">6</button>
     <button class="chip" data-group="round" data-val="8" aria-pressed="false">8</button>
@@ -598,6 +649,7 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
         <g class="st st3"><ellipse cx="284" cy="206" rx="56" ry="13" fill="#3aa76d"/><path d="M252 202 q-20 -4 -12 -24 q10 -14 24 -4 z M316 202 q20 -4 12 -24 q-10 -14 -24 -4 z" fill="#3f9b4b"/><ellipse cx="284" cy="180" rx="33" ry="27" fill="#55b85f"/><circle cx="268" cy="152" r="11" fill="#55b85f"/><circle cx="300" cy="152" r="11" fill="#55b85f"/><circle cx="268" cy="151" r="6.5" fill="#fff"/><circle cx="300" cy="151" r="6.5" fill="#fff"/><circle cx="269" cy="152" r="3.4" fill="#111"/><circle cx="299" cy="152" r="3.4" fill="#111"/><path d="M266 172 Q284 184 302 172" stroke="#245c2c" stroke-width="3" fill="none" stroke-linecap="round"/></g>
       </svg>
     </div>
+    <div id="suspects" class="hidden" role="group" aria-label="Which one is the secret animal?"></div>
     <div id="card" class="hidden">
       <div id="animal" role="img"></div>
       <svg id="glass" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#glass-art"/><svg x="18" y="18" width="48" height="48"><use id="glassCue" href=""/></svg></svg>
@@ -620,7 +672,7 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 /* ---------- content ---------- */
 // The five groups. Each has two clue beats the child makes happen (tap target, then the line); the group's name
 // comes last (`is`). pic: what the picture shows (for screen readers); at: where the target is, % of the scene.
-// big: Big explorer only. A grown-up checks every line before release. Kept true on purpose: never "birds fly"
+// big: Medium and Hard only. A grown-up checks every line before release. Kept true on purpose: never "birds fly"
 // (penguins), "mammals aren't hatched" (platypus), "fish have scales" (some don't), "all reptiles lay eggs".
 // Clips: beat-<beat k> says `line`, tap-<target> says `tap`, is-<group> says `is`, grp-<group> says the group.
 const GROUPS = [
@@ -653,29 +705,57 @@ const GROUPS = [
 // What the pond shows after each tap (the beat with steps: 3). The first two have clips (change-1, change-2).
 const CHANGES = ["eggs in the pond", "a tadpole", "a tadpole with legs", "a little frog"];
 // k = clip key (a-<k> says "A bat", clue-<k> says `clue`), e = emoji (Unicode ≤ 13) or art = a drawn symbol (art-<k>),
-// group = a GROUPS key, like = its lookalike from another group (Big explorer asks the two one after the other).
+// group = a GROUPS key, like = its lookalike from another group (Medium asks the two one after the other),
+// tricky = asked on Hard, hard = only there, looks = the group a child may take it for (so it is one of the answers).
 const ANIMALS = [
   { k: "dog", say: "dog", e: "🐶", group: "mammal", clue: "It has fur, and its puppies drink milk." },
   { k: "elephant", say: "elephant", e: "🐘", group: "mammal", clue: "It has a little hair, and its baby drinks milk." },
-  { k: "bat", say: "bat", e: "🦇", group: "mammal", clue: "It flies, but it has fur, and its baby drinks milk.", like: "owl" },
-  { k: "dolphin", say: "dolphin", e: "🐬", group: "mammal", clue: "It swims like a fish, but its baby drinks milk.", like: "shark" },
+  { k: "bat", say: "bat", e: "🦇", group: "mammal", clue: "It flies, but it has fur, and its baby drinks milk.", like: "owl", tricky: true },
+  { k: "dolphin", say: "dolphin", e: "🐬", group: "mammal", clue: "It swims like a fish, but its baby drinks milk.", like: "shark", tricky: true },
+  { k: "whale", say: "whale", e: "🐋", group: "mammal", clue: "It lives in the sea, but it comes up to breathe air, and its baby drinks milk.", tricky: true, hard: true, looks: "fish" },
   { k: "owl", say: "owl", e: "🦉", group: "bird", clue: "It has soft feathers.", like: "bat" },
   { k: "duck", say: "duck", e: "🦆", group: "bird", clue: "It swims, but it has feathers." },
-  { k: "penguin", say: "penguin", e: "🐧", group: "bird", clue: "It can't fly, but it has feathers." },
+  { k: "penguin", say: "penguin", e: "🐧", group: "bird", clue: "It can't fly, but it has feathers.", tricky: true, looks: "mammal" },
   { k: "parrot", say: "parrot", e: "🦜", group: "bird", clue: "It has bright feathers." },
   { k: "clownfish", say: "clownfish", e: "🐠", group: "fish", clue: "It has fins, and it breathes with gills." },
   { k: "shark", say: "shark", e: "🦈", group: "fish", clue: "It breathes in the water with gills.", like: "dolphin" },
   { k: "puffer", say: "pufferfish", e: "🐡", group: "fish", clue: "It puffs up big, and it has gills and fins." },
-  { k: "eel", say: "eel", art: "art-eel", group: "fish", clue: "It looks like a snake, but it breathes with gills.", like: "snake" },
+  { k: "eel", say: "eel", art: "art-eel", group: "fish", clue: "It looks like a snake, but it breathes with gills.", like: "snake", tricky: true },
   { k: "lizard", say: "lizard", e: "🦎", group: "reptile", clue: "Its skin is dry and scaly.", like: "newt" },
-  { k: "snake", say: "snake", e: "🐍", group: "reptile", clue: "It has no legs, but its skin is dry and scaly.", like: "eel" },
-  { k: "turtle", say: "turtle", e: "🐢", group: "reptile", clue: "Its skin is scaly, and it hatches from an egg on land." },
-  { k: "crocodile", say: "crocodile", e: "🐊", group: "reptile", clue: "It swims, but its skin is scaly, and it hatches on land." },
+  { k: "snake", say: "snake", e: "🐍", group: "reptile", clue: "It has no legs, but its skin is dry and scaly.", like: "eel", tricky: true },
+  { k: "turtle", say: "turtle", e: "🐢", group: "reptile", clue: "Its skin is scaly, and it hatches from an egg on land.", tricky: true },
+  { k: "crocodile", say: "crocodile", e: "🐊", group: "reptile", clue: "It swims, but its skin is scaly, and it hatches on land.", tricky: true, looks: "amphibian" },
   { k: "frog", say: "frog", e: "🐸", group: "amphibian", clue: "It starts as a tadpole, then it grows legs." },
   { k: "toad", say: "toad", art: "art-toad", group: "amphibian", clue: "It starts life in water as a tadpole." },
-  { k: "newt", say: "newt", art: "art-newt", group: "amphibian", clue: "It looks like a lizard, but its skin is damp, with no scales.", like: "lizard" },
-  { k: "salamander", say: "salamander", art: "art-salamander", group: "amphibian", clue: "Its skin is smooth and damp, with no scales." },
+  { k: "newt", say: "newt", art: "art-newt", group: "amphibian", clue: "It looks like a lizard, but its skin is damp, with no scales.", like: "lizard", tricky: true },
+  { k: "salamander", say: "salamander", art: "art-salamander", group: "amphibian", clue: "Its skin is smooth and damp, with no scales.", tricky: true },
 ];
+// Secret animal (Hard): yes-or-not clues to ask. Clips ask-<k>, yes-<k>, not-<k> (the answer), too-<k> and nor-<k>
+// (why the animal just tapped could still be the one). label and art (a drawn symbol) are on the button.
+const CLUES = [
+  { k: "milk", label: "Milk", art: "cue-milk", ask: "Does its baby drink milk?", yes: "Yes! Its baby drinks milk.", not: "Its baby doesn't drink milk.",
+    too: "Its baby drinks milk too. Keep this one!", nor: "Its baby doesn't drink milk either. Keep this one!" },
+  { k: "feathers", label: "Feathers", art: "cue-bird", ask: "Does it have feathers?", yes: "Yes! It has feathers.", not: "It doesn't have feathers.",
+    too: "It has feathers too. Keep this one!", nor: "It doesn't have feathers either. Keep this one!" },
+  { k: "gills", label: "Gills", art: "cue-fish", ask: "Does it breathe with gills?", yes: "Yes! It breathes with gills.", not: "It doesn't have gills.",
+    too: "It has gills too. Keep this one!", nor: "It doesn't have gills either. Keep this one!" },
+  { k: "fly", label: "Flies", art: "cue-wings", ask: "Can it fly?", yes: "Yes! It can fly.", not: "It can't fly.",
+    too: "It can fly too. Keep this one!", nor: "It can't fly either. Keep this one!" },
+  { k: "legs", label: "Legs", art: "cue-legs", ask: "Does it have legs?", yes: "Yes! It has legs.", not: "It doesn't have legs.",
+    too: "It has legs too. Keep this one!", nor: "It doesn't have legs either. Keep this one!" },
+  { k: "egg", label: "Egg", art: "cue-egg", ask: "Does it hatch from an egg?", yes: "Yes! It hatches from an egg.", not: "It doesn't hatch from an egg.",
+    too: "It hatches from an egg too. Keep this one!", nor: "It doesn't hatch from an egg either. Keep this one!" },
+];
+// Who can be in a Secret animal line-up: the clues that are true of it (has). unsure: clues whose answer depends on the
+// kind (some sharks and snakes lay eggs, some don't), so they are never asked while that animal is there.
+const SUSPECTS = {
+  bat: { has: ["milk", "fly", "legs"] }, whale: { has: ["milk"] }, dolphin: { has: ["milk"] },
+  dog: { has: ["milk", "legs"] }, elephant: { has: ["milk", "legs"] },
+  owl: { has: ["feathers", "fly", "legs", "egg"] }, parrot: { has: ["feathers", "fly", "legs", "egg"] },
+  duck: { has: ["feathers", "fly", "legs", "egg"] }, penguin: { has: ["feathers", "legs", "egg"] },
+  clownfish: { has: ["gills", "egg"] }, shark: { has: ["gills"], unsure: ["egg"] }, eel: { has: ["gills"], unsure: ["egg"] },
+  snake: { has: [], unsure: ["egg"] }, turtle: { has: ["legs", "egg"] }, crocodile: { has: ["legs", "egg"] },
+};
 // Said after a right answer (clips p-<0..4>). The first three say it is right, so they are kept for questions with
 // a right answer; pickPraise(true) is for free play, where no choice is wrong.
 const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super detective!"];
@@ -686,6 +766,7 @@ const PHRASES = {
   "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!",
   "pick-animal": "Pick an animal to look at!", "which-group": "Which group is it in?", "try-again": "Try again!",
   "is-a": "is a", "is-an": "is an", "change-1": "A tadpole!", "change-2": "Now it has legs!",
+  "ask-clue": "Who is the secret animal? Ask a clue!", "next-clue": "Ask another clue!", "cross-off": "Tap the animals it can't be!",
   "great": "Great detective work! Can you spot an animal outside, with a grown-up?",
 };
 const DEVICE_PHRASES = {};
@@ -697,12 +778,35 @@ const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff
 
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
-let mode = "both", level = "little", roundSize = 4, meetSize = 5; // meetSize 5 = all of the level's groups
+// What each level means here: Easy = mammals, birds and fish; Medium = all five groups, with lookalikes side by side;
+// Hard = the tricky animals, and Secret animal (ask a clue, cross off who it can't be).
+const LEVEL_NOTES = {
+  easy: "Mammals, birds and fish",
+  medium: "All five groups, and animals that look alike",
+  hard: "Tricky animals like bats and whales, and a secret animal to find with clues",
+};
+/* ---------- level (the same in every game) ---------- */
+// Easy, Medium or Hard, chosen by a grown-up: here for this game (ll.level.<game>), or in the playroom's grown-ups
+// corner for every game (ll.level). This browser only. Nothing chosen yet: the game starts at its own first level.
+function savedLevel(game, first) {
+  for (const key of ["ll.level." + game, "ll.level"]) {
+    try { const v = localStorage.getItem(key); if (["easy", "medium", "hard"].includes(v)) return v; } catch (e) {}
+  }
+  return first;
+}
+function saveLevel(game, v) { try { localStorage.setItem("ll.level." + game, v); } catch (e) {} }
+function showLevel(v) {
+  document.querySelectorAll('.chip[data-group="level"]').forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === v)));
+  $("levelNote").textContent = LEVEL_NOTES[v];
+}
+/* ---------- end level ---------- */
+let level = savedLevel("animal-detectives", "easy");
+let mode = "both", roundSize = 4, meetSize = 5; // meetSize 5 = all of the level's groups
 // deck: this round's items. { type: "meet" } is one group the child picks and meets; { type: "quiz", animal, choices }
-// is one "Which group?" question.
+// is one "Which group?" question; { type: "secret", animal, suspects, clues } is one Secret animal (Hard).
 let deck = [];
 // states[i]: { solved, tries, missed, picked (quiz: heard first), group (meet: the one picked), at (clues found),
-// change (pond taps) }
+// change (pond taps), asked (clues so far), now (the clue being crossed off by), off (crossed off), kept (Secret animal) }
 let states = [];
 let index = 0;       // deck.length means the finish screen
 let hintTimer = null;
@@ -727,8 +831,10 @@ function article(w) { return /^[aeiou]/i.test(w) ? "an" : "a"; }
 function withA(w) { return `${article(w) === "an" ? "An" : "A"} ${w}`; }   // "An owl"
 function isClip(w) { return `is-${article(w)}`; }                          // clip "is a" / "is an"
 function answerText(a) { return `${withA(a.say)} is ${article(a.group)} ${a.group}!`; }
-// Little explorer: mammal, bird, fish. Big explorer: all five.
-function activeGroups() { return GROUPS.filter(g => level === "big" || !g.big); }
+// Easy: mammal, bird, fish. Medium and Hard: all five.
+function activeGroups() { return GROUPS.filter(g => level !== "easy" || !g.big); }
+function clueOf(k) { return CLUES.find(c => c.k === k); }
+function hasClue(animal, clue) { return SUSPECTS[animal].has.includes(clue); }
 
 /* ---------- play log: finished rounds, on this device only (shown in the hub's grown-ups corner) ---------- */
 const PLAYS_KEY = "ll.plays";
@@ -760,19 +866,21 @@ function quizChoices(k) {
   const keys = activeGroups().map(g => g.k);
   const first = [a.group];
   if (a.like && keys.includes(animalOf(a.like).group)) first.push(animalOf(a.like).group);
+  if (a.looks && keys.includes(a.looks)) first.push(a.looks);
   const rest = shuffle(keys.filter(g => !first.includes(g)));
   const pick = [...first, ...rest].slice(0, 3);
   return keys.filter(g => pick.includes(g));
 }
-// n questions. Big explorer: a quarter of them are lookalike pairs (dolphin, then shark). Groups are kept even and
+// n questions. Hard: the tricky animals. Medium: a quarter of them are lookalike pairs (dolphin, then shark). Groups are kept even and
 // no animal comes twice.
 function quizItems(n) {
+  if (level === "hard") return shuffle(ANIMALS.filter(a => a.tricky)).slice(0, n).map(a => ({ type: "quiz", animal: a.k, choices: quizChoices(a.k) }));
   const keys = activeGroups().map(g => g.k);
   const used = new Set(), count = {};
   keys.forEach(g => { count[g] = 0; });
   const take = k => { used.add(k); count[animalOf(k).group]++; return { type: "quiz", animal: k, choices: quizChoices(k) }; };
   const units = [];
-  if (level === "big") {
+  if (level === "medium") {
     const firsts = shuffle(ANIMALS.filter((a, i) => a.like && i < ANIMALS.findIndex(b => b.k === a.like)));
     for (const a of firsts.slice(0, Math.max(1, Math.floor(n / 4)))) {
       const pair = shuffle([a.k, a.like]).map(take);
@@ -781,7 +889,7 @@ function quizItems(n) {
     }
   }
   // Fillers: not the lookalike of an animal already in, so every pair in a round is a planned one.
-  const free = g => ANIMALS.filter(a => a.group === g && !used.has(a.k) && !(level === "big" && used.has(a.like)));
+  const free = g => ANIMALS.filter(a => a.group === g && !a.hard && !used.has(a.k) && !(level === "medium" && used.has(a.like)));
   let left = n - units.flat().length;
   while (left-- > 0) {
     const open = shuffle(keys.filter(g => free(g).length));
@@ -791,12 +899,35 @@ function quizItems(n) {
   return shuffle(units).flat();
 }
 function meetItems() { return Array.from({ length: Math.min(meetSize, activeGroups().length) }, () => ({ type: "meet" })); }
+// Secret animal: the secret one and others that some clue tells apart from it, with at least two clues worth asking.
+function lineUp(secret, size) {
+  for (;;) {
+    const suspects = shuffle([secret, ...shuffle(Object.keys(SUSPECTS).filter(k => k !== secret)).slice(0, size - 1)]);
+    const q = { type: "secret", animal: secret, suspects, clues: shuffle(CLUES.map(c => c.k)) };
+    const good = askable(q, freshState());
+    if (good.length >= 2 && suspects.every(k => k === secret || good.some(c => hasClue(k, c) !== hasClue(secret, c)))) return q;
+  }
+}
+// Every clue that would cross somebody off now.
+function askable(q, st) {
+  const left = q.suspects.filter(k => !st.off.includes(k));
+  return q.clues.filter(c => !st.asked.includes(c) && q.suspects.every(k => !(SUSPECTS[k].unsure || []).includes(c)) &&
+    left.some(k => hasClue(k, c) !== hasClue(q.animal, c)));
+}
+// The ones the clue just asked rules out (still to be crossed off).
+function ruledOut(q, st) { return st.now ? q.suspects.filter(k => !st.off.includes(k) && hasClue(k, st.now) !== hasClue(q.animal, st.now)) : []; }
+// Three animals to begin with, then four.
+function secretItems(n) {
+  return shuffle(Object.keys(SUSPECTS)).slice(0, n).map((k, i) => lineUp(k, i < n / 2 ? 3 : 4));
+}
 function makeDeck() {
+  if (mode === "secret") return secretItems(roundSize);
+  if (mode === "both" && level === "hard") return [...quizItems(roundSize / 2), ...secretItems(roundSize / 2)];
   if (mode === "meet") return meetItems();
   if (mode === "quiz") return quizItems(roundSize);
   return [...meetItems(), ...quizItems(roundSize)];
 }
-function freshState() { return { solved: false, lost: false, tries: 0, missed: [], picked: null, group: null, at: 0, change: 0 }; }
+function freshState() { return { solved: false, lost: false, tries: 0, missed: [], picked: null, group: null, at: 0, change: 0, asked: [], now: null, off: [], kept: [] }; }
 // A meet item with no animal picked yet shows the picker.
 function picking(q, st) { return q.type === "meet" && !st.group; }
 function beatOf(st) { const g = groupOf(st.group); return g ? g.beats[st.at] || null : null; }
@@ -818,6 +949,7 @@ function clipText(name) {
   if ((m = name.match(/^is-(.+)$/))) { const g = groupOf(m[1]); return g ? g.is : ""; }
   if ((m = name.match(/^grp-(.+)$/))) return groupOf(m[1]) ? m[1] : "";
   if ((m = name.match(/^a-(.+)$/))) { const a = animalOf(m[1]); return a ? withA(a.say) : ""; }
+  if ((m = name.match(/^(ask|yes|not|too|nor)-(.+)$/))) { const c = clueOf(m[2]); return c ? c[m[1]] : ""; }
   if ((m = name.match(/^clue-(.+)$/))) { const a = animalOf(m[1]); return a ? a.clue : ""; }
   if (name.startsWith("p-")) return PRAISE[Number(name.slice(2))] || "";
   return DEVICE_PHRASES[name] || "";
@@ -860,31 +992,39 @@ function playOne(name, done, refused) {
     else fallback();
   });
 }
-function playSequence(names) {
+// onStep(i) runs as clip i starts (used to light up each clue as it is named).
+function playSequence(names, onStep) {
   stopAudio();
   const token = seq;
   let i = 0;
   const next = () => {
     if (token !== seq || i >= names.length) return;
-    playOne(names[i++], next, () => { blocked = names.slice(i - 1); });
+    const k = i++;
+    if (onStep) onStep(k);
+    playOne(names[k], next, () => { blocked = { names: names.slice(k), onStep: onStep && (j => onStep(j + k)) }; });
   };
   next();
 }
 // The first touch or key press anywhere: play what the browser refused before it.
 function playBlocked() {
   if (!blocked) return;
-  playSequence(blocked);
+  playSequence(blocked.names, blocked.onStep);
 }
 ["click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, playBlocked, true));
+// Secret animal: the clue buttons on offer (three at most), and the answer to the clue just asked.
+function offered(q, st) { return askable(q, st).slice(0, 3); }
+function saidClip(q, st) { return `${hasClue(q.animal, st.now) ? "yes" : "not"}-${st.now}`; }
 // What the game says to start (or repeat) the current item.
 function promptClips(q, st) {
   if (q.type === "quiz") return [`a-${q.animal}`, "which-group"];
+  if (q.type === "secret") return st.now ? [saidClip(q, st), "cross-off"] : [st.asked.length ? "next-clue" : "ask-clue", ...offered(q, st).map(k => `ask-${k}`)];
   if (!st.group) return ["pick-animal"];
   if (st.solved) return [`is-${st.group}`];
   return [`tap-${beatOf(st).target}`];
 }
 function promptText(q, st) {
   if (q.type === "quiz") return st.solved ? answerText(animalOf(q.animal)) : `${withA(animalOf(q.animal).say)}! ${PHRASES["which-group"]}`;
+  if (q.type === "secret") return isLocked(st) ? answerText(animalOf(q.animal)) : st.now ? clipText(saidClip(q, st)) : PHRASES[st.asked.length ? "next-clue" : "ask-clue"];
   if (!st.group) return PHRASES["pick-animal"];
   if (st.solved) { const n = groupOf(st.group).k; return `You found ${article(n)} ${n}!`; }
   return beatOf(st).tap;
@@ -958,9 +1098,25 @@ function renderCard(q, st) {
   const a = animalOf(q.animal);
   const box = $("animal");
   box.setAttribute("aria-label", a.say);
-  box.innerHTML = a.art ? `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#${a.art}"/></svg>` : a.e;
+  box.innerHTML = pictureOf(a);
   $("card").className = st.solved ? "solved" : "";
   $("glassCue").setAttribute("href", st.solved ? `#cue-${a.group}` : "");
+}
+function pictureOf(a) { return a.art ? `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#${a.art}"/></svg>` : a.e; }
+function renderSuspects(q, st) {
+  const box = $("suspects"), over = isLocked(st);
+  box.className = q.suspects.length > 3 ? "four" : "";
+  box.innerHTML = "";
+  q.suspects.forEach(k => {
+    const secret = over && k === q.animal, off = st.off.includes(k) || (over && !secret);
+    const b = document.createElement("button");
+    b.className = "suspect" + (off ? " off" : "") + (secret ? (st.solved ? " done" : " answer") : "") + (!over && st.kept.includes(k) ? " keep" : "");
+    b.dataset.animal = k;
+    if (off || over) b.setAttribute("aria-disabled", "true");
+    b.setAttribute("aria-label", animalOf(k).say + (off ? ", crossed off" : secret ? ", the secret animal" : ""));
+    b.innerHTML = `<span aria-hidden="true">${pictureOf(animalOf(k))}</span>`;
+    box.appendChild(b);
+  });
 }
 function look() {
   const c = $("card");
@@ -969,7 +1125,7 @@ function look() {
   c.classList.add("look");
 }
 function showOnly(id) {
-  ["picker", "scene", "card"].forEach(x => $(x).classList.toggle("hidden", x !== id));
+  ["picker", "scene", "card", "suspects"].forEach(x => $(x).classList.toggle("hidden", x !== id));
 }
 function showWord(text) {
   const w = $("word");
@@ -981,7 +1137,7 @@ function showWord(text) {
 // The group's name is written only once it has been found.
 function wordFor(q, st) {
   if (!st.solved) return "";
-  if (q.type === "quiz") return groupOf(animalOf(q.animal).group).name;
+  if (q.type !== "meet") return groupOf(animalOf(q.animal).group).name;
   return st.group ? groupOf(st.group).name : "";
 }
 
@@ -1039,9 +1195,14 @@ function newGame() {
 function sayPrompt() {
   if (index >= deck.length) return;
   const q = deck[index], st = states[index];
-  if (q.type === "quiz" && st.solved) { playSequence([`clue-${q.animal}`, ...answerClips(q.animal)]); return; }
-  playSequence(promptClips(q, st));
+  if (q.type !== "meet" && isLocked(st)) { playSequence([`clue-${q.animal}`, ...answerClips(q.animal)]); return; }
+  sayItem(q, st);
 }
+// Say the prompt; in Secret animal each clue lights up as it is named, so a child who can't read can choose.
+function sayItem(q, st, lead = []) {
+  playSequence([...lead, ...promptClips(q, st)], q.type === "secret" && !st.now ? i => lightUp(i - lead.length - 1) : undefined);
+}
+function lightUp(i) { [...$("choices").children].forEach((b, j) => b.classList.toggle("picked", i === j)); }
 function answerClips(k) { const a = animalOf(k); return [`a-${k}`, isClip(a.group), `grp-${a.group}`]; }
 function renderDots() {
   const box = $("progress");
@@ -1056,6 +1217,7 @@ function renderDots() {
 function renderChoices(q, st) {
   const box = $("choices");
   box.innerHTML = "";
+  if (q.type === "secret") { renderClues(q, st, box); return; }
   if (q.type !== "quiz") return;
   const right = animalOf(q.animal).group;
   q.choices.forEach(k => {
@@ -1069,8 +1231,26 @@ function renderChoices(q, st) {
     box.appendChild(b);
   });
 }
+// Secret animal: the clues to ask, or the answer to the one just asked (so nothing has to be remembered).
+function renderClues(q, st, box) {
+  if (isLocked(st)) return;
+  if (st.now) {
+    const c = clueOf(st.now), yes = hasClue(q.animal, st.now);
+    box.innerHTML = `<div class="told" aria-hidden="true"><svg class="cue" viewBox="0 0 48 48" focusable="false"><use href="#${c.art}"/></svg><span>${c.label}</span><b>${yes ? "✓" : "✕"}</b></div>`;
+    return;
+  }
+  offered(q, st).forEach(k => {
+    const c = clueOf(k), b = document.createElement("button");
+    b.className = "choice";
+    b.dataset.value = k;
+    b.setAttribute("aria-label", c.ask);
+    b.innerHTML = `<svg class="cue" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#${c.art}"/></svg><span aria-hidden="true">${c.label}?</span>`;
+    box.appendChild(b);
+  });
+}
 function msgFor(q, st) {
-  if (q.type === "quiz") return st.solved ? animalOf(q.animal).clue : st.lost ? `Here it is! ${answerText(animalOf(q.animal))}` : "Tap its group!";
+  if (q.type === "secret" && !isLocked(st)) return st.now ? PHRASES["cross-off"] : "Tap a clue! 🔍";
+  if (q.type !== "meet") return st.solved ? animalOf(q.animal).clue : st.lost ? `Here it is! ${answerText(animalOf(q.animal))}` : "Tap its group!";
   if (!st.group) return "Which one has a clue for you? 🔍";
   if (st.solved) return groupOf(st.group).is;
   if (beatOf(st).steps && st.change) return PHRASES[`change-${st.change}`];
@@ -1083,7 +1263,9 @@ function renderQuestion(play = null) {
   renderDots();
   $("stars").textContent = "⭐ " + solvedCount();
   $("prompt").textContent = promptText(q, st);
+  document.querySelector("main").classList.toggle("asking", q.type === "secret" && !isLocked(st));
   if (q.type === "quiz") { renderCard(q, st); showOnly("card"); }
+  else if (q.type === "secret") { renderSuspects(q, st); showOnly("suspects"); }
   else if (picking(q, st)) { renderPicker(); showOnly("picker"); }
   else { renderScene(play); showOnly("scene"); }
   renderChoices(q, st);
@@ -1101,6 +1283,7 @@ function renderFinish() {
   $("stars").textContent = "⭐ " + n;
   $("prompt").textContent = "All done!";
   showOnly(null);
+  document.querySelector("main").classList.remove("asking");
   let fin = $("finish");
   if (!fin) {
     fin = document.createElement("div");
@@ -1211,11 +1394,59 @@ function tapTarget(name, btn) {
   }
 }
 
+/* ---------- Secret animal (Hard) ---------- */
+// Asking is free. Then each clue is one small question of its own: cross off everyone it rules out. Tapping one that
+// fits the clue says why it stays (one retry); a second one that fits locks the question and shows the secret animal.
+function askClue(k) {
+  const q = deck[index], st = states[index];
+  if (isLocked(st) || st.now || !offered(q, st).includes(k) || tapBusy()) return;
+  st.asked.push(k);
+  st.now = k;
+  st.kept = [];
+  st.tries = 0;
+  beep(660, 0.15);
+  renderQuestion();
+  focusSuspect();
+  sayItem(q, st);
+}
+function tapSuspect(k, btn) {
+  if (index >= deck.length) return;
+  const q = deck[index], st = states[index];
+  if (q.type !== "secret" || isLocked(st) || st.off.includes(k) || st.kept.includes(k)) return;
+  if (!st.now) { sayItem(q, st, [`a-${k}`]); resetHint(); return; } // no clue asked yet: hear its name
+  if (tapBusy()) return;
+  if (!ruledOut(q, st).includes(k)) {
+    st.tries++;
+    st.kept.push(k);
+    if (st.tries > RETRIES) { lockMissed(); return; }
+    btn.classList.add("keep");
+    wobble(btn);
+    beep(220, 0.15, "sine");
+    const why = `${hasClue(k, st.now) ? "too" : "nor"}-${st.now}`;
+    $("msg").textContent = `Try again! ${clipText(why)}`;
+    playSequence(["try-again", `a-${k}`, why]);
+    resetHint();
+    return;
+  }
+  st.off.push(k);
+  beep(440, 0.15);
+  if (st.off.length === q.suspects.length - 1) { celebrate(); return; }
+  if (ruledOut(q, st).length) { renderQuestion(); focusSuspect(); return; }
+  st.now = null;
+  st.kept = [];
+  renderQuestion();
+  const first = $("choices").querySelector(".choice");
+  if (first) first.focus({ preventScroll: true });
+  sayItem(q, st);
+}
+function focusSuspect() { const b = document.querySelector(".suspect:not(.off):not(.keep)"); if (b) b.focus({ preventScroll: true }); }
+
 /* ---------- Which group? ---------- */
 // First tap on a group says it (pre-readers can't read the buttons); a second tap on the same one picks it.
 function tapChoice(value, btn) {
   if (index >= deck.length) return;
   const q = deck[index], st = states[index];
+  if (q.type === "secret") { askClue(value); return; }
   if (q.type !== "quiz" || isLocked(st) || st.missed.includes(value) || tapBusy()) return;
   choose(value, btn);
 }
@@ -1246,7 +1477,7 @@ function lockMissed() {
   clearTimeout(hintTimer);
   renderQuestion();
   if (document.activeElement === document.body) $("next").focus({ preventScroll: true }); // the tapped button is gone: keep the keyboard's place
-  playSequence(["here-it-is", ...answerClips(q.animal)]);
+  playSequence(["here-it-is", `clue-${q.animal}`, ...answerClips(q.animal)]);
 }
 function celebrate() {
   const q = deck[index], st = states[index];
@@ -1256,6 +1487,7 @@ function celebrate() {
   popStars();
   const done = $("choices").querySelector(".done");
   if (done) { done.classList.add("grow"); done.focus(); }
+  else if (document.activeElement === document.body) $("next").focus({ preventScroll: true });
   const pi = pickPraise();
   $("msg").textContent = `${PRAISE[pi]} ${animalOf(q.animal).clue}`;
   playSequence([`p-${pi}`, `clue-${q.animal}`, ...answerClips(q.animal)]);
@@ -1267,12 +1499,12 @@ function celebrate() {
 function resetHint() {
   clearTimeout(hintTimer);
   document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
-  if (index < deck.length && !states[index].solved) {
+  if (index < deck.length && !isLocked(states[index])) {
     hintTimer = setTimeout(autoHint, 10000);
   }
 }
 function autoHint() {
-  if (index >= deck.length || states[index].solved) return;
+  if (index >= deck.length || isLocked(states[index])) return;
   if ($("setup").classList.contains("open") || document.hidden) { hintTimer = setTimeout(autoHint, 10000); return; }
   showHint();
 }
@@ -1282,6 +1514,7 @@ function markHint() {
   const q = deck[index], st = states[index];
   let els;
   if (q.type === "quiz") els = document.querySelectorAll(`.choice[data-value="${animalOf(q.animal).group}"]`);
+  else if (q.type === "secret") els = st.now ? ruledOut(q, st).map(k => document.querySelector(`.suspect[data-animal="${k}"]`)) : document.querySelectorAll("#choices .choice");
   else if (!st.group) els = document.querySelectorAll(".pick:not(.met)");
   else els = document.querySelectorAll(`.target[data-target="${beatOf(st).target}"]`);
   els.forEach(e => e.classList.add("hint"));
@@ -1290,7 +1523,8 @@ function markHint() {
 function showHint() {
   if (index >= deck.length) return;
   const q = deck[index], st = states[index];
-  if (st.solved) {
+  if (isLocked(st)) {
+    if (st.lost) { sayPrompt(); return; }
     $("msg").textContent = "You already got this one! 🎉";
     return;
   }
@@ -1303,7 +1537,7 @@ function showHint() {
   }
   markHint();
   $("msg").textContent = "Here's a clue! 🔍";
-  playSequence(promptClips(q, st));
+  sayItem(q, st);
 }
 
 /* ---------- sound effects and confetti ---------- */
@@ -1382,9 +1616,13 @@ $("picker").addEventListener("click", e => {
   const b = e.target.closest(".pick");
   if (b) { audio(); pickGroup(b.dataset.group, b); }
 });
+$("suspects").addEventListener("click", e => {
+  const b = e.target.closest(".suspect");
+  if (b) { audio(); tapSuspect(b.dataset.animal, b); }
+});
 // Up/Down move between the things to tap (Enter/Space taps, as on any button).
 function moveFocus(step) {
-  const items = [...document.querySelectorAll(".pick, .target, #choices button")].filter(b => b.offsetParent !== null);
+  const items = [...document.querySelectorAll(".pick, .target, .suspect:not(.off), #choices button")].filter(b => b.offsetParent !== null);
   if (!items.length) return;
   const at = items.indexOf(document.activeElement);
   const to = at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length;
@@ -1405,6 +1643,11 @@ document.addEventListener("keydown", e => {
   // A held key must not hear-then-pick on its own.
   if (/^[1-9]$/.test(e.key) && !e.repeat) {
     const pick = picking(deck[index], states[index]);
+    if (deck[index].type === "secret" && states[index].now) {
+      const s = document.querySelectorAll(".suspect")[Number(e.key) - 1];
+      if (s) { audio(); tapSuspect(s.dataset.animal, s); }
+      return;
+    }
     const btn = document.querySelectorAll(pick ? ".pick" : "#choices .choice")[Number(e.key) - 1];
     if (btn) { audio(); if (pick) pickGroup(btn.dataset.group, btn); else tapChoice(btn.dataset.value, btn); }
   }
@@ -1465,6 +1708,13 @@ document.addEventListener("click", e => {
   if ($("setup").contains(e.target) || $("settingsBtn").contains(e.target)) return;
   setSettings(false);
 });
+// Secret animal needs Hard: below it the choice is hidden, and Mix takes its place.
+function showModes() {
+  const only = document.querySelectorAll(".chip[data-only]");
+  only.forEach(c => { c.hidden = c.dataset.only !== level; });
+  if ([...only].some(c => c.hidden && c.dataset.val === mode)) mode = "both";
+  document.querySelectorAll('.chip[data-group="mode"]').forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === mode)));
+}
 document.querySelectorAll(".chip[data-group]").forEach(b => {
   b.addEventListener("click", () => {
     const g = b.dataset.group;
@@ -1472,7 +1722,7 @@ document.querySelectorAll(".chip[data-group]").forEach(b => {
       c.setAttribute("aria-pressed", c === b ? "true" : "false");
     });
     if (g === "mode") mode = b.dataset.val;
-    if (g === "level") level = b.dataset.val;
+    if (g === "level") { level = b.dataset.val; saveLevel("animal-detectives", level); showLevel(level); showModes(); }
     if (g === "meets") meetSize = Number(b.dataset.val);
     if (g === "round") roundSize = Number(b.dataset.val);
     audio();
@@ -1483,6 +1733,8 @@ $("voice").addEventListener("change", () => { audio(); sayPrompt(); });
 
 // Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
 addEventListener("pagehide", stopAudio);
+showLevel(level);
+showModes();
 newGame();
 </script>
 </body>

@@ -23,7 +23,7 @@ const spoken = (page) =>
     ...window.__clips.map((p) => clipText(decodeURIComponent(p).split("/").pop().replace(/\.wav$/, ""))),
     ...window.__spoken,
   ]);
-const big = (page) => page.evaluate(() => { level = "big"; });
+const medium = (page) => page.evaluate(() => { level = "medium"; });
 const pick = (page, g) => page.locator(`.pick[data-group="${g}"]`);
 const target = (page, t) => page.locator(`.target[data-target="${t}"]`);
 /** Tap a scene target. The glowing one pulses forever, so it is never "stable" for a normal click. */
@@ -115,7 +115,7 @@ test("Meet: a found clue plays again when tapped; a later clue just repeats what
 });
 
 test("Meet the amphibian: three taps on the pond, eggs to tadpole to legs to frog; tapping again replays", async ({ page }) => {
-  await big(page);
+  await medium(page);
   await setDeck(page, ["meet"]);
   await expect(page.locator(".pick")).toHaveCount(5);
   await pick(page, "amphibian").click();
@@ -144,7 +144,7 @@ test("Meet the amphibian: three taps on the pond, eggs to tadpole to legs to fro
 });
 
 test("leaving a pond replay stops it from touching the next scene", async ({ page }) => {
-  await big(page);
+  await medium(page);
   await setDeck(page, ["meet", "meet"]);
   await page.evaluate(() => { Object.assign(states[0], { group: "amphibian", at: 2, change: 3, solved: true }); renderQuestion(); });
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -155,8 +155,8 @@ test("leaving a pond replay stops it from touching the next scene", async ({ pag
   expect(await scene(page).getAttribute("class")).toBe("g-fish");
 });
 
-test("every group's scene can be found at Big explorer; each target is a button of its own", async ({ page }) => {
-  await big(page);
+test("every group's scene can be found on Medium; each target is a button of its own", async ({ page }) => {
+  await medium(page);
   await setDeck(page, Object.keys(TARGETS).map(() => "meet"));
   let n = 0;
   for (const [g, list] of Object.entries(TARGETS)) {
@@ -232,7 +232,7 @@ test("the magnifying glass plays the animal's clue without giving the answer awa
 });
 
 test("drawn animals show a drawing; a lookalike's group is always one of the answers", async ({ page }) => {
-  await big(page);
+  await medium(page);
   await setDeck(page, [{ quiz: "newt" }, { quiz: "eel" }]);
   await expect(page.locator("#animal svg use")).toHaveAttribute("href", "#art-newt");
   await expect(choice(page, "reptile")).toBeVisible();
@@ -288,7 +288,7 @@ test("keys: numbers pick an animal, Up/Down reach the clues and Enter taps; 1–
 
 test("a held Enter taps once: it can't race through the pond or answer twice", async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboard is a desktop feature");
-  await big(page);
+  await medium(page);
   await setDeck(page, ["meet", { quiz: "frog" }]);
   await page.evaluate(() => { Object.assign(states[0], { group: "amphibian", at: 1 }); renderQuestion(); });
   await target(page, "pond").focus();
@@ -386,7 +386,7 @@ test("settings: game, level, groups to meet and quiz size each start a new game;
   await expect(page.locator("#progress .dot")).toHaveCount(8);
   await chip(page, "mode", "meet").click();
   await expect(page.locator("#progress .dot.loop")).toHaveCount(3);
-  await chip(page, "level", "big").click();
+  await chip(page, "level", "medium").click();
   await expect(page.locator("#progress .dot.loop")).toHaveCount(5);
   await chip(page, "meets", 2).click();
   await expect(page.locator("#progress .dot.loop")).toHaveCount(2);
@@ -401,7 +401,7 @@ for (const motion of ["reduce", "no-preference"]) {
   test(`every clue ends on a readable still picture (motion: ${motion})`, async ({ page }) => {
     test.slow();
     await page.emulateMedia({ reducedMotion: motion });
-    await big(page);
+    await medium(page);
     for (const [g, list] of Object.entries(TARGETS)) {
       await setDeck(page, ["meet"]);
       await pick(page, g).click();
@@ -425,7 +425,7 @@ for (const motion of ["reduce", "no-preference"]) {
 test("no missing audio (404) during play in either voice", async ({ page }) => {
   const bad = [];
   page.on("response", (r) => { if (r.status() >= 400) bad.push(r.url()); });
-  await big(page);
+  await medium(page);
   await setDeck(page, ["meet", { quiz: "toad" }]);
   await pick(page, "amphibian").click();
   for (const t of TARGETS.amphibian) await tap(page, t);
@@ -475,7 +475,7 @@ for (const [w, h] of [[320, 568], [360, 740], [568, 320], [740, 360], [412, 915]
   test(`at ${w}×${h} nothing to tap sits under the ◀ ▶ arrows or off screen, and targets are big enough`, async ({ page, isMobile }) => {
     test.skip(isMobile, "viewport set explicitly; run once");
     await page.setViewportSize({ width: w, height: h });
-    await big(page);
+    await medium(page);
     const problems = [];
     const views = [["picker", null], ...Object.keys(TARGETS).map((g) => [g, g]), ["quiz", null], ["solved", null]];
     for (const [name, g] of views) {
