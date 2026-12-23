@@ -4,13 +4,14 @@
 // (sfx-*, Web Audio), not clips; their names ("clap") are clips.
 
 /** Globals of apps/pattern-parade/index.html that allClips() reads. */
-const TABLES = ["COLOURS", "SHAPES", "SOUNDS", "PRAISE", "PHRASES"];
+const TABLES = ["COLOURS", "SHAPES", "SOUNDS", "PRAISE", "PHRASES", "NUMBERS"];
 
 /** Clip names from the content tables C (an object holding the TABLES). */
 function allClips(C) {
   const names = new Set(Object.keys(C.PHRASES));
   C.PRAISE.forEach((_, i) => names.add(`p-${i}`));
   for (const t of [C.COLOURS, C.SHAPES, C.SOUNDS]) for (const it of t) names.add(`item-${it.k}`);
+  C.NUMBERS.forEach((_, i) => names.add(`n-${i + 1}`));
   return [...names];
 }
 
@@ -26,6 +27,9 @@ const SAMPLES = [
   ["p-0", "same-pattern"],
   ["item-red", "item-red", "item-blue", "find-part"],
   ["p-1", "this-part", "item-red", "item-blue", "item-red", "item-blue", "fits"],
+  ["item-circle", "item-star", "make-same", "try-again", "item-star", "new-one"],
+  ["mixed-up"], ["one-less"],
+  ["n-1", "n-2", "n-3", "what-next", "p-0", "n-1", "n-2", "n-3", "n-4", "one-more"],
 ];
 
 module.exports = { TABLES, allClips, SAMPLES };

@@ -41,7 +41,7 @@ test("every clip the game can play exists in both voices", () => {
 test("generated questions are always answerable, for every shape set and choice count", async ({ page }) => {
   const problems = await page.evaluate(() => {
     const out = [];
-    for (const lv of ["little", "big"]) for (const k of ["2d", "3d", "both"]) {
+    for (const lv of ["easy", "medium"]) for (const k of ["2d", "3d", "both"]) {
       for (const n of [2, 3, 4]) {
         level = lv; kind = k; choiceCount = n;
         const allowed = shapeSet();
@@ -147,7 +147,7 @@ test("all 12 named shapes have a Meet card, two quiz objects and a place in a sc
   expect(Object.keys(C.SHAPE_INFO).sort()).toEqual([...C.SHAPES_2D].sort());
 });
 
-test("the Little level uses only its seven shapes, in Meet and in its scenes", () => {
+test("the Easy level uses only its seven shapes, in Meet and in its scenes", () => {
   const little = C.SHAPES_2D.filter((s) => !C.SHAPE_INFO[s].big);
   expect([...little].sort()).toEqual(["circle", "heart", "oval", "rectangle", "square", "star", "triangle"]);
   const scenes = C.SCENES.filter((s) => !s.big);

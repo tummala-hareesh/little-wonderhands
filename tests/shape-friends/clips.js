@@ -3,7 +3,7 @@
 // tests always agree on the list).
 
 /** Globals of apps/shape-friends/index.html that allClips() reads. */
-const TABLES = ["SHAPES_2D", "SHAPES_3D", "OBJECTS", "PRAISE", "PHRASES", "DEVICE_PHRASES", "NUMBERS", "SHAPE_INFO", "SCENES", "HALVES"];
+const TABLES = ["SHAPES_2D", "SHAPES_3D", "OBJECTS", "PRAISE", "PHRASES", "DEVICE_PHRASES", "NUMBERS", "SHAPE_INFO", "SCENES", "HALVES", "MAKES"];
 
 /** Clip names from the content tables C (an object holding the TABLES). */
 function allClips(C) {
@@ -19,6 +19,7 @@ function allClips(C) {
     for (const p of s.parts) names.add(`part-${s.k}-${p.role || p.k}`);
   }
   for (const h of C.HALVES) { names.add(`half-${h.k}`); names.add(`match-${h.k}`); }
+  for (const m of C.MAKES) { names.add(`fill-${m.k}`); names.add(`makes-${m.k}`); }
   return [...names];
 }
 
@@ -43,6 +44,8 @@ const SAMPLES = [
   ["try-again"],
   ["half-butterfly"], ["try-again", "other-way"],
   ["p-0", "match-butterfly", "fold-shut"],
+  ["fill-hexagon"], ["p-3", "shape-trapezoid", "shape-trapezoid", "makes-hexagon"], ["shape-square", "shape-triangle", "makes-pentagon"],
+  ["try-again", "same-place"], ["other-shape"],
   ["great"],
 ];
 

@@ -140,7 +140,7 @@ main {
   position: relative; width: var(--size); height: var(--size); flex: none; border-radius: 28px;
   background: var(--card); box-shadow: 0 8px 0 rgba(29, 53, 87, 0.15);
 }
-main.build #board { --size: min(100vw - 128px, 340px, 100vh - 406px); }
+main.build #board, main.make #board { --size: min(100vw - 128px, 340px, 100vh - 406px); }
 #board > svg { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 28px; overflow: hidden; }
 #board .body { stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
 #board .lit { fill: none; stroke: #7b2cbf; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
@@ -165,7 +165,7 @@ main.build #board { --size: min(100vw - 128px, 340px, 100vh - 406px); }
   width: 60px; height: 60px; flex: none; border: none; border-radius: 18px; background: var(--card); padding: 4px; cursor: grab;
   box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); touch-action: none; position: relative;
 }
-main.little .piece { width: 84px; height: 84px; }
+main.easy .piece, main.make .piece { width: 84px; height: 84px; }
 .piece svg { display: block; width: 100%; height: 100%; pointer-events: none; }
 .piece polygon { stroke: var(--ink); stroke-width: 7; stroke-linejoin: round; }
 .piece.picked { outline: 4px solid var(--ink); }
@@ -208,7 +208,8 @@ main.halves #board { --size: min(100vw - 128px, 340px, 100vh - 440px); }
   main.build #board { --size: min(100vw - 40px, 340px, 100vh - 388px); }
   main.halves #board { --size: min(100vw - 40px, 340px, 100vh - 424px); }
   .piece { width: 52px; height: 52px; }
-  main.little .piece { width: 76px; height: 76px; }
+  main.easy .piece, main.make .piece { width: 76px; height: 76px; }
+  main.make #board { --size: min(100vw - 40px, 340px, 100vh - 348px); }
 }
 /* Phones on their side: the picture on the left, everything else on the right. */
 @media (max-height: 480px) and (min-width: 540px) {
@@ -219,7 +220,7 @@ main.halves #board { --size: min(100vw - 128px, 340px, 100vh - 440px); }
   }
   main > * { grid-column: 2; }
   #stage, #board { grid-column: 1; grid-row: 1 / span 6; align-self: center; }
-  #board, main.build #board, main.halves #board { --size: min(100vh - 100px, 48vw); }
+  #board, main.build #board, main.halves #board, main.make #board { --size: min(100vh - 86px, 48vw); }
   main.halves #board { --size: min(100vh - 100px, 40vw); }
   .choice.half { min-width: 60px; min-height: 0; }
   main.halves { row-gap: 3px; }
@@ -237,7 +238,7 @@ main.halves #board { --size: min(100vw - 128px, 340px, 100vh - 440px); }
   #choices { gap: 8px; }
   #tray { gap: 4px; }
   .piece { width: 46px; height: 46px; border-radius: 14px; }
-  main.little .piece { width: 64px; height: 64px; }
+  main.easy .piece, main.make .piece { width: 64px; height: 64px; }
   .buttons .btn { padding: 4px 12px; }
   .buttons .lbl { display: none; }
 }
@@ -271,6 +272,9 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 .answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
 .tried { opacity: 0.4; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- level (the same in every game) ---------- */
+#levelNote { flex-basis: 100%; margin: 0; text-align: center; font-size: 0.95rem; color: var(--soft); }
+/* ---------- end level ---------- */
 /* ---------- settings gate (the same in every game) ---------- */
 #settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 #settingsBtn.holding { background: #ffd23f; }
@@ -323,17 +327,22 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 </header>
 
 <div id="setup" aria-label="Settings">
+  <!-- level (the same in every game) -->
+  <div class="opt level" role="group" aria-label="Level">
+    <span>Level</span>
+    <button class="chip" data-group="level" data-val="easy" aria-pressed="false">Easy</button>
+    <button class="chip" data-group="level" data-val="medium" aria-pressed="false">Medium</button>
+    <button class="chip" data-group="level" data-val="hard" aria-pressed="false">Hard</button>
+    <p id="levelNote"></p>
+  </div>
+  <!-- end level -->
   <div class="opt">
     <span>Game</span>
     <button class="chip" data-group="mode" data-val="meet" aria-pressed="true">Meet</button>
     <button class="chip" data-group="mode" data-val="find" aria-pressed="false">Find</button>
     <button class="chip" data-group="mode" data-val="build" aria-pressed="false">Build</button>
     <button class="chip" data-group="mode" data-val="halves" aria-pressed="false">Halves</button>
-  </div>
-  <div class="opt">
-    <span>Level</span>
-    <button class="chip" data-group="level" data-val="little" aria-pressed="true">Little</button>
-    <button class="chip" data-group="level" data-val="big" aria-pressed="false">Big (all shapes)</button>
+    <button class="chip" data-group="mode" data-val="make" aria-pressed="false">Shapes from shapes</button>
   </div>
   <div class="opt" data-for="find">
     <span>Shapes</span>
@@ -347,7 +356,7 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
     <button class="chip" data-group="count" data-val="3" aria-pressed="true">3</button>
     <button class="chip" data-group="count" data-val="4" aria-pressed="false">4</button>
   </div>
-  <div class="opt" data-for="meet find halves">
+  <div class="opt" data-for="meet find halves make">
     <span>How many in a round</span>
     <button class="chip" data-group="round" data-val="3" aria-pressed="false">3</button>
     <button class="chip" data-group="round" data-val="5" aria-pressed="true">5</button>
@@ -448,6 +457,7 @@ Object.assign(PHRASES, {
   "tap-shape": "Tap the shape to change it!",
   "straight": "Straight!", "curved": "Curved!", "round-top": "Round top!", "point": "Point!",
   "build-how": "Put each shape where it fits!", "pick-shape": "Pick a shape first!",
+  "same-place": "Look for a place with the same shape!", "other-shape": "Pick a different shape for here!",
   "fold-shut": "Fold it shut. Both sides match!", "other-way": "Look for the one that faces the other way!",
 });
 const DEVICE_PHRASES = { "great": "Great job! You are a super star!" };
@@ -468,7 +478,7 @@ const HEART = Array.from({ length: 48 }, (_, i) => {
   return [100 + 4.6 * 16 * Math.sin(a) ** 3, 92 - 4.6 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a))];
 });
 const span = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
-// big: only at the Big level · pts: outline · tap: the phrase · parts: what lights up, as point numbers (one = a corner,
+// big: not on Easy · pts: outline · tap: the phrase · parts: what lights up, as point numbers (one = a corner,
 // more = a side), with an optional clip instead of the count · line: what makes the shape · changes: poses it changes
 // to (to = other points, then sx/sy stretch, then rot turns) · still: said while it changes.
 const SHAPE_INFO = {
@@ -515,7 +525,7 @@ const SHAPE_INFO = {
 };
 // ---- Build: pictures made of shapes. Parts go back to front. at = [centre x, centre y, width, height?] in a 200×200
 // picture (no height = the shape's own proportions), rot turns it. role (default: k) is what the voice calls it:
-// clip part-<scene>-<role>. merge: parts that share one outline at the Big level.
+// clip part-<scene>-<role>. merge: parts that share one outline on Medium and Hard.
 // open: the dark opening seen when the part swings open at the end. still: parts that don't move at the end.
 const SCENES = [
   { k: "house", name: "house", done: "You built a house! The lights are on!", merge: ["wall", "roof"],
@@ -558,8 +568,8 @@ const SCENES = [
     { k: "pattern", shape: "pentagon", c: "#e0aa5e", at: [100, 107, 46], say: "A pentagon makes the pattern!" }] },
 ];
 // ---- Matching halves (Ontario Kindergarten 2026, A9.4): pictures that are the same on both sides of a fold.
-// art draws the left half in a 200×200 picture (across: true = the fold runs sideways and art draws the top half; Big
-// only). Whatever crosses the fold is cut there, and the game makes the other half by flipping it, so the two always match.
+// art draws the left half in a 200×200 picture (across: true = the fold runs sideways and art draws the top half; not
+// on Easy). Whatever crosses the fold is cut there, and the game makes the other half by flipping it, so the two always match.
 const HALVES = [
   { k: "butterfly", name: "butterfly", bg: "#fff0c9", art:
     '<g stroke="#1d3557" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M100 92C82 40 40 18 21 38C6 58 28 102 100 106Z" fill="#ff8fab"/><path d="M100 104C58 102 32 122 38 150C46 180 86 168 100 122Z" fill="#b388ff"/><circle cx="50" cy="62" r="12" fill="#ffd23f"/><circle cx="64" cy="142" r="9" fill="#ffd23f"/><path d="M97 50Q90 26 74 22" fill="none"/><circle cx="73" cy="22" r="3" fill="#1d3557"/><ellipse cx="100" cy="112" rx="9" ry="50" fill="#6d597a"/><circle cx="100" cy="56" r="13" fill="#6d597a"/></g>' },
@@ -576,12 +586,52 @@ const HALVES = [
   { k: "plane", big: true, across: true, name: "plane", bg: "#cfeeff", art:
     '<g stroke="#1d3557" stroke-width="4" stroke-linejoin="round"><path d="M128 88L88 14H66L78 88Z" fill="#3fb8e6"/><rect x="88" y="42" width="24" height="13" rx="6" fill="#ffc93c"/><path d="M42 92L22 54H8L16 92Z" fill="#ff8a9e"/><path d="M8 100Q10 82 40 82H150Q188 84 194 100Q188 116 150 118H40Q10 118 8 100Z" fill="#fffdf8"/><path d="M158 84Q172 88 178 100H164Z" fill="#3fb8e6"/><circle cx="66" cy="93" r="3" fill="#1d3557"/><circle cx="86" cy="93" r="3" fill="#1d3557"/><circle cx="106" cy="93" r="3" fill="#1d3557"/><circle cx="126" cy="93" r="3" fill="#1d3557"/></g>' },
 ];
+// ---- Shapes from shapes (Hard): a big outline to fill with smaller shapes, in any way that fits. `cells` are the
+// smallest places (points in a 200×200 picture); `covers` says which shapes fill which places. Without covers the cells
+// are equal triangles, so two side by side are a rhombus and three in a row a trapezoid. Easiest first.
+const [HEX, MID] = [poly(6, 90, -120), [100, 100]];
+const TRI = { top: [100, 20], left: [10, 175.9], right: [190, 175.9], a: [55, 97.95], b: [145, 97.95], c: [100, 175.9] };
+const MAKES = [
+  { k: "circle", cells: [span(0, 24), span(24, 48)].map(is => is.map(i => at360(84, 180 + i * 7.5))), covers: [["semicircle", [0]], ["semicircle", [1]]] },
+  { k: "square", cells: [[[30, 30], [170, 30], [30, 170]], [[170, 30], [170, 170], [30, 170]]], covers: [["triangle", [0]], ["triangle", [1]]] },
+  { k: "rhombus", cells: [[[100, 10], [152, 100], [48, 100]], [[152, 100], [100, 190], [48, 100]]], covers: [["triangle", [0]], ["triangle", [1]]] },
+  { k: "pentagon", cells: [[[46, 82], [154, 82], [154, 190], [46, 190]], [[100, 14], [154, 82], [46, 82]]], covers: [["square", [0]], ["triangle", [1]]] },
+  { k: "rectangle", cells: [[[10, 55], [100, 55], [10, 145]], [[100, 55], [100, 145], [10, 145]], [[100, 55], [190, 55], [100, 145]], [[190, 55], [190, 145], [100, 145]]],
+    covers: [["square", [0, 1]], ["square", [2, 3]], ["triangle", [0]], ["triangle", [1]], ["triangle", [2]], ["triangle", [3]]] },
+  { k: "trapezoid", cells: [[[10, 139], [55, 61], [100, 139]], [[55, 61], [145, 61], [100, 139]], [[145, 61], [190, 139], [100, 139]]] },
+  { k: "triangle", cells: [[TRI.top, TRI.b, TRI.a], [TRI.a, TRI.c, TRI.left], [TRI.a, TRI.b, TRI.c], [TRI.b, TRI.right, TRI.c]] },
+  { k: "hexagon", cells: HEX.map((v, i) => [MID, v, HEX[(i + 1) % 6]]) },
+];
+const PLURAL = s => (s === "rhombus" ? "rhombuses" : s + "s");
+// What each level means here (which shapes, scenes and halves: the `big` ones are left out on Easy). Fitting shapes
+// together comes after knowing them, and is a new idea, not a faster one.
+const LEVEL_NOTES = {
+  easy: "The first seven flat shapes",
+  medium: "All the flat shapes, longer pictures to build",
+  hard: "Make big shapes from smaller shapes",
+};
 const OBJ_TEXT = Object.fromEntries(OBJECTS.map(o => ["obj-" + o.k, o.say]));
 
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
-let mode = "meet", level = "little", kind = "both", choiceCount = 3, roundSize = 5;
-let deck = [];       // items in this round: { type: "meet", shape } | { type: "find" | "name", … } | { type: "build", scene, tray }
+/* ---------- level (the same in every game) ---------- */
+// Easy, Medium or Hard, chosen by a grown-up: here for this game (ll.level.<game>), or in the playroom's grown-ups
+// corner for every game (ll.level). This browser only. Nothing chosen yet: the game starts at its own first level.
+function savedLevel(game, first) {
+  for (const key of ["ll.level." + game, "ll.level"]) {
+    try { const v = localStorage.getItem(key); if (["easy", "medium", "hard"].includes(v)) return v; } catch (e) {}
+  }
+  return first;
+}
+function saveLevel(game, v) { try { localStorage.setItem("ll.level." + game, v); } catch (e) {} }
+function showLevel(v) {
+  document.querySelectorAll('.chip[data-group="level"]').forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === v)));
+  $("levelNote").textContent = LEVEL_NOTES[v];
+}
+/* ---------- end level ---------- */
+let level = savedLevel("shape-friends", "easy");
+let mode = level === "hard" ? "make" : "meet", kind = "both", choiceCount = 3, roundSize = 5;
+let deck = [];       // items in this round: { type: "meet", shape } | { type: "find" | "name", … } | { type: "build", scene, tray } | { type: "make", make }
                      // | { type: "halves", pic, choices: ["match" | "same" | "other"], other }
 // per item: { solved } plus, for Meet, tapped (part numbers) and phase (0 tap the parts, 1 change it), and for Build,
 // placed (part keys), picked (place in the tray) and misses
@@ -606,14 +656,15 @@ function shuffle(a) {
   return a;
 }
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
-function flatShapes() { return SHAPES_2D.filter(s => level === "big" || !SHAPE_INFO[s].big); }
+function flatShapes() { return SHAPES_2D.filter(s => level !== "easy" || !SHAPE_INFO[s].big); }
 function shapeSet() {
   if (kind === "2d") return flatShapes();
   if (kind === "3d") return SHAPES_3D;
   return flatShapes().concat(SHAPES_3D);
 }
-function activeScenes() { return SCENES.filter(s => level === "big" || !s.big); }
-function activeHalves() { return HALVES.filter(h => level === "big" || !h.big); }
+function activeScenes() { return SCENES.filter(s => level !== "easy" || !s.big); }
+function makeOf(k) { return MAKES.find(m => m.k === k); }
+function activeHalves() { return HALVES.filter(h => level !== "easy" || !h.big); }
 function halfOf(k) { return HALVES.find(h => h.k === k); }
 function sceneOf(k) { return SCENES.find(s => s.k === k); }
 function roleOf(p) { return p.role || p.k; }
@@ -672,15 +723,19 @@ function makeQuestion() {
   return { type: "name", target: obj.shape, obj, choices: shuffle([obj.shape, ...others]) };
 }
 
+// Easier shapes come first in a round: the first flat ones, then the rest, then solid ones.
+const rankOf = s => (SHAPES_3D.includes(s) ? 2 : SHAPE_INFO[s].big ? 1 : 0);
+
 function makeDeck() {
-  if (mode === "find") return Array.from({ length: roundSize }, makeQuestion);
+  if (mode === "find") return Array.from({ length: roundSize }, makeQuestion).sort((a, b) => rankOf(a.target) - rankOf(b.target));
+  if (mode === "make") return shuffle(MAKES.map((m, i) => i)).slice(0, roundSize).sort((a, b) => a - b).map(i => ({ type: "make", make: MAKES[i].k }));
   if (mode === "build") return activeScenes().map(s => ({ type: "build", scene: s.k, tray: shuffle(s.parts.map(p => p.shape)) }));
   if (mode === "halves") {
-    // At the Big level a round always has at least one picture that folds sideways.
+    // On Medium and Hard a round always has at least one picture that folds sideways.
     let pics = shuffle(activeHalves().slice());
     const sideways = pics.find(h => h.across);
     if (sideways) pics = [sideways, ...pics.filter(h => h !== sideways)];
-    return shuffle(pics.slice(0, roundSize)).map(h => makeHalves(h.k));
+    return shuffle(pics.slice(0, roundSize)).sort((a, b) => !!a.across - !!b.across).map(h => makeHalves(h.k)); // sideways last
   }
   const all = flatShapes(), n = Math.min(roundSize, all.length), from = meetAt;
   meetAt = (meetAt + n) % all.length;
@@ -715,6 +770,8 @@ function clipText(n) {
   if ((m = n.match(/^scene-(.+)$/)) && sceneOf(m[1])) return sceneText(sceneOf(m[1]));
   if ((m = n.match(/^half-(.+)$/)) && halfOf(m[1])) return `Find the other half of the ${halfOf(m[1]).name}!`;
   if ((m = n.match(/^match-(.+)$/)) && halfOf(m[1])) return `Two matching halves make ${article(halfOf(m[1]).name)} ${halfOf(m[1]).name}!`;
+  if ((m = n.match(/^fill-(.+)$/)) && makeOf(m[1])) return `Make ${article(m[1])} ${m[1]} from smaller shapes!`;
+  if ((m = n.match(/^makes-(.+)$/)) && makeOf(m[1])) return `make ${article(m[1])} ${m[1]}!`;
   if ((m = n.match(/^done-(.+)$/)) && sceneOf(m[1])) return sceneOf(m[1]).done;
   if ((m = n.match(/^part-([a-z]+)-(.+)$/)) && sceneOf(m[1])) return (sceneOf(m[1]).parts.find(p => roleOf(p) === m[2]) || {}).say || "";
   return "";
@@ -779,11 +836,13 @@ function promptClips(q, st) {
   if (q.type === "meet") return st.phase ? ["tap-shape"] : [thisIs(q.shape), "shape-" + q.shape, SHAPE_INFO[q.shape].tap];
   if (q.type === "build") return ["scene-" + q.scene, "build-how"];
   if (q.type === "halves") return ["half-" + q.pic];
+  if (q.type === "make") return ["fill-" + q.make];
   return q.type === "find" ? ["find-the", "shape-" + q.target] : ["what-shape"];
 }
 function promptText(q, st) {
   if (q.type === "meet") return st.solved || !st.phase ? `${PHRASES[thisIs(q.shape)]} ${q.shape}!` : PHRASES["tap-shape"];
   if (q.type === "build") return st.solved ? `You built ${article(sceneOf(q.scene).name)} ${sceneOf(q.scene).name}!` : sceneText(sceneOf(q.scene));
+  if (q.type === "make") return st.solved ? madeText(q, st) : clipText("fill-" + q.make);
   if (q.type === "halves") return isLocked(st) ? foundText(q) : clipText("half-" + q.pic);
   if (st.solved) return foundText(q);
   return q.type === "find" ? `Find the ${q.target}` : "What shape is this?";
@@ -854,6 +913,7 @@ function sayPrompt() {
   if (!st.solved) { playSequence(promptClips(q, st)); return; }
   if (q.type === "meet") replayMeet(q);
   else if (q.type === "build") { drawScene(q, st); playSequence(["done-" + q.scene]); }
+  else if (q.type === "make") sayMade(q, st, []);
   else playSequence(solvedClips(q));
 }
 function renderDots() {
@@ -878,22 +938,24 @@ function renderQuestion() {
   showParts(q.type);
   if (q.type === "meet") renderMeet(q, st);
   else if (q.type === "build") renderBuild(q, st);
+  else if (q.type === "make") renderMake(q, st);
   else if (q.type === "halves") renderHalves(q, st);
   else renderFind(q, st);
   setNav();
   resetHint();
 }
 function showParts(type) {
-  const boardOn = type === "meet" || type === "build" || type === "halves";
+  const boardOn = ["meet", "build", "halves", "make"].includes(type);
+  const trayOn = type === "build" || type === "make";
   $("board").classList.toggle("hidden", !boardOn);
-  $("tray").classList.toggle("hidden", type !== "build");
+  $("tray").classList.toggle("hidden", !trayOn);
   $("stage").classList.toggle("hidden", boardOn);
-  $("choices").classList.toggle("hidden", type === "meet" || type === "build");
+  $("choices").classList.toggle("hidden", type === "meet" || trayOn);
   document.querySelector("main").className = `${boardOn ? type : "find"} ${level}`;
   anim++;
   if (!boardOn) $("board").innerHTML = "";
-  if (type !== "build") $("tray").innerHTML = "";
-  if (type === "meet" || type === "build") $("choices").innerHTML = "";
+  if (!trayOn) $("tray").innerHTML = "";
+  if (type === "meet" || trayOn) $("choices").innerHTML = "";
 }
 function renderFind(q, st) {
   // Stage: name questions always show the real object; find questions reveal it once solved
@@ -1171,15 +1233,16 @@ function replayMeet(q) {
 let dragging = null;   // { el, i, id, x, y, moved }
 let dragged = false;   // the click that ends a drag is not a tap (cleared by the next touch)
 function openParts(q, st) { return sceneOf(q.scene).parts.filter(p => !st.placed.includes(p.k)); }
-function merged(q, p) { const s = sceneOf(q.scene); return level === "big" && s.merge.includes(p.k); }
-// The tray: every piece at Big; at Little just the next one, already picked up.
+function merged(q, p) { const s = sceneOf(q.scene); return level !== "easy" && s.merge.includes(p.k); }
+// The tray: every piece on Medium and Hard; on Easy just the next one, already picked up.
 function trayOf(q, st) {
-  if (level === "little") { const p = openParts(q, st)[0]; return p ? [p.shape] : []; }
+  if (level === "easy") { const p = openParts(q, st)[0]; return p ? [p.shape] : []; }
   const left = q.tray.slice();
   st.placed.forEach(k => left.splice(left.indexOf(sceneOf(q.scene).parts.find(p => p.k === k).shape), 1));
   return left;
 }
 function pickedShape(q, st) {
+  if (q.type === "make") return st.picked === null ? null : piecesOf(q)[st.picked];
   const tray = trayOf(q, st);
   return st.picked === null ? null : tray[st.picked] || null;
 }
@@ -1210,7 +1273,7 @@ function drawScene(q, st, fresh = null) {
 }
 function renderBuild(q, st, fresh = null) {
   const s = sceneOf(q.scene), board = $("board");
-  if (level === "little" && !st.solved) st.picked = 0;
+  if (level === "easy" && !st.solved) st.picked = 0;
   board.querySelectorAll("button").forEach(b => b.remove());
   drawScene(q, st, fresh);
   openParts(q, st).forEach(p => {
@@ -1245,7 +1308,7 @@ function renderTray(q, st) {
 function pickPiece(i, speak = true) {
   if (index >= deck.length) return;
   const q = deck[index], st = states[index];
-  if (q.type !== "build" || st.solved) return;
+  if ((q.type !== "build" && q.type !== "make") || st.solved) return;
   st.picked = i;
   document.querySelectorAll(".piece").forEach((b, j) => {
     b.classList.toggle("picked", j === i);
@@ -1278,6 +1341,11 @@ function partAt(q, st, shape, at) {
 function tapPlace(k, e) {
   if (index >= deck.length) return;
   const q = deck[index], st = states[index];
+  if (q.type === "make") {
+    const at = e && e.detail ? toPicture(e.clientX, e.clientY) : null; // a finger or mouse: where it landed; a key: this place
+    fillCell(at ? cellAt(q, at) : Number(k), at);
+    return;
+  }
   if (q.type !== "build" || st.solved) return;
   const shape = pickedShape(q, st);
   if (!shape) { playSequence(["pick-shape"]); $("msg").textContent = PHRASES["pick-shape"]; resetHint(); return; }
@@ -1292,8 +1360,8 @@ function missed(el) {
   st.misses++;
   wobble(el);
   beep(220, 0.15, "sine");
-  $("msg").textContent = "Try again!";
-  playSequence(["try-again"]);
+  $("msg").textContent = `Try again! ${PHRASES["same-place"]}`;
+  playSequence(["try-again", "same-place"]); // a hint, not only "try again"
   resetHint();
   if (st.misses >= 2) markHint();
 }
@@ -1347,13 +1415,149 @@ function dragEnd(e) {
   dragged = true;
   if (d.item !== index || !d.el.isConnected) return;
   const q = deck[index], st = states[index];
-  const part = e.type === "pointerup" ? partAt(q, st, d.el.dataset.shape, toPicture(e.clientX, e.clientY)) : undefined;
+  if (q.type === "make") {
+    const at = toPicture(e.clientX, e.clientY);
+    if (e.type === "pointerup" && inMake(q, at)) { d.el.classList.remove("drag"); d.el.style.transform = ""; fillCell(cellAt(q, at), at); return; }
+  }
+  const part = q.type === "build" && e.type === "pointerup" ? partAt(q, st, d.el.dataset.shape, toPicture(e.clientX, e.clientY)) : undefined;
   if (part) { place(part); return; }
   d.el.classList.remove("drag");
   d.el.classList.add("back");
   d.el.style.transform = "";
   setTimeout(() => d.el.classList.remove("back"), 320);
   if (part === null) missed(null); // over another shape's place
+}
+
+/* ---------- Shapes from shapes: fill an outline with smaller shapes, any way that fits (a free activity, R7) ---------- */
+const same = (a, b) => Math.abs(a[0] - b[0]) < 0.5 && Math.abs(a[1] - b[1]) < 0.5;
+const middle = pts => [0, 1].map(k => pts.reduce((t, p) => t + p[k], 0) / pts.length);
+// The outline around some cells: the edges that only one of them has, end to end (all cells go round the same way).
+function around(m, ids) {
+  const edges = ids.flatMap(i => m.cells[i].map((p, j, all) => [p, all[(j + 1) % all.length]]));
+  const open = edges.filter(([a, b]) => !edges.some(([c, d]) => same(a, d) && same(b, c)));
+  const out = [open.shift()];
+  while (open.length) {
+    const k = open.findIndex(([a]) => same(a, out[out.length - 1][1]));
+    if (k < 0) break;
+    out.push(open.splice(k, 1)[0]);
+  }
+  const pts = out.map(e => e[0]); // leave out points in the middle of a straight side
+  return pts.filter((p, i) => {
+    const a = pts[(i + pts.length - 1) % pts.length], b = pts[(i + 1) % pts.length];
+    return Math.abs((p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0])) > 5;
+  });
+}
+const touching = (m, i, j) => m.cells[i].filter(p => m.cells[j].some(q => same(p, q))).length === 2;
+// Every way one smaller shape can lie in the outline: [shape, cells].
+function coversOf(m) {
+  if (m.covers) return m.covers;
+  const ids = m.cells.map((_, i) => i), all = ids.map(i => ["triangle", [i]]);
+  for (const i of ids) for (const j of ids) {
+    if (i < j && touching(m, i, j) && ids.length > 2) all.push(["rhombus", [i, j]]);
+    if (i < j) for (const mid of ids) if (mid !== i && mid !== j && touching(m, i, mid) && touching(m, mid, j) && ids.length > 3) all.push(["trapezoid", [i, mid, j]]);
+  }
+  return all;
+}
+const piecesOf = q => [...new Set(coversOf(makeOf(q.make)).map(c => c[0]))];
+function madeText(q, st) {
+  const count = {};
+  st.placed.forEach(p => { count[p.shape] = (count[p.shape] || 0) + 1; });
+  const list = Object.entries(count).map(([s, n]) => (n === 1 ? `${article(s)} ${s}` : `${NUMBERS[n - 1]} ${PLURAL(s)}`));
+  const line = list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}` : list[0];
+  return `${line.charAt(0).toUpperCase()}${line.slice(1)} ${clipText("makes-" + q.make)}`;
+}
+// "triangle, trapezoid, make a hexagon!", each shape popping as it is named.
+function sayMade(q, st, lead) {
+  const at = index;
+  playSequence([...lead, ...st.placed.map(p => "shape-" + p.shape), "makes-" + q.make], (_, i) => {
+    const el = index === at && document.querySelectorAll("#board .part")[i - lead.length];
+    if (el) { el.classList.remove("new"); void $("board").offsetWidth; el.classList.add("new"); }
+  });
+}
+const cellTaken = (st, i) => st.placed.find(p => p.cells.includes(i));
+function renderMake(q, st, fresh = null) {
+  const m = makeOf(q.make), kinds = piecesOf(q);
+  if (kinds.length === 1 && !st.solved) st.picked = 0;
+  anim++;
+  const whole = ptsAttr(around(m, m.cells.map((_, i) => i)));
+  $("board").innerHTML = `<svg viewBox="0 0 200 200" role="img" focusable="false" aria-label="${st.solved ? madeText(q, st) : `${Article(q.make)} ${q.make} to fill`}">` +
+    `<polygon class="slot" points="${whole}"/>` +
+    st.placed.map(p => `<polygon class="set part${p === fresh ? " new" : ""}" fill="${SHAPE_INFO[p.shape].c}" points="${ptsAttr(around(m, p.cells))}"/>`).join("") + "</svg>";
+  if (!st.solved) m.cells.forEach((pts, i) => {
+    const [x, y] = middle(pts), el = document.createElement("button"), on = cellTaken(st, i);
+    el.className = "place";
+    el.dataset.part = i;
+    el.style.left = x / 2 + "%";
+    el.style.top = y / 2 + "%";
+    el.style.width = el.style.height = "max(44px, 22%)";
+    el.setAttribute("aria-label", on ? `${on.shape}, tap to take it off` : `Empty place ${i + 1}`);
+    $("board").appendChild(el);
+  });
+  const box = $("tray");
+  box.innerHTML = "";
+  if (!st.solved) kinds.forEach((shape, i) => { // drawn as they are in the outline, so a big piece looks big
+    const pts = around(m, coversOf(m).find(c => c[0] === shape)[1]), b = bbox(pts), size = Math.max(110, b.w + 16, b.h + 16);
+    const el = document.createElement("button");
+    el.className = "piece" + (st.picked === i ? " picked" : "");
+    el.dataset.i = i;
+    el.dataset.shape = shape;
+    el.setAttribute("aria-label", shape);
+    el.setAttribute("aria-pressed", String(st.picked === i));
+    el.innerHTML = `<svg viewBox="${b.x + b.w / 2 - size / 2} ${b.y + b.h / 2 - size / 2} ${size} ${size}" aria-hidden="true" focusable="false"><polygon fill="${SHAPE_INFO[shape].c}" style="stroke-width: 4" points="${ptsAttr(pts)}"/></svg>`;
+    box.appendChild(el);
+  });
+  $("msg").textContent = st.solved ? "Every piece fits!" : kinds.length > 1 ? "Pick a shape, then tap where it goes!" : "Tap where it goes!";
+}
+const cellAt = (q, at) => makeOf(q.make).cells.map((pts, i) => [Math.hypot(middle(pts)[0] - at.x, middle(pts)[1] - at.y), i]).sort((a, b) => a[0] - b[0])[0][1];
+const inMake = (q, at) => { const b = bbox(makeOf(q.make).cells.flat()); return at.x > b.x - 12 && at.x < b.x + b.w + 12 && at.y > b.y - 12 && at.y < b.y + b.h + 12; };
+// Put the picked shape over a cell, turned so it fits (nearest to the finger). On a filled cell: take that piece off.
+function fillCell(i, at) {
+  const q = deck[index], st = states[index], m = makeOf(q.make), shape = pickedShape(q, st), on = cellTaken(st, i), byKey = !at;
+  if (st.solved) return;
+  quietUntil = performance.now() + DOUBLE_TAP_MS;
+  const focus = () => { if (byKey) ($("board").querySelector(`.place[data-part="${i}"]`) || $("next")).focus({ preventScroll: true }); };
+  if (on) {
+    st.placed = st.placed.filter(p => p !== on);
+    renderMake(q, st); focus();
+    beep(330, 0.15, "sine");
+    resetHint();
+    return;
+  }
+  if (!shape) { playSequence(["pick-shape"]); $("msg").textContent = PHRASES["pick-shape"]; resetHint(); return; }
+  const far = c => { const [x, y] = middle(around(m, c[1])); return at ? Math.hypot(x - at.x, y - at.y) : 0; };
+  const fits = coversOf(m).filter(c => c[0] === shape && c[1].includes(i) && !c[1].some(k => cellTaken(st, k))).sort((a, b) => far(a) - far(b))[0];
+  if (!fits) {
+    wobble(document.querySelector(".piece.picked"));
+    beep(220, 0.15, "sine");
+    $("msg").textContent = PHRASES["other-shape"];
+    playSequence(["other-shape"]);
+    resetHint();
+    return;
+  }
+  const piece = { shape, cells: fits[1] };
+  st.placed.push(piece);
+  if (st.placed.reduce((t, p) => t + p.cells.length, 0) < m.cells.length) {
+    renderMake(q, st, piece); focus();
+    beep(660, 0.2);
+    playSequence(["shape-" + shape]);
+    resetHint();
+    return;
+  }
+  st.solved = true;
+  renderQuestion(); focus();
+  popStars();
+  fanfare();
+  burst();
+  sayMade(q, st, [`p-${pickPraise(true)}`]);
+}
+// Help: glow a shape and a place it fits, the biggest shape that still does.
+function hintMake(q, st) {
+  const m = makeOf(q.make), size = c => c[1].length;
+  const c = coversOf(m).filter(c => !c[1].some(k => cellTaken(st, k))).sort((a, b) => size(b) - size(a))[0];
+  if (!c) return null;
+  document.querySelector(`.piece[data-shape="${c[0]}"]`).classList.add("hint");
+  $("board").querySelector("svg").insertAdjacentHTML("beforeend", `<polygon class="slot hint" points="${ptsAttr(around(m, c[1]))}"/>`);
+  return c[0];
 }
 
 /* ---------- Matching halves: find the half that matches, then fold the card shut ---------- */
@@ -1437,11 +1641,17 @@ function chooseAnswer(btn) {
       return;
     }
     $("msg").textContent = "Try again!";
-    playSequence(["try-again"]);
+    playSequence(["try-again", ...whyNot(q, btn.dataset.value)]);
     resetHint();
     return;
   }
   celebrate();
+}
+// After a first miss, what was tapped: "A clock is a circle. Find the triangle", or what makes the shape that was picked.
+function whyNot(q, value) {
+  if (q.type === "name") return [...(SHAPE_INFO[value] ? ["line-" + value] : []), "what-shape"];
+  const obj = OBJECTS.find(o => o.k === value);
+  return [...solvedClips({ type: "find", obj, target: obj.shape }), ...promptClips(q)];
 }
 // Second wrong tap: lock the question, show the right answer and say it. Never "wrong".
 function lockMissed() {
@@ -1471,6 +1681,7 @@ function celebrate() {
 /* ---------- help ---------- */
 function resetHint() {
   clearTimeout(hintTimer);
+  document.querySelectorAll("#board polygon.slot.hint:not([data-slot])").forEach(p => p.remove());
   document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
   if (index < deck.length && !states[index].solved) {
     hintTimer = setTimeout(autoHint, 10000);
@@ -1499,6 +1710,11 @@ function showHint() {
     return;
   }
   const q = deck[index];
+  if (q.type === "make") {
+    const shape = hintMake(q, st);
+    if (shape) { $("msg").textContent = "This one fits here!"; playSequence(["shape-" + shape]); }
+    return;
+  }
   if (q.type === "meet" || q.type === "build") {
     markHint();
     $("msg").textContent = q.type === "build" ? PHRASES["build-how"] : PHRASES[st.phase ? "tap-shape" : SHAPE_INFO[q.shape].tap];
@@ -1581,6 +1797,10 @@ function tick() {
 /* ---------- settings panel ---------- */
 // Only the settings the chosen game uses
 function showOptions() {
+  document.querySelectorAll('.chip[data-group="mode"]').forEach(c => {
+    c.hidden = c.dataset.val === "make" && level !== "hard";
+    c.setAttribute("aria-pressed", String(c.dataset.val === mode));
+  });
   document.querySelectorAll("#setup .opt[data-for]").forEach(o => o.classList.toggle("off", !o.dataset.for.split(" ").includes(mode)));
 }
 function setSettings(open) {
@@ -1632,7 +1852,7 @@ document.addEventListener("keydown", e => {
 // Swipe left for next, right for previous (a touch that starts on the pieces or the picture being built never turns the page)
 let swipeX = null, swipeY = null;
 document.addEventListener("touchstart", e => {
-  if (dragging || (e.target.closest && e.target.closest("#tray, main.build #board"))) { swipeX = null; return; }
+  if (dragging || (e.target.closest && e.target.closest("#tray, main.build #board, main.make #board"))) { swipeX = null; return; }
   const t = e.changedTouches[0];
   swipeX = t.clientX; swipeY = t.clientY;
 }, { passive: true });
@@ -1693,7 +1913,10 @@ document.querySelectorAll(".chip[data-group]").forEach(b => {
       c.setAttribute("aria-pressed", c === b ? "true" : "false");
     });
     if (g === "mode") mode = b.dataset.val;
-    if (g === "level") level = b.dataset.val;
+    if (g === "level") {
+      level = b.dataset.val; saveLevel("shape-friends", level); showLevel(level);
+      if (level === "hard") mode = "make"; else if (mode === "make") mode = "meet"; // Hard opens on its new game
+    }
     if (g === "mode" || g === "level") { meetAt = 0; showOptions(); }
     if (g === "kind") kind = b.dataset.val;
     if (g === "count") choiceCount = Number(b.dataset.val);
@@ -1707,6 +1930,7 @@ $("voice").addEventListener("change", () => { audio(); sayPrompt(); });
 // Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
 addEventListener("pagehide", stopAudio);
 showOptions();
+showLevel(level);
 newGame();
 </script>
 </body>
