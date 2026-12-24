@@ -8,8 +8,8 @@ const { prepare, ROOT } = require("../helpers");
 const { COLOR, FAVICON } = require("../brand/logo");
 const contrast = require("./contrast");
 
-const URL_ = "/grownups/index.html";
-const html = fs.readFileSync(path.join(ROOT, "grownups", "index.html"), "utf8");
+const URL_ = "/practise-it-together/index.html";
+const html = fs.readFileSync(path.join(ROOT, "practise-it-together", "index.html"), "utf8");
 const extras = fs.readFileSync(path.join(ROOT, "apps", "shape-friends", "extras", "index.html"), "utf8");
 const box = {};
 vm.runInNewContext(fs.readFileSync(path.join(ROOT, "hub", "catalogue.js"), "utf8"), box);
@@ -47,7 +47,7 @@ test("the path in order, and every game with its four steps; missing ones say co
     await expect(card.locator("h3")).toHaveText(g.name);
     const links = await card.locator(".four a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
     const want = [`../${g.href}`];
-    if (g.extras) for (const [id, list] of [["print", g.prints], ["do", g.activities], ["build", g.crafts]]) if (list.length) want.push(`../${g.extras}?step=${id}`);
+    if (g.extras) for (const [id, list] of [["print", g.prints], ["do", g.activities], ["build", g.crafts]]) if (list.length) want.push(id === "build" ? `../build-it-for-real/index.html#${g.id}` : `../${g.extras}?step=${id}`);
     expect(links, g.id).toEqual(want);
     await expect(card.locator(".coming"), g.id).toHaveCount(!g.extras ? 1 : 4 - want.length);
     if (!g.extras) await expect(card.locator(".coming")).toHaveText(/Print, Do it together and Build it real: coming/);
@@ -56,8 +56,9 @@ test("the path in order, and every game with its four steps; missing ones say co
 
 test("a step link opens that step", async ({ page }) => {
   await open(page);
-  await page.locator('.game[data-id="number-pals"] a[href$="?step=build"]').click();
-  await expect(page.locator("#crafts .card").first()).toBeVisible();
+  await page.locator('.game[data-id="number-pals"] a[href$="#number-pals"]').click();
+  await expect(page).toHaveURL(/\/build-it-for-real\/index\.html#number-pals$/);
+  await expect(page.locator(".tile.on")).toHaveAttribute("id", "number-pals");
   await page.goBack();
   await page.locator('.game[data-id="number-pals"] a[href$="?step=do"]').click();
   await expect(page.locator("#activities .card").first()).toBeVisible();
@@ -233,7 +234,7 @@ test("a corrupt log or blocked storage never breaks the page", async ({ page }) 
 
 test("from disk (file://): filters, address and links work", async ({ page }) => {
   await prepare(page);
-  await page.goto("file://" + path.join(ROOT, "grownups", "index.html"));
+  await page.goto("file://" + path.join(ROOT, "practise-it-together", "index.html"));
   await chip(page, "topic", "coding").click();
   expect(await shown(page)).toEqual(GAMES.filter((g) => g.k.some((k) => k.startsWith("B11."))).map((g) => g.id));
   await expect(page).toHaveURL(/\?topic=coding$/);

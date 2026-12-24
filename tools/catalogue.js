@@ -20,7 +20,7 @@ function table(html, name, open = "[", close = "]") {
 }
 
 function build() {
-  const apps = table(fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), "APPS");
+  const apps = table(fs.readFileSync(path.join(ROOT, "micro-apps", "index.html"), "utf8"), "APPS");
   const list = apps.map((a) => {
     const item = { id: a.id, e: a.e, name: a.name, ages: a.ages, skills: a.skills, k: a.k, find: a.find, href: a.href,
       extras: a.extras || null, prints: [], activities: [], crafts: [], book: null };

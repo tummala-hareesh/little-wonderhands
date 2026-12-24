@@ -70,14 +70,14 @@ async function openApp(page, app, { intro = false, ...opts } = {}) {
 }
 
 /**
- * Open the Playroom hub (root index.html) prepared as above. Installs Playwright's fake clock
+ * Open the Playroom hub (micro-apps/index.html) prepared as above. Installs Playwright's fake clock
  * by default (clock: false to skip) so tests step through the hub's timers with fastForward.
  * url: "file" opens it from disk instead of the test server.
  */
-async function openHub(page, { clock = true, url = "/index.html", ...opts } = {}) {
+async function openHub(page, { clock = true, url = "/micro-apps/index.html", ...opts } = {}) {
   if (clock) await page.clock.install();
   await prepare(page, opts);
-  await page.goto(url === "file" ? "file://" + path.join(ROOT, "index.html") : url);
+  await page.goto(url === "file" ? "file://" + path.join(ROOT, "micro-apps", "index.html") : url);
   await page.waitForFunction(() => typeof APPS !== "undefined" && document.querySelectorAll(".tile").length > 0);
 }
 

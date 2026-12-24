@@ -2,7 +2,7 @@
 //   · free one-page prints (one page on Letter and on A4, no external links); which show is set in hub/extras-config.js,
 //   · a print-on-demand book of 30–60 pages (source in books/<id>/, never published) with 3–5 low-quality previews,
 //   · at least one craft project with what you need and how to make it,
-// all reached only from the grown-ups pages (grownups/, behind the hub's 2 s hold).
+// all reached only from the grown-ups pages (practise-it-together/, behind the hub's 2 s hold).
 const fs = require("fs");
 const path = require("path");
 const { test, expect } = require("@playwright/test");
@@ -11,7 +11,7 @@ const { SMALL_PARTS, REFERENCE_HOSTS } = require("./rules");
 
 /** The hub's APPS table, read from the file (tests are made per app, before any page opens). */
 function hubApps() {
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const html = fs.readFileSync(path.join(ROOT, "micro-apps", "index.html"), "utf8");
   const src = html.match(/const APPS = (\[[\s\S]*?\n\]);/)[1];
   return new Function(`return ${src};`)();
 }
@@ -65,7 +65,7 @@ test("every game has extras, or says extras: false on purpose", () => {
 });
 
 test("pages a child can reach never link out: the hub and every game", () => {
-  const pages = ["index.html", ...fs.readdirSync(path.join(ROOT, "apps")).map((d) => path.join("apps", d, "index.html"))]
+  const pages = ["micro-apps/index.html", ...fs.readdirSync(path.join(ROOT, "apps")).map((d) => path.join("apps", d, "index.html"))]
     .filter((f) => fs.existsSync(path.join(ROOT, f)));
   for (const f of pages) {
     const html = fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -76,7 +76,7 @@ test("pages a child can reach never link out: the hub and every game", () => {
 
 test("the book sources are not part of the published site", () => {
   const script = fs.readFileSync(path.join(ROOT, "tools", "build-site.sh"), "utf8");
-  expect(script).toMatch(/^SITE_PATHS=\(index\.html apps hub grownups welcome\)$/m);
+  expect(script).toMatch(/^SITE_PATHS=\(index\.html micro-apps practise-it-together build-it-for-real about apps hub grownups welcome\)$/m);
 });
 
 for (const app of WITH_EXTRAS) {
@@ -88,9 +88,9 @@ for (const app of WITH_EXTRAS) {
       expect(app.extras).toBe(`apps/${app.id}/extras/index.html`);
       expect(fs.existsSync(path.join(ROOT, app.extras))).toBe(true);
       await openHub(page);
-      await expect(page.locator('#panel a[href="grownups/index.html"]')).toHaveCount(1);
+      await expect(page.locator('#panel a[href="../practise-it-together/index.html"]')).toHaveCount(1);
       await expect(page.locator('a[href*="/extras/"]')).toHaveCount(0);
-      await page.goto("/grownups/index.html");
+      await page.goto("/practise-it-together/index.html");
       await expect(page.locator(`.game[data-id="${app.id}"] a[href^="../${app.extras}"]`).first()).toBeVisible();
     });
 
@@ -215,7 +215,7 @@ for (const app of WITH_EXTRAS) {
       await page.goto(url);
       await expect(page.locator("h1")).toContainText(app.name);
       await page.locator(".back").click();
-      await expect(page).toHaveURL(/\/grownups\/index\.html$/);
+      await expect(page).toHaveURL(/\/practise-it-together\/index\.html$/);
       await page.goto(url);
       await page.locator("#start a").click();
       await expect(page).toHaveURL(new RegExp(`/apps/${app.id}/index\\.html$`));

@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Little Wonderhands</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- design tokens (the same in every page) ---------- */
+:root {
+  --ink: #1d3557; --soft: #53637a; --card: #fffdf8; --cream: #fbf7f0;
+  --accent: #e05252; --accent-dark: #b23b3b; --ok: #06d6a0; --hl: #ffd23f;
+  --pink: #ff8a9e; --blue: #3fb8e6; --yel: #ffc93c;
+}
+/* Evening mode: dimmer, warmer colours for the whole page, pictures and emoji included. */
+html[data-evening] { filter: brightness(0.8) sepia(0.08) saturate(0.9); }
+/* ---------- end design tokens ---------- */
+.evening { display: flex; gap: 8px; flex-wrap: wrap; }
+.evening .chip { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; font: inherit; font-weight: 600; background: var(--cream); color: var(--ink); box-shadow: inset 0 0 0 2px #e9e2d6; cursor: pointer; }
+.evening .chip[aria-pressed="true"] { background: var(--ink); color: #fff; box-shadow: none; }
+:root {
+  --bg: #fef3cf; --slot: #fff8dc; --edge: #f4c95d; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  display: flex; flex-direction: column; align-items: center;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+header { width: 100%; max-width: 720px; display: flex; align-items: center; min-height: 68px; padding: 10px 84px 10px 16px; }
+h1 { margin: 0; font-size: clamp(1.3rem, 4.5vw, 1.9rem); font-weight: 700; display: flex; align-items: center; gap: 10px; }
+h1 .logo { width: 1.66em; height: 1.48em; flex: none; }
+button { font-family: inherit; color: var(--ink); }
+button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+/* Grown-ups button: needs a 2 s hold, so a plain tap does nothing but wiggle. */
+#grownups {
+  position: fixed; top: 8px; right: max(16px, calc((100vw - 720px) / 2 + 16px)); z-index: 5;
+  width: 52px; height: 52px; border-radius: 50%; border: none;
+  background: var(--card); font-size: 1.4rem; cursor: pointer;
+  box-shadow: 0 4px 0 rgba(29, 53, 87, 0.15);
+  -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: none;
+}
+#grownups .ring {
+  position: absolute; inset: -5px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(var(--ink) calc(var(--p, 0) * 1turn), transparent 0);
+  -webkit-mask: radial-gradient(circle, transparent 27px, #000 28px);
+          mask: radial-gradient(circle, transparent 27px, #000 28px);
+}
+#grownups.wiggle { animation: wiggle 0.4s; }
+
+main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 80px; display: flex; flex-direction: column; gap: 14px; }
+
+/* Go-bar: shows the picked friend and the big play button; never covers the grid. */
+#gobar {
+  order: -1; min-height: 88px; border-radius: 26px; padding: 10px 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--slot); border: 4px dashed var(--edge);
+}
+#gobar.on { background: var(--card); border: 4px solid var(--ink); }
+#gobar .who { display: flex; align-items: center; gap: 12px; font-size: clamp(1.2rem, 5vw, 1.7rem); font-weight: 700; }
+#gobar .who .emo { font-size: 2.6rem; line-height: 1; }
+#gobar .hintline { color: #6b5d2f; font-weight: 600; font-size: 1.1rem; }
+#go {
+  width: 72px; height: 72px; flex: none; border-radius: 50%; border: none; cursor: pointer;
+  background: var(--accent); color: #fff; font-size: 2rem;
+  box-shadow: 0 6px 0 var(--accent-dark);
+}
+#go[hidden] { display: none; }
+#go:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--accent-dark); }
+
+/* fitGrid() sets --cols and --tile from the space left under the go-bar, so every tile fits on screen
+   when it can. Without JS: 2 columns on phones, 3 on wider screens, tiles fill the width. */
+#grid {
+  --cols: 2;
+  flex: 1; min-height: 0;
+  display: grid; grid-template-columns: repeat(var(--cols), var(--tile, 1fr)); gap: 14px;
+  overflow-y: auto; padding: 14px 12px 12px; margin: -8px -8px 0;
+  align-content: start; justify-content: center;
+  grid-auto-rows: max-content; /* rows never shrink below their tiles, so tiles can't overlap */
+}
+@media (min-width: 481px) { #grid { --cols: 3; } }
+.tile {
+  aspect-ratio: 1; min-height: 96px; min-width: 0; border: none; border-radius: 30px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 6px; overflow: hidden;
+  box-shadow: 0 8px 0 rgba(29, 53, 87, 0.22); transition: transform 0.12s;
+}
+.tile .emo { font-size: clamp(2.4rem, calc(var(--tile, 160px) * 0.42), 5rem); line-height: 1; }
+.tile .lbl {
+  max-width: 100%; text-align: center; line-height: 1.1; overflow-wrap: break-word;
+  font-size: clamp(0.8rem, calc(var(--tile, 160px) * 0.1), 1.1rem); font-weight: 600; color: var(--ink);
+}
+
+/* Phones held sideways: compact header and go-bar so the tiles get the height. */
+@media (orientation: landscape) and (max-height: 500px) {
+  header { min-height: 60px; padding-top: 4px; padding-bottom: 4px; }
+  main { padding-bottom: 12px; gap: 10px; }
+  #grid { gap: 10px; }
+  #gobar { min-height: 64px; padding: 4px 12px; }
+  #gobar .who .emo { font-size: 2rem; }
+  #go { width: 56px; height: 56px; font-size: 1.6rem; }
+}
+.tile[aria-pressed="true"] { outline: 6px solid var(--ink); outline-offset: 2px; transform: scale(1.04); }
+.tile:active { transform: translateY(4px); box-shadow: 0 3px 0 rgba(29, 53, 87, 0.22); }
+
+/* The buddy (hub/buddy.js): bottom corner under the tiles, or beside the ⚙ button on a sideways phone. */
+#buddyBtn {
+  position: fixed; bottom: max(8px, env(safe-area-inset-bottom)); right: max(16px, calc((100vw - 720px) / 2 + 16px)); z-index: 4;
+  display: flex; align-items: center; gap: 10px; height: 68px; padding: 0; border: none; background: none; cursor: pointer;
+}
+#buddyBtn[hidden] { display: none; }
+#buddyBtn .bd-face { width: 64px; height: 64px; }
+#buddyBtn .bubble { background: var(--card); border: 3px solid var(--ink); border-radius: 20px; padding: 6px 14px; font-size: 1.05rem; font-weight: 600; }
+@media (orientation: landscape) and (max-height: 500px) {
+  #buddyBtn { top: 6px; bottom: auto; right: calc(max(16px, calc((100vw - 720px) / 2 + 16px)) + 64px); height: 56px; }
+  #buddyBtn .bd-face, #buddyBtn .bd-svg { width: 52px; height: 52px; }
+  #buddyBtn .bubble { font-size: 1rem; padding: 4px 12px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 700px) { #buddyBtn .bubble { display: none; } }
+
+/* Grown-ups corner */
+#panel[hidden] { display: none; }
+#panel {
+  position: fixed; inset: 0; z-index: 10; background: rgba(29, 53, 87, 0.35);
+  display: grid; place-items: center; padding: 16px;
+}
+#panel .card {
+  width: min(94vw, 460px); max-height: 90vh; overflow-y: auto; background: var(--card);
+  border-radius: 24px; padding: 16px 18px; box-shadow: 0 8px 0 rgba(29, 53, 87, 0.2);
+  user-select: text; -webkit-user-select: text;
+}
+#panel h2 { margin: 0 0 8px; font-size: 1.3rem; }
+#panel h3 { margin: 16px 0 6px; font-size: 1.05rem; }
+#panel .close { float: right; margin-bottom: 12px; width: 44px; height: 44px; border: none; border-radius: 50%; background: var(--slot); font-size: 1.2rem; cursor: pointer; }
+/* A few big ways in; everything else lives on the Practise it together page. */
+#panel .way {
+  clear: both; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 14px; margin-top: 10px; border-radius: 18px;
+  background: var(--slot); color: var(--ink); font-size: 1.1rem; font-weight: 600; line-height: 1.2; text-decoration: none;
+}
+#panel .way.main { min-height: 76px; background: var(--ink); color: #fff; font-size: 1.2rem; }
+#panel .way small { display: block; margin-top: 3px; font-size: 1rem; font-weight: 400; }
+#panel .way svg { flex: none; width: 24px; height: 24px; margin-left: auto; }
+#panel .way:focus-visible { outline: 4px solid var(--accent-dark); outline-offset: 2px; }
+#panel .note { margin: 16px 0 0; font-size: 1rem; color: #4a4a4a; }
+#panel #levelSay { margin-top: 6px; }
+#levelSay:empty { display: none; }
+@media (max-height: 700px) { /* short phones: everything in the corner fits without scrolling */
+  #panel h3 { margin-top: 9px; margin-bottom: 4px; }
+  #panel .note { margin-top: 8px; font-size: 0.92rem; line-height: 1.3; }
+  #panel .way.main { min-height: 64px; }
+  #panel { padding: 8px; }
+  #panel .card { max-height: 96vh; padding: 12px 16px; }
+}
+.voice-select {
+  font-family: inherit; font-size: 1rem; font-weight: 600; padding: 8px 12px; max-width: 100%;
+  border-radius: 999px; border: none; background: var(--slot); color: var(--ink); min-height: 44px;
+}
+
+@keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+<script>
+/* ---------- evening mode (the same in every page) ---------- */
+// Grown-ups choose Off, On or Match device (follows the device's dark mode) in the grown-ups corner or a game's
+// settings. Saved on this browser only (ll.evening). Runs in <head> so a page never flashes bright first.
+(() => {
+  const KEY = "ll.evening", dark = matchMedia("(prefers-color-scheme: dark)");
+  const get = () => { try { return localStorage.getItem(KEY) || "off"; } catch (e) { return "off"; } };
+  const apply = () => {
+    const m = get();
+    document.documentElement.toggleAttribute("data-evening", m === "on" || (m === "auto" && dark.matches));
+    document.querySelectorAll("[data-evening-choice]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.eveningChoice === m)));
+  };
+  window.setEvening = m => { try { localStorage.setItem(KEY, m); } catch (e) {} apply(); };
+  apply();
+  if (dark.addEventListener) dark.addEventListener("change", apply);
+  addEventListener("storage", e => { if (e.key === KEY) apply(); });
+  document.addEventListener("DOMContentLoaded", apply);
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-evening-choice]");
+    if (b) setEvening(b.dataset.eveningChoice);
+  });
+})();
+/* ---------- end evening mode ---------- */
+</script>
+</head>
+<body>
+<header>
+  <h1><svg class="logo" viewBox="14 16 172 154" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#3fb8e6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#ff8a9e" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#ffc93c"/></svg>Little Wonderhands</h1>
+</header>
+
+<!-- Source order = Tab order: tiles, then ▶, then the buddy, then ⚙. CSS keeps the go-bar above the grid and ⚙ top-right. -->
+<main>
+  <div id="grid" role="group" aria-label="Games"></div>
+  <div id="gobar" aria-live="polite">
+    <span class="hintline">👆 Pick a friend!</span>
+    <button id="go" hidden aria-label="Play">▶</button>
+  </div>
+  <button id="buddyBtn" hidden><span class="bubble" aria-hidden="true">Ask me!</span><span class="bd-face" aria-hidden="true"></span></button>
+</main>
+<button id="grownups" aria-label="Grown-ups corner (press and hold)"><span class="ring" aria-hidden="true"></span>⚙️</button>
+
+<div id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+  <div class="card">
+    <button class="close" id="closePanel" aria-label="Close">✕</button>
+    <h2 id="panelTitle">Grown-ups corner</h2>
+    <a class="way main" href="../practise-it-together/index.html"><span>Games, prints and ideas<small>Find something to do together</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L17 12L9 20"/></svg></a>
+    <a class="way" href="../index.html"><span>How to use it at home</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L17 12L9 20"/></svg></a>
+    <h3>Voice on this screen</h3>
+    <select id="voice" class="voice-select" aria-label="Voice">
+      <option value="girl">Girl</option>
+      <option value="boy">Boy</option>
+    </select>
+    <h3>Level in every game</h3>
+    <div class="evening" id="levels" role="group" aria-label="Level in every game"><button class="chip" data-level="easy" aria-pressed="false">Easy</button><button class="chip" data-level="medium" aria-pressed="false">Medium</button><button class="chip" data-level="hard" aria-pressed="false">Hard</button></div>
+    <p class="note" id="levelSay" aria-live="polite"></p>
+    <h3>Evening colours</h3>
+    <div class="evening"><button class="chip" data-evening-choice="off" aria-pressed="true">Off</button><button class="chip" data-evening-choice="on" aria-pressed="false">On</button><button class="chip" data-evening-choice="auto" aria-pressed="false">Match device</button></div>
+    <p class="note">No accounts. No tracking. Nothing leaves this device.</p>
+  </div>
+</div>
+
+<script src="../hub/catalogue.js"></script>
+<script src="../hub/answers.js"></script>
+<script src="../hub/buddy.js"></script>
+<script>
+/* ---------- registry ---------- */
+// Every micro app gets one entry. Adding an app = new folder + one entry here (+ its two name clips).
+// href must point at an explicit index.html so links also work when opened from file://. It is relative to the site root, one folder up.
+// Name clips hub/audio/app-<id>.wav (girl) and hub/audio-m/app-<id>.wav (boy) say `say`; they are made with
+// Kokoro (node tools/voices/manifest.js hub && make_clips.py hub). A new app without its clips yet gets
+// clips: false, and the hub speaks `say` with the device voice instead.
+// k: the Ontario Kindergarten (2026) expectations the game practises (docs/ontario-kindergarten-checklist.md).
+// find: plain words a parent or child might use for the topic. After changing any entry or an extras page's tables,
+// run `node tools/catalogue.js` (it writes hub/catalogue.js, which the buddy and the grown-ups pages read).
+// extras: the app's grown-ups page (free prints, the paperback's previews, craft projects). It is linked only from the
+// grown-ups corner, never from a tile.
+const APPS = [
+  { id: "shape-friends", href: "apps/shape-friends/index.html", e: "🔺", name: "Shape Friends",
+    say: "Shape Friends! Meet and build!", ages: "3–6", skills: "Shape names, what makes each shape, building pictures, shapes made from shapes, matching halves",
+    k: ["A9.1", "A9.2", "A9.4", "A9.5"],
+    find: ["shape", "circle", "square", "triangle", "rectangle", "cube", "sphere", "cone", "geometry", "build picture", "halves", "symmetry", "fold"],
+    extras: "apps/shape-friends/extras/index.html" },
+  { id: "word-pictures", href: "apps/word-pictures/index.html", e: "🐱", name: "Word Pictures",
+    say: "Word Pictures! Spell the word!", ages: "4–6", skills: "Phonics, spelling 2–6 letters, changing one letter to make a new word",
+    k: ["A2.3", "A2.4", "A2.5"],
+    find: ["spell", "spelling", "phonics", "sound", "sounds", "word", "words", "read", "reading", "letters"],
+    extras: "apps/word-pictures/extras/index.html" },
+  { id: "number-pals", href: "apps/number-pals/index.html", e: "🐞", name: "Number Pals",
+    say: "Number Pals! Let's count!", ages: "3–6", skills: "Counting to 20, seeing how many, parts of 10, adding and taking away, fair shares",
+    k: ["A6.2", "A6.3", "A6.4", "A6.5", "A6.7", "A6.8", "A6.9", "A6.10", "A6.11", "A6.12"],
+    find: ["count", "counting", "number", "numbers", "math", "add", "adding", "take away", "subtract", "share", "fair shares",
+      "guess", "estimate", "count back", "countdown", "make ten", "dots"],
+    extras: "apps/number-pals/extras/index.html" },
+  { id: "sign-spotters", href: "apps/sign-spotters/index.html", e: "🚦", name: "Sign Spotters",
+    say: "Sign Spotters! Find the road signs!", ages: "3–6", skills: "Road signs, shapes, road safety",
+    k: ["B12.6"],
+    find: ["road", "sign", "signs", "traffic", "traffic light", "street", "crossing", "road safety", "car"],
+    extras: "apps/sign-spotters/extras/index.html" },
+  { id: "animal-explorers", href: "apps/animal-explorers/index.html", e: "🦔", name: "Animal Explorers",
+    say: "Animal Explorers! What do animals do in winter?", ages: "3–6", skills: "Hibernation, migration, getting ready for winter, animal groups",
+    k: ["B13.1"],
+    find: ["animal", "animals", "winter", "hibernate", "hibernation", "migrate", "migration", "bear", "bird", "snow"],
+    extras: "apps/animal-explorers/extras/index.html" },
+  { id: "cloud-makers", href: "apps/cloud-makers/index.html", e: "☁️", name: "Cloud Makers",
+    say: "Cloud Makers! Let's make it rain!", ages: "4–6", skills: "Water cycle: evaporation, condensation, precipitation, and what comes next",
+    k: ["B13.1"],
+    find: ["cloud", "clouds", "rain", "weather", "water", "water cycle", "sky"],
+    extras: "apps/cloud-makers/extras/index.html" },
+  { id: "animal-detectives", href: "apps/animal-detectives/index.html", e: "🐸", name: "Animal Detectives",
+    say: "Animal Detectives! Look for the clues!", ages: "4–6", skills: "Animal groups: mammals, birds, fish, reptiles, amphibians",
+    k: ["B13.1"],
+    find: ["animal", "animals", "mammal", "bird", "fish", "reptile", "amphibian", "frog", "animal groups"],
+    extras: "apps/animal-detectives/extras/index.html" },
+  { id: "world-explorer", href: "apps/world-explorer/index.html", e: "🌍", name: "World Explorer",
+    say: "World Explorer! Where in the world?", ages: "3–6", skills: "Continents, where foods and animals come from, countries, a round Earth, finding the way with a compass",
+    k: ["D23.1"],
+    find: ["world", "map", "continent", "continents", "country", "countries", "flag", "flags", "travel", "globe", "geography"],
+    extras: "apps/world-explorer/extras/index.html" },
+  { id: "pattern-parade", href: "apps/pattern-parade/index.html", e: "🦓", name: "Pattern Parade",
+    say: "Pattern Parade! What comes next?", ages: "3–6", skills: "Repeating patterns in colours, shapes and sounds: what comes next, what's missing, which part repeats",
+    k: ["A7.1", "A7.2", "A7.3", "A7.4"],
+    find: ["pattern", "patterns", "repeat", "what comes next", "clap", "beat"],
+    extras: "apps/pattern-parade/extras/index.html" },
+  { id: "measure-mates", href: "apps/measure-mates/index.html", e: "📏", name: "Measure Mates",
+    say: "Measure Mates! Which one is longer?", ages: "3–6", skills: "Longer and shorter, heavier and lighter, holds more and less, covers more and less, measuring with blocks",
+    k: ["A10.2"],
+    find: ["measure", "measuring", "long", "short", "heavy", "light", "length", "weight", "holds more", "covers more", "area", "compare"],
+    extras: "apps/measure-mates/extras/index.html" },
+  { id: "sorting-bears", href: "apps/sorting-bears/index.html", e: "🐻", name: "Sorting Bears",
+    say: "Sorting Bears! Let's sort and count!", ages: "3–6", skills: "Sorting one way and two ways, picture graphs, more and fewer, what might happen",
+    k: ["A8.1", "A8.2", "A8.3", "A8.4"],
+    find: ["sort", "sorting", "graph", "graphs", "data", "more", "fewer", "group", "chance", "likely", "might happen"],
+    extras: "apps/sorting-bears/extras/index.html" },
+  { id: "coin-buddies", href: "apps/coin-buddies/index.html", e: "🪙", name: "Coin Buddies",
+    say: "Coin Buddies! Let's go shopping!", ages: "4–6", skills: "Canadian coins, which is worth more, paying up to ten dollars",
+    k: ["A6.13"],
+    find: ["coin", "coins", "money", "shop", "shopping", "dollar", "cents", "pay"],
+    extras: "apps/coin-buddies/extras/index.html" },
+  { id: "bunny-hops", href: "apps/bunny-hops/index.html", e: "🐰", name: "Bunny Hops",
+    say: "Bunny Hops! Help Bunny find the carrot!", ages: "4–6", skills: "Directions (up, down, left, right), first coding: step-by-step paths, repeating, testing and fixing a step",
+    k: ["A9.7", "B11.1", "B11.2", "B11.3"],
+    find: ["code", "coding", "directions", "arrow", "arrows", "left", "right", "path", "steps"],
+    extras: "apps/bunny-hops/extras/index.html" },
+  { id: "feeling-friends", href: "apps/feeling-friends/index.html", e: "🧸", name: "Feeling Friends",
+    say: "Feeling Friends! How do they feel?", ages: "3–6", skills: "Naming feelings, kind words and turns, solving problems with friends, calming down",
+    k: ["A1.2", "C14.1", "C14.2", "C14.3", "C14.4", "C15.2", "C15.4", "C15.5", "C16.4", "C16.5", "D20.3", "D21.1", "D21.2"],
+    find: ["feeling", "feelings", "emotion", "emotions", "happy", "sad", "mad", "angry", "scared", "worried", "shy", "calm", "calm down", "breathe", "friend", "friends", "kind", "take turns", "sorry", "fair"],
+    extras: "apps/feeling-friends/extras/index.html" },
+  { id: "nature-keepers", href: "apps/nature-keepers/index.html", e: "🌱", name: "Nature Keepers",
+    say: "Nature Keepers! Let's look after nature!", ages: "3–6", skills: "Living and not living, looking after a pond, who lives where, how living things grow",
+    k: ["B13.2", "D23.1", "D23.2", "D23.3"],
+    find: ["nature", "living", "alive", "not living", "plants", "seed", "tree", "pond", "habitat", "home", "forest", "beach", "arctic", "litter", "environment", "earth day"],
+    extras: "apps/nature-keepers/extras/index.html" },
+  { id: "test-it-lab", href: "apps/test-it-lab/index.html", e: "🔬", name: "Test It Lab",
+    say: "Test It Lab! Guess, test, and find out!", ages: "4–6", skills: "Guess, test and find out: sink or float, ramps, soaking up, paper bridges, fair tests",
+    k: ["B12.1", "B12.2", "B12.3", "B12.4", "B12.5"],
+    find: ["science", "experiment", "test", "guess", "predict", "sink", "float", "ramp", "bridge", "sponge", "absorb", "engineering", "stem"],
+    extras: "apps/test-it-lab/extras/index.html" },
+  { id: "letter-friends", href: "apps/letter-friends/index.html", e: "✏️", name: "Letter Friends",
+    say: "Letter Friends! Find and trace letters!", ages: "3–6", skills: "Names of big and little letters, how to print them, first and last sounds",
+    k: ["A2.1", "A2.2", "A2.4"],
+    find: ["letter", "letters", "alphabet", "abc", "trace", "tracing", "printing", "uppercase", "lowercase", "first sound", "phonics"],
+    extras: "apps/letter-friends/extras/index.html" },
+  { id: "story-steps", href: "apps/story-steps/index.html", e: "📖", name: "Story Steps",
+    say: "Story Steps! Let's read a story!", ages: "4–6", skills: "Following a story, new words, feelings, guessing what happens next, first reading, making a story",
+    k: ["A1.1", "A1.3", "A2.6", "A3.2", "A3.3", "A3.4", "A3.5", "A4.1"],
+    find: ["story", "stories", "book", "books", "read", "reading", "words", "sentence", "listen", "predict", "make a story"],
+    extras: "apps/story-steps/extras/index.html" },
+  { id: "move-makers", href: "apps/move-makers/index.html", e: "💃", name: "Move Makers",
+    say: "Move Makers! Let's dance and freeze!", ages: "3–6", skills: "Moving to music, balance, freeze dance, fast and slow, making and remembering a dance",
+    k: ["C16.1", "C17.1", "C17.2", "C18.1", "C18.2", "C18.3", "D24.3", "D25.1", "D25.4"],
+    find: ["move", "dance", "dancing", "music", "freeze", "exercise", "balance", "stretch", "wiggle", "fast and slow", "loud and quiet", "active"],
+    extras: "apps/move-makers/extras/index.html" },
+  { id: "healthy-heroes", href: "apps/healthy-heroes/index.html", e: "🥦", name: "Healthy Heroes",
+    say: "Healthy Heroes! Let's take care of our bodies!", ages: "3–6", skills: "Handwashing, brushing teeth and bedtime, filling a plate, gear that keeps us safe",
+    k: ["C16.2", "C16.3", "B12.6"],
+    find: ["healthy", "food", "eat", "plate", "wash hands", "handwashing", "brush teeth", "teeth", "bedtime", "helmet", "sunscreen", "safety"],
+    extras: "apps/healthy-heroes/extras/index.html" },
+  { id: "town-helpers", href: "apps/town-helpers/index.html", e: "🚒", name: "Town Helpers",
+    say: "Town Helpers! Who can help?", ages: "3–6", skills: "People who help in our town, where they work, ways I can help too",
+    k: ["D22.1", "D22.2"],
+    find: ["town", "community", "helper", "helpers", "firefighter", "nurse", "dentist", "librarian", "jobs", "library", "fire hall", "map"],
+    extras: "apps/town-helpers/extras/index.html" },
+];
+const TILE_COLORS = ["#ffd23f", "#4cc9f0", "#06d6a0", "#ff9f1c", "#c6a8ff", "#ffa8bd"];
+const HOLD_MS = 2000;
+const IDLE_MS = 8000;
+const VOICE_KEY = "ll.hub.voice";
+const CONFIRM_GAP_MS = 600; // a second tap sooner than this after picking is a double-tap, not "open it"
+
+/* ---------- state ---------- */
+const $ = id => document.getElementById(id);
+let selected = -1;      // index into APPS, -1 = nothing picked
+let pickedAt = 0;       // when the current pick happened (for the double-tap guard)
+let idleTimer = null;
+let playing = null;
+let seq = 0;
+
+/* ---------- storage (this browser only; works without it) ---------- */
+function load(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+function save(key, v) { try { localStorage.setItem(key, v); } catch (e) {} }
+
+/* ---------- audio ---------- */
+function stopAudio() {
+  seq++;
+  if (playing) { try { playing.pause(); } catch (e) {} playing = null; }
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
+}
+function speakDevice(text) {
+  try {
+    if (!("speechSynthesis" in window) || !text) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.85; u.pitch = 1.2;
+    window.__utter = u; // keep a reference so the browser does not drop it
+    speechSynthesis.resume();
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+// Say an app's name: recorded clip in the chosen voice, or the device voice as fallback.
+function sayApp(app) {
+  stopAudio();
+  const voice = $("voice").value;
+  if (app.clips === false) { speakDevice(app.say); return; }
+  const token = seq;
+  const a = new Audio((voice === "boy" ? "../hub/audio-m/" : "../hub/audio/") + "app-" + app.id + ".wav");
+  playing = a;
+  let fell = false;
+  const fallback = () => { if (!fell && token === seq) { fell = true; speakDevice(app.say); } };
+  a.onerror = fallback;
+  const p = a.play();
+  if (p && typeof p.catch === "function") p.catch(fallback);
+}
+
+/* ---------- tiles ---------- */
+function tiles() { return [...document.querySelectorAll("#grid .tile")]; }
+function renderTiles() {
+  const grid = $("grid");
+  grid.innerHTML = "";
+  APPS.forEach((app, i) => {
+    const b = document.createElement("button");
+    b.className = "tile";
+    b.dataset.id = app.id;
+    b.style.background = TILE_COLORS[i % TILE_COLORS.length];
+    b.setAttribute("aria-pressed", "false");
+    b.setAttribute("aria-label", app.name);
+    b.tabIndex = i === 0 ? 0 : -1;   // roving tabindex: the grid is one Tab stop
+    b.innerHTML = `<span class="emo" aria-hidden="true">${app.e}</span><span class="lbl">${app.name}</span>`;
+    grid.appendChild(b);
+  });
+}
+
+function renderGobar() {
+  const bar = $("gobar");
+  const go = $("go");
+  const app = APPS[selected];
+  bar.classList.toggle("on", !!app);
+  bar.querySelectorAll(".who, .hintline").forEach(n => n.remove());
+  const label = document.createElement("span");
+  if (app) {
+    label.className = "who";
+    label.innerHTML = `<span class="emo" aria-hidden="true">${app.e}</span><span>${app.name}!</span>`;
+    go.hidden = false;
+    go.setAttribute("aria-label", "Play " + app.name);
+  } else {
+    label.className = "hintline";
+    label.textContent = "👆 Pick a friend!";
+    go.hidden = true;
+  }
+  bar.insertBefore(label, go);
+  tiles().forEach((t, i) => t.setAttribute("aria-pressed", String(i === selected)));
+}
+function select(i) {
+  selected = i;
+  pickedAt = performance.now();
+  renderGobar();
+  sayApp(APPS[i]);
+  resetIdle();
+}
+function clearSelection() {
+  selected = -1;
+  stopAudio();
+  renderGobar();
+  clearTimeout(idleTimer);
+}
+function resetIdle() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(clearSelection, IDLE_MS);
+}
+function go(i) {
+  const href = "../" + APPS[i].href;   // APPS links from the site root
+  clearSelection(); // so Back (bfcache) never returns to a half-picked screen
+  window.location.href = href;
+}
+// First tap on a tile picks it and says its name; tapping the picked tile again opens it.
+// A second tap within CONFIRM_GAP_MS is a toddler double-tap: ignore it so the name is heard first.
+function tapTile(i) {
+  if (i !== selected) { select(i); return; }
+  if (performance.now() - pickedAt < CONFIRM_GAP_MS) return;
+  go(i);
+}
+
+/* ---------- layout: fit every tile on screen ---------- */
+const TILE_MIN = 96, TILE_MAX = 240;
+// Pick the column count that makes tiles biggest while all of them fit in the grid's box.
+// If even TILE_MIN can't fit, use as many TILE_MIN-wide columns as fit and let the grid scroll.
+function fitGrid() {
+  const grid = $("grid");
+  const cs = getComputedStyle(grid);
+  const n = tiles().length;
+  const gap = parseFloat(cs.columnGap) || 0;
+  const W = grid.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const H = grid.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  if (!n || W <= 0) return;
+  const across = c => (W - (c - 1) * gap) / c;
+  let cols = 1, size = 0;
+  for (let c = 1; c <= n; c++) {
+    const r = Math.ceil(n / c);
+    const s = Math.min(across(c), (H - (r - 1) * gap) / r);
+    if (s > size) { size = s; cols = c; }
+  }
+  if (size < TILE_MIN) {
+    cols = 1;
+    while (cols < n && across(cols + 1) >= TILE_MIN) cols++;
+    size = across(cols);
+  }
+  size = Math.floor(Math.max(TILE_MIN, Math.min(TILE_MAX, size)));
+  grid.style.setProperty("--cols", String(cols));
+  grid.style.setProperty("--tile", size + "px");
+}
+
+/* ---------- keyboard: arrows move focus in 2-D, Enter/Space = tap ---------- */
+function columns() {
+  const cols = getComputedStyle($("grid")).gridTemplateColumns.split(" ").filter(Boolean).length;
+  return Math.max(1, cols);
+}
+function focusTile(i) {
+  const ts = tiles();
+  if (!ts.length) return;
+  i = Math.max(0, Math.min(ts.length - 1, i));
+  ts.forEach((t, k) => { t.tabIndex = k === i ? 0 : -1; });
+  ts[i].focus();
+}
+
+/* ---------- grown-ups corner: press and hold ---------- */
+let holdStart = 0, holdTimer = null, holdRaf = 0, openedByHold = false;
+function setRing(p) { $("grownups").style.setProperty("--p", String(p)); }
+function startHold() {
+  if (holdTimer) return;
+  openedByHold = false;
+  holdStart = performance.now();
+  holdTimer = setTimeout(() => { endHold(); openedByHold = true; openPanel(); }, HOLD_MS);
+  const tick = () => {
+    if (!holdTimer) return;
+    setRing(Math.min(1, (performance.now() - holdStart) / HOLD_MS));
+    holdRaf = requestAnimationFrame(tick);
+  };
+  holdRaf = requestAnimationFrame(tick);
+}
+function endHold() {
+  clearTimeout(holdTimer); holdTimer = null;
+  cancelAnimationFrame(holdRaf);
+  setRing(0);
+}
+function wiggle() {
+  const g = $("grownups");
+  g.classList.remove("wiggle"); void g.offsetWidth; g.classList.add("wiggle");
+}
+let heldKey = null; // key still held down from a keyboard hold-to-open
+function setBackgroundInert(on) {
+  ["main", "grownups"].forEach(id => {
+    const el = id === "main" ? document.querySelector("main") : $(id);
+    if (on) el.setAttribute("inert", ""); else el.removeAttribute("inert");
+  });
+}
+function openPanel() {
+  clearSelection();
+  $("panel").hidden = false;
+  setBackgroundInert(true);
+  $("closePanel").focus();
+}
+function closePanel() {
+  if (heldKey) return; // the key that opened the panel is still down: don't let it press ✕
+  $("panel").hidden = true;
+  setBackgroundInert(false);
+  $("grownups").focus();
+}
+
+/* ---------- wiring ---------- */
+$("grid").addEventListener("click", e => {
+  const t = e.target.closest(".tile");
+  if (!t) return;
+  const i = tiles().indexOf(t);
+  focusTile(i);
+  tapTile(i);
+});
+$("grid").addEventListener("keydown", e => {
+  const ts = tiles();
+  const cur = ts.indexOf(document.activeElement);
+  if (cur < 0) return;
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns(), ArrowDown: columns() }[e.key];
+  if (step !== undefined) { e.preventDefault(); focusTile(cur + step); }
+});
+$("go").addEventListener("click", () => { if (selected >= 0) go(selected); });
+
+const gu = $("grownups");
+gu.addEventListener("pointerdown", e => {
+  if (e.button !== 0) return;
+  try { gu.setPointerCapture(e.pointerId); } catch (err) {}
+  startHold();
+});
+["pointerup", "pointerleave", "pointercancel"].forEach(ev => gu.addEventListener(ev, endHold));
+gu.addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); heldKey = e.key; startHold(); }
+});
+gu.addEventListener("keyup", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); endHold(); } });
+// The hold key is released wherever focus is now (✕ after the panel opened): swallow it there.
+document.addEventListener("keyup", e => {
+  if (heldKey && e.key === heldKey) { e.preventDefault(); heldKey = null; }
+}, true);
+document.addEventListener("keydown", e => {
+  if (heldKey && e.key === heldKey) e.preventDefault(); // auto-repeat of the held key
+}, true);
+gu.addEventListener("click", () => { if (!openedByHold) wiggle(); openedByHold = false; });
+gu.addEventListener("contextmenu", e => e.preventDefault());
+
+$("closePanel").addEventListener("click", closePanel);
+$("panel").addEventListener("click", e => { if (e.target === $("panel")) closePanel(); });
+$("voice").addEventListener("change", () => { save(VOICE_KEY, $("voice").value); });
+// Level in every game (ll.level). Each game reads it when it opens; a game's own later choice (ll.level.<game>) wins,
+// so choosing here clears those: the last thing a grown-up chose is what counts.
+function showLevels() {
+  const v = load("ll.level");
+  document.querySelectorAll("#levels [data-level]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.level === v)));
+}
+$("levels").addEventListener("click", e => {
+  const b = e.target.closest("[data-level]");
+  if (!b) return;
+  save("ll.level", b.dataset.level);
+  try { APPS.forEach(a => localStorage.removeItem("ll.level." + a.id)); } catch (err) {}
+  showLevels();
+  $("levelSay").textContent = `${b.textContent} it is! Any game can change its own.`;
+});
+showLevels();
+// Keep Tab inside the grown-ups corner while it is open (the page behind it is inert).
+$("panel").addEventListener("keydown", e => {
+  if (e.key !== "Tab") return;
+  const items = [...$("panel").querySelectorAll("button, select, a[href]")].filter(el => !el.disabled);
+  const first = items[0], last = items[items.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (!$("panel").hidden) closePanel(); else clearSelection();
+});
+
+// Coming back with the browser's Back button restores this page from cache: start fresh.
+window.addEventListener("pageshow", e => {
+  if (!e.persisted) return;
+  heldKey = null;
+  endHold();
+  clearSelection();
+  if (!$("panel").hidden) closePanel();
+});
+
+renderTiles();
+renderGobar();
+// The buddy helps a child pick a game. Without its script the playroom works just the same.
+if (typeof Buddy !== "undefined") {
+  $("buddyBtn").hidden = false;
+  Buddy.mountPlayroom($("buddyBtn"), {
+    games: APPS, voice: () => $("voice").value, onOpen: clearSelection,
+    open: id => { const app = APPS.find(a => a.id === id); if (app) window.location.href = "../" + app.href; },
+  });
+}
+fitGrid();
+// Re-fit on rotate/resize and when the go-bar changes height (the grid's own box changes either way).
+if ("ResizeObserver" in window) new ResizeObserver(() => fitGrid()).observe($("grid"));
+else window.addEventListener("resize", fitGrid);
+{ const v = load(VOICE_KEY); if (v === "boy") $("voice").value = v; }   // anything else, or nothing saved: Girl
+</script>
+</body>
+</html>

@@ -104,7 +104,7 @@ var BUDDY_HELP = [
   { id: "class", on: /\b(classrooms?|my class|in class|my students?|day ?cares?|homeschool\w*|school use|(im|i am) a teacher|with a class)\b/, topic: false,
     title: "In a classroom", text: "It works well with a small group: there's nothing to sign up for, no names to enter, and the prints are free. Ask me for a curriculum code like “A6.8” to find a game for it." },
   { id: "support", on: /\b(donat\w+|buy (you|me) a coffee|contribute|support (you|this|the (site|project|initiative)))\b/,
-    title: "Support the initiative", text: "Everything stays free. If you'd like to help, “Support the initiative” is on the welcome page.", link: ["Open the welcome page", "welcome/index.html"] },
+    title: "Support the initiative", text: "Everything stays free. If you'd like to help, “Support the initiative” is on the welcome page.", link: ["Open the welcome page", "index.html#support"] },
   { id: "contact", on: /\b(contact|report|bugs?|feedback|(isnt|not|stopped) working|doesnt work)\b/,
     title: "Something not working?", text: "Reload the page first. If it still isn't right, search GitHub for “little-wonderhands” and open an issue there. Please leave out your child's name." },
   { id: "printing", on: /\b(paper size|a4|letter size|how (do|can|to) (i |we |you )?print( it| them| these| the \w+)?$|(print|need) (it |them )?in colou?r|colou?r (ink|printer)|black and white)\b/,

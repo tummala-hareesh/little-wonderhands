@@ -8,7 +8,7 @@ const { prepare, openHub, toggleSettings, ROOT, skipIntro } = require("../helper
 
 const GAMES = fs.readdirSync(path.join(ROOT, "apps"))
   .filter((d) => fs.existsSync(path.join(ROOT, "apps", d, "extras", "index.html")));
-const PAGES = ["index.html", "welcome/index.html", "grownups/index.html", ...GAMES.flatMap((g) => [`apps/${g}/index.html`, `apps/${g}/extras/index.html`])];
+const PAGES = ["index.html", "micro-apps/index.html", "practise-it-together/index.html", "about/index.html", "build-it-for-real/index.html", "build-it-for-real/shape-friends/box-truck/index.html", ...GAMES.flatMap((g) => [`apps/${g}/index.html`, `apps/${g}/extras/index.html`])];
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const block = (s, start, end) => { const i = s.indexOf(start), j = s.indexOf(end, i); return i < 0 || j < 0 ? null : s.slice(i, j); };
 const TOKENS = ["/* ---------- design tokens (the same in every page) ---------- */", "/* ---------- end design tokens ---------- */"];
@@ -132,7 +132,7 @@ test("evening mode: chosen in the grown-ups corner, followed by every page, reme
   await page.locator('#panel [data-evening-choice="on"]').click();
   expect(await on(page)).toBe(true);
   await expect(page.locator('#panel [data-evening-choice="on"]')).toHaveAttribute("aria-pressed", "true");
-  for (const f of ["/index.html", "/welcome/index.html", `/apps/${GAMES[0]}/index.html`, `/apps/${GAMES[0]}/extras/index.html`]) {
+  for (const f of ["/index.html", "/micro-apps/index.html", "/about/index.html", `/apps/${GAMES[0]}/index.html`, `/apps/${GAMES[0]}/extras/index.html`]) {
     await page.goto(f);
     expect(await on(page), f).toBe(true);
   }
@@ -142,7 +142,7 @@ test("evening mode: Match device follows the device's dark mode", async ({ page 
   await prepare(page);
   await page.addInitScript(() => { try { localStorage.setItem("ll.evening", "auto"); } catch (e) {} });
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/index.html");
+  await page.goto("/micro-apps/index.html");
   expect(await on(page)).toBe(false);
   await page.emulateMedia({ colorScheme: "dark" });
   await expect.poll(() => on(page)).toBe(true);
@@ -171,7 +171,7 @@ test("blocked storage: pages still load, in day colours", async ({ page }) => {
   await page.addInitScript(() => { Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } }); });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/welcome/index.html");
+  await page.goto("/index.html");
   expect(await on(page)).toBe(false);
   expect(errors).toEqual([]);
 });

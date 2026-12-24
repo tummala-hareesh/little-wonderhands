@@ -132,7 +132,7 @@ test.describe("Buddy.ask", () => {
 });
 
 /* ---------- the box on a page ---------- */
-/** A small grown-ups page one folder deep, like grownups/index.html. */
+/** A small grown-ups page one folder deep, like practise-it-together/index.html. */
 async function openAsk(page, store = {}) {
   await prepare(page);
   await page.addInitScript((s) => { for (const k in s) localStorage.setItem(k, s[k]); }, store);
@@ -168,7 +168,7 @@ test("chips ask for you, and change after an answer", async ({ page }) => {
   await expect(page.locator(".bd-chips button").first()).toBeVisible();
 });
 
-test("the link to a project opens the extras page where that project is", async ({ page }) => {
+test("the link to a project opens that project's own page", async ({ page }) => {
   await openAsk(page);
   const links = await page.evaluate(() => CATALOGUE.filter((g) => g.crafts.length).flatMap((g) =>
     g.crafts.map((c) => [c.name, Buddy.ask(`build ${g.name} ${c.name}`).steps[3]])).map(([n, s]) => [n, s.name, s.href]));

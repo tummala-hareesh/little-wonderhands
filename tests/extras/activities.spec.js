@@ -6,7 +6,7 @@ const { test, expect } = require("@playwright/test");
 const { prepare, ROOT } = require("../helpers");
 const { REFERENCE_HOSTS, SMALL_PARTS } = require("./rules");
 
-const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+const html = fs.readFileSync(path.join(ROOT, "micro-apps", "index.html"), "utf8");
 const APPS = vm.runInNewContext(html.match(/const APPS = (\[[\s\S]*?\n\]);/)[1]).filter((a) => a.extras);
 
 for (const app of APPS) {

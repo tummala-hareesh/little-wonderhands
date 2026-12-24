@@ -7,7 +7,7 @@ const { test, expect } = require("@playwright/test");
 const { prepare, ROOT } = require("../helpers");
 const { COLOR, MONO, FAVICON, VIEWBOX, NAME } = require("./logo");
 
-const SITE = ["index.html", "apps", "grownups", "hub", "welcome"];
+const SITE = ["index.html", "micro-apps", "practise-it-together", "build-it-for-real", "about", "apps", "hub", "grownups", "welcome"];
 const BOOKS = "books";
 
 function walk(rel) {
@@ -41,7 +41,7 @@ test("the old Sparkle logo is gone everywhere", () => {
 });
 
 test("screens carry the colour logo, prints and books the one-colour logo, copied exactly", () => {
-  for (const f of ["index.html", "welcome/index.html"]) expect(read(f), f).toContain(`viewBox="${VIEWBOX}"`), expect(read(f), f).toContain(COLOR);
+  for (const f of ["index.html", "micro-apps/index.html", "about/index.html", "build-it-for-real/index.html"]) expect(read(f), f).toContain(`viewBox="${VIEWBOX}"`), expect(read(f), f).toContain(COLOR);
   expect(PRINTS.length).toBeGreaterThanOrEqual(40);
   for (const f of PRINTS) expect(read(f), f).toContain(MONO);
   expect(BOOK_FILES.length).toBe(21);
@@ -50,7 +50,7 @@ test("screens carry the colour logo, prints and books the one-colour logo, copie
 
 test("the hub and the welcome page are titled and branded Little Wonderhands", async ({ page }) => {
   await prepare(page);
-  for (const url of ["/index.html", "/welcome/index.html"]) {
+  for (const url of ["/index.html", "/micro-apps/index.html", "/about/index.html", "/build-it-for-real/index.html"]) {
     await page.goto(url);
     await expect(page, url).toHaveTitle(new RegExp(NAME));
     const logo = page.locator(`svg[viewBox="${VIEWBOX}"]`).first();

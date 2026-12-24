@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About · Little Wonderhands</title>
+<meta name="description" content="What Little Wonderhands is, what it promises families, and the parent in Ontario who makes it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* ---------- design tokens (the same in every page) ---------- */
+:root {
+  --ink: #1d3557; --soft: #53637a; --card: #fffdf8; --cream: #fbf7f0;
+  --accent: #e05252; --accent-dark: #b23b3b; --ok: #06d6a0; --hl: #ffd23f;
+  --pink: #ff8a9e; --blue: #3fb8e6; --yel: #ffc93c;
+}
+/* Evening mode: dimmer, warmer colours for the whole page, pictures and emoji included. */
+html[data-evening] { filter: brightness(0.8) sepia(0.08) saturate(0.9); }
+/* ---------- end design tokens ---------- */
+:root{--navy:#17324f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);background:var(--cream);font:18px/1.6 Nunito,ui-rounded,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand,.btn,b{font-family:Fredoka,ui-rounded,"Segoe UI",system-ui,sans-serif;font-weight:600}
+h1{font-size:clamp(36px,6vw,64px);line-height:1.05;margin:0}h2{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 14px}h3{font-size:21px;margin:0 0 4px}
+p{margin:0;max-width:62ch}p+p{margin-top:14px}ul{list-style:none;margin:0;padding:0}
+a{color:inherit}a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1100px;margin:auto;padding-inline:20px}
+header{background:var(--navy);color:#fff;padding-bottom:44px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px 34px}
+.brand{display:flex;align-items:center;gap:10px;min-height:48px;font-size:21px;line-height:1.1;text-decoration:none}.logo{width:44px;height:40px;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:6px 24px;border-radius:999px;text-decoration:none;line-height:1.2;background:var(--navy);color:#fff}.top .btn{background:var(--yel);color:var(--navy)}
+.lead{font-size:20px;color:#dbe6f2;margin-top:16px}
+section{padding-block:44px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;margin-top:24px}
+.facts li{border-radius:28px;padding:20px 22px}.facts p{line-height:1.45}
+.me{background:#fff0c2}.me .wrap{display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;align-items:center}.me .logo{width:100%;height:auto}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+footer{background:var(--navy);color:#dbe6f2;padding-block:22px 30px}footer nav{display:flex;flex-wrap:wrap;gap:4px 14px}footer a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+@media(max-width:700px){.me .wrap{grid-template-columns:minmax(0,1fr);gap:16px}.me .logo{width:110px}section{padding-block:34px}.go .btn{width:100%}}
+</style>
+<script>
+/* ---------- evening mode (the same in every page) ---------- */
+// Grown-ups choose Off, On or Match device (follows the device's dark mode) in the grown-ups corner or a game's
+// settings. Saved on this browser only (ll.evening). Runs in <head> so a page never flashes bright first.
+(() => {
+  const KEY = "ll.evening", dark = matchMedia("(prefers-color-scheme: dark)");
+  const get = () => { try { return localStorage.getItem(KEY) || "off"; } catch (e) { return "off"; } };
+  const apply = () => {
+    const m = get();
+    document.documentElement.toggleAttribute("data-evening", m === "on" || (m === "auto" && dark.matches));
+    document.querySelectorAll("[data-evening-choice]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.eveningChoice === m)));
+  };
+  window.setEvening = m => { try { localStorage.setItem(KEY, m); } catch (e) {} apply(); };
+  apply();
+  if (dark.addEventListener) dark.addEventListener("change", apply);
+  addEventListener("storage", e => { if (e.key === KEY) apply(); });
+  document.addEventListener("DOMContentLoaded", apply);
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-evening-choice]");
+    if (b) setEvening(b.dataset.eveningChoice);
+  });
+})();
+/* ---------- end evening mode ---------- */
+</script>
+</head>
+<body>
+<header>
+  <div class="wrap top"><a class="brand" href="../index.html"><svg class="logo" viewBox="14 16 172 154" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#3fb8e6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#ff8a9e" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#ffc93c"/></svg><span>Little Wonderhands</span></a><a class="btn" href="../micro-apps/index.html">Play</a></div>
+  <div class="wrap"><h1>About Little Wonderhands</h1><p class="lead">Short, gentle games teach one idea. Then you take it off the screen together: talk, draw, colour, cut and build.</p></div>
+</header>
+<main>
+  <section id="project"><div class="wrap">
+    <h2>The project</h2>
+    <p>Little Wonderhands is for children aged 3 to 6 and the grown-ups beside them. Each game teaches one idea in a few minutes. Every game also has pages to print, things to do together and projects to build with what you have at home.</p>
+    <ul class="facts">
+      <li style="background:#dcf4ea"><h3>Free</h3><p>The games, ideas and prints cost nothing.</p></li>
+      <li style="background:#ddf2fb"><h3>Private</h3><p>No ads, no accounts, nothing tracked. Settings stay on your device.</p></li>
+      <li style="background:#ffe3e8"><h3>Ready to use</h3><p>Nothing to install, on a phone, a tablet or a computer. No reading needed to play.</p></li>
+      <li style="background:#ece3ff"><h3>Linked to school</h3><p>Montessori-inspired, and linked to Ontario Kindergarten (2026). The links are our own reading, not an official match.</p></li>
+    </ul>
+  </div></section>
+  <section id="developer" class="me"><div class="wrap">
+    <svg class="logo" viewBox="14 16 172 154" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#3fb8e6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#ff8a9e" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#ffc93c"/></svg>
+    <div><h2>The developer</h2>
+    <p>I'm a fellow parent living in Ontario who loves building solutions for my own family and sharing them with others. Between 3 and 7, children learn best when a grown-up joins in: pointing, asking, laughing, making. Screens too often make that time passive, with the child watching and the parent waiting. I built Little Wonderhands so a few minutes on a screen turn into time together, with our hands busy. Then I shared it, free, so every family can use it.</p>
+    <div class="go"><a class="btn" href="../index.html#support">Support the initiative</a></div></div>
+  </div></section>
+</main>
+<footer><div class="wrap"><nav aria-label="Pages"><a href="../index.html">Welcome</a><a href="../micro-apps/index.html">Playroom</a><a href="../practise-it-together/index.html">Practise it together</a><a href="../build-it-for-real/index.html">Build it for real</a></nav></div></footer>
+</body>
+</html>

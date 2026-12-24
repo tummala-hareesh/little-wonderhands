@@ -42,7 +42,7 @@ test.beforeEach(async ({ page }) => { await page.emulateMedia({ reducedMotion: "
 test("starts a 6-question round at the guess step and says the first prompt", async ({ page }) => {
   await expect(page.locator("#progress .dot")).toHaveCount(6);
   await expect(page.locator("h1")).toHaveText("Test It Lab");
-  await expect(page.locator("a.home")).toHaveAttribute("href", "../../index.html");
+  await expect(page.locator("a.home")).toHaveAttribute("href", "../../micro-apps/index.html");
   await expect(page.locator("#back")).toBeDisabled();
   await expect(step(page)).toHaveAttribute("aria-label", "Step 1 of 3: Guess");
   await expect.poll(async () => (await said(page)).length).toBeGreaterThan(0);

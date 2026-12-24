@@ -16,7 +16,7 @@ async function buildManifest(app) {
   if (!/^[a-z0-9-]+$/.test(app)) throw new Error(`bad app name: ${app}`);
   // The hub is the root index.html and keeps its clips in hub/; every micro app is apps/<app>/.
   const dir = app === "hub" ? "hub" : `apps/${app}`;
-  const html = path.join(ROOT, app === "hub" ? "index.html" : `${dir}/index.html`);
+  const html = path.join(ROOT, app === "hub" ? "micro-apps/index.html" : `${dir}/index.html`);
   const clipsJs = path.join(ROOT, "tests", app, "clips.js");
   if (!fs.existsSync(html)) throw new Error(`no app at ${path.relative(ROOT, html)}`);
   if (!fs.existsSync(clipsJs)) throw new Error(`no clip list at tests/${app}/clips.js`);

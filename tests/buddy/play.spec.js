@@ -124,7 +124,7 @@ test("first tap says the game's name, second opens it, and a double-tap only pic
   await wait(page);
   const game = page.locator("[data-game]").first(), id = await game.getAttribute("data-game");
   await game.dblclick();
-  await expect(page).toHaveURL(/\/index\.html$/);
+  await expect(page).toHaveURL(/\/micro-apps\/index\.html$/);
   await expect(game).toHaveAttribute("aria-pressed", "true");
   await heard(page, `app-${id}`);
   await wait(page);
@@ -230,7 +230,7 @@ test("the playroom works without the buddy's script", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.clock.install();
-  await page.goto("/index.html");
+  await page.goto("/micro-apps/index.html");
   await page.locator("#grid .tile").first().click();
   await expect(page.locator("#go")).toBeVisible();
   await expect(page.locator("#buddyBtn")).toBeHidden();

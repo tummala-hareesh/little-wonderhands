@@ -45,7 +45,7 @@ test.beforeEach(async ({ page }) => {
 test("starts a 5-question round and says the first prompt", async ({ page }) => {
   await expect(page.locator("#progress .dot")).toHaveCount(5);
   await expect(page.locator("#back")).toBeDisabled();
-  await expect(page.locator("a.home")).toHaveAttribute("href", "../../index.html");
+  await expect(page.locator("a.home")).toHaveAttribute("href", "../../micro-apps/index.html");
   await expect.poll(async () => (await spoken(page)).length).toBeGreaterThan(0);
 });
 
@@ -347,7 +347,7 @@ test("a clip that fails to play falls back to the device voice", async ({ page }
 
 test("pages a child reaches have no links out", async ({ page }) => {
   const hrefs = await page.locator("a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-  expect(hrefs).toEqual(["../../index.html"]);
+  expect(hrefs).toEqual(["../../micro-apps/index.html"]);
 });
 
 // The ◀ ▶ arrows are fixed on screen; nothing a child taps may sit under them, even on small phones.

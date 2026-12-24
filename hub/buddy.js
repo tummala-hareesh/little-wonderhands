@@ -8,7 +8,7 @@
 //   Buddy.suggest(feelingId, opts)    games for one of the child's picture choices
 //   Buddy.ask(text, opts)             a grown-up's question → { intent, title, text, games, steps, items, chips }
 //   Buddy.know(text)                  a child's or grown-up's question → its row in BUDDY_QA, or null
-//   Buddy.mountPlayroom(button, opts) the child's helper and buddy maker (index.html)
+//   Buddy.mountPlayroom(button, opts) the child's helper and buddy maker (micro-apps/index.html)
 //   Buddy.mountAsk(element, { base }) the grown-ups' ask box; base = path to the site root, like "../"
 
 /* ---------- content: parts, names and lines (each line is a clip: hub/audio{,-m}/<key>.wav) ---------- */
@@ -78,6 +78,8 @@ var BUDDY_CLIPS = (() => {
 })();
 
 var Buddy = (() => {
+  // This folder's address, so the voice clips are found from any page.
+  const HUB = typeof document === "object" && document.currentScript ? document.currentScript.src.replace(/buddy\.js.*$/, "") : "hub/";
   const KEY = "ll.buddy", PLAYS_KEY = "ll.plays", NAME_MAX = 12, HOLD = 2000, TAP_GAP = 600, SCREEN_GAP = 350;
   const PARTS = { body: BUDDY_BODIES, colour: BUDDY_COLOURS, eyes: BUDDY_EYES, extra: BUDDY_EXTRAS, mood: BUDDY_MOODS };
   const STARTER = { name: "", body: "robot", colour: "blue", eyes: "round", extra: "none", mood: "gentle" };
@@ -386,7 +388,7 @@ var Buddy = (() => {
         let fell = false;
         const fall = () => { if (!fell && token === seq) { fell = true; speak(l.text, on); } };
         audio.onended = on; audio.onerror = fall;
-        audio.src = `${voice === "boy" ? "hub/audio-m/" : "hub/audio/"}${l.clip}.wav`;
+        audio.src = `${HUB}${voice === "boy" ? "audio-m/" : "audio/"}${l.clip}.wav`;
         const p = audio.play();
         if (p && typeof p.catch === "function") p.catch(fall);
       };
@@ -794,14 +796,8 @@ var Buddy = (() => {
 
   /* ---------- answering grown-ups: the four steps ---------- */
   const folder = g => g.extras ? g.extras.replace(/index\.html$/, "") : "";
-  /** The page of a game's extras that holds this project (its cards are paged; hub/extras-config.js can hide prints). */
-  function craftHref(g, craft) {
-    const pick = typeof EXTRAS_PRINTS === "object" && EXTRAS_PRINTS && EXTRAS_PRINTS[g.id];
-    const shown = Array.isArray(pick) ? pick.length : g.prints.length, cards = g.activities.length + g.crafts.length;
-    const i = g.activities.length + g.crafts.indexOf(craft);
-    const page = (shown <= 6 && cards <= 3) || i < 2 ? 1 : 2 + Math.floor((Math.max(0, shown - 6) + i - 2) / 6);
-    return `${folder(g)}index.html${page > 1 ? "?page=" + page : ""}#craftTitle`;
-  }
+  /** A project's own page (made by tools/build-it-for-real.js). */
+  const craftHref = (g, craft) => `build-it-for-real/${g.id}/${craft.slug}/index.html`;
   const strand = k => k[0], number = k => parseInt(k.slice(1), 10);
   /** For a step a game doesn't have yet: the game nearest in the curriculum that has one. */
   function nearest(cat, g, key) {
@@ -906,13 +902,13 @@ var Buddy = (() => {
 
     /* questions about the site itself */
     if (has(/\b(sign (up|in|me)|log ?in|accounts?|register|privacy|private|tracking|tracked|do you track|track (my|me|us|our)|ads?|adverts?|advertising|saved?|stored|collect\w*|share my|use cookies|personal|delete)\b/) && !has(/\bads? (up|to|two|with)\b/))
-      return say("saved", "Nothing leaves this device", "No accounts, no ads, no tracking. This browser remembers a few things for you: the voice, evening colours, rounds finished, and your child's buddy. You can clear the rounds on the grown-ups page, and ↺ in the buddy maker deletes the buddy.");
+      return say("saved", "Nothing leaves this device", "No accounts, no ads, no tracking. This browser remembers a few things for you: the voice, evening colours, rounds finished, and your child's buddy. You can clear the rounds on this page, and ↺ in the buddy maker deletes the buddy.");
     if (has(/screen ?time|too much (time|screen|tablet)|how (long|much) (should|can|may|do|does|is).*(play|day|screen|round|game)|limit/) && !has(/how much (is|does) .*cost/))
-      return say("screen", "A few minutes, then off the screen", "One game takes a few minutes. The rest happens off the screen, with you. For ages 2 to 5, Canada's paediatricians suggest about an hour or less of screen time a day, and using screens together.", { links: [{ name: "Where this comes from", href: "welcome/index.html" }] });
+      return say("screen", "A few minutes, then off the screen", "One game takes a few minutes. The rest happens off the screen, with you. For ages 2 to 5, Canada's paediatricians suggest about an hour or less of screen time a day, and using screens together.", { links: [{ name: "Where this comes from", href: "index.html#questions" }] });
     if (has(/\b(are you|is this|is it) (an? )?(ai|real|person|human|robot|bot|chatbot|chatgpt)\b|who are you|what are you|chatgpt|artificial intelligence/))
       return say("buddy", "I'm a small helper, not a person and not AI", "I match your words to our own list of games, prints and ideas. If something isn't on the list, I'll say so.");
     if (has(/\b(change|new|delete|name|rename|design|make) .*buddy\b|\bbuddy\b.*(name|look|change)/))
-      return say("buddy", "Your child's buddy", "Tap the buddy in the playroom, then 🎨 to change how it looks or its name. ↺ starts over and deletes the old one.", { links: [{ name: "Open the playroom", href: "index.html" }] });
+      return say("buddy", "Your child's buddy", "Tap the buddy in the playroom, then 🎨 to change how it looks or its name. ↺ starts over and deletes the old one.", { links: [{ name: "Open the playroom", href: "micro-apps/index.html" }] });
 
     /* a plan for the week: five short days, by topic and age */
     if (!card && has(/\b(plan|plans|learning path|course|courses|lesson|lessons|schedule)\b/) && !has(/\b(plane|trip|travel|vacation|party)\b/)) return plan();
@@ -958,11 +954,11 @@ var Buddy = (() => {
       return say("practise", "This week on this device", "Finished rounds, and what each game practises.", { games: list.map(g => g.id), items: list.slice(0, 6).map(g => ({ ...gameItem(g), note: `${week[g.id]} ${week[g.id] === 1 ? "round" : "rounds"} · ${g.skills}` })) });
     }
     if (has(/\b(voices?|girl voice|boy voice|accent)\b/) && !topic)
-      return say("voice", "Changing the voice", "In the playroom, hold the ⚙️ button for 2 seconds and pick a voice there. Each game has its own voice setting behind its ⚙️ button.", { links: [{ name: "Open the playroom", href: "index.html" }] });
+      return say("voice", "Changing the voice", "In the playroom, hold the ⚙️ button for 2 seconds and pick a voice there. Each game has its own voice setting behind its ⚙️ button.", { links: [{ name: "Open the playroom", href: "micro-apps/index.html" }] });
     if (has(/\b(download|install|app store|play store)\b/) && !topic)
-      return say("install", "Nothing to install", "Everything opens in the browser, on a phone, a tablet or a computer.", { links: [{ name: "Open the playroom", href: "index.html" }] });
+      return say("install", "Nothing to install", "Everything opens in the browser, on a phone, a tablet or a computer.", { links: [{ name: "Open the playroom", href: "micro-apps/index.html" }] });
     if (has(/who (made|makes|built|created|is behind)/) && !topic)
-      return say("about", "Made by a parent in Ontario", "The story behind Little Wonderhands is on the welcome page.", { links: [{ name: "Read the welcome page", href: "welcome/index.html" }] });
+      return say("about", "Made by a parent in Ontario", "The story behind Little Wonderhands is on the About page.", { links: [{ name: "Read the About page", href: "about/index.html" }] });
     if (has(/\bsafe\b/) && !topic)
       return say("saved", "Made for small children", "The games have no ads, no accounts, no tracking and no links out to other sites. Settings sit behind a 2-second hold.");
     if (has(/\b(curriculum|ontario|kindergarten program)\b/) && !topic)
