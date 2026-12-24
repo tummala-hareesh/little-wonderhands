@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Practise it together · Little Wonderhands</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- design tokens (the same in every page) ---------- */
+:root {
+  --ink: #1d3557; --soft: #53637a; --card: #fffdf8; --cream: #fbf7f0;
+  --accent: #e05252; --accent-dark: #b23b3b; --ok: #06d6a0; --hl: #ffd23f;
+  --pink: #ff8a9e; --blue: #3fb8e6; --yel: #ffc93c;
+}
+/* Evening mode: dimmer, warmer colours for the whole page, pictures and emoji included. */
+html[data-evening] { filter: brightness(0.8) sepia(0.08) saturate(0.9); }
+/* ---------- end design tokens ---------- */
+/* ---------- grown-ups look (the same in every grown-ups page) ---------- */
+:root { --navy: #17324f; --line: #e9e2d6; --edge: #8a93a0; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+body { background: var(--cream); color: var(--ink); font: 1rem/1.45 Nunito, ui-rounded, "Segoe UI", system-ui, sans-serif; overflow-wrap: break-word; }
+h1, h2, h3, summary, .btn, .chip, .path { font-family: Fredoka, ui-rounded, "Trebuchet MS", system-ui, sans-serif; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1, h2, h3 { font-weight: 600; line-height: 1.2; }
+a, button { color: inherit; }
+button, input, select { font: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.top :focus-visible { outline-color: var(--yel); }
+.top { background: var(--navy); color: #fff; }
+.logo { width: 38px; height: 34px; flex: none; }
+.back { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.12); text-decoration: none; }
+.back svg { width: 20px; height: 20px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 16px;
+  border: 0; border-radius: 22px; background: var(--card); box-shadow: inset 0 0 0 2px var(--ink);
+  font-size: 1rem; font-weight: 600; line-height: 1.15; text-align: center; text-decoration: none; cursor: pointer;
+}
+.btn.main { background: var(--ink); color: #fff; box-shadow: none; }
+.btn.play { background: var(--yel); color: var(--navy); box-shadow: none; }
+.soft { color: var(--soft); }
+.note { text-align: center; color: var(--soft); font-size: 0.9rem; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px;
+  background: var(--card); box-shadow: inset 0 0 0 1.5px var(--edge); font-weight: 500; cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: #fff; box-shadow: none; }
+/* A step's picture: blue = your child leads, pink = you do, both colours = side by side (the logo's two strokes). */
+.ico { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--navy); }
+.ico svg { width: 66%; height: 66%; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ico.play { background: var(--blue); }
+.ico.print { background: var(--pink); }
+.ico.do, .ico.build { background: linear-gradient(115deg, var(--pink) 50%, var(--blue) 50%); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* ---------- end grown-ups look ---------- */
+/* ---------- this page ---------- */
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+.bar { display: flex; align-items: center; gap: 10px; padding-top: 8px; padding-bottom: 8px; }
+.bar b { flex: 1; font: 600 1.1rem/1.1 Fredoka, ui-rounded, system-ui, sans-serif; }
+.bar b small { display: block; font: 600 0.9rem/1.3 Nunito, ui-rounded, system-ui, sans-serif; color: #dbe6f2; }
+/* Always at hand: the way to each part of the page, and back to the playroom's side of it. */
+.jump { position: sticky; top: 0; z-index: 5; background: var(--navy); }
+.jump .wrap { display: flex; gap: 6px; padding-top: 6px; padding-bottom: 6px; }
+.jump a { flex: 1; max-width: 170px; min-height: 44px; display: grid; place-items: center; padding: 0 6px; border-radius: 22px; background: rgba(255, 255, 255, 0.12); color: #fff; text-align: center; text-decoration: none; font: 600 1rem/1.1 Fredoka, ui-rounded, system-ui, sans-serif; }
+.jump :focus-visible { outline-color: var(--yel); }
+main > section { scroll-margin-top: 56px; }
+.hero { padding-top: 10px; padding-bottom: 22px; }
+.hero h1 { font-size: clamp(1.7rem, 5vw, 2.6rem); line-height: 1.1; max-width: 20ch; }
+.path { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+.path li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; line-height: 1.15; }
+.path li + li::before { content: ""; position: absolute; top: 27px; right: calc(50% + 32px); width: calc(100% - 64px); border-top: 3px dotted rgba(255, 255, 255, 0.5); }
+.path .ico { width: 56px; height: 56px; }
+.path b { font-weight: 600; }
+.path small { display: block; margin-top: 2px; font: 600 0.9rem/1.2 Nunito, ui-rounded, system-ui, sans-serif; color: #dbe6f2; }
+main > section { padding: 24px 0 8px; }
+main h2 { font-size: 1.5rem; margin-bottom: 4px; }
+#ask { margin-top: 20px; padding: 16px; background: var(--card); border-radius: 20px; box-shadow: inset 0 0 0 1.5px var(--line); }
+
+/* Search and filters */
+.search { position: relative; display: block; margin: 10px 0 12px; max-width: 560px; }
+.search svg { position: absolute; left: 14px; top: 13px; width: 24px; height: 24px; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.search input { width: 100%; min-height: 50px; padding: 0 16px 0 48px; border: 2px solid var(--ink); border-radius: 25px; background: var(--card); color: var(--ink); font-size: 1.05rem; }
+.search input::placeholder { color: var(--soft); opacity: 1; }
+.filters { display: grid; gap: 12px 28px; }
+fieldset { border: 0; margin: 0; padding: 0; }
+legend { padding: 0; margin-bottom: 4px; font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips .chip { min-width: 52px; justify-content: center; }
+.chip i { min-width: 24px; padding: 4px 6px; margin-right: -6px; border-radius: 12px; background: var(--cream); color: var(--soft); font: normal 600 0.9rem/1.1 Nunito, ui-rounded, system-ui, sans-serif; }
+.chip[aria-pressed="true"] i { background: var(--navy); color: #dbe6f2; }
+.found { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 14px 0 6px; }
+.found p { font-weight: 700; }
+
+/* Games: the same four steps, each a way in */
+.games { list-style: none; padding: 0; display: grid; gap: 12px; align-items: start; }
+.game { background: var(--card); border-radius: 20px; padding: 14px; box-shadow: inset 0 0 0 1.5px var(--line); }
+.game header { display: flex; gap: 12px; align-items: center; }
+.game .e { font-size: 2rem; line-height: 1; }
+.game h3 { font-size: 1.2rem; }
+.game p { line-height: 1.3; }
+.four { list-style: none; padding: 0; margin-top: 10px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.four a, .four .coming { height: 100%; min-height: 76px; padding: 8px 2px; justify-content: center; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; text-decoration: none; font: 600 0.95rem/1.1 Fredoka, ui-rounded, system-ui, sans-serif; }
+.four a { background: var(--cream); box-shadow: inset 0 0 0 1.5px var(--line); }
+.four .ico { width: 38px; height: 38px; }
+.four .coming { color: var(--soft); font-weight: 500; border: 1.5px dashed var(--edge); }
+.fits { margin-top: 10px; padding: 10px 0 0; list-style: none; border-top: 2px dotted var(--edge); display: grid; gap: 8px; }
+.fits li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.fits b, .fits small { display: block; }
+.fits small { font-size: 0.9rem; color: var(--soft); }
+.fits .btn { flex: none; }
+
+/* Ontario Kindergarten */
+#strandGames { list-style: none; padding: 0; margin-top: 12px; display: grid; gap: 0; }
+#strandGames li { padding: 10px 0; border-top: 1.5px solid var(--line); display: grid; grid-template-columns: 1fr; gap: 2px; }
+#strandGames a { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font: 600 1.1rem/1.2 Fredoka, ui-rounded, system-ui, sans-serif; }
+#strandGames ul { padding-left: 20px; }
+
+.log { list-style: none; padding: 0; margin: 6px 0; }
+.log li { padding: 6px 0; border-top: 1.5px solid var(--line); }
+.device { display: grid; gap: 20px 40px; }
+.device h3 { font-size: 1.1rem; margin-bottom: 6px; }
+footer { margin-top: 20px; padding: 16px 0 28px; text-align: center; display: grid; justify-items: center; gap: 10px; }
+@media (max-width: 350px) { .four a { font-size: 0.875rem; } }
+@media (min-width: 760px) {
+  .games { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .hero { display: grid; grid-template-columns: 5fr 7fr; gap: 32px; align-items: center; }
+  .path { margin-top: 0; }
+  .filters { grid-template-columns: 1fr auto; }
+  .filters fieldset:first-child { grid-column: 1 / -1; }
+  .device { grid-template-columns: 1fr 1fr; }
+  #strandGames li { grid-template-columns: 240px 1fr; align-items: center; }
+}
+</style>
+<script>
+/* ---------- evening mode (the same in every page) ---------- */
+// Grown-ups choose Off, On or Match device (follows the device's dark mode) in the grown-ups corner or a game's
+// settings. Saved on this browser only (ll.evening). Runs in <head> so a page never flashes bright first.
+(() => {
+  const KEY = "ll.evening", dark = matchMedia("(prefers-color-scheme: dark)");
+  const get = () => { try { return localStorage.getItem(KEY) || "off"; } catch (e) { return "off"; } };
+  const apply = () => {
+    const m = get();
+    document.documentElement.toggleAttribute("data-evening", m === "on" || (m === "auto" && dark.matches));
+    document.querySelectorAll("[data-evening-choice]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.eveningChoice === m)));
+  };
+  window.setEvening = m => { try { localStorage.setItem(KEY, m); } catch (e) {} apply(); };
+  apply();
+  if (dark.addEventListener) dark.addEventListener("change", apply);
+  addEventListener("storage", e => { if (e.key === KEY) apply(); });
+  document.addEventListener("DOMContentLoaded", apply);
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-evening-choice]");
+    if (b) setEvening(b.dataset.eveningChoice);
+  });
+})();
+/* ---------- end evening mode ---------- */
+</script>
+</head>
+<body>
+<div class="top">
+  <header class="wrap bar">
+    <a class="back" href="../micro-apps/index.html" aria-label="Back to the playroom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></a>
+    <b>Practise it together<small>Little Wonderhands · for grown-ups</small></b>
+    <svg class="logo" viewBox="14 16 172 154" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#3fb8e6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#ff8a9e" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#ffc93c"/></svg>
+  </header>
+  <div class="wrap hero">
+    <h1>Start on the screen. Finish at the table.</h1>
+    <ol class="path" id="path" aria-label="Four steps, in order"></ol>
+  </div>
+</div>
+
+<nav class="jump" aria-label="On this page">
+  <div class="wrap"><a href="#ask" id="jumpAsk" hidden>Ask</a><a href="#find">Games</a><a href="#ontario">Ontario</a><a href="#device">Device</a></div>
+</nav>
+
+<main class="wrap">
+  <!-- The playroom's buddy answers here (hub/buddy.js). Without it this part stays away. -->
+  <section id="ask" aria-label="Ask" hidden></section>
+
+  <section id="find" aria-labelledby="findTitle">
+    <h2 id="findTitle">Find something to do</h2>
+    <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5L21 21"/></svg><input id="q" type="search" placeholder="Try snow, coins or letters" aria-label="Search games, prints and ideas" autocomplete="off"></label>
+    <div class="filters" id="filters"></div>
+    <div class="found"><p id="count" role="status"></p><button type="button" class="btn" id="clear" hidden>Clear all</button></div>
+    <ul class="games" id="games"></ul>
+  </section>
+
+  <section id="ontario" aria-labelledby="ontarioTitle">
+    <h2 id="ontarioTitle">Linked to Ontario Kindergarten (2026)</h2>
+    <p class="soft">Pick a strand to see the games that go with it. The links are our own reading of the curriculum, not an official match.</p>
+    <div class="chips" id="strands" role="group" aria-label="Strands" style="margin-top:10px"></div>
+    <ul id="strandGames"></ul>
+  </section>
+
+  <section id="device" aria-labelledby="deviceTitle">
+    <h2 id="deviceTitle">On this device</h2>
+    <div class="device">
+      <div>
+        <h3>Played this week</h3>
+        <div id="plays" aria-live="polite"></div>
+        <button type="button" id="clearPlays" class="btn">Clear play log</button>
+      </div>
+      <div>
+        <h3>Evening colours</h3>
+        <div class="chips"><button type="button" class="chip" data-evening-choice="off" aria-pressed="true">Off</button><button type="button" class="chip" data-evening-choice="on" aria-pressed="false">On</button><button type="button" class="chip" data-evening-choice="auto" aria-pressed="false">Match device</button></div>
+        <p class="soft" style="margin-top:8px">The playroom's voice is chosen in its ⚙️ corner. Each game has its own voice and level behind its ⚙️.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <a class="btn" href="../build-it-for-real/index.html">Build it for real</a>
+    <a class="btn" href="../index.html">How it works, and questions answered</a>
+    <a class="btn" href="../about/index.html">About</a>
+    <p class="note">No accounts. No tracking. Nothing leaves this device.</p>
+  </footer>
+</main>
+
+<!-- Every game, print and idea (made by tools/catalogue.js), and the buddy (optional). -->
+<script src="../hub/catalogue.js"></script>
+<script src="../hub/answers.js"></script>
+<script src="../hub/buddy.js"></script>
+<script>
+/* ---------- content ---------- */
+// Topic areas, from each game's curriculum codes (`k`): a code that starts with one of these belongs to the topic.
+const TOPICS = [
+  { id: "words", name: "Letters", codes: ["A1.", "A2.", "A3.", "A4."] },
+  { id: "math", name: "Math", codes: ["A5", "A6.", "A7.", "A8.", "A9.", "A10."] },
+  { id: "nature", name: "Nature", codes: ["B12.1", "B12.2", "B12.3", "B12.4", "B12.5", "B13.", "D23."] },
+  { id: "coding", name: "Coding", codes: ["B11."] },
+  { id: "well", name: "Feelings and safety", codes: ["C14.", "C15.", "C16.", "B12.6"] },
+  { id: "moving", name: "Moving and art", codes: ["C17.", "C18.", "D24.", "D25."] },
+  { id: "people", name: "People and places", codes: ["D19.", "D20.", "D21.", "D22.", "D23.1"] },
+];
+const STRANDS = [
+  { id: "A", name: "Language and math" }, { id: "B", name: "Problem solving and innovating" },
+  { id: "C", name: "Self-regulation and well-being" }, { id: "D", name: "Belonging and contributing" },
+];
+// Every 2026 Kindergarten expectation in a few plain words (codes as in docs/ontario-kindergarten-checklist.md).
+const EXPECTATIONS = {
+  "A1.1": "Listening and answering", "A1.2": "Talking with words, face and body", "A1.3": "New words",
+  "A2.1": "Naming letters", "A2.2": "Writing letters", "A2.3": "Hearing the sounds in words", "A2.4": "Matching letters and sounds",
+  "A2.5": "Reading and spelling simple words", "A2.6": "Reading short sentences",
+  "A3.1": "Choosing what to read", "A3.2": "How sentences work", "A3.3": "Understanding a simple story", "A3.4": "Feelings about a story",
+  "A3.5": "Guessing what comes next in a story", "A3.6": "Connecting a story to real life",
+  "A4.1": "Making their own stories and signs", "A4.2": "Using a word wall and other helpers",
+  "A5": "Thinking like a mathematician", "A6.1": "What numbers are for", "A6.2": "Counting on and counting back", "A6.3": "Reading and writing numbers to 20",
+  "A6.4": "Seeing how many at a glance", "A6.5": "Making a number in different ways", "A6.6": "More, fewer or the same", "A6.7": "Guessing how many, then counting",
+  "A6.8": "Counting to 20 from any number", "A6.9": "Sharing equally", "A6.10": "Comparing numbers to 20", "A6.11": "Addition facts to 5",
+  "A6.12": "Adding and taking away to 10", "A6.13": "Canadian coins and bills to $10",
+  "A7.1": "Spotting and making patterns", "A7.2": "The part that repeats", "A7.3": "One pattern, different ways", "A7.4": "What comes next, and what is missing",
+  "A8.1": "Sorting", "A8.2": "Collecting and graphing", "A8.3": "Reading a graph", "A8.4": "How likely it is",
+  "A9.1": "Flat shapes", "A9.2": "Solid shapes", "A9.3": "Shapes in their own buildings", "A9.4": "Matching halves", "A9.5": "Putting shapes together and apart",
+  "A9.6": "Where things are, and other views", "A9.7": "Giving and following directions", "A10.1": "Ways to measure", "A10.2": "Longer, heavier, holds more",
+  "B11.1": "Step-by-step instructions", "B11.2": "Testing and fixing the steps", "B11.3": "Writing steps with symbols",
+  "B12.1": "Asking questions", "B12.2": "Predicting and watching", "B12.3": "Choosing materials and tools", "B12.4": "Saying what they found out",
+  "B12.5": "Designing, building and testing", "B12.6": "Staying safe",
+  "B13.1": "What happens in nature", "B13.2": "Living and non-living", "B13.3": "Patterns in nature and buildings",
+  "C14.1": "Kind words", "C14.2": "Taking turns", "C14.3": "Making and keeping friends", "C14.4": "Solving problems with friends",
+  "C15.1": "Doing things for themselves", "C15.2": "Trying new things", "C15.3": "Confidence", "C15.4": "Calming down and waiting", "C15.5": "Noticing how others feel",
+  "C16.1": "Being active", "C16.2": "Food that helps them grow", "C16.3": "Washing and keeping clean", "C16.4": "Feeling unsafe, and who to tell", "C16.5": "What makes them happy or unhappy",
+  "C17.1": "Moving every day", "C17.2": "Keeping at it", "C17.3": "Playing together",
+  "C18.1": "Moving through space", "C18.2": "Big movements", "C18.3": "Balance and coordination", "C18.4": "Small hand movements", "C18.5": "Hands and eyes together",
+  "D19.1": "What they are good at", "D19.2": "What they like", "D19.3": "Sharing their own stories",
+  "D20.1": "The groups they belong to", "D20.2": "How they help", "D20.3": "Respecting other points of view",
+  "D21.1": "Standing up for themselves and others", "D21.2": "Fair and unfair", "D21.3": "Noticing discrimination",
+  "D22.1": "People in the community", "D22.2": "Places in the community",
+  "D23.1": "Comparing places", "D23.2": "What if a place changed", "D23.3": "Caring for nature",
+  "D24.1": "Talking about dance and drama", "D24.2": "Art from many communities", "D24.3": "Talking about music",
+  "D25.1": "Dance, drama, music and design", "D25.2": "Art materials", "D25.3": "Imagination in art", "D25.4": "Saying something through art",
+};
+// "What I have": an idea to do together must pass every one that is on.
+const longest = a => { const m = /^(?:\d+–)?(\d+) min(?! \+)/.exec(a.time); return m ? Number(m[1]) : Infinity; };   // "10–15 min" is 15; "10 min + 3 h" isn't short
+const HAVE = [
+  { id: "5min", name: "5 minutes", fits: a => longest(a) <= 5 },
+  { id: "no-printer", name: "No printer", fits: a => !a.from },
+  { id: "free", name: "Free", fits: a => a.cost === "free" },
+];
+const COST = { free: "free", $: "under $5", $$: "under $10", $$$: "under $20" };
+
+/* ---------- page ---------- */
+const $ = id => document.getElementById(id);
+/* ---------- the four steps (the same in every grown-ups page) ---------- */
+const STEPS = [
+  { id: "play", name: "Play", who: "your child", art: '<rect x="8" y="10" width="32" height="28" rx="5"/><path d="M20 18v12l10-6z"/>' },
+  { id: "print", name: "Print", who: "you", art: '<path d="M12 6h16l8 8v28H12z M28 6v8h8 M18 24h12 M18 32h12"/>' },
+  { id: "do", name: "Do it together", who: "side by side", art: '<circle cx="17" cy="13" r="6"/><path d="M6 40V32a11 11 0 0 1 21-4"/><circle cx="34" cy="26" r="4.5"/><path d="M26 41v-1a8 8 0 0 1 16 0v1"/>' },
+  { id: "build", name: "Build it real", who: "side by side", art: '<path d="M7 27h16v14H7z M25 27h16v14H25z M16 24l8-15 8 15z"/>' },
+];
+const stepArt = s => `<svg viewBox="0 0 48 48" aria-hidden="true">${s.art}</svg>`;
+const stepIcon = s => `<span class="ico ${s.id}">${stepArt(s)}</span>`;
+/* ---------- end the four steps ---------- */
+const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
+$("path").innerHTML = STEPS.map(s => `<li>${stepIcon(s)}<span><b>${s.name}</b><small>${s.who}</small></span></li>`).join("");
+
+/* Ask: the buddy, when it is there. */
+try {
+  if (typeof Buddy !== "undefined" && Buddy && typeof Buddy.mountAsk === "function") {
+    $("ask").hidden = false;
+    Buddy.mountAsk($("ask"), { base: "../" });
+    $("jumpAsk").hidden = false;
+  }
+} catch (e) { $("ask").hidden = true; }
+
+/* ---------- search and filters: kept in the address, so Back and a shared link show the same list ---------- */
+const topicsOf = g => TOPICS.filter(t => g.k.some(k => t.codes.some(c => c.endsWith(".") ? k.startsWith(c) : k === c))).map(t => t.id);
+const agesOf = g => { const [a, b = a] = g.ages.split("–").map(Number); return Array.from({ length: b - a + 1 }, (_, i) => String(a + i)); };
+const AGES = [...new Set(CATALOGUE.flatMap(agesOf))].sort();
+const GROUPS = [
+  { id: "topic", name: "Topic", options: TOPICS.filter(t => CATALOGUE.some(g => topicsOf(g).includes(t.id))) },
+  { id: "age", name: "My child is", options: AGES.map(a => ({ id: a, name: a })) },
+  { id: "have", name: "What I have", many: true, options: HAVE },
+];
+const ASK = new URLSearchParams(location.search);
+const state = { q: ASK.get("q") || "", strand: STRANDS.some(s => s.id === ASK.get("strand")) ? ASK.get("strand") : "" };
+GROUPS.forEach(g => {   // topic and age: one at a time; "what I have" adds up
+  const ids = (ASK.get(g.id) || "").split(",").filter(x => g.options.some(o => o.id === x));
+  state[g.id] = g.many ? ids : ids.slice(0, 1);
+});
+function keep() {
+  const p = new URLSearchParams();
+  if (state.q.trim()) p.set("q", state.q.trim());
+  GROUPS.forEach(g => { if (state[g.id].length) p.set(g.id, state[g.id].join(",")); });
+  if (state.strand) p.set("strand", state.strand);
+  const s = p.toString().replace(/%2C/g, ",");
+  try { history.replaceState(null, "", location.pathname + (s ? "?" + s : "") + location.hash); } catch (e) {}
+}
+const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f’']/g, "");
+const TEXT = new Map(CATALOGUE.map(g => [g.id, plain([g.name, g.skills, ...g.find, ...g.prints.map(p => p.name), ...g.activities.map(a => a.name),
+  ...g.crafts.map(c => c.name), ...TOPICS.filter(t => topicsOf(g).includes(t.id)).map(t => t.name)].join(" "))]));
+const ideasFor = (g, have) => g.activities.filter(a => HAVE.every(h => !have.includes(h.id) || h.fits(a)));
+function shows(g, s) {
+  return plain(s.q).split(/\s+/).filter(Boolean).every(w => TEXT.get(g.id).includes(w)) &&
+    (!s.topic.length || topicsOf(g).includes(s.topic[0])) && (!s.age.length || agesOf(g).includes(s.age[0])) &&
+    (!s.have.length || ideasFor(g, s.have).length > 0);
+}
+/** The filters after a tap on one option. */
+function toggled(group, id) {
+  const now = state[group.id], on = now.includes(id);
+  return { ...state, [group.id]: group.many ? (on ? now.filter(x => x !== id) : [...now, id]) : (on ? [] : [id]) };
+}
+
+$("filters").innerHTML = GROUPS.map(g => `<fieldset><legend>${g.name}</legend><div class="chips">${g.options.map(o =>
+  `<button type="button" class="chip" data-group="${g.id}" data-id="${o.id}" aria-pressed="false">${o.name} <i></i></button>`).join("")}</div></fieldset>`).join("");
+
+function gameCard(g) {
+  const extras = "../" + g.extras, step = (id, n, one, href = `${extras}?step=${id}`) => {
+    const s = STEPS.find(x => x.id === id);
+    return n ? `<li><a href="${href}" aria-label="${s.name}: ${plural(n, one)}, ${g.name}">${stepIcon(s)}${plural(n, one)}</a></li>`
+      : `<li><span class="coming">${s.name}: coming</span></li>`;
+  };
+  const rest = g.extras ? step("print", g.prints.length, "print") + step("do", g.activities.length, "idea") + step("build", g.crafts.length, "build", "../build-it-for-real/index.html#" + g.id)
+    : `<li style="grid-column:span 3"><span class="coming">Print, Do it together and Build it real: coming</span></li>`;
+  const fits = state.have.length ? ideasFor(g, state.have) : [];
+  return `<li class="game" data-id="${g.id}"><header><span class="e" aria-hidden="true">${g.e}</span><div><h3>${g.name}</h3><p class="soft">Ages ${g.ages}</p></div></header>` +
+    `<p style="margin-top:6px">${g.skills}</p><ul class="four"><li><a href="../${g.href}" aria-label="Play ${g.name}">${stepIcon(STEPS[0])}Play</a></li>${rest}</ul>` +
+    (fits.length ? `<ul class="fits">${fits.map(a => `<li><span><b>${a.name}</b><small>${a.time} · ${COST[a.cost]}${a.from ? ` · needs the ${a.from} print` : ""}</small></span>` +
+      `<a class="btn" href="${extras}?print=${a.slug}" aria-label="Open the card: ${a.name}">Open</a></li>`).join("")}</ul>` : "") + `</li>`;
+}
+function render() {
+  const list = CATALOGUE.filter(g => shows(g, state));
+  document.querySelectorAll("#filters .chip").forEach(b => {
+    const group = GROUPS.find(g => g.id === b.dataset.group), on = state[group.id].includes(b.dataset.id);
+    // The number is how many games you'd see with this one on.
+    const n = CATALOGUE.filter(g => shows(g, on ? state : toggled(group, b.dataset.id))).length;
+    b.setAttribute("aria-pressed", String(on));
+    b.querySelector("i").textContent = n;
+    b.setAttribute("aria-label", `${group.id === "age" ? "Age " : ""}${group.options.find(o => o.id === b.dataset.id).name}, ${plural(n, "game")}`);
+  });
+  $("games").innerHTML = list.map(gameCard).join("");
+  const any = state.q.trim() || GROUPS.some(g => state[g.id].length);
+  $("count").textContent = list.length ? (any ? plural(list.length, "game") : `All ${list.length} games`)
+    : "Nothing fits all of that yet. Try taking one filter off.";
+  $("clear").hidden = !any;
+}
+$("filters").addEventListener("click", e => {
+  const b = e.target.closest(".chip");
+  if (!b) return;
+  Object.assign(state, toggled(GROUPS.find(g => g.id === b.dataset.group), b.dataset.id));
+  render(); keep();
+});
+$("q").value = state.q;
+$("q").addEventListener("input", () => { state.q = $("q").value; render(); keep(); });
+$("clear").addEventListener("click", () => {
+  state.q = $("q").value = "";
+  GROUPS.forEach(g => { state[g.id] = []; });
+  render(); keep();
+  $("q").focus();
+});
+
+/* ---------- Ontario Kindergarten ---------- */
+const inStrand = (g, id) => g.k.filter(k => k[0] === id);
+$("strands").innerHTML = STRANDS.map(s => `<button type="button" class="chip" data-strand="${s.id}">${s.name} <i>${CATALOGUE.filter(g => inStrand(g, s.id).length).length}</i></button>`).join("");
+function renderStrand() {
+  document.querySelectorAll("#strands .chip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.strand === state.strand)));
+  // Closed until a strand is picked (tap it again to close), so the list never stands in the way.
+  if (!state.strand) { $("strandGames").innerHTML = ""; return; }
+  const games = CATALOGUE.filter(g => inStrand(g, state.strand).length);
+  $("strandGames").innerHTML = games.map(g => `<li><span><a href="../${g.extras ? g.extras : g.href}"><span aria-hidden="true">${g.e}</span><u>${g.name}</u></a></span>` +
+    `<ul>${inStrand(g, state.strand).map(k => `<li style="display:list-item;border:0;padding:0">${EXPECTATIONS[k] || "Expectation"} <span class="soft">${k}</span></li>`).join("")}</ul></li>`).join("") ||
+    `<li>No game goes with this strand yet.</li>`;
+}
+$("strands").addEventListener("click", e => {
+  const b = e.target.closest("[data-strand]");
+  if (!b) return;
+  state.strand = state.strand === b.dataset.strand ? "" : b.dataset.strand;
+  renderStrand(); keep();
+});
+
+/* ---------- play log: finished rounds, written by each game, on this device only ---------- */
+const PLAYS_KEY = "ll.plays", CLEAR_CONFIRM_MS = 3000;
+const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function readPlays() {
+  try {
+    const log = JSON.parse(localStorage.getItem(PLAYS_KEY));
+    if (log && log.v === 1 && log.days && typeof log.days === "object") return log.days;
+  } catch (e) {}
+  return {};
+}
+function renderPlays() {
+  const days = readPlays(), week = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return dayKey(d); });
+  const rows = CATALOGUE.map(g => {
+    let rounds = 0, stars = 0, played = 0;
+    week.forEach(k => {
+      const e = days[k] && days[k][g.id], r = e && Number(e.rounds) > 0 ? Number(e.rounds) : 0;
+      if (r) { rounds += r; stars += Number(e.stars) || 0; played++; }
+    });
+    return rounds ? `<li>${g.e} ${g.name} · ${plural(rounds, "round")} · ${plural(played, "day")} · ${plural(stars, "star")}</li>` : "";
+  }).join("");
+  $("plays").innerHTML = rows ? `<ul class="log">${rows}</ul>` : `<p class="soft" style="margin-bottom:8px">No rounds finished this week.</p>`;
+  $("clearPlays").hidden = !Object.keys(days).length;
+}
+let clearArmed = null;
+function disarmClear() { clearTimeout(clearArmed); clearArmed = null; $("clearPlays").textContent = "Clear play log"; }
+$("clearPlays").addEventListener("click", () => {
+  if (!clearArmed) {
+    $("clearPlays").textContent = "Tap again to clear";
+    clearArmed = setTimeout(disarmClear, CLEAR_CONFIRM_MS);
+    return;
+  }
+  disarmClear();
+  try { localStorage.removeItem(PLAYS_KEY); } catch (e) {}
+  renderPlays();
+});
+// Back from a game shows this page as it was left: count again.
+addEventListener("pageshow", e => { if (e.persisted) renderPlays(); });
+
+render();
+renderStrand();
+renderPlays();
+</script>
+</body>
+</html>

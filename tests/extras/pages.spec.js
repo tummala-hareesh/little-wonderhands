@@ -16,7 +16,7 @@ const readConfig = () => {
   return box.EXTRAS_PRINTS;
 };
 const hubApps = () => {
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const html = fs.readFileSync(path.join(ROOT, "micro-apps", "index.html"), "utf8");
   return vm.runInNewContext(html.match(/const APPS = (\[[\s\S]*?\n\]);/)[1]);
 };
 const WITH_EXTRAS = hubApps().filter((a) => a.extras);

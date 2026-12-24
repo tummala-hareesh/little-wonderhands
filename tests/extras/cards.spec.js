@@ -25,7 +25,7 @@ for (const g of GAMES) {
     const url = `/${g.extras}`;
     const cards = [...g.activities, ...g.crafts];
 
-    test("every card has Print this card, and its print next to it", async ({ page }) => {
+    test("every card has Print this card, with its print or the project's own page next to it", async ({ page }) => {
       await prepare(page);
       await page.goto(url);
       const pages = await page.evaluate(() => PAGES.length);
@@ -39,7 +39,10 @@ for (const g of GAMES) {
           await expect(c.locator("a.print-card")).toBeVisible();   // without opening the card
           await expect(c.locator("a.print-card")).toContainText("Print this card");
           await expect(c.locator("a.print-card")).toHaveAttribute("href", `index.html?print=${item.slug}`);
-          const from = g.prints.find((p) => p.name === item.from);
+          const project = g.crafts.includes(item);
+          await expect(c.locator("a.project")).toHaveCount(project ? 1 : 0);
+          if (project) await expect(c.locator("a.project")).toHaveAttribute("href", `../../../build-it-for-real/${g.id}/${item.slug}/index.html`);
+          const from = !project && g.prints.find((p) => p.name === item.from);   // a project's page links to its print
           await expect(c.locator("a.uses")).toHaveCount(from ? 1 : 0);
           if (from) await expect(c.locator("a.uses")).toHaveAttribute("href", from.href);
         }

@@ -52,7 +52,7 @@ test.beforeEach(async ({ page }) => {
 test("starts a 5-question round, mixing all four, and says the first prompt", async ({ page }) => {
   await expect(page.locator("#progress .dot")).toHaveCount(5);
   await expect(page.locator("h1")).toHaveText("Sorting Bears");
-  await expect(page.locator("a.home")).toHaveAttribute("href", "../../index.html");
+  await expect(page.locator("a.home")).toHaveAttribute("href", "../../micro-apps/index.html");
   await expect(page.locator("#back")).toBeDisabled();
   await expect.poll(async () => (await spoken(page)).length).toBeGreaterThan(0);
 });

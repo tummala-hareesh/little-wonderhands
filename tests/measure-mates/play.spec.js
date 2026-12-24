@@ -396,7 +396,7 @@ test("a clip that fails to play falls back to the device voice", async ({ page }
 });
 
 test("the home button goes back to the playroom", async ({ page }) => {
-  await expect(page.locator("a.home")).toHaveAttribute("href", "../../index.html");
+  await expect(page.locator("a.home")).toHaveAttribute("href", "../../micro-apps/index.html");
   await expect(page.locator("a.home")).toHaveAttribute("aria-label", "Home");
 });
 

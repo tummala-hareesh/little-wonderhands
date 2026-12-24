@@ -43,7 +43,7 @@ test("first tap picks a tile and says its name without leaving the page", async 
   await expect(tile(page, app.id)).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#gobar")).toContainText(`${app.name}!`);
   await expect(page.locator("#go")).toBeVisible();
-  await expect(page).toHaveURL(/\/index\.html$/);
+  await expect(page).toHaveURL(/\/micro-apps\/index\.html$/);
   if (app.clips === false) await expect.poll(() => spoken(page)).toContain(app.say);
   else await expect.poll(() => playedClips(page)).toContain(`/hub/audio/app-${app.id}.wav`);
 });
@@ -60,7 +60,7 @@ test("a quick double-tap only picks the tile, so the name is heard first", async
   await openHub(page);
   const app = await page.evaluate(() => APPS[0]);
   await tile(page, app.id).dblclick();
-  await expect(page).toHaveURL(/\/index\.html$/);
+  await expect(page).toHaveURL(/\/micro-apps\/index\.html$/);
   await expect(tile(page, app.id)).toHaveAttribute("aria-pressed", "true");
 });
 
@@ -79,7 +79,7 @@ test("tapping another tile moves the pick and says the new name", async ({ page 
   await tile(page, b.id).click();
   await expect(tile(page, a.id)).toHaveAttribute("aria-pressed", "false");
   await expect(tile(page, b.id)).toHaveAttribute("aria-pressed", "true");
-  await expect(page).toHaveURL(/\/index\.html$/);
+  await expect(page).toHaveURL(/\/micro-apps\/index\.html$/);
   await expect(page.locator("#gobar")).toContainText(`${b.name}!`);
 });
 
@@ -89,7 +89,7 @@ test("coming back with Back shows a fresh screen with nothing picked", async ({ 
   await openTile(page, app.id);
   await expect(page).toHaveURL(hrefRe(app));
   await page.goBack();
-  await expect(page).toHaveURL(/\/index\.html$/);
+  await expect(page).toHaveURL(/\/micro-apps\/index\.html$/);
   await expect(page.locator('#grid .tile[aria-pressed="true"]')).toHaveCount(0);
   await expect(page.locator("#go")).toBeHidden();
 });
@@ -109,7 +109,7 @@ test("without any speech engine a tap still picks the tile and nothing breaks", 
   await prepare(page);
   // Some Android WebViews and Linux Firefox builds have no speechSynthesis at all.
   await page.addInitScript(() => { delete window.speechSynthesis; });
-  await page.goto("/index.html");
+  await page.goto("/micro-apps/index.html");
   expect(await page.evaluate(() => "speechSynthesis" in window)).toBe(false);
   const app = await page.evaluate(() => APPS[0]);
   await tile(page, app.id).click();
@@ -132,7 +132,7 @@ test("the boy voice uses the audio-m clips, and the choice survives the voice-li
 test("a device voice saved by an older version falls back to Girl", async ({ page }) => {
   await prepare(page);
   await page.addInitScript(() => { try { localStorage.setItem("ll.hub.voice", "dev:Old Voice"); } catch (e) {} });
-  await page.goto("/index.html");
+  await page.goto("/micro-apps/index.html");
   await expect(page.locator("#voice")).toHaveValue("girl");
   await page.locator("#grid .tile").first().click();
   await expect.poll(() => playedClips(page)).toContain(`/hub/audio/app-${await page.evaluate(() => APPS[0].id)}.wav`);
@@ -198,8 +198,8 @@ test("grown-ups corner: a tap only wiggles; letting go or sliding off early canc
 test("grown-ups corner: the big button opens the grown-ups page, and ◀ there comes back", async ({ page }) => {
   await openHub(page);
   await holdOpen(page);
-  await page.locator('#panel a[href="grownups/index.html"]').click();
-  await expect(page).toHaveURL(/\/grownups\/index\.html$/);
+  await page.locator('#panel a[href="../practise-it-together/index.html"]').click();
+  await expect(page).toHaveURL(/\/practise-it-together\/index\.html$/);
   await page.locator(".back").click();
   await expect(page.locator("#grid .tile").first()).toBeVisible();
 });
@@ -256,7 +256,7 @@ for (const app of ["shape-friends", "word-pictures"]) {
     const home = page.locator("a.home");
     await expect(home).toHaveAttribute("aria-label", "Home");
     await home.click();
-    await expect(page).toHaveURL(/\/index\.html$/);
+    await expect(page).toHaveURL(/\/micro-apps\/index\.html$/);
     await expect(page.locator("#grid .tile").first()).toBeVisible();
   });
 }

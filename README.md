@@ -59,8 +59,8 @@ A grown-up picks: hold ⚙️ in a game for that game, or in the playroom for al
 ## 👋 For grown-ups
 
 - ⚙️ **Settings:** press and hold the gear for 2 seconds. Pick a girl or boy voice, Easy, Medium or Hard, or evening colours.
-- 🖨️ **Prints and ideas:** open the [grown-ups page](https://little-wonderhands.vercel.app/grownups/index.html).
-- 🏡 **Using it at home:** start with the [welcome page](https://little-wonderhands.vercel.app/welcome/index.html).
+- 🖨️ **Prints and ideas:** open [Practise it together](https://little-wonderhands.vercel.app/practise-it-together/).
+- 🏡 **Using it at home:** start with the [welcome page](https://little-wonderhands.vercel.app/).
 - ⬇️ **Offline copy:** Code → Download ZIP → unzip → open `index.html`.
 
 ## 🛠️ For developers

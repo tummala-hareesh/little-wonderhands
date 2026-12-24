@@ -57,7 +57,7 @@ button, input, select { font: inherit; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 /* ---------- end grown-ups look ---------- */
 /* ---------- extras page (the same in every extras page) ---------- */
-/* Grown-ups only: reached from grownups/ (behind the hub's 2 s hold), never from a game screen.
+/* Grown-ups only: reached from practise-it-together/ (behind the hub's 2 s hold), never from a game screen.
    Each page fits one phone screen with the cards closed; the rest is on page 2, 3… */
 .tint { --tint: #ffe9a3; }
 .tint:nth-child(6n + 2) { --tint: #bfe9fa; }
@@ -97,7 +97,7 @@ section > h2 + p { margin-bottom: 6px; }
 .prints i { font-style: normal; font-size: 0.9rem; color: var(--soft); }
 #pack { display: flex; margin-top: 8px; }
 
-/* Cards: a short line and the way to print it always show; tap the name to read the rest. */
+/* Cards: a short line and the way to print it always show; tap the name to read the rest. A project has a page of its own in build-it-for-real/. */
 .cards { flex: 1; display: grid; gap: 10px; }
 .card { display: grid; grid-template: 1fr auto / 68px 1fr; gap: 6px 12px; background: var(--card); border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--line); padding: 10px; }
 .face { container-type: size; min-height: 56px; border-radius: 16px; background: var(--tint); display: grid; place-items: center; }
@@ -276,7 +276,7 @@ dialog button { min-width: 44px; min-height: 44px; border: none; border-radius: 
 <!-- ---------- extras page (the same in every extras page) ---------- -->
 <header class="top">
   <div class="bar">
-    <a class="back" href="../../../grownups/index.html" aria-label="Back to all games, for grown-ups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></a>
+    <a class="back" href="../../../practise-it-together/index.html" aria-label="Back to all games, for grown-ups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></a>
     <h1><span id="gameName"></span><small>For grown-ups · off the screen</small></h1>
     <svg class="logo" viewBox="14 16 172 154" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#3fb8e6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#ff8a9e" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#ffc93c"/></svg>
   </div>
@@ -465,8 +465,9 @@ const card = (c, how) => `<article class="card tint" data-slug="${slug(c.name)}"
   `<div class="inside"><h3>You need</h3>${list("ul", c.need)}<h3>${how}</h3>${list("ol", c.steps.map(s => `<span>${s}</span>`))}` +
   (c.say ? `<h3>Say</h3>${list("ul", c.say)}` : "") + (c.older ? `<h3>Easier or harder</h3><p>${c.older}</p>` : "") +
   (c.src || []).map(x => `<a class="src" href="${x.u}" target="_blank" rel="noopener noreferrer">Source: ${x.t} ↗</a>`).join("") + `</div></details>` +
-  `<div class="actions"><a class="btn main print-card" href="index.html?print=${slug(c.name)}" aria-label="Print this card: ${c.name}"><span aria-hidden="true">🖨</span>Print this card</a>` +
-  (printOf(c) ? `<a class="btn uses" href="${printOf(c).href}"><span><small>${c.say ? "Uses" : "Goes with"} the print</small>${c.from}</span></a>` : "") + `</div></article>`;
+  `<div class="actions">${c.say ? "" : `<a class="btn main project" href="../../../build-it-for-real/${GAME}/${slug(c.name)}/index.html" aria-label="Open the project: ${c.name}">Open the project</a>`}` +
+  `<a class="btn${c.say ? " main" : ""} print-card" href="index.html?print=${slug(c.name)}" aria-label="Print this card: ${c.name}"><span aria-hidden="true">🖨</span>Print this card</a>` +
+  (c.say && printOf(c) ? `<a class="btn uses" href="${printOf(c).href}"><span><small>Uses the print</small>${c.from}</span></a>` : "") + `</div></article>`;
 $("activities").innerHTML = ideas.map(a => card(a, "Do it")).join("");
 $("crafts").innerHTML = projects.map(c => card(c, "Make it")).join("");
 

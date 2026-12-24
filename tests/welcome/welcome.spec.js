@@ -1,11 +1,11 @@
-// The grown-ups landing page (welcome/index.html, the "Two hands" design reviewed 2026-12-17): what Little
+// The grown-ups landing page (index.html, the "Two hands" design reviewed 2026-12-17): what Little
 // Wonderhands is, the three acts (six steps), every topic, builds itemised to a budget, devices and questions.
 const fs = require("fs");
 const path = require("path");
 const { test, expect } = require("@playwright/test");
 const { prepare, openHub, isCleanAmazonLink, ROOT } = require("../helpers");
 
-const URL_PATH = "/welcome/index.html";
+const URL_PATH = "/index.html";
 // Reference sources this grown-ups page may cite (owner decision 2026-12-17). Nothing else leaves the site.
 const REFERENCES = new Set(["www.montessori-canada.ca", "en.wikipedia.org", "www.dcp.edu.gov.on.ca", "caringforkids.cps.ca"]);
 const STEPS = ["Watch", "Play", "Explore together", "Paper and pencil", "Design it for real", "Build it for real"];
@@ -14,7 +14,7 @@ const SOON = ["Watch", "Design it for real"];
 const NUMBER = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
   "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one"];
 
-const hubApps = () => [...fs.readFileSync(path.join(ROOT, "index.html"), "utf8")
+const hubApps = () => [...fs.readFileSync(path.join(ROOT, "micro-apps", "index.html"), "utf8")
   .matchAll(/\{ id: "([^"]+)", href: "[^"]+", e: "[^"]+", name: "([^"]+)"/g)].map((m) => ({ id: m[1], name: m[2] }));
 
 async function open(page, url = URL_PATH) {
@@ -31,9 +31,9 @@ test("loads cleanly with the logo, the top bar and every section", async ({ page
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator("h1")).toHaveText("A big hand, a small hand, and something to wonder about.");
   await expect(page.locator("header svg").first()).toBeVisible();
-  for (const id of ["how", "topics", "levels", "builds", "questions", "support"]) await expect(page.locator(`#${id}`)).toBeVisible();
+  for (const id of ["places", "how", "topics", "levels", "builds", "questions", "support"]) await expect(page.locator(`#${id}`)).toBeVisible();
   await expect(page.locator("header a.play")).toBeVisible();
-  await expect(page.locator("header a.play")).toHaveAttribute("href", "../index.html");
+  await expect(page.locator("header a.play")).toHaveAttribute("href", "micro-apps/index.html");
   expect(problems).toEqual([]);
 });
 
@@ -57,9 +57,9 @@ test("every game in the playroom is a topic, with Play and grown-ups links", asy
   await expect(page.locator("#topics .topic")).toHaveCount(apps.length);
   for (const { id, name } of apps) {
     const card = page.locator("#topics .topic", { has: page.locator("h3", { hasText: name }) });
-    await expect(card.locator(`a[href="../apps/${id}/index.html"]`)).toHaveText("Play");
+    await expect(card.locator(`a[href="apps/${id}/index.html"]`)).toHaveText("Play");
     if (fs.existsSync(path.join(ROOT, "apps", id, "extras", "index.html"))) {
-      await expect(card.locator(`a[href="../apps/${id}/extras/index.html"]`)).toHaveText("Grown-ups page");
+      await expect(card.locator(`a[href="apps/${id}/extras/index.html"]`)).toHaveText("Grown-ups page");
     }
   }
 });
@@ -76,7 +76,7 @@ test("links stay on the site, except clean Amazon links and cited references", a
       expect(rel, h).toContain("noreferrer");
       continue;
     }
-    expect(fs.existsSync(path.join(ROOT, "welcome", h.split("#")[0])), h).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, h.split("#")[0])), h).toBe(true);
   }
   // Every reference the page cites is listed.
   const cited = links.filter(({ h }) => /^https:/.test(h)).map(({ h }) => new URL(h).hostname);
@@ -95,7 +95,7 @@ test("Support the initiative: one plain link, on this page only, and nothing fro
   await expect(page.locator("#support")).toContainText("free either way");
   expect(asked.filter((u) => /buymeacoffee|bmc/i.test(u))).toEqual([]);
   // Never where a child plays, and not on the other pages.
-  const others = [...["index.html", "grownups/index.html", "hub/buddy.js", "hub/catalogue.js"],
+  const others = [...["micro-apps/index.html", "practise-it-together/index.html", "about/index.html", "build-it-for-real/index.html", "hub/buddy.js", "hub/catalogue.js"],
     ...fs.readdirSync(path.join(ROOT, "apps")).flatMap((d) => [`apps/${d}/index.html`, `apps/${d}/extras/index.html`])];
   for (const f of others.filter((f) => fs.existsSync(path.join(ROOT, f)))) expect(fs.readFileSync(path.join(ROOT, f), "utf8"), f).not.toMatch(/buymeacoffee/i);
 });
@@ -172,7 +172,7 @@ test("Play goes to the playroom, and the playroom's grown-ups corner links back"
   await page.locator("main a", { hasText: "Open the playroom" }).first().click();
   await page.waitForFunction(() => typeof APPS !== "undefined");
   await openHub(page);
-  await expect(page.locator('#panel a[href="welcome/index.html"]')).toHaveCount(1);
+  await expect(page.locator('#panel a[href="../index.html"]')).toHaveCount(1);
 });
 
 // The W in its white ball bounces off the walls of the hero's picture area, then settles home within 10–20 s
@@ -221,14 +221,25 @@ test("fits the phone screen's width, keeps Play in reach, and touch targets are 
 });
 
 test("works from file:// too", async ({ page }) => {
-  const problems = await open(page, "file://" + path.join(ROOT, "welcome", "index.html"));
+  const problems = await open(page, "file://" + path.join(ROOT, "index.html"));
   await expect(page.locator("h1")).toBeVisible();
   expect(problems).toEqual([]);
 });
 
 test("every page carries the logo as its icon", () => {
-  const pages = ["index.html", "welcome/index.html",
+  const pages = ["index.html", "micro-apps/index.html", "practise-it-together/index.html", "about/index.html",
     ...fs.readdirSync(path.join(ROOT, "apps")).map((d) => `apps/${d}/index.html`)]
     .filter((f) => fs.existsSync(path.join(ROOT, f)) && !/http-equiv="refresh"/.test(fs.readFileSync(path.join(ROOT, f), "utf8")));
   for (const f of pages) expect(fs.readFileSync(path.join(ROOT, f), "utf8"), f).toMatch(/<link rel="icon" href="data:image\/svg\+xml,/);
+});
+
+test("the welcome page leads to every part of the site, and says the right numbers", async ({ page, isMobile }) => {
+  await open(page);
+  const to = await page.locator("#places a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  expect(to).toEqual(["micro-apps/index.html", "practise-it-together/index.html", "build-it-for-real/index.html", "about/index.html"]);
+  if (!isMobile) for (const h of to) await expect(page.locator(`header nav a[href="${h}"]`)).toBeVisible();
+  for (const h of to) await expect(page.locator(`footer a[href="${h}"]`)).toHaveCount(1);
+  const all = require("../../tools/build-it-for-real").games();
+  await expect(page.locator("#places")).toContainText(`${hubApps().length} talking games`);
+  await expect(page.locator("#places")).toContainText(`${all.reduce((n, g) => n + g.projects.length, 0)} projects`);
 });

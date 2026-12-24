@@ -31,7 +31,7 @@ test.beforeEach(async ({ page }) => { await openApp(page, "nature-keepers", { se
 test("starts a 6-question round and says the first prompt", async ({ page }) => {
   await expect(page.locator("#progress .dot")).toHaveCount(6);
   await expect(page.locator("h1")).toHaveText("Nature Keepers");
-  await expect(page.locator("a.home")).toHaveAttribute("href", "../../index.html");
+  await expect(page.locator("a.home")).toHaveAttribute("href", "../../micro-apps/index.html");
   await expect(page.locator("#back")).toBeDisabled();
   await expect.poll(async () => (await said(page)).length).toBeGreaterThan(0);
 });

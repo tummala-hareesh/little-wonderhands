@@ -38,7 +38,7 @@ test("levels: today's 1–10 until a grown-up chooses, then remembered for this 
 
 test("levels: the playroom's choice reaches the game; the last choice made is the one that counts", async ({ page }) => {
   await prepare(page);
-  await page.goto("/index.html");
+  await page.goto("/micro-apps/index.html");
   await page.evaluate(() => { localStorage.setItem("ll.level.number-pals", "hard"); document.getElementById("panel").hidden = false; });
   await page.locator('#levels [data-level="easy"]').click();
   await expect(page.locator('#levels [data-level="easy"]')).toHaveAttribute("aria-pressed", "true");

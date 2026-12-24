@@ -7,7 +7,7 @@ const { test, expect } = require("@playwright/test");
 const { prepare, ROOT } = require("../helpers");
 
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
-const PAGES = ["index.html", ...fs.readdirSync(path.join(ROOT, "apps")).map((d) => `apps/${d}/index.html`)]
+const PAGES = ["micro-apps/index.html", ...fs.readdirSync(path.join(ROOT, "apps")).map((d) => `apps/${d}/index.html`)]
   .filter((f) => fs.existsSync(path.join(ROOT, f)) && read(f).includes('id="voice"'));
 
 test("no page or script reaches for the device's list of voices", () => {
