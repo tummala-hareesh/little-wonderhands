@@ -109,7 +109,7 @@ const BOOK = {
   series: "Little Wonderhands",
   app: "Nature Keepers",
   subtitle: "Look after a pond, find who is hiding on the secret window pages, and meet five wild homes: 32 pages for <span style=\"white-space:nowrap\">ages 4–6</span>",
-  site: "tummala-hareesh.github.io/little-wonderhands",
+  site: "little-wonderhands.vercel.app",
   // Interior pages shown as low-quality previews in the grown-ups extras page (apps/nature-keepers/extras/).
   peeks: [4, 10, 17, 18],
 };
@@ -240,7 +240,7 @@ const pondBase = () => sun(70, 66, 30) + cloud(250, 40, 2.4) + cloud(480, 84, 1.
 /* ---------- pages ---------- */
 add(titlePage(`<div style="margin:0.1in 0">${art(560, 350, place("pond", 0, 0, 560, pic("drake", 88, 60, 22) + pic("turtle", 54, 74, 20) + pic("frog", 22, 78, 17) + pic("butterfly", 72, 24, 12), 6))}</div>`), { bare: true });
 // 2 · for the grown-up
-add(`<h2>For the grown-up</h2><p>This book is a pond to look after together. A page or two is plenty for one day. There is no need to go in order, but pages 10 to 18 tell one story.</p>
+add(`<h2>For the grown-up</h2><p>This book is a pond to look after together. A page or two is plenty for one day. There is no need to go in order, but pages 10 to 18 tell one story. This book goes with <b>Nature Keepers</b>, a free talking game at <span style="white-space:nowrap">little-wonderhands.vercel.app</span>.</p>
   <div class="box"><h3>The window pages</h3><p style="margin:0">Pages 7, 17 and 23 hide a secret. Lift that one page up against a bright window, or shine a flashlight behind it. Guess together first: “Gone, or only hiding?”</p></div>
   <div class="row" style="gap:0.3in;margin:0.18in 0">${art(270, 230, re(20, 8, 230, 200, 6) + o("M135 8V208 M20 108H250") + sun(70, 52, 20) + w("M96 60L196 52L204 186L104 194Z") + `<g opacity=".55">${pic("turtle", 112, 92, 74)}</g>` + w("M212 206C196 200 190 180 196 160C200 150 210 150 210 162L212 170C222 166 236 172 236 186L240 226H216Z"))}
   <div><h3>A nature keeper’s promise</h3><p style="margin:0 0 0.05in">We look, and we don’t pick.</p><p style="margin:0 0 0.05in">We leave nests, eggs, plants and animals where they are.</p><p style="margin:0 0 0.05in">We watch from far away, with quiet feet.</p><p style="margin:0 0 0.05in">We take our own litter home.</p><p style="margin:0">Near water, we hold a grown-up’s hand.</p></div></div>

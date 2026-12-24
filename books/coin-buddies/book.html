@@ -112,7 +112,7 @@ const BOOK = {
   series: "Little Wonderhands",
   app: "Coin Buddies",
   subtitle: "A pretend market in a book! Pay a ticket at the gate, trade, save and open a shop of your own: 32 pages for <span style=\"white-space:nowrap\">ages 4–6</span>",
-  site: "tummala-hareesh.github.io/little-wonderhands",
+  site: "little-wonderhands.vercel.app",
   // Interior pages shown as low-quality previews in the grown-ups extras page (apps/coin-buddies/extras/).
   peeks: [3, 7, 16, 27],
 };
@@ -274,7 +274,7 @@ const sitting = (head, tail) => P(tail, "o", ' style="stroke-width:11"') + P(tai
 add(titlePage(art(700, 340, at(0, 4, 1, stall("Apples", { hair: "bun", apron: true, glasses: true, arms: "wave" }, [[PIC.apple, 100], [PIC.lemon, 100], [PIC.berries, 200]])) + at(400, 88, 1.18, person({ hair: "curls", top: "stripes" })) + at(545, 88, 1.18, person({ hair: "scarf", arms: "wave", top: "hearts" })))), { bare: true });
 // 2 · grown-ups
 add(`<h2>For grown-ups</h2>
-  <p>This book goes with <b>${BOOK.app}</b>, a free, voice-narrated game in the Little Wonderhands playroom (${BOOK.site}).</p>
+  <p>This book goes with <b>${BOOK.app}</b>, a free, voice-narrated game in the Little Wonderhands playroom (<span style="white-space:nowrap">${BOOK.site}</span>).</p>
   <p><b>The big idea.</b> You can’t see what a coin is worth by its size. A little dime is worth more than a big nickel, because people agreed so. Children need to meet that surprise many times, count it on fingers, and pay with it.</p>
   <p><b>A ticket on every right-hand page.</b> The book is a pretend market. To go in, your child colours the coins that pay for the ticket. There is often more than one way, so ask “Is there another way?” If the total is a bit too much or not quite enough, just count again together.</p>
   <p><b>Pretend money only.</b> Real coins are easy to choke on, so this book never asks for them. On page 8 you make big paper ones together. Keep them in an envelope: they’re handy on nearly every page.</p>

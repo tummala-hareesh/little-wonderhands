@@ -44,7 +44,7 @@ Stages 1–2 are for the child alone: no links out. Stages 3–6 are grown-up pa
 - Later, with owner approval: transfer the repo to `littlewonderhands/littlewonderhands.github.io`, enable Pages,
   add a redirect from the old address.
 - ☑ 2026-12-21 (owner): repo renamed to `tummala-hareesh/little-wonderhands`; the site moved to
-  https://tummala-hareesh.github.io/little-wonderhands/. The old `/little-learners/` address redirects from the
+  https://tummala-hareesh.github.io/little-wonderhands/. (Since 2026-12-23 the main address is https://little-wonderhands.vercel.app/.) The old `/little-learners/` address redirects from the
   owner's `tummala-hareesh.github.io` site. Storage keys stay `ll.*`.
 
 ## Step 1. Name and logo
