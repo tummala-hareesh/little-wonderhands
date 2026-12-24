@@ -282,7 +282,7 @@ var Buddy = (() => {
 @media (max-width: 559px) { .bd-ask form .bd-face { grid-row: auto; } .bd-ask form .bd-face .bd-svg { width: 56px; height: 56px; } .bd-ask label { align-self: center; } .bd-ask input { grid-column: 1 / 3; } }
 .bd-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; } .bd-chips button { background: var(--card); box-shadow: inset 0 0 0 2px #cfc6b6; font-size: .95rem; text-align: left; }
 .bd-answer { margin-top: 12px; } .bd-answer > div { background: var(--card); border-radius: 20px; padding: 14px 16px; overflow-wrap: anywhere; }
-.bd-ask h3 { margin: 0 0 4px; font-size: 1.15rem; } .bd-ask p { margin: 0 0 8px; } .bd-ask p.bd-small { color: var(--soft); font-size: .95rem; }
+.bd-ask h3 { margin: 0 0 4px; font-size: 1.15rem; } .bd-ask h4 { margin: 12px 0 2px; font-size: 1rem; } .bd-ask p { margin: 0 0 8px; } .bd-ask p.bd-small { color: var(--soft); font-size: .95rem; }
 .bd-steps { list-style: none; margin: 10px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 8px; }
 .bd-steps li { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 0 10px; background: var(--cream); border-radius: 16px; padding: 8px 12px; box-shadow: inset 0 0 0 2px #e9e2d6; } .bd-steps li.bd-on { box-shadow: inset 0 0 0 3px var(--ink); }
 .bd-steps .bd-step { flex: 0 0 100%; font-weight: 700; font-size: .95rem; }
@@ -847,6 +847,11 @@ var Buddy = (() => {
   const chipsFor = said => CHIPS.filter(c => PLAIN(c) !== said).slice(0, 5);
   const item = (g, key, x) => ({ e: x.e || g.e, name: x.name, href: hrefOf(g, key, x), note: [g.name, x.time || (key === "prints" ? x.kind : "")].filter(Boolean).join(" · ") });
   const gameItem = g => ({ e: g.e, name: g.name, href: g.href, note: `ages ${g.ages} · ${g.skills}` });
+  /** The print service in hub/print-delivery.js, when it has a proper https address. */
+  function shop() {
+    const d = typeof PRINT_DELIVERY === "object" && PRINT_DELIVERY;
+    return d && d.name && /^https:\/\/[^\s"'<>]+$/.test(d.href) ? { name: String(d.name), href: d.href, affiliate: d.affiliate !== false } : null;
+  }
   /** One from each game in turn, so a list isn't all about one topic. */
   function spread(cat, key, ok = () => true, n = 4) {
     const rows = cat.map(g => (g[key] || []).filter(x => ok(x, g)).map(x => item(g, key, x))), out = [];
@@ -925,8 +930,10 @@ var Buddy = (() => {
 
     if (noPrinter) {
       const some = topic ? cat.filter(g => ranked.some(r => r.g === g && r.score >= topic.score * .6)) : cat;
-      const list = spread(some, "activities", x => !x.from), rest = list.length ? list : spread(cat, "activities", x => !x.from);
-      return say("noprinter", "No printer needed", "These ideas use things you have at home, no printing.", { items: rest });
+      const home = list => [...spread(list, "activities", x => !x.from, 2), ...spread(list, "crafts", x => x.needsPrint === false, 3)];
+      const mine = home(some), prints = spread(some, "prints", undefined, 3);
+      return say("noprinter", "No printer? Two ways to go", "Make something with things from home, or have the pages printed for you.",
+        { items: mine.length ? mine : home(cat), itemsTitle: "1. No printing needed", deliver: { title: "2. Print it and get it delivered", items: prints.length ? prints : spread(cat, "prints", undefined, 3), shop: shop() } });
     }
     if (rainy) {
       const some = topic && !["rain", "weather"].some(w => topic.hit.has(w)) ? [topic.g] : cat;
@@ -1059,8 +1066,15 @@ var Buddy = (() => {
         s.href ? link(s.href, `${s.e} ${s.name}`) : el("span", {}, `${s.name}. `),
         s.instead ? el("span", {}, "Try ", link(s.instead.href, `“${s.instead.name}”`), ` from ${s.instead.game}.`) : null,
         s.note ? el("p", { class: "bd-small", style: "margin:0" }, s.note) : null))));
+      if (a.itemsTitle) box.append(el("h4", {}, a.itemsTitle));
       if (a.items.length) { if (a.steps.length) box.append(el("p", { class: "bd-small", style: "margin:0" }, "More prints for this game")); box.append(rows(a.items)); }
       if (a.also && a.also.length) box.append(el("p", { class: "bd-small", style: "margin:0" }, "Also good for this"), rows(a.also));
+      if (a.deliver) {
+        const { title, items, shop } = a.deliver;
+        box.append(el("h4", {}, title), el("p", {}, `Open a page below, tap Print and choose “Save as PDF”. Then send the PDF to ${shop ? shop.name : "a print shop that delivers"}.`), rows(items));
+        if (shop) box.append(el("a", { href: shop.href, class: "bd-go", target: "_blank", rel: (shop.affiliate ? "sponsored " : "") + "noopener noreferrer" }, `Order prints from ${shop.name}`),
+          el("p", { class: "bd-small" }, (shop.affiliate ? "Affiliate link: we may earn a little if you order. " : "") + "It opens another website, with its own prices and privacy rules."));
+      }
       a.links.forEach(l => box.append(link(l.href, l.name, { class: "bd-go" })));
       answer.replaceChildren(box);
       setChips(a.chips);

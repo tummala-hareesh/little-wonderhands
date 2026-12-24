@@ -63,7 +63,7 @@ module.exports = [
   ["We have 5 minutes", "quick", null, "Quick-look dots"],
   ["something quick before dinner, 10 minutes", "quick", null, "Mystery shape bag"],
   ["I don't have a printer", "noprinter", null, "Mystery shape bag"],
-  ["counting without a printer", "noprinter", null],
+  ["counting without a printer", "noprinter", null, "Egg-carton counting"],
   // how it works
   ["What order should we do things in?", "order", null, "Play: Shape Friends"],
   ["what do we do after the game", "order", null],
