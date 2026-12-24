@@ -102,7 +102,7 @@ test("clips exist in both voices, or CLIPS_RECORDED says they aren't recorded ye
 
 test("every clip the game can ask for is in the content tables", async ({ page }) => {
   const asked = await page.evaluate(() => {
-    const out = new Set(["great", "try-again", "pick-animal", "which-group", "here-it-is", "all-right", "practise-again", "lets-practise", "ask-clue", "next-clue", "cross-off"]);
+    const out = new Set(["intro", "great", "try-again", "pick-animal", "which-group", "here-it-is", "all-right", "practise-again", "lets-practise", "ask-clue", "next-clue", "cross-off"]);
     CLUES.forEach((c) => ["ask", "yes", "not", "too", "nor"].forEach((s) => out.add(`${s}-${c.k}`)));
     GROUPS.forEach((g) => {
       out.add(`is-${g.k}`);

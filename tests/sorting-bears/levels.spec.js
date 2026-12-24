@@ -1,7 +1,7 @@
 // Sorting Bears: Easy | Medium | Hard. Medium sorts the same things a second way; Hard has two hoops that overlap and
 // "How many more?". Golden rules R1-R7, C1, C4, C5, C9, P2, A3.
 const { test, expect } = require("@playwright/test");
-const { openApp, clipExists, toggleSettings, fitProblems } = require("../helpers");
+const { openApp, clipExists, toggleSettings, fitProblems, skipIntro } = require("../helpers");
 const TAP_GAP = 400;
 
 const chip = (page, g, v) => page.locator(`.chip[data-group="${g}"][data-val="${v}"]`);
@@ -35,6 +35,7 @@ test("levels: today's game (Medium) until a grown-up chooses, then remembered fo
     expect(await page.evaluate(() => [...new Set(deck.map((q) => q.type))])).toEqual([v]);
   }
   await page.reload();
+  await skipIntro(page);
   expect(await page.evaluate(() => level)).toBe("hard");
   await toggleSettings(page);
   await chip(page, "mode", "hoops").click();

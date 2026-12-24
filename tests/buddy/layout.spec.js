@@ -61,6 +61,22 @@ for (const [w, h] of SIZES) {
     await page.locator("#bdGrown").click();
     expect(await problems(page), "ask a grown-up").toEqual([]);
     await page.clock.fastForward(700);
+    await page.locator("#bdAsk").click();
+    await page.clock.fastForward(700);
+    for (const f of ["letters", "numbers", "nature", "how", "friends", "move"]) {
+      await page.locator(`[data-page="${f}"]`).click();
+      expect(await problems(page), `questions: ${f}`).toEqual([]);
+    }
+    for (const q of ["mix colours", "count to ten", "make a friend"]) {   // the longest answers
+      await page.locator("#bdWonder").fill(q);
+      await page.keyboard.press("Enter");
+      await page.clock.fastForward(700);
+      expect(await problems(page), `answer: ${q}`).toEqual([]);
+    }
+    await page.locator("#bdBack").click();
+    await page.clock.fastForward(700);
+    await page.locator("#bdBack").click();
+    await page.clock.fastForward(700);
     await page.locator('[data-feel="numbers"]').click();
     await page.clock.fastForward(700);
     await page.locator("[data-game]").nth(1).click();

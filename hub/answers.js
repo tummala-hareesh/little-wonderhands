@@ -1,0 +1,143 @@
+// What the buddy knows, as tables: questions children ask, and questions grown-ups ask about the site.
+// Everything stays on the device: hub/buddy.js looks a question up here, nothing is sent or saved.
+// Children hear every line, so each has a clip in both voices: buddy-q-<id> (the question) and buddy-a-<id> (the answer).
+// After changing a line: `node tools/voices/manifest.js hub`, then make its clips again (tools/voices/README.md).
+//
+// BUDDY_QA: { id, f = picture choice in BUDDY_FEELINGS (its page), e, q, a, game, keys }
+//   keys: ways to ask it. Every word of one key must be in the question, in any order ("sky blue").
+//   Without q it is only for typed questions, so it has no picture and no question clip.
+var BUDDY_QA = [
+  { id: "hurt", a: "Tell a grown-up you trust, right away. It is not your fault.", first: true,
+    keys: ["hurt me", "hurts me", "hits me", "hit me", "touched me", "touches me", "keep secret", "bad secret", "hurting me", "want to die", "hurt myself"] },
+
+  { id: "last-letter", f: "letters", e: "🏁", q: "What is the last letter?", a: "Z! In Canada, we say zed.", game: "letter-friends", keys: ["last letter", "zed", "zee", "after y"] },
+  { id: "vowel", f: "letters", e: "👄", q: "What is a vowel?", a: "A, E, I, O and U are vowels. Almost every word has one.", game: "letter-friends", keys: ["vowel"] },
+  { id: "read", f: "letters", e: "📖", q: "How do I learn to read?", a: "Say the sounds, one by one. Then say them fast, and hear the word!", game: "word-pictures", keys: ["how read", "learn read"] },
+  { id: "rhyme", f: "letters", e: "🎶", q: "What is a rhyme?", a: "Words that sound the same at the end. Cat, hat and bat rhyme!", game: "word-pictures", keys: ["rhyme", "rhyming"] },
+  { id: "story", f: "letters", e: "🐉", q: "How do I make a story?", a: "Pick someone. Give them a problem. Then tell how it ends!", game: "story-steps", keys: ["make story", "tell story", "write story"] },
+  { id: "big-letter", f: "letters", e: "🐘", q: "Why are some letters big?", a: "A big letter starts a name. Look at the first letter of your name!", game: "letter-friends", keys: ["letters big", "big letter", "capital letter", "capital"] },
+
+  { id: "biggest", f: "numbers", e: "🚀", q: "What is the biggest number?", a: "There isn't one! You can always add one more.", game: "number-pals", keys: ["biggest number", "largest number", "highest number", "last number", "infinity", "numbers end"] },
+  { id: "zero", f: "numbers", e: "🍽️", q: "What is zero?", a: "Zero means none. Eat all your berries, and zero are left.", game: "number-pals", keys: ["zero"] },
+  { id: "triangle", f: "numbers", e: "🔺", q: "What is a triangle?", a: "It has three straight sides and three corners. Count them!", game: "shape-friends", keys: ["what triangle", "triangle sides", "triangle corners"] },
+  { id: "wheel", f: "numbers", e: "🛞", q: "Why are wheels round?", a: "Round wheels roll smoothly. A square one would go bump, bump, bump!", game: "shape-friends", keys: ["wheel round", "wheel circle", "why wheel"] },
+  { id: "pattern", f: "numbers", e: "🦓", q: "What is a pattern?", a: "A pattern repeats. Red, blue, red, blue. What comes next?", game: "pattern-parade", keys: ["what pattern"] },
+  { id: "loonie", f: "numbers", e: "🪙", q: "Why do we say loonie?", a: "Because a bird called a loon is on the one dollar coin!", game: "coin-buddies", keys: ["why loonie", "what loonie", "loon coin"] },
+
+  { id: "sky", f: "nature", e: "🌤️", q: "Why is the sky blue?", a: "Sunlight has many colours. The air spreads blue around the most.", game: "cloud-makers", keys: ["sky blue", "sky colour", "sky color"] },
+  { id: "rain", f: "nature", e: "🌧️", q: "Why does it rain?", a: "Tiny drops join up in a cloud. When they get heavy, they fall!", game: "cloud-makers", keys: ["why rain", "where rain", "what rain", "how rain"] },
+  { id: "bear", f: "nature", e: "🐻", q: "Why do bears sleep in winter?", a: "There is not much food in winter. They rest, and live on their fat.", game: "animal-explorers", keys: ["bear sleep", "bear winter", "why hibernate", "what hibernate", "what hibernation"] },
+  { id: "birds", f: "nature", e: "🪿", q: "Why do birds fly away?", a: "Many birds fly south to find food. They come back in spring!", game: "animal-explorers", keys: ["bird fly away", "bird fly south", "bird winter", "geese fly", "geese go"] },
+  { id: "plant", f: "nature", e: "🌱", q: "What do plants need?", a: "Plants need water, light and air. Most like good soil, too!", game: "nature-keepers", keys: ["plant need", "plant grow", "flower need", "flower grow", "seed grow", "tree grow"] },
+  { id: "whale", f: "nature", e: "🐋", q: "Is a whale a fish?", a: "No, a whale is a mammal. It breathes air, and babies drink milk.", game: "animal-detectives", keys: ["whale"] },
+
+  { id: "float", f: "how", e: "⛵", q: "Why do boats float?", a: "A boat pushes water away. The water pushes back, and holds it up!", game: "test-it-lab", keys: ["boat float", "ship float", "why float", "how float", "thing float"] },
+  { id: "night", f: "how", e: "🌙", q: "Why is it dark at night?", a: "The Earth turns. At night, our side is turned away from the Sun.", game: "world-explorer", keys: ["dark night", "why night", "what night", "sun go", "sun set", "sunset"] },
+  { id: "robot", f: "how", e: "🤖", q: "How do robots know what to do?", a: "People write steps for them. The robot follows the steps in order.", game: "bunny-hops", keys: ["how robot", "what robot", "robot know", "computer know", "what coding"] },
+  { id: "red-light", f: "how", e: "🚦", q: "What does a red light mean?", a: "Red means stop. Hold a grown-up's hand, and wait.", game: "sign-spotters", keys: ["red light", "traffic light", "cross road", "cross street"] },
+  { id: "rainbow", f: "how", e: "🌈", q: "What makes a rainbow?", a: "Sunlight shines into raindrops, and all its colours come out!", game: "cloud-makers", keys: ["rainbow"] },
+  { id: "world", f: "how", e: "🌍", q: "How big is the world?", a: "Very big! It has seven continents, and even more ocean.", game: "world-explorer", keys: ["big world", "big earth", "how many continent", "what continent", "what earth"] },
+
+  { id: "sad", f: "friends", e: "😢", q: "What if I feel sad?", a: "It's okay to feel sad. Tell a grown-up you love. A hug can help.", game: "feeling-friends", keys: ["feel sad", "im sad", "i am sad", "am crying", "miss my"] },
+  { id: "mad", f: "friends", e: "😠", q: "What if I feel mad?", a: "Breathe in slowly. Blow out slowly. Then use your words.", game: "feeling-friends", keys: ["feel mad", "im mad", "i am mad", "feel angry", "im angry", "i am angry"] },
+  { id: "scared", f: "friends", e: "😨", q: "What if I feel scared?", a: "Tell a grown-up you trust. You don't have to be scared all alone.", game: "feeling-friends", keys: ["feel scared", "im scared", "i am scared", "afraid", "monster under", "scared dark", "nightmare", "bad dream"] },
+  { id: "friend", f: "friends", e: "👋", q: "How do I make a friend?", a: "Smile, and say hi. Then ask: can I play too?", game: "feeling-friends", keys: ["make friend", "new friend", "no friends", "find friend"] },
+  { id: "lost", f: "friends", e: "🧭", q: "What if I get lost?", a: "Stop, and stay where you are. Ask someone who works there to help.", game: "town-helpers", keys: ["get lost", "im lost", "i am lost", "lost my mom", "lost my dad", "find my mom"] },
+  { id: "fire", f: "friends", e: "🚒", q: "Who puts out fires?", a: "Firefighters do! They wear special clothes, and spray water.", game: "town-helpers", keys: ["puts out fire", "firefighter", "fireman", "fire truck"] },
+
+  { id: "teeth", f: "move", e: "🪥", q: "Why do I brush my teeth?", a: "Brushing takes away germs and bits of food. It keeps teeth strong!", game: "healthy-heroes", keys: ["brush teeth", "brush tooth", "clean teeth"] },
+  { id: "sleep", f: "move", e: "🛌", q: "Why do I need sleep?", a: "Sleep helps your body grow, and helps your brain remember.", game: "healthy-heroes", keys: ["why sleep", "need sleep", "go bed", "why bedtime"] },
+  { id: "hands", f: "move", e: "🧼", q: "Why do I wash my hands?", a: "Soap and water wash germs away. That helps you stay healthy!", game: "healthy-heroes", keys: ["wash hand", "what germ", "germs"] },
+  { id: "heart", f: "move", e: "❤️", q: "Why does my heart go fast?", a: "When you run and jump, your heart works faster to help you move.", game: "move-makers", keys: ["heart fast", "heart beat", "what heart do", "heart pump"] },
+  { id: "veggies", f: "move", e: "🥦", q: "Why do I eat vegetables?", a: "They help your body grow, and help you stay healthy.", game: "healthy-heroes", keys: ["eat vegetable", "eat veggies", "why vegetable", "why veggies", "eat broccoli"] },
+  { id: "dance", f: "move", e: "💃", q: "How do I dance?", a: "Listen to the music, and move how it feels. Every way is a good way!", game: "move-makers", keys: ["how dance"] },
+
+  // only for typed questions
+  { id: "dinosaur", a: "Dinosaurs lived long, long ago. Birds are their family today!", keys: ["dinosaur", "dinosor", "dinasor", "dino", "trex", "t rex"] },
+  { id: "moon", a: "The Moon goes around the Earth. Light from the Sun makes it shine.", game: "world-explorer", keys: ["moon"] },
+  { id: "stars", a: "Stars are suns that are very far away. That's why they look tiny.", keys: ["star sky", "what star", "star shine", "star twinkle", "why star"] },
+  { id: "sun", a: "The Sun is a star. It gives us light, and keeps us warm.", game: "cloud-makers", keys: ["what sun", "sun hot", "sun shine", "why sun"] },
+  { id: "snow", a: "In a very cold cloud, water turns to ice crystals. That is snow!", game: "cloud-makers", keys: ["why snow", "what snow", "how snow", "where snow"] },
+  { id: "leaves", a: "In fall, the green goes away, and yellow and orange show. Then leaves drop!", game: "nature-keepers", keys: ["leaves fall", "leaves change", "leaves colour", "leaves color", "leaves orange", "leaves red"] },
+  { id: "bee", a: "Bees make honey from flower nectar. It is their food for winter.", game: "nature-keepers", keys: ["bee", "honey"] },
+  { id: "spider", a: "A spider has eight legs. An insect has six!", keys: ["spider"] },
+  { id: "butterfly", a: "A caterpillar eats and grows. It rests in a chrysalis, and comes out a butterfly!", game: "nature-keepers", keys: ["butterfly", "caterpillar"] },
+  { id: "gills", a: "Fish have gills. Gills take oxygen from the water.", game: "animal-detectives", keys: ["fish breathe", "fish underwater", "gills"] },
+  { id: "mixing", a: "Blue and yellow make green. Red and yellow make orange. Red and blue make purple!", keys: ["mix colour", "mix color", "make green", "make orange", "make purple"] },
+  { id: "loose-tooth", a: "Baby teeth fall out to make room for big, strong ones.", game: "healthy-heroes", keys: ["teeth fall", "tooth fall", "loose tooth", "lose teeth", "tooth fairy", "wobbly tooth"] },
+  { id: "volcano", a: "Hot, melted rock comes up from deep under the ground. We call it lava!", keys: ["volcano", "lava"] },
+  { id: "salty", a: "Rain washes tiny bits of salt from the rocks into the sea.", game: "cloud-makers", keys: ["sea salty", "ocean salty", "salt water"] },
+  { id: "magnet", a: "A magnet pulls on some metals, like iron. It can even pull without touching!", game: "test-it-lab", keys: ["magnet"] },
+  { id: "ten", a: "One, two, three, four, five, six, seven, eight, nine, ten!", game: "number-pals", keys: ["count to ten", "count to 10", "count ten"] },
+  { id: "who", a: "I'm your buddy! I'm a drawing, not a real person. I help you play and learn.", keys: ["who are you", "what are you", "are you real", "your name", "are you robot", "are you alive"] },
+  { id: "love", a: "That's so kind! I like playing with you, too.", keys: ["love you", "like you", "best buddy", "thank you", "thanks"] },
+  { id: "hello", a: "Hello! I'm so happy you're here. Ask me anything!", keys: ["hello", "hi buddy", "hey buddy", "how are you", "good morning"] },
+];
+
+// What a grown-up can ask about the site itself. on: the question, already in small letters without marks.
+//   off: not when these are in it; topic: false = only when the question isn't about one of the games' topics.
+var BUDDY_HELP = [
+  { id: "level", on: /\b(levels?|easy mode|hard mode|difficulty|(too|make it|its) (easy|hard|easier|harder)|(easier|harder) (questions|games?|one))\b/, off: /friends|pals|pictures|detectives/,
+    title: "Easy, Medium and Hard", text: "Hold ⚙️ for 2 seconds in a game to change its level, or in the playroom to change every game. Easy and Medium grow the main idea, and Hard adds a new one. Too hard? Going down a level is fine. Ask me “What's on Hard in Number Pals?”" },
+  { id: "offline", on: /\b(off ?line|(no|without|need|needs) (the |any |an )?(internet|wi ?fi|data|connection)|airplane mode|(on|in) (the|a) (plane|airplane|car))\b/,
+    title: "Playing without internet", text: "The website needs internet to open a game. To play offline, use a computer: search GitHub for “little-wonderhands”, choose Code, then Download ZIP. Unzip it and open index.html." },
+  { id: "sound", on: /\b(no (sound|voice|audio)|cant hear|cannot hear|mute|muted|silent|silence|volume|too loud|too quiet|(turn|switch) (off|down|up|on) (the )?(sound|voice|audio)|(turn|switch) (the )?(sound|voice|audio) (off|down|up|on)|(sound|voice|audio) (is |are |does |do )?(not|isnt|doesnt|wont|stopped|gone))\b/,
+    title: "Sound and volume", text: "Every question is spoken, so there's no mute button: use the device's own volume. No sound? Turn the volume up, check that the device isn't on silent, and tap 🔊 to hear the question again." },
+  { id: "shield", on: /\b(shields?|scores?|scoring|points|badges?|rewards?|trophy|trophies|prizes?|(the|earn|get|collect|what are|more) stars)\b/, off: /shape/,
+    title: "Stars and the shield", text: "A right answer earns a star. A round with every answer right earns a shield. Otherwise, “Practise again” brings back only the missed ones. There are no scores to compare and nothing to buy." },
+  { id: "mistakes", on: /\b(wrong|mistakes?|incorrect|second (try|chance)|retry|fails?)\b/,
+    title: "When an answer isn't right", text: "The game says “Try again!” and gives one more try. After a second miss, it kindly shows and says the answer, then moves on. Exploring and making are never marked." },
+  { id: "hint", on: /\b(hints?|(gets?|is|im|are|were) stuck\b(?! (inside|at home|indoors))|skip|next question|go back a question)\b/,
+    title: "Stuck on a question?", text: "💡 shows the way, and a hint also comes by itself after a pause. 🔊 says the question again. ◀ and ▶ move to another question at any time." },
+  { id: "settings", on: /\b(settings?|gear|wheel button|how many questions|(shorter|longer) rounds?|round length)\b/,
+    title: "Settings", text: "Hold ⚙️ for 2 seconds, so a child can't open it by accident. In a game: the level, the voice and the length of a round. In the playroom: the voice, the level for every game, evening colours, and this week's play." },
+  { id: "devices", on: /\b(ipads?|iphones?|androids?|chromebooks?|laptops?|kindle|browsers?|safari|chrome|firefox|compatible|(which|what) devices?|work on)\b/,
+    title: "Phones, tablets and computers", text: "Everything runs in a modern web browser, with nothing to install. The games are made for phones and tablets first, and a computer's keyboard works too." },
+  { id: "evening", on: /\b((dark|night|evening) (mode|colou?rs?|theme)|too bright|bedtime mode)\b/,
+    title: "Evening colours", text: "Hold ⚙️ in the playroom for 2 seconds and pick evening colours. They're softer on the eyes, and every game uses them." },
+  { id: "phonics", on: /\b(what (is|are|does)|explain|meaning of|mean by) .*phonics|phonics mean/,
+    title: "What is phonics?", text: "Phonics is learning which sound each letter makes, then putting the sounds together to read a word: c, a, t, cat. In Word Pictures a child hears each sound as they spell.", game: "word-pictures" },
+  { id: "subitizing", on: /\bsubiti[sz]\w*/,
+    title: "What is subitizing?", text: "Seeing how many without counting, like the dots on a die. It helps with adding later. Number Pals has a quick look at dots.", game: "number-pals" },
+  { id: "zed", on: /\b(zed|zee)\b/,
+    title: "Z is “zed”", text: "The games are made in Canada, so Z is “zed” and the spelling is Canadian: colour, centre, practise." },
+  { id: "class", on: /\b(classrooms?|my class|in class|my students?|day ?cares?|homeschool\w*|school use|(im|i am) a teacher|with a class)\b/, topic: false,
+    title: "In a classroom", text: "It works well with a small group: there's nothing to sign up for, no names to enter, and the prints are free. Ask me for a curriculum code like “A6.8” to find a game for it." },
+  { id: "support", on: /\b(donat\w+|buy (you|me) a coffee|contribute|support (you|this|the (site|project|initiative)))\b/,
+    title: "Support the initiative", text: "Everything stays free. If you'd like to help, “Support the initiative” is on the welcome page.", link: ["Open the welcome page", "welcome/index.html"] },
+  { id: "contact", on: /\b(contact|report|bugs?|feedback|(isnt|not|stopped) working|doesnt work)\b/,
+    title: "Something not working?", text: "Reload the page first. If it still isn't right, search GitHub for “little-wonderhands” and open an issue there. Please leave out your child's name." },
+  { id: "printing", on: /\b(paper size|a4|letter size|how (do|can|to) (i |we |you )?print( it| them| these| the \w+)?$|(print|need) (it |them )?in colou?r|colou?r (ink|printer)|black and white)\b/,
+    title: "Printing the pages", text: "Open a game's extras page, tap a print, then use the print button. Every page is one sheet, black and white, so no colour ink is needed. Thicker paper helps for cutting and folding." },
+  { id: "motivation", on: /\b(hates?|(gets?|getting|so|is) frustrated|gives? up|giving up|(doesnt|dont|does not) (like|want|enjoy)|wont (play|sit|try|do)|refuses?|struggl\w+|not interested|loses interest|short attention|attention span)\b/, ideas: true,
+    title: "Follow your child's lead", text: "Stop while it's still fun, even after two minutes. Try Easy, let your child pick the game, or try the idea with real things instead of the screen. A few short, happy tries beat one long one." },
+  { id: "access", on: /\b(adhd|autis\w+|special needs|disabilit\w+|deaf|hard of hearing|blind|low vision|wheelchair|colou?r ?blind|accessib\w+|speech delay|sensory|dyslexi\w+)\b/,
+    title: "Made to fit more children", text: "Questions are spoken and shown, buttons are big, and a keyboard works too. Animations stop if the device asks for less motion. Move Makers works standing or sitting. I can't give advice about one child: you know them best." },
+  { id: "bilingual", on: /\b((other|different|second|which|what) languages?|bilingual|translat\w+|english (is|as) (a|our|my) second)\b/,
+    title: "English only, for now", text: "The games speak English. Children learning English can still play: every word comes with a picture and a voice, and 🔊 says it again as often as they like." },
+];
+
+// What a child does in each game, and what Hard adds (docs/games.md says the same).
+var BUDDY_GAMES = {
+  "letter-friends": ["Your child finds letters by name, matches big and little, traces them, and hears first sounds.", "Posting pictures by their first sound, finding the odd one out, and hearing last sounds."],
+  "word-pictures": ["Your child spells the word for a picture from mixed-up letters, then hears it sounded out.", "Words with 5 or 6 letters, and changing one letter to make a new word."],
+  "story-steps": ["Your child hears a tiny story, guesses what's next, names a feeling, and puts the story in order.", "Saying why something happened, and finding the page that is mixed up."],
+  "number-pals": ["Your child counts, sees how many at a glance, makes a number, adds, takes away and shares.", "Numbers to 20, two groups at a glance, and fixing the number train."],
+  "shape-friends": ["Your child meets shapes, builds pictures with them, finds them in real things, and matches halves.", "Making big shapes from smaller shapes."],
+  "pattern-parade": ["Your child finds what comes next or what's missing, and makes patterns with claps, stomps and drums.", "The same pattern with new things, finding the mix-up, and patterns that grow."],
+  "measure-mates": ["Your child compares what is longer, heavier, holds more or covers more.", "Measuring with blocks, end to end, and with a string."],
+  "sorting-bears": ["Your child sorts into bins, builds and reads picture graphs, and decides what will, might or won't happen.", "Two hoops that overlap, and “How many more?”"],
+  "coin-buddies": ["Your child names Canadian coins, compares them, and pays in a pretend shop.", "Paying the same price two ways, and counting loonies and toonies."],
+  "animal-explorers": ["Your child finds out what animals do in winter, and which group they belong to.", "Packing a winter plan, and finding who does the same in winter."],
+  "animal-detectives": ["Your child taps the clues that make a mammal, bird, fish, reptile or amphibian.", "Tricky animals like bats and whales, and a secret animal to find with clues."],
+  "cloud-makers": ["Your child makes it rain: sun, cloud, rain, sea, and round again.", "Putting the water cycle in order, and thinking back one step."],
+  "nature-keepers": ["Your child sorts living and not living, looks after a pond, and finds who lives where.", "Putting a life in order, and finding what a plant needs."],
+  "test-it-lab": ["Your child guesses, tests and finds out, with floating, ramps, soaking and paper bridges. A guess is never wrong.", "Spotting what makes a test unfair."],
+  "world-explorer": ["Your child meets the continents, finds where foods and animals come from, and does a map puzzle.", "Following a way on a map with a compass, and continent riddles."],
+  "sign-spotters": ["Your child finds road signs, then says what the car should do.", "Four signs, two things at once, and picking the right road."],
+  "town-helpers": ["Your child finds who can help, where they work, and ways to help too.", "Two helpers together, and the road to the right house."],
+  "bunny-hops": ["Your child lays arrow cards to guide Bunny to the carrot, and fixes a mixed-up path.", "Doing it 2 or 3 times, and picking up a strawberry on the way."],
+  "feeling-friends": ["Your child names feelings, picks kind things to do, and visits a calm corner. Nothing about feelings is saved.", "Two friends who feel differently, or one friend with two feelings."],
+  "move-makers": ["Your child puts the device down and moves, standing or sitting: freezing, listening, and making a dance.", "Watching a dance, remembering it, and dancing it back."],
+  "healthy-heroes": ["Your child puts washing, brushing and bedtime in order, fills a plate, and picks safe gear.", "Finding the missing step, fixing a mix-up, and planning a whole day."],
+};

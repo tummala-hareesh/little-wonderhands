@@ -1,7 +1,7 @@
 // Bunny Hops: Easy | Medium | Hard, the repeat box, the strawberry on the way, and why a run missed.
 // Golden rules R1-R5 (one retry, then lock), C1, C4, C5, C9, P2, A3.
 const { test, expect } = require("@playwright/test");
-const { openApp, clipExists, toggleSettings } = require("../helpers");
+const { openApp, clipExists, toggleSettings, skipIntro } = require("../helpers");
 const TAP_GAP = 400;
 
 const chip = (page, g, v) => page.locator(`.chip[data-group="${g}"][data-val="${v}"]`);
@@ -41,6 +41,7 @@ test("levels: Easy until a grown-up chooses, then remembered; Do it again is onl
   await expect(chip(page, "mode", "both")).toHaveAttribute("aria-pressed", "true");
   expect(await page.evaluate(() => deck.some((q) => q.times || q.berry))).toBe(false);
   await page.reload();
+  await skipIntro(page);
   expect(await page.evaluate(() => level)).toBe("medium");
 });
 

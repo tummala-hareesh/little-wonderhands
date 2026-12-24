@@ -1,7 +1,7 @@
 // Browser play-through tests for Town Helpers: who can help, where they work on the map, and I help too.
 const { test, expect } = require("@playwright/test");
 const TAP_GAP = 400; // ms, longer than the game's one-tap window (golden rule R1)
-const { openApp, playedClips, clipExists, swipe, toggleSettings } = require("../helpers");
+const { openApp, playedClips, clipExists, swipe, toggleSettings, skipIntro } = require("../helpers");
 
 /** Replace the round with fixed questions. */
 async function setDeck(page, qs) {
@@ -155,6 +155,7 @@ test("Help me lights up the helper, the place, or every way to help, and says it
 test("a hint appears by itself after 10 seconds, not before", async ({ page }) => {
   await page.clock.install();
   await page.reload();
+  await skipIntro(page);
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
   await setDeck(page, [HELP]);
   await page.clock.fastForward(5_000);

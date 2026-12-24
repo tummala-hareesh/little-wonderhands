@@ -1,7 +1,7 @@
 // Browser play-through tests for Cloud Makers: Make it rain (the child does each step of the water cycle)
 // and What's happening? (name the step the scene shows).
 const { test, expect } = require("@playwright/test");
-const { openApp, playedClips, clipExists, swipe, toggleSettings } = require("../helpers");
+const { openApp, playedClips, clipExists, swipe, toggleSettings, skipIntro } = require("../helpers");
 
 /**
  * Replace the round with fixed items: "make" (one loop at the current level) or
@@ -254,6 +254,7 @@ test("Help me makes the right thing glow and repeats the prompt", async ({ page 
 test("a hint appears by itself after 10 seconds", async ({ page }) => {
   await page.clock.install();
   await page.reload();
+  await skipIntro(page);
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
   await expect(page.locator(".hint")).toHaveCount(0);
   await page.clock.fastForward(10_500);

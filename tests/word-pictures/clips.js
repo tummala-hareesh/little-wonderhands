@@ -7,7 +7,7 @@ const TABLES = ["WORDS", "PHONICS", "PRAISE", "SWAPS"];
 
 /** Clip names from the content tables C (an object holding the TABLES). */
 function allClips(C) {
-  const names = new Set(["great", "all-right", "practise-again", "lets-practise", "find", "here-it-is", "this-says", "change-one", "that-says", "we-want"]);
+  const names = new Set(["intro", "great", "all-right", "practise-again", "lets-practise", "find", "here-it-is", "this-says", "change-one", "that-says", "we-want"]);
   C.PRAISE.forEach((_, i) => names.add(`p-${i}`));
   for (const { w } of C.WORDS) names.add(`w-${w.toLowerCase()}`);
   for (const groups of Object.values(C.PHONICS)) {

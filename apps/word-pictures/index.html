@@ -206,6 +206,20 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
   #settingsBtn.nudge { animation: none; outline: 4px dashed #1d3557; }
 }
 /* ---------- end settings gate ---------- */
+/* ---------- quick intro (the same in every game) ---------- */
+/* What we will learn, said once when the game opens; then the first question starts by itself. ▶ skips it. */
+#intro { position: fixed; inset: 0; z-index: 30; background: var(--bg); color: var(--ink); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: clamp(10px, 3.5vh, 30px); padding: 12px 20px; text-align: center; overflow-y: auto; }
+#intro .intro-pics { display: flex; gap: 14px; font-size: clamp(2.6rem, min(17vw, 15vh), 6rem); line-height: 1.15; }
+#intro h2 { margin: 0; font-size: clamp(1.4rem, 6vw, 2.2rem); line-height: 1.15; }
+#intro p { margin: 0; max-width: 24em; font-size: clamp(1.1rem, 4.6vw, 1.5rem); font-weight: 600; line-height: 1.3; }
+#introGo { width: 96px; height: 96px; flex: none; border: 0; border-radius: 50%; background: var(--accent-dark); color: #fff; font: inherit; font-size: 2.4rem;
+  line-height: 1; cursor: pointer; box-shadow: 0 6px 0 var(--ink); animation: introGo 1.6s ease-in-out infinite; }
+#introGo:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+@keyframes introGo { 50% { transform: scale(1.07); } }
+@media (max-height: 420px) { #intro { gap: 12px; } #introGo { width: 72px; height: 72px; font-size: 1.9rem; } }
+@media (prefers-reduced-motion: reduce) { #introGo { animation: none; } }
+/* ---------- end quick intro ---------- */
 </style>
 <script>
 /* ---------- evening mode (the same in every page) ---------- */
@@ -433,7 +447,10 @@ const IPA_TEXT = {
   ee: "ee", ih: "ih", ay: "ay", eh: "eh", ae: "ah", uh: "uh", schwa: "uh", oo: "oo", oo_s: "oo", oh: "oh",
   aw: "aw", ah: "ah", ai: "eye", ow: "ow", oy: "oy", ks: "ks"
 };
+// The quick intro: pictures, and what we will learn (clip intro).
+const INTRO = { pics: "🐱 👂 🧩", say: "Let's spell words! Listen to the sounds, and put the letters in order." };
 const DEVICE_PHRASES = {
+  intro: INTRO.say,
   keep: "Keep going!", nope: "Not that one. Look again!", first: "Find the first letter!",
   find: "Find the sound", done: "You already did this one!", great: "Great job! You are a super star!",
   "all-right": "You got them all! Here is your shield!", "practise-again": "Good job! Let's practise again.",
@@ -1098,6 +1115,64 @@ function showModes() { $("modes").hidden = level !== "hard"; } // changing a let
 showLevel(level);
 showModes();
 newGame();
+/* ---------- quick intro (the same in every game) ---------- */
+// The card over a game that has just opened. The first question is ready behind it, and is asked when the card goes:
+// by itself after the words, or at once with ▶. A browser that waits for a first touch keeps the card until then.
+let introTimer = null;
+function closeIntro() {
+  const card = $("intro");
+  if (!card) return;
+  clearTimeout(introTimer);
+  removeEventListener("keydown", introKeys, true);
+  ["touchend", "click"].forEach(ev => removeEventListener(ev, introTouch, true));
+  [...document.body.children].forEach(n => n.removeAttribute("inert"));
+  card.remove();
+  sayPrompt();
+}
+// The game's own keys rest while the card is up; Tab, Enter and Space work ▶, and Esc skips.
+function introKeys(e) {
+  if (e.key === "Tab" || e.key === "Enter" || e.key === " ") return;
+  if (e.key === "Escape") closeIntro();
+  if (!e.ctrlKey && !e.metaKey && !e.altKey) e.stopPropagation();
+}
+// The first touch where sound had to wait: say the intro, whatever the game behind it has tried to say since.
+function introTouch(e) {
+  const waited = blocked;
+  blocked = null;
+  if (waited && e.target.id !== "introGo") sayIntro();
+}
+function openIntro() {
+  const card = document.createElement("div"), add = (tag, text, cls) => {
+    const n = document.createElement(tag);
+    n.textContent = text;
+    if (cls) n.className = cls;
+    card.appendChild(n);
+    return n;
+  };
+  card.id = "intro";
+  card.setAttribute("role", "dialog");
+  card.setAttribute("aria-modal", "true");
+  card.setAttribute("aria-label", "What we will learn");
+  add("div", INTRO.pics, "intro-pics").setAttribute("aria-hidden", "true");
+  add("h2", document.querySelector("h1").textContent);
+  add("p", INTRO.say);
+  const go = add("button", "▶");
+  go.id = "introGo";
+  go.setAttribute("aria-label", "Start");
+  go.addEventListener("click", closeIntro);
+  [...document.body.children].forEach(n => { if (!/^(SCRIPT|STYLE)$/.test(n.tagName)) n.setAttribute("inert", ""); });
+  document.body.appendChild(card);
+  addEventListener("keydown", introKeys, true);
+  ["touchend", "click"].forEach(ev => addEventListener(ev, introTouch, true));
+  go.focus({ preventScroll: true });
+  player.addEventListener("ended", () => { if (/\/intro\.wav$/.test(player.src)) introTimer = setTimeout(closeIntro, 500); });
+  sayIntro();
+  // No clip (the device voice said it) means no "ended": go on after a while, unless sound still waits for a touch.
+  setTimeout(function late() { if ($("intro")) blocked ? setTimeout(late, 4000) : closeIntro(); }, 12000);
+}
+/* ---------- end quick intro ---------- */
+const sayIntro = () => playSequence([{ clip: "intro" }]);
+openIntro();
 </script>
 </body>
 </html>

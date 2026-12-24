@@ -1,7 +1,7 @@
 // Browser play-through tests for Test It Lab: guess (never wrong), test (the experiment runs), find out (a quiz question).
 const { test, expect } = require("@playwright/test");
 const TAP_GAP = 400; // ms, longer than the game's one-tap window (golden rule R1)
-const { openApp, playedClips, clipExists, swipe, toggleSettings } = require("../helpers");
+const { openApp, playedClips, clipExists, swipe, toggleSettings, skipIntro } = require("../helpers");
 
 async function setDeck(page, qs) {
   await page.evaluate((qs) => {
@@ -191,6 +191,7 @@ test("Help me never gives the guess away, and lights up the answer only after th
 test("a hint appears by itself after 10 seconds, not before", async ({ page }) => {
   await page.clock.install();
   await page.reload();
+  await skipIntro(page);
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
   await setDeck(page, [SOAK]);
   await page.evaluate(() => { states[0].phase = "find"; renderQuestion(); });

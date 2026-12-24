@@ -30,12 +30,13 @@ const log = (page) => page.evaluate(() => window.__log.slice());
 
 test("what the browser blocked on open is said on the first touch", async ({ page }) => {
   await expect.poll(() => log(page)).toContain("blocked this-is-a");  // no touch yet: the browser refuses
-  await page.locator("#prompt").click();
+  await page.locator("#introGo").click();
   await expect.poll(() => log(page)).toContain("ok this-is-a");
   await expect.poll(() => log(page)).toContain("ok tap-dot");
 });
 
 test("counting and the line go through one audio element", async ({ page }) => {
+  await page.locator("#introGo").click();
   await page.evaluate(() => { deck[0] = { type: "meet", shape: "triangle" }; renderQuestion(); });
   for (let i = 0; i < 3; i++) await page.locator(`#board .target[data-part="${i}"]`).click({ force: true });
   await expect.poll(() => log(page), { timeout: 20000 }).toEqual(expect.arrayContaining(["ok n-3", "ok line-triangle", "ok tap-shape"]));

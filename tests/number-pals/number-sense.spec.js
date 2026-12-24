@@ -2,7 +2,7 @@
 // Golden rules R1-R8 (quiz vs free activity), C1, C4-C7, A1, A3, A4, V7.
 const { test, expect } = require("@playwright/test");
 const TAP_GAP = 400; // ms, longer than the game's one-tap window (golden rule R1)
-const { openApp, playedClips, clipExists, toggleSettings } = require("../helpers");
+const { openApp, playedClips, clipExists, toggleSettings, skipIntro } = require("../helpers");
 
 const PLACES = { quick: [[20, 20], [50, 20], [80, 20], [35, 45], [65, 45]] };
 
@@ -174,6 +174,7 @@ test("Quick look: Help me looks again, then points at the answer", async ({ page
 test("Quick look: left alone for 10 seconds, it looks again once and points at the answer (C7)", async ({ page }) => {
   await page.clock.install();
   await page.reload();
+  await skipIntro(page);
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
   await setDeck(page, [{ type: "quick", n: 2, choices: [1, 2, 3] }]);
   await expect(page.locator(".hint")).toHaveCount(0);

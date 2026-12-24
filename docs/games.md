@@ -81,6 +81,7 @@ remembered on this device only. **Easy** and **Medium** grow a game's main idea.
 
 ## 🎲 The same in every game
 
+- 👋 **A quick intro.** Three pictures and one or two spoken sentences say what we'll learn. Then the first question is asked by itself. ▶ skips it.
 - 🔊 **Say it** repeats the question. 💡 **Help me** shows the way. A hint also comes by itself after a pause.
 - 🔁 **One retry.** After a second miss the answer is shown and said, kindly. Exploring and making are never marked.
 - ✅ **Right answers say so:** "Correct!", "That's right!", "You got it!"
@@ -93,3 +94,14 @@ remembered on this device only. **Easy** and **Medium** grow a game's main idea.
 
 Tap a tile to hear the game's name. Tap again to play. Hold ⚙️ for 2 seconds for the grown-ups corner: voice, level, evening
 colours, this week's play (kept on this device only), prints and ideas.
+
+## 🤖 The buddy
+
+Each child designs a buddy in the playroom. It helps pick a game, and it answers questions:
+
+- 💬 **For children:** 36 picture questions ("Why is the sky blue?", "What if I feel sad?"), spoken in both voices. A child can also type
+  any question. If the buddy doesn't know, it says "Let's ask a grown-up!"
+- 🧑‍🏫 **For grown-ups** (on the grown-ups page): games by topic, age or Ontario code, prints, a plan for the week, and how everything works.
+
+It is not AI. It looks answers up in our own lists on the device (`hub/answers.js`), so it works at once, offline, and nothing a child
+asks is sent or saved.

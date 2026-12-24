@@ -4,7 +4,7 @@
 const fs = require("fs");
 const path = require("path");
 const { test, expect } = require("@playwright/test");
-const { prepare, openHub, toggleSettings, ROOT } = require("../helpers");
+const { prepare, openHub, toggleSettings, ROOT, skipIntro } = require("../helpers");
 
 const GAMES = fs.readdirSync(path.join(ROOT, "apps"))
   .filter((d) => fs.existsSync(path.join(ROOT, "apps", d, "extras", "index.html")));
@@ -153,6 +153,7 @@ test("evening mode: every game's settings offer it, and choosing it keeps the ga
   await prepare(page);
   for (const g of GAMES) {
     await page.goto(`/apps/${g}/index.html`);
+    await skipIntro(page);
     await toggleSettings(page);
     const row = page.locator("#setup [data-evening-choice]");
     await expect(row, g).toHaveCount(3);

@@ -140,7 +140,7 @@ async function openAsk(page, store = {}) {
   const tokens = hub.slice(hub.indexOf("/* ---------- design tokens"), hub.indexOf("/* ---------- end design tokens"));
   await page.route("**/try/index.html", (r) => r.fulfill({ contentType: "text/html", body:
     `<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${tokens}body{background:var(--cream);font-family:sans-serif;margin:12px}</style><main id="ask"></main>` +
-    `<script src="../hub/catalogue.js"></script><script src="../hub/buddy.js"></script><script>Buddy.mountAsk(document.getElementById("ask"), { base: "../" })</script>` }));
+    `<script src="../hub/catalogue.js"></script><script src="../hub/answers.js"></script><script src="../hub/buddy.js"></script><script>Buddy.mountAsk(document.getElementById("ask"), { base: "../" })</script>` }));
   await page.goto("/try/index.html");
 }
 

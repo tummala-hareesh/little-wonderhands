@@ -1,7 +1,7 @@
 // Browser play-through tests for Story Steps (golden rules R1–R15, C1–C9, A1–A6, V7).
 const { test, expect } = require("@playwright/test");
 const TAP_GAP = 400; // ms, longer than the game's one-tap window (golden rule R1)
-const { openApp, playedClips, clipExists, swipe, toggleSettings } = require("../helpers");
+const { openApp, playedClips, clipExists, swipe, toggleSettings, skipIntro } = require("../helpers");
 
 /** Open a story from the shelf by its cover. */
 async function open(page, id) {
@@ -328,6 +328,7 @@ test("💡 lights the answer; on a page it lights ▶", async ({ page }) => {
 test("a hint appears by itself after 10 seconds, not before", async ({ page }) => {
   await page.clock.install();
   await page.reload();
+  await skipIntro(page);
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
   await ask(page, "mitten", "feel");
   await expect(page.locator(".hint")).toHaveCount(0);

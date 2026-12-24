@@ -1,7 +1,7 @@
 // Word Pictures: Easy | Medium | Hard, and "Change a letter" (cat to hat).
 // Golden rules R1-R5 (one retry, then lock), C1, C4, C5, C9, P2, A3.
 const { test, expect } = require("@playwright/test");
-const { openApp, prepare, toggleSettings, playedClips, clipExists } = require("../helpers");
+const { openApp, prepare, toggleSettings, playedClips, clipExists, skipIntro } = require("../helpers");
 const TAP_GAP = 400;
 
 const chip = (page, g, v) => page.locator(`.chip[data-group="${g}"][data-val="${v}"]`);
@@ -31,15 +31,18 @@ test("levels: today's short words until a grown-up chooses, then remembered for 
     await expect(page.locator("#modes")).toBeVisible({ visible: v === "hard" });
   }
   await page.reload();
+  await skipIntro(page);
   expect(await page.evaluate(() => level)).toBe("hard");
 });
 
 test("levels: the playroom's level is used when this game has none; an odd one is ignored", async ({ page }) => {
   await page.evaluate(() => localStorage.setItem("ll.level", "medium"));
   await page.reload();
+  await skipIntro(page);
   expect(await page.evaluate(() => [level, deck[0].w.length])).toEqual(["medium", 4]);
   await page.evaluate(() => localStorage.setItem("ll.level", "expert"));
   await page.reload();
+  await skipIntro(page);
   expect(await page.evaluate(() => level)).toBe("easy");
 });
 

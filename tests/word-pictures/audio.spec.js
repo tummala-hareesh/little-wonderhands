@@ -32,13 +32,13 @@ const word = (page) => page.evaluate(() => deck[index].w);
 test("the word the browser blocked on open is said on the first touch", async ({ page }) => {
   const w = (await word(page)).toLowerCase();
   await expect.poll(() => log(page)).toContain("blocked w-" + w);   // no touch yet: the browser refuses
-  await page.locator("#pic").click();                                // the child touches the screen
+  await page.locator("#introGo").click(); // the child taps ▶
   await expect.poll(() => log(page)).toContain("ok w-" + w);
 });
 
 test("solving says the praise, every sound and the whole word through one audio element", async ({ page }) => {
   const W = await word(page);
-  await page.locator("#pic").click();
+  await page.locator("#introGo").click();
   await expect.poll(() => log(page)).toContain("ok w-" + W.toLowerCase());
   for (const ch of W) await page.locator(`#tiles .tile:not(.gone)[data-letter="${ch}"]`).first().click();
   const sounds = await page.evaluate((T) => PHONICS[T].filter(([k]) => k !== "silent").map(([k]) => "ok ipa-" + k), W);

@@ -1,7 +1,7 @@
 // Letter Friends: Easy | Medium | Hard, and Hard's games: the letterbox, the odd one out, last sounds.
 // Golden rules R1-R5 (one retry, then lock), C1, C4, C5, C9, P2, A3.
 const { test, expect } = require("@playwright/test");
-const { openApp, toggleSettings, playedClips, clipExists } = require("../helpers");
+const { openApp, toggleSettings, playedClips, clipExists, skipIntro } = require("../helpers");
 const TAP_GAP = 400;
 
 const chip = (page, g, v) => page.locator(`.chip[data-group="${g}"][data-val="${v}"]`);
@@ -37,15 +37,18 @@ test("levels: today's big letters until a grown-up chooses, then remembered for 
   await expect(chip(page, "mode", "last")).toBeHidden();
   expect(await page.evaluate(() => deck.map((q) => q.type).slice(0, 4))).toEqual(["find", "match", "trace", "sound"]);
   await page.reload();
+  await skipIntro(page);
   expect(await page.evaluate(() => level)).toBe("medium");
 });
 
 test("levels: the playroom's level is used when this game has none; an odd one is ignored", async ({ page }) => {
   await page.evaluate(() => localStorage.setItem("ll.level", "hard"));
   await page.reload();
+  await skipIntro(page);
   expect(await page.evaluate(() => [level, ...deck.map((q) => q.type).slice(0, 4)])).toEqual(["hard", "trace", "post", "odd", "last"]);
   await page.evaluate(() => localStorage.setItem("ll.level", "expert"));
   await page.reload();
+  await skipIntro(page);
   expect(await page.evaluate(() => level)).toBe("easy");
 });
 

@@ -1,7 +1,7 @@
 // Sign Spotters: Easy | Medium | Hard, and the Hard road trip: two things at once, which light is next, which road to take.
 // Golden rules R1-R5 (one retry, then lock), C1, C4, C5, C9, A3.
 const { test, expect } = require("@playwright/test");
-const { openApp, clipExists, toggleSettings } = require("../helpers");
+const { openApp, clipExists, toggleSettings, skipIntro } = require("../helpers");
 const TAP_GAP = 400;
 
 const chip = (page, v) => page.locator(`.chip[data-group="level"][data-val="${v}"]`);
@@ -30,9 +30,11 @@ test("levels: today's game until a grown-up chooses, then remembered", async ({ 
     await expect(page.locator("#levelNote")).toHaveText(await page.evaluate((v) => LEVEL_NOTES[v], v));
   }
   await page.reload();
+  await skipIntro(page);
   expect(await page.evaluate(() => level)).toBe("hard");
   await page.evaluate(() => { localStorage.removeItem("ll.level.sign-spotters"); localStorage.setItem("ll.level", "easy"); });
   await page.reload();
+  await skipIntro(page);
   expect(await page.evaluate(() => level)).toBe("easy");
 });
 

@@ -1,7 +1,7 @@
 // Browser play-through tests for Sign Spotters.
 const { test, expect } = require("@playwright/test");
 const TAP_GAP = 400; // ms, longer than the game's one-tap window (golden rule R1)
-const { openApp, playedClips, clipExists, swipe, toggleSettings } = require("../helpers");
+const { openApp, playedClips, clipExists, swipe, toggleSettings, skipIntro } = require("../helpers");
 
 const current = (page) =>
   page.evaluate(() => {
@@ -206,6 +206,7 @@ test("Help me highlights the right answer and repeats the question", async ({ pa
 test("a hint appears by itself after 10 seconds", async ({ page }) => {
   await page.clock.install();
   await page.reload();
+  await skipIntro(page);
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
   await expect(page.locator(".hint")).toHaveCount(0);
   await page.clock.fastForward(10_500);

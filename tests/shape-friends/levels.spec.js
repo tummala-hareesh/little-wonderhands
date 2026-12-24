@@ -1,7 +1,7 @@
 // Shape Friends: Easy | Medium | Hard, and Hard's new game: make a big shape from smaller shapes, any way that fits.
 // Golden rules R7 (free activity), C1, C4, C5, C9, P2, A3.
 const { test, expect } = require("@playwright/test");
-const { openApp, clipExists, toggleSettings } = require("../helpers");
+const { openApp, clipExists, toggleSettings, skipIntro } = require("../helpers");
 
 const chip = (page, g, v) => page.locator(`.chip[data-group="${g}"][data-val="${v}"]`);
 const piece = (page, s) => page.locator(`#tray .piece[data-shape="${s}"]`);
@@ -38,6 +38,7 @@ test("levels: Easy until a grown-up chooses, then remembered; Hard opens on its 
   await expect(page.locator("#levelNote")).toHaveText("Make big shapes from smaller shapes");
   await expect(chip(page, "mode", "make")).toHaveAttribute("aria-pressed", "true");
   await page.reload();
+  await skipIntro(page);
   expect(await page.evaluate(() => [level, mode, deck[0].type])).toEqual(["hard", "make", "make"]);
   await toggleSettings(page);
   await chip(page, "mode", "find").click();

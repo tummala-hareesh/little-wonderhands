@@ -1,12 +1,13 @@
 // The buddy: a small drawn helper each child designs and names. It helps pick a game in the playroom, and on the
 // grown-ups pages it answers questions about games, prints, do-it-together ideas and projects.
-// It is lists and rules only: no network, no microphone, no accounts. Everything it knows about games comes from
-// hub/catalogue.js, so a new game joins by itself. Its look and name live in this browser only (ll.buddy).
+// It is lists and rules only: no network, no microphone, no accounts. What it knows about games comes from
+// hub/catalogue.js, so a new game joins by itself; its answers to questions are the tables in hub/answers.js. Its look and name live in this browser only (ll.buddy).
 //
 //   Buddy.get()                       the saved buddy (made: false while it is still the starter one)
 //   Buddy.svg(profile, size)          its drawing, as an SVG string
 //   Buddy.suggest(feelingId, opts)    games for one of the child's picture choices
 //   Buddy.ask(text, opts)             a grown-up's question → { intent, title, text, games, steps, items, chips }
+//   Buddy.know(text)                  a child's or grown-up's question → its row in BUDDY_QA, or null
 //   Buddy.mountPlayroom(button, opts) the child's helper and buddy maker (index.html)
 //   Buddy.mountAsk(element, { base }) the grown-ups' ask box; base = path to the site root, like "../"
 
@@ -57,7 +58,9 @@ var BUDDY_LINES = {
   "surprise": "Surprise!", "over-ask": "Tap again to start over.", "over": "All new! Let's make a buddy!",
   "name": "What's my name? Tap one to hear it!", "name-is": "My name is", "name-help": "A grown-up can hold this button to type a name.",
   "love": "I love it! Thank you!", "ask": "What do you feel like doing?", "one": "How about this one?", "more": "Here are some more!",
-  "again": "Tap it again to play!", "grown-up": "Want to print and make things? Ask a grown-up to hold the little wheel button!",
+  "again": "Tap it again to play!",
+  "ask-me": "Ask me a question! Tap a picture, or type one.", "dont-know": "Good question! I don't know that one. Let's ask a grown-up!",
+  "know-game": "I know a game about that!", "grown-up": "Want to print and make things? Ask a grown-up to hold the little wheel button!",
 };
 /** Every recorded line: clip name → words. tests/hub/clips.js and tools/voices read this table. */
 var BUDDY_CLIPS = (() => {
@@ -70,6 +73,7 @@ var BUDDY_CLIPS = (() => {
   BUDDY_MOODS.forEach(x => { c["buddy-mood-" + x.id] = x.say; c["buddy-hello-" + x.id] = x.hello; c["buddy-pick-" + x.id] = x.pick; });
   BUDDY_NAMES.forEach(x => { c["buddy-n-" + x.say.toLowerCase()] = x.say + "!"; });
   BUDDY_FEELINGS.forEach(x => { c["buddy-feel-" + x.id] = x.say; });
+  if (typeof BUDDY_QA !== "undefined") BUDDY_QA.forEach(x => { if (x.q) c["buddy-q-" + x.id] = x.q; c["buddy-a-" + x.id] = x.a; });
   return c;
 })();
 
@@ -203,7 +207,7 @@ var Buddy = (() => {
 .bd-over button:focus-visible, .bd-over input:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; }
 .bd-top { grid-area: top; width: 100%; max-width: 560px; display: flex; gap: 8px; }
 .bd-top button { width: 52px; height: 52px; border-radius: 50%; background: var(--card); font-size: 1.4rem; box-shadow: 0 4px 0 rgba(29, 53, 87, .15); }
-.bd-top .bd-gap { flex: 1; }
+.bd-top .bd-gap { flex: 1; } .bd-top #bdAsk { width: 92px; border-radius: 26px; background: var(--hl); }
 .bd-stage { grid-area: stage; min-height: 0; width: 100%; max-width: 560px; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 4px 0 8px; }
 .bd-pic { height: 100%; max-height: 240px; min-height: 88px; aspect-ratio: 1; flex: 0 1 auto; min-width: 88px; display: grid; place-items: center; }
 .bd-pic .bd-svg { width: 100%; height: 100%; }
@@ -242,6 +246,17 @@ var Buddy = (() => {
 .bd-over .bd-pick .bd-big { min-height: 88px; flex-direction: row; gap: 14px; justify-content: flex-start; padding: 8px 18px; font-size: 1.3rem; text-align: left; }
 .bd-pick .bd-big .emo { font-size: 3.2rem; } .bd-pick .bd-big .go { margin-left: auto; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-dark); color: #fff; visibility: hidden; }
 .bd-pick .bd-big[aria-pressed="true"] { outline: 6px solid var(--ink); outline-offset: 1px; } .bd-pick .bd-big[aria-pressed="true"] .go { visibility: visible; }
+.bd-quest .bd-tabs { grid-template-columns: repeat(6, 1fr); }
+.bd-quest .bd-grid { grid-template-columns: repeat(2, 1fr); }
+.bd-over .bd-q { min-height: 66px; border-radius: 18px; background: var(--card); display: flex; align-items: center; gap: 8px; padding: 4px 10px; box-shadow: 0 4px 0 rgba(29, 53, 87, .15); font-size: .95rem; line-height: 1.12; text-align: left; }
+.bd-q i { font-style: normal; font-size: 1.9rem; line-height: 1; }
+.bd-wonder { display: flex; gap: 8px; margin: 0; }
+.bd-wonder input { flex: 1; min-width: 0; min-height: 52px; font: inherit; font-size: 1.05rem; padding: 0 14px; border: 3px solid var(--ink); border-radius: 26px; background: var(--card); color: var(--ink); user-select: text; -webkit-user-select: text; }
+.bd-over .bd-wonder button { width: 60px; min-height: 52px; border-radius: 26px; background: var(--ink); color: #fff; font-size: 1.2rem; }
+.bd-reply .bd-grid { padding: 2px 6px 4px; }
+.bd-over .bd-reply .bd-big { min-height: 88px; flex-direction: row; gap: 14px; justify-content: flex-start; padding: 8px 18px; font-size: 1.3rem; text-align: left; }
+.bd-reply .bd-big .emo { font-size: 3rem; } .bd-reply .bd-big .go { margin-left: auto; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-dark); color: #fff; visibility: hidden; }
+.bd-reply .bd-big[aria-pressed="true"] { outline: 6px solid var(--ink); outline-offset: 1px; } .bd-reply .bd-big[aria-pressed="true"] .go { visibility: visible; }
 .bd-over .bd-round { flex: 1; min-height: 56px; border-radius: 28px; background: var(--card); box-shadow: 0 4px 0 rgba(29, 53, 87, .15); font-size: 1.5rem; }
 @media (min-width: 700px) and (min-height: 700px) { .bd-over { align-content: center; grid-template-rows: auto 260px auto; } .bd-feel .bd-grid { grid-template-columns: repeat(3, 1fr); } .bd-feel .bd-big { min-height: 130px; } }
 @media (orientation: landscape) and (max-height: 699px) {
@@ -250,8 +265,12 @@ var Buddy = (() => {
   .bd-work { align-content: center; gap: 8px; } .bd-tabs button { height: 48px; } .bd-mood { min-height: 120px; }
   .bd-ng { grid-template-columns: repeat(4, 1fr); } .bd-ng .bd-opt { min-height: 52px; font-size: .9rem; }
   .bd-over .bd-yes { height: 52px; } .bd-feel .bd-grid { grid-template-columns: repeat(3, 1fr); } .bd-over .bd-feel .bd-big { min-height: 96px; font-size: .95rem; }
+  .bd-top { gap: 5px; } .bd-top button, .bd-top #bdAsk { min-width: 44px; } .bd-top #bdAsk { width: 46px; font-size: .95rem; padding: 0; }
+  .bd-quest .bd-grid { grid-template-columns: repeat(3, 1fr); } .bd-over .bd-q { min-height: 58px; font-size: .8rem; padding: 2px 6px; gap: 5px; } .bd-q i { font-size: 1.4rem; }
+  .bd-wonder input, .bd-over .bd-wonder button { min-height: 46px; } .bd-over .bd-reply .bd-big { min-height: 66px; }
   .bd-pick .bd-grid { gap: 10px; } .bd-over .bd-pick .bd-big { min-height: 66px; } .bd-pick .bd-big .emo { font-size: 2.5rem; } .bd-over .bd-round { min-height: 50px; }
 }
+@media (orientation: landscape) and (max-width: 640px) { .bd-quest .bd-grid { gap: 6px; } .bd-over .bd-q { min-height: 52px; font-size: .75rem; line-height: 1.05; padding: 2px 4px; gap: 4px; } .bd-q i { font-size: 1.15rem; } .bd-over .bd-quest { gap: 6px; } .bd-over .bd-quest .bd-tabs button { height: 44px; } }
 .bd-ask { color: var(--ink); font-size: 1rem; line-height: 1.45; user-select: text; -webkit-user-select: text; }
 .bd-ask * { box-sizing: border-box; }
 .bd-ask form { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; margin: 0; }
@@ -425,7 +444,7 @@ var Buddy = (() => {
         grid.append(el("button", { class: "bd-opt" + (tab === "mood" ? " bd-mood" : ""), "aria-label": o.say.replace("!", ""), "aria-pressed": String(draft[tab] === o.id), "data-pick": o.id,
           onclick: () => pick(o) }, inside, tab === "mood" ? el("span", { "aria-hidden": "true" }, el("i", {}, o.e), o.say.replace("!", "")) : null));
       });
-      layout("look", [xButton(), gap(), icon("↺", "Start over", startOver, "bdOver"), icon("🎲", "Surprise me", surprise, "bdDice")],
+      layout("look", [xButton(), gap(), ...(QA.length ? [askButton()] : []), icon("↺", "Start over", startOver, "bdOver"), icon("🎲", "Surprise me", surprise, "bdDice")],
         tabs, grid, el("div", { class: "bd-foot" }, el("button", { class: "bd-yes", id: "bdYes", "aria-label": "Done: pick a name", onclick: openNames }, "✓")));
     }
     function pick(o) {
@@ -516,7 +535,7 @@ var Buddy = (() => {
       feelings(opts).forEach((f, i) => grid.append(el("button", { class: "bd-big", "data-feel": f.id, style: `background:${["#ffd23f", "#8ddcf7", "#7fe3c4", "#ffbf73", "#d6c0ff", "#ffbccb"][i % 6]}`,
         onclick: settled(() => { feel = f; list = suggest(f.id, opts); from = 0; pickScreen(clip("buddy-feel-" + f.id)); }) },
         el("span", { class: "emo", "aria-hidden": "true" }, f.e), f.name)));
-      layout("feel", [xButton(), gap(), icon("🎨", "Change your buddy", openMaker, "bdMake")], grid, el("div", { class: "bd-foot" }, makeThings()));
+      layout("feel", [xButton(), gap(), icon("🎨", "Change your buddy", openMaker, "bdMake")], grid, el("div", { class: "bd-foot" }, QA.length ? el("button", { class: "bd-round", id: "bdAsk", "aria-label": "Ask me a question", onclick: settled(() => openQuestions()) }, "💬❓") : null, makeThings()));
       const first = grid.querySelector("button");
       if (first) first.focus();
     }
@@ -537,6 +556,55 @@ var Buddy = (() => {
       show(me, lead.clip === "buddy-more" ? lead.text : BUDDY_CLIPS[clipName]);
       say(lead, ...(lead.clip === "buddy-more" ? [] : [clip(clipName)]));
       grid.querySelector("button").focus();
+    }
+    /* ----- questions: tap a picture, or type ----- */
+    const askButton = () => icon("💬❓", "Ask me a question", () => openQuestions(), "bdAsk");
+    let page = "nature";
+    function openQuestions(quiet) {
+      questions(); show(me, BUDDY_LINES["ask-me"]);
+      if (quiet) hush(); else say(line("ask-me"));
+      work.querySelector(".bd-q").focus();
+    }
+    // Typing is optional: every question on the pages has a picture and is said when it is tapped.
+    function wonder() {
+      const input = el("input", { id: "bdWonder", type: "text", maxlength: 120, autocomplete: "off", spellcheck: "false", enterkeyhint: "send", "aria-label": "Type a question", placeholder: "Type a question" });
+      return el("form", { class: "bd-wonder", onsubmit: e => { e.preventDefault(); if (input.value.trim()) wondered(input.value); else input.focus(); } },
+        input, el("button", { type: "submit", "aria-label": "Ask" }, "Ask"));
+    }
+    function backButton() {
+      return icon("◀", "Back", () => { if (!me.made) return openMaker(); feelScreen(); show(me, BUDDY_LINES.ask); say(line("ask")); }, "bdBack");
+    }
+    function questions() {
+      const pages = BUDDY_FEELINGS.filter(f => QA.some(x => x.f === f.id && x.q));
+      const tabs = el("div", { class: "bd-tabs", role: "tablist", "aria-label": "Kinds of questions" });
+      pages.forEach(f => tabs.append(el("button", { role: "tab", "aria-label": f.name, "aria-selected": String(f.id === page), "data-page": f.id,
+        onclick: () => { page = f.id; questions(); show(me, f.say); say(clip("buddy-feel-" + f.id)); work.querySelector(`[data-page="${f.id}"]`).focus(); } }, f.e)));
+      const grid = el("div", { class: "bd-grid", role: "group", "aria-label": "Questions" });
+      QA.filter(x => x.f === page && x.q).forEach(x => grid.append(el("button", { class: "bd-q", "data-q": x.id, onclick: settled(() => answer(x, true)) }, el("i", { "aria-hidden": "true" }, x.e), el("span", {}, x.q))));
+      layout("quest", [backButton(), gap(), xButton()], wonder(), tabs, grid);
+    }
+    function answer(x, asked) {
+      const g = catalogue(opts).find(c => c.id === x.game);
+      reply(x.a, g ? [g] : [], [...(asked ? [clip("buddy-q-" + x.id)] : []), clip("buddy-a-" + x.id)]);
+    }
+    /** A typed question: a known answer, else a game about it, else a kind "let's ask a grown-up". Never kept or sent. */
+    function wondered(text) {
+      const x = know(text);
+      if (x) return answer(x);
+      const games = about(text, opts);
+      if (games.length) reply(BUDDY_LINES["know-game"], games.slice(0, 1), [line("know-game")]);
+      else reply(BUDDY_LINES["dont-know"], [], [line("dont-know")]);
+    }
+    function reply(words, games, lines) {
+      picked = null;
+      const grid = games.length ? el("div", { class: "bd-grid", role: "group", "aria-label": "A game about it" }) : null;
+      games.forEach(g => grid.append(el("button", { class: "bd-big", "data-game": g.id, "aria-pressed": "false", "aria-label": g.name, style: "background:#8ddcf7", onclick: settled(() => tapGame(g)) },
+        el("span", { class: "emo", "aria-hidden": "true" }, g.e), g.name, el("span", { class: "go", "aria-hidden": "true" }, "▶"))));
+      const more = el("button", { class: "bd-round", id: "bdMoreQ", "aria-label": "More questions", onclick: settled(() => openQuestions(true)) }, "💬❓");
+      layout("reply", [icon("◀", "Back to the questions", () => openQuestions(true), "bdBack"), gap(), xButton()], wonder(), ...(grid ? [grid] : []),
+        el("div", { class: "bd-foot" }, el("button", { class: "bd-round", id: "bdSay", "aria-label": "Say it again", onclick: () => { show(me, words); say(...lines); hop(); } }, "🔊"), more));
+      show(me, words); hop(); say(...lines);
+      more.focus();
     }
     // Like the playroom: the first tap says the name, the second opens the game.
     function tapGame(g) {
@@ -590,7 +658,7 @@ var Buddy = (() => {
     });
     function face_() {   // the little buddy on the playroom button
       button.querySelector(".bd-face").innerHTML = svg(me, 64);
-      button.setAttribute("aria-label", me.name ? `${me.name}, your buddy: help me pick` : "Your buddy: help me pick");
+      button.setAttribute("aria-label", me.name ? `${me.name}, your buddy: ask me, or get help to pick` : "Your buddy: ask me, or get help to pick");
     }
     button.classList.add("bd-live");
     button.addEventListener("click", open);
@@ -699,6 +767,31 @@ var Buddy = (() => {
     return { out: [...new Set(out)], guesses, missed };
   }
 
+  /* ---------- questions with a ready answer (hub/answers.js) ---------- */
+  const QA = typeof BUDDY_QA === "undefined" ? [] : BUDDY_QA, HELP = typeof BUDDY_HELP === "undefined" ? [] : BUDDY_HELP;
+  const ABOUT_GAME = typeof BUDDY_GAMES === "undefined" ? {} : BUDDY_GAMES;
+  let keyed = null;
+  /** The row that answers this: every word of one of its keys is there (small typing slips allowed); most words wins. */
+  function know(text) {
+    const said = PLAIN(String(text == null ? "" : text).slice(0, 200)), typed = said.split(" ").filter(Boolean), roots = typed.map(stem);
+    if (!typed.length) return null;
+    keyed = keyed || QA.map(x => ({ x, q: PLAIN(x.q || ""), keys: x.keys.map(k => PLAIN(k).split(" ")) }));
+    const there = w => roots.includes(stem(w)) || (w.length > 4 && typed.some(t => !STOP.has(t) && slip(t, w)));
+    let best = null, most = 0;
+    for (const { x, q, keys } of keyed) {
+      if (q && q === said) return x;
+      for (const k of keys) if (k.every(there)) { if (x.first) return x; if (k.length > most) { best = x; most = k.length; } }
+    }
+    return best;
+  }
+  /** Games that are clearly about a typed question: every topic word is known, and one is a word the game is listed under. */
+  function about(text, o) {
+    const cat = catalogue(o), all = words(text), known = understand(cat, topicWords(text), text);
+    if (!known.out.length || known.missed.length) return [];
+    const ranked = rank(cat, all.map(w => (known.guesses.find(x => x[0] === w) || [w, w])[1]), known.out);
+    return ranked.filter(r => r.score >= 6 && r.score >= ranked[0].score * .6).map(r => r.g);
+  }
+
   /* ---------- answering grown-ups: the four steps ---------- */
   const folder = g => g.extras ? g.extras.replace(/index\.html$/, "") : "";
   /** The page of a game's extras that holds this project (its cards are paged; hub/extras-config.js can hide prints). */
@@ -749,7 +842,7 @@ var Buddy = (() => {
   const hrefOf = (g, key, x) => key === "prints" ? folder(g) + x.href : key === "activities" ? `${folder(g)}index.html?print=${encodeURIComponent(x.slug)}` : craftHref(g, x);
 
   /* ---------- answering grown-ups: questions ---------- */
-  const CHIPS = ["Which game is best for age 4?", "What can I print for numbers?", "Rainy day ideas", "We have 5 minutes", "I don't have a printer", "What order should we do things in?",
+  const CHIPS = ["Which game is best for age 4?", "What can I print for numbers?", "Make a plan for this week", "Rainy day ideas", "How do the levels work?", "We have 5 minutes", "I don't have a printer", "What order should we do things in?",
     "How much screen time is this?", "Is it free? Is anything saved?", "What has my child been practising?"];
   const chipsFor = said => CHIPS.filter(c => PLAIN(c) !== said).slice(0, 5);
   const item = (g, key, x) => ({ e: x.e || g.e, name: x.name, href: hrefOf(g, key, x), note: [g.name, x.time || (key === "prints" ? x.kind : "")].filter(Boolean).join(" · ") });
@@ -799,6 +892,10 @@ var Buddy = (() => {
       focus = { prints: "print", activities: "together", crafts: "build" }[key] || focus;
     }
 
+    // A child's kind of question with a ready answer, and whether the name of a print, idea or project is in the question.
+    const fact = know(raw), asks = /^(why|what|whats|how|who|where|when|is|are|do|does|can)\b/.test(t);
+    const card = topic && ["prints", "activities", "crafts"].some(k => topic.ix[k].some(p => p.all.length > 1 && holds(fixed, p.all)));
+
     /* curriculum codes: "A6.3", or "A6" with a word like curriculum */
     const code = raw.match(/\b([a-d]\d{1,2}\.\d{1,2})\b/i) || (/^\s*[a-d]\d{1,2}\s*\??\s*$/i.test(raw) || has(/curriculum|expectation|code/) ? raw.match(/\b([a-d]\d{1,2})\b/i) : null);
     if (code) {
@@ -816,6 +913,15 @@ var Buddy = (() => {
       return say("buddy", "I'm a small helper, not a person and not AI", "I match your words to our own list of games, prints and ideas. If something isn't on the list, I'll say so.");
     if (has(/\b(change|new|delete|name|rename|design|make) .*buddy\b|\bbuddy\b.*(name|look|change)/))
       return say("buddy", "Your child's buddy", "Tap the buddy in the playroom, then 🎨 to change how it looks or its name. ↺ starts over and deletes the old one.", { links: [{ name: "Open the playroom", href: "index.html" }] });
+
+    /* a plan for the week: five short days, by topic and age */
+    if (!card && has(/\b(plan|plans|learning path|course|courses|lesson|lessons|schedule)\b/) && !has(/\b(plane|trip|travel|vacation|party)\b/)) return plan();
+    const help = noPrinter || card ? null : HELP.find(h => h.on.test(t) && !(h.off && h.off.test(t)) && !(h.topic === false && topic));
+    if (help) {
+      const g = cat.find(x => x.id === help.game) || (help.ideas && topic ? topic.g : null);
+      return say("help", help.title, help.text, { help: help.id, links: help.link ? [{ name: help.link[0], href: help.link[1] }] : [],
+        items: help.ideas ? (g && g.activities.length ? g.activities.map(x => item(g, "activities", x)).slice(0, 3) : spread(cat, "activities", undefined, 3)) : g ? [gameItem(g)] : [] });
+    }
 
     if (noPrinter) {
       const some = topic ? cat.filter(g => ranked.some(r => r.g === g && r.score >= topic.score * .6)) : cat;
@@ -876,9 +982,24 @@ var Buddy = (() => {
     if (has(/^(hi|hello|hey|help|thanks|thank you)\b|what can you do/)) return say("hello", "Hello!", "Ask me for a topic, an age, something to print, or something to make.");
     return unknown();
 
+    function plan() {
+      const ok = g => age === null || (age >= ages(g)[0] && age <= ages(g)[1]);
+      const near = topic ? ranked.filter(r => r.score >= Math.min(6, topic.score)).map(r => r.g) : [];
+      // The topic's own games, then others from the same picture choice; with no topic, one from each choice in turn.
+      const kin = near.length ? BUDDY_FEELINGS.filter(f => joins(f, near[0])).flatMap(f => cat.filter(g => joins(f, g))) : [];
+      const turns = BUDDY_FEELINGS.map(f => cat.filter(g => joins(f, g) && ok(g))), mixed = [];
+      for (let i = 0; turns.some(r => r[i]); i++) turns.forEach(r => { if (r[i]) mixed.push(r[i]); });
+      const five = [...new Set([...near, ...kin, ...mixed].filter(ok))].slice(0, 5);
+      if (five.length < 5) return say("plan", "Made for ages 3 to 6", "I can make a plan for a child from 3 to 6. Try “a plan for age 4”.");
+      const then = (g, i) => { const c = i % 2 ? g.crafts[0] || g.activities[0] : g.activities[0] || g.crafts[0]; return c ? ` · then, off the screen: ${c.name}${c.time ? ` (${c.time})` : ""}` : ""; };
+      return say("plan", `A plan for the week${topic ? `, starting with ${near[0].name}` : ""}`,
+        `Five short days${age === null ? "" : `, for age ${age}`}. One game a day is plenty, then something off the screen. Swap or repeat days as you like, and stop while it's still fun.`,
+        { games: five.map(g => g.id), items: five.map((g, i) => ({ e: g.e, name: `Day ${i + 1}: ${g.name}`, href: g.href, note: g.skills.split(/[,:]/)[0] + then(g, i) })) });
+    }
     function unknown() {
+      if (fact && (asks || fact.keys.some(k => PLAIN(k) === t))) return say("fact", fact.q || "Here's a short answer", fact.a, { items: cat.filter(g => g.id === fact.game).map(gameItem) });
       const w = topicAll.length && known.missed.length ? raw.split(/[^\p{L}\p{N}’']+/u).find(x => known.missed.includes(stem(PLAIN(x)))) : "";
-      return say("unknown", w ? `I don't have anything about “${w}”` : "I didn't understand that", "I only know the games, prints and ideas on this site. Try a topic like “shapes”, or one of these.", { chips: chipsFor(t) });
+      return say("unknown", w ? `I don't have anything about “${w}”` : "I didn't understand that", "I know the games, prints and ideas on this site, and how they work. Try a topic like “shapes”, or one of these.", { chips: chipsFor(t) });
     }
     function starters(list) {   // one per strand and number first, so the starting list isn't all counting
       const seen = new Set(), first = [], rest = [];
@@ -908,7 +1029,7 @@ var Buddy = (() => {
       const g = games[0], s = steps(cat, g, known.out, fixed, focus), on = s.find(x => x.id === focus);
       const paper = focus === "print" && g.prints.length > 1 ? g.prints.filter(p => p.name !== on.name).slice(0, 5).map(p => ({ ...item(g, "prints", p), e: "🖨️", note: p.kind })) : [];
       const lead = { play: g.name, print: on.href ? `Print “${on.name}”` : `${g.name} has no prints yet`, together: on.href ? on.name : `${g.name} has no idea card yet`, build: on.href ? `Build: ${on.name}` : `${g.name} has no project yet` }[focus];
-      return say(focus === "play" ? "game" : focus, title || lead, `${g.name} practises: ${g.skills[0].toLowerCase()}${g.skills.slice(1)}.${note}`,
+      return say(focus === "play" ? "game" : focus, title || lead, `${fact && asks && focus === "play" && !ranked[0].named && !more.code ? fact.a + " " : ""}${g.name} practises: ${g.skills[0].toLowerCase()}${g.skills.slice(1)}.${note}${more.code || !ABOUT_GAME[g.id] ? "" : has(/\b(hard|harder|level|levels)\b/) && ranked[0].named ? ` New on Hard: ${ABOUT_GAME[g.id][1][0].toLowerCase()}${ABOUT_GAME[g.id][1].slice(1)}` : focus === "play" ? ` ${ABOUT_GAME[g.id][0]}` : ""}`,
         { games: games.slice(0, 4).map(x => x.id), steps: s, focus, items: paper, also: games.slice(1, 4).map(gameItem),
           guess: guesses.map(([a, b]) => [raw.split(/[^\p{L}\p{N}’']+/u).find(x => stem(PLAIN(x)) === a) || a, spelled(cat, b)]), matched: [...(topic ? topic.hit : [])], ...more });
     }
@@ -952,5 +1073,5 @@ var Buddy = (() => {
     return { ask: text => { input.value = text; reply(text); } };
   }
 
-  return { svg, get, ask, suggest, feelings, mountPlayroom, mountAsk, cleanName, NAME_MAX };
+  return { svg, get, ask, know, suggest, feelings, mountPlayroom, mountAsk, cleanName, NAME_MAX };
 })();
