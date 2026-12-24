@@ -29,7 +29,7 @@ function build() {
     item.prints = table(html, "PRINTS").map((p) => ({ href: p.href, name: p.name, kind: p.kind }));
     item.activities = table(html, "ACTIVITIES").map((x) =>
       ({ slug: slug(x.name), e: x.e, name: x.name, time: x.time, ages: x.ages, cost: x.cost, from: x.from || null }));
-    item.crafts = table(html, "CRAFTS").map((x) => ({ slug: slug(x.name), e: x.e, name: x.name, from: x.from }));
+    item.crafts = table(html, "CRAFTS").map((x) => ({ slug: slug(x.name), e: x.e, name: x.name, from: x.from, needsPrint: /\bprints?\b/i.test(JSON.stringify({ ...x, name: "", from: "" })) }));   // its list or steps use a printed page
     const b = table(html, "BOOK", "{", "}");
     item.book = { title: b.title, pages: b.pages, ages: b.ages, status: b.status };
     return item;

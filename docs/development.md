@@ -75,6 +75,7 @@ A game's grown-ups page is `apps/<id>/extras/index.html`. It has four tables:
 
 - 🚫 Nothing small enough to choke on. Never a price, only the bands $, $$ and $$$.
 - 🔗 Amazon links are plain: no affiliate tag, no tracking.
+- 📦 The print-and-deliver link in the "no printer" answer is set in `hub/print-delivery.js`. An affiliate link must say so.
 - 📖 A source's site must be in `REFERENCE_HOSTS` (`tests/extras/rules.js`). Open the page and check it first.
 - 🔄 Then run `node tools/catalogue.js`, so the grown-ups page and Buddy know about it.
 
