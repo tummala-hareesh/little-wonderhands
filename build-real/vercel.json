@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "node ../tools/build-real.js _site",
+  "outputDirectory": "_site",
+  "trailingSlash": true,
+  "git": { "deploymentEnabled": false }
+}

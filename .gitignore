@@ -35,3 +35,6 @@ tools/voices/out/
 
 # Print-on-demand book output (tools/book.js)
 books/*/out/
+
+# Build it for Real: pictures as received (tools/build-real-pictures.py makes the published copies)
+build-real/incoming/
