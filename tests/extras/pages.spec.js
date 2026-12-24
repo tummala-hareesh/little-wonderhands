@@ -170,11 +170,17 @@ for (const [name, width, height] of [["phone", 390, 844], ["upright tablet", 820
         const area = cards.reduce((n, c) => n + box(c).width * box(c).height, 0);
         const over = cards.some((a, i) => cards.slice(i + 1).some((b) => box(a).left < box(b).right - 1 && box(b).left < box(a).right - 1 && box(a).top < box(b).bottom - 1 && box(b).top < box(a).bottom - 1));
         const cut = shown(".prints b, .card b, .card .btn").filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
-        return { bottom: Math.round(box(document.querySelector("main")).bottom), sideways: document.documentElement.scrollWidth - w, share: area / (w * innerHeight), over, cut };
+        // The tallest strip of the page with nothing in it, from the top bar down to the bottom.
+        const rows = shown(".top, .start, main h2, main h2 + p, .prints li, .card, #pack, .pager, .note").map(box).sort((a, b) => a.top - b.top);
+        let end = 0, gap = 0;
+        for (const b of rows) { gap = Math.max(gap, b.top - end); end = Math.max(end, b.bottom); }
+        return { gap: Math.max(gap, innerHeight - end), bottom: Math.round(box(document.querySelector("main")).bottom), sideways: document.documentElement.scrollWidth - w, share: area / (w * innerHeight), over, cut };
       });
       expect(r.bottom, `${step} fits the screen`).toBeLessThanOrEqual(height + 1);
       expect(r.bottom, `${step} reaches the bottom`).toBeGreaterThanOrEqual(height - 1);
-      expect(r.share, `${step}: cards take the room`).toBeGreaterThan(0.38);
+      expect(r.gap, `${step}: no empty strip`).toBeLessThanOrEqual(24);
+      // On a phone a wide font needs more lines for the words above the cards, so they get a little less.
+      expect(r.share, `${step}: cards take the room`).toBeGreaterThan(name === "phone" ? 0.3 : 0.38);
       expect({ sideways: r.sideways, over: r.over, cut: r.cut }, step).toEqual({ sideways: 0, over: false, cut: [] });
     }
   });
