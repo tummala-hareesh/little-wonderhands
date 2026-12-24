@@ -10,7 +10,7 @@ const FIRST = ["shape-friends", "word-pictures", "number-pals", "sign-spotters",
 function load(store = {}) {
   const box = { localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } } };
   vm.createContext(box);
-  for (const f of ["hub/extras-config.js", "hub/catalogue.js", "hub/buddy.js"]) vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), box);
+  for (const f of ["hub/extras-config.js", "hub/catalogue.js", "hub/answers.js", "hub/buddy.js"]) vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), box);
   return { Buddy: vm.runInContext("Buddy", box), CATALOGUE: box.CATALOGUE, box, store, FIRST: box.CATALOGUE.filter((g) => FIRST.includes(g.id)) };
 }
 module.exports = { load };

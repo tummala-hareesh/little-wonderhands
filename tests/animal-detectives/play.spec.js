@@ -1,7 +1,7 @@
 // Browser play-through tests for Animal Detectives: Meet the groups (the child taps each group's clues)
 // and Which group? (name an animal's group, with a magnifying-glass clue).
 const { test, expect } = require("@playwright/test");
-const { openApp, playedClips, clipExists, swipe, toggleSettings } = require("../helpers");
+const { openApp, playedClips, clipExists, swipe, toggleSettings, skipIntro } = require("../helpers");
 
 /** Replace the round with fixed items: "meet", or { quiz: "<animal>", choices?: [...] }. */
 async function setDeck(page, items) {
@@ -247,6 +247,7 @@ test("drawn animals show a drawing; a lookalike's group is always one of the ans
 test("a hint appears by itself after 10 seconds", async ({ page }) => {
   await page.clock.install();
   await page.reload();
+  await skipIntro(page);
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
   await expect(page.locator(".hint")).toHaveCount(0);
   await page.clock.fastForward(10_500);
@@ -466,7 +467,7 @@ test("a clip blocked before the first touch is said on that touch", async ({ pag
   await page.reload();
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
   expect(await spoken(page)).toEqual([]);
-  await page.locator("#prompt").click();
+  await page.locator("#introGo").click();   // the first touch: ▶
   await expect.poll(() => spoken(page)).toEqual(["Pick an animal to look at!"]);
 });
 

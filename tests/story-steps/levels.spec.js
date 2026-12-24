@@ -1,7 +1,7 @@
 // Story Steps: Easy | Medium | Hard, "Why did it happen?", the mixed-up page, and Reading as its own setting.
 // Golden rules R1-R5 (one retry, then lock), C1, C4, C5, C9, P2, A3.
 const { test, expect } = require("@playwright/test");
-const { openApp, clipExists, toggleSettings } = require("../helpers");
+const { openApp, clipExists, toggleSettings, skipIntro } = require("../helpers");
 const TAP_GAP = 400;
 
 const chip = (page, v) => page.locator(`.chip[data-group="level"][data-val="${v}"]`);
@@ -36,6 +36,7 @@ test("levels: starts on Easy (what the game was), then remembers a grown-up's ch
     await expect(page.locator("#levelNote")).toContainText(note);
   }
   await page.reload();
+  await skipIntro(page);
   expect(await page.evaluate(() => level)).toBe("hard");
 });
 

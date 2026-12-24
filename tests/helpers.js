@@ -50,11 +50,22 @@ async function prepare(page, { seed = 1, failClips = false } = {}) {
   }, { s: seed, failClips });
 }
 
-/** Open an app (apps/<app>/index.html) prepared as above. */
-async function openApp(page, app, opts = {}) {
+/** Press ▶ on the quick intro a game opens with, and forget what it said, so a test starts at the first question. */
+async function skipIntro(page) {
+  await page.evaluate(() => {
+    const go = document.getElementById("introGo"), said = window.__clips.map((c) => c.endsWith("/intro.wav")).lastIndexOf(true);
+    if (!go) { window.__clips.splice(0, said + 1); return; }   // a slow machine: the card has gone by itself, and the question was asked
+    window.__clips = []; window.__spoken = [];
+    go.click();
+  });
+}
+
+/** Open an app (apps/<app>/index.html) prepared as above, past its quick intro (intro: true stays on it). */
+async function openApp(page, app, { intro = false, ...opts } = {}) {
   await prepare(page, opts);
   await page.goto(`/apps/${app}/index.html`);
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
+  if (!intro) await skipIntro(page);
 }
 
 /**
@@ -147,4 +158,4 @@ function fitProblems(page, parts, targets = "#choices button, #stage button") {
 }
 
 module.exports = {
-  fitProblems, isCleanAmazonLink, prepare, openApp, toggleSettings, openHub, playedClips, clipExists, missingClips, swipe, ROOT, APPS };
+  fitProblems, isCleanAmazonLink, prepare, openApp, skipIntro, toggleSettings, openHub, playedClips, clipExists, missingClips, swipe, ROOT, APPS };

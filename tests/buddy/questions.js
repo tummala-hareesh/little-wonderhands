@@ -97,4 +97,22 @@ module.exports = [
   ["how do I bake bread", "unknown", null],
   ["asdfgh", "unknown", null],
   ["riding a bike", "unknown", null],
+  // how the site works (BUDDY_HELP in hub/answers.js)
+  ["how do levels work", "help", null],
+  ["does it work offline", "help", null],
+  ["how do I turn off the voice?", "help", null],
+  ["there is no sound", "help", null],
+  ["what is the shield", "help", null],
+  ["what happens when they get it wrong", "help", null],
+  ["does it work on an iPad", "help", null],
+  ["my son is 4 and hates counting", "help", null, "Race to 10"],
+  ["can I use this in my classroom", "help", null],
+  ["I want to donate", "help", null],
+  ["what is phonics", "help", null, "Word Pictures"],
+  ["is there a dark mode", "help", null],
+  // a plan for the week
+  ["Make a plan for this week", "plan", null, "Day 5"],
+  ["a week plan about animals for a 5 year old", "plan", "animal-explorers", "Day 1: Animal Explorers"],
+  // a child's question, asked by a grown-up
+  ["how do volcanoes work", "fact", null],
 ];

@@ -1,7 +1,7 @@
 // Browser play-through tests for Coin Buddies (golden rules R1–R15, C1–C9, A1–A6, V4–V7).
 const { test, expect } = require("@playwright/test");
 const TAP_GAP = 400; // ms, longer than the game's one-tap window (golden rule R1)
-const { openApp, playedClips, clipExists, swipe, toggleSettings } = require("../helpers");
+const { openApp, playedClips, clipExists, swipe, toggleSettings, skipIntro } = require("../helpers");
 
 const current = (page) => page.evaluate(() => (index >= deck.length ? null : { index, ...deck[index], item: deck[index].item && deck[index].item.k }));
 
@@ -194,6 +194,7 @@ test("Help me glows the right coin; in the shop it points at the next step", asy
 test("a hint appears by itself after 10 seconds", async ({ page }) => {
   await page.clock.install();
   await page.reload();
+  await skipIntro(page);
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
   await expect(page.locator(".hint")).toHaveCount(0);
   await page.clock.fastForward(10_500);

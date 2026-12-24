@@ -1,7 +1,7 @@
 // Browser play-through tests for Nature Keepers: is it alive, pond keeper, where do I live, what do both have.
 const { test, expect } = require("@playwright/test");
 const TAP_GAP = 400; // ms, longer than the game's one-tap window (golden rule R1)
-const { openApp, playedClips, clipExists, swipe, toggleSettings } = require("../helpers");
+const { openApp, playedClips, clipExists, swipe, toggleSettings, skipIntro } = require("../helpers");
 
 async function setDeck(page, qs) {
   await page.evaluate((qs) => {
@@ -144,6 +144,7 @@ test("Help me lights up the right answer; a hint comes by itself after 10 second
   await expect.poll(() => said(page)).toEqual(["i-frog", "why-animal"]);
   await page.clock.install();
   await page.reload();
+  await skipIntro(page);
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
   await setDeck(page, [HOME]);
   await page.evaluate(() => resetHint());

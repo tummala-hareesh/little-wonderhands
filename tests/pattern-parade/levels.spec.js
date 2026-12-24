@@ -1,7 +1,7 @@
 // Pattern Parade: Easy | Medium | Hard, and Hard's new games: the same pattern with new things, find the mix-up,
 // growing patterns. Golden rules R1-R7, C1, C4, C5, C9, P2, A3.
 const { test, expect } = require("@playwright/test");
-const { openApp, clipExists, toggleSettings } = require("../helpers");
+const { openApp, clipExists, toggleSettings, skipIntro } = require("../helpers");
 const TAP_GAP = 400;
 
 const chip = (page, g, v) => page.locator(`.chip[data-group="${g}"][data-val="${v}"]`);
@@ -34,6 +34,7 @@ test("levels: Easy until a grown-up chooses, then remembered for this game", asy
     expect(await page.evaluate(() => [...new Set(deck.map((q) => q.type))])).toEqual([v]);
   }
   await page.reload();
+  await skipIntro(page);
   expect(await page.evaluate(() => level)).toBe("hard");
   await toggleSettings(page);
   await chip(page, "mode", "grow").click();

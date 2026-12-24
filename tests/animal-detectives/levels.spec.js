@@ -1,7 +1,7 @@
 // Animal Detectives: Easy | Medium | Hard, the tricky animals, and Secret animal (ask a clue, cross off who it can't be).
 // Golden rules R1-R5 (one retry, then lock), C1, C4, C5, C7, A3, P2.
 const { test, expect } = require("@playwright/test");
-const { openApp, clipExists, toggleSettings } = require("../helpers");
+const { openApp, clipExists, toggleSettings, skipIntro } = require("../helpers");
 const TAP_GAP = 400;
 
 const chip = (page, g, v) => page.locator(`.chip[data-group="${g}"][data-val="${v}"]`);
@@ -30,6 +30,7 @@ test("levels: easy until a grown-up chooses, then remembered; Secret animal is o
   await chip(page, "mode", "secret").click();
   expect(await page.evaluate(() => deck.every((q) => q.type === "secret"))).toBe(true);
   await page.reload();
+  await skipIntro(page);
   expect(await page.evaluate(() => level)).toBe("hard");
   await toggleSettings(page);
   await chip(page, "mode", "secret").click();

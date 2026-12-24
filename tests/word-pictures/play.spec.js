@@ -1,6 +1,6 @@
 // Browser play-through tests for Word Pictures.
 const { test, expect } = require("@playwright/test");
-const { openApp, playedClips, clipExists, swipe, toggleSettings } = require("../helpers");
+const { openApp, playedClips, clipExists, swipe, toggleSettings, skipIntro } = require("../helpers");
 
 const current = (page) =>
   page.evaluate(() => (index < deck.length ? { word: deck[index].w, filled: states[index].filled, index } : null));
@@ -75,6 +75,7 @@ test("Help me highlights the next correct tile", async ({ page }) => {
 test("a hint appears by itself after 10 seconds of no progress", async ({ page }) => {
   await page.clock.install();
   await page.reload();
+  await skipIntro(page);
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
   await expect(page.locator("#tiles .tile.hint")).toHaveCount(0);
   await page.clock.fastForward(10_500);

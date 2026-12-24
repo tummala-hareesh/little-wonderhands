@@ -1,7 +1,7 @@
 // Tests every game with Easy | Medium | Hard needs in the same way: the choice is remembered, new words exist in both
 // voices, and new screens fit small phones. Used by tests/<game>/levels.spec.js.
 const { test, expect } = require("@playwright/test");
-const { openApp, clipExists, toggleSettings, fitProblems } = require("./helpers");
+const { openApp, skipIntro, clipExists, toggleSettings, fitProblems } = require("./helpers");
 
 const TAP_GAP = 400; // ms, longer than the game's one-tap window (golden rule R1)
 const PARTS = ["header", "#prompt", "#stage > *", "#msg", "#choices", ".buttons", ".arrow"];
@@ -24,6 +24,7 @@ function remembered(app, { first, only, mix = "all", note, typeOf = {} }) {
       expect(await page.evaluate(() => [...new Set(deck.map((q) => q.type))])).toEqual([typeOf[v] || v]);
     }
     await page.reload();
+    await skipIntro(page);
     expect(await page.evaluate(() => level)).toBe("hard");
     await toggleSettings(page);
     await chip(page, "mode", only[0]).click();

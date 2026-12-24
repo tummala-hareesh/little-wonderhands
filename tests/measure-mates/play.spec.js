@@ -1,7 +1,7 @@
 // Browser play-through tests for Measure Mates (golden rules R1–R15, C, A, V).
 const { test, expect } = require("@playwright/test");
 const TAP_GAP = 400; // ms, longer than the game's one-tap window (golden rule R1)
-const { openApp, playedClips, clipExists, swipe, toggleSettings } = require("../helpers");
+const { openApp, playedClips, clipExists, swipe, toggleSettings, skipIntro } = require("../helpers");
 
 const current = (page) =>
   page.evaluate(() => (index >= deck.length ? null : { index, type: deck[index].type, cmp: deck[index].cmp, answer: deck[index].answer }));
@@ -265,6 +265,7 @@ test("Help me makes the right one glow and asks again", async ({ page }) => {
 test("a hint appears by itself after 10 seconds, not before", async ({ page }) => {
   await page.clock.install();
   await page.reload();
+  await skipIntro(page);
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
   await page.clock.fastForward(5_000);
   await expect(page.locator(".hint")).toHaveCount(0);

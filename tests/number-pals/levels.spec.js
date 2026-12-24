@@ -1,7 +1,7 @@
 // Number Pals: Easy | Medium | Hard, the Number train, and two groups in Quick look.
 // Golden rules R1-R5 (one retry, then lock), C1, C4, C5, C9, P2, A3.
 const { test, expect } = require("@playwright/test");
-const { openApp, prepare, clipExists, toggleSettings } = require("../helpers");
+const { openApp, prepare, clipExists, toggleSettings, skipIntro } = require("../helpers");
 const TAP_GAP = 400;
 
 const chip = (page, v) => page.locator(`.chip[data-group="level"][data-val="${v}"]`);
@@ -32,6 +32,7 @@ test("levels: today's 1–10 until a grown-up chooses, then remembered for this 
     expect(await page.evaluate(() => rangeMax)).toBe(to);
   }
   await page.reload();
+  await skipIntro(page);
   expect(await page.evaluate(() => [level, rangeMax])).toEqual(["hard", 20]);
 });
 
@@ -43,10 +44,12 @@ test("levels: the playroom's choice reaches the game; the last choice made is th
   await expect(page.locator('#levels [data-level="easy"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#levelSay")).toContainText("Easy");
   await page.goto("/apps/number-pals/index.html");
+  await skipIntro(page);
   expect(await page.evaluate(() => level)).toBe("easy");
   await toggleSettings(page);
   await chip(page, "medium").click();
   await page.reload();
+  await skipIntro(page);
   expect(await page.evaluate(() => level)).toBe("medium");
 });
 
@@ -54,9 +57,11 @@ test("levels: an odd saved value, or no storage at all, still plays", async ({ p
   await prepare(page);
   await page.addInitScript(() => { try { localStorage.setItem("ll.level", "expert"); } catch (e) {} });
   await page.goto("/apps/number-pals/index.html");
+  await skipIntro(page);
   expect(await page.evaluate(() => level)).toBe("medium");
   await page.addInitScript(() => { Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } }); });
   await page.reload();
+  await skipIntro(page);
   expect(await page.evaluate(() => [level, deck.length])).toEqual(["medium", 5]);
 });
 

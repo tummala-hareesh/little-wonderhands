@@ -1,7 +1,7 @@
 // Browser play-through tests for Healthy Heroes: put a routine in order, fill the plate, pick the right gear.
 const { test, expect } = require("@playwright/test");
 const TAP_GAP = 400; // ms, longer than the game's one-tap window (golden rule R1)
-const { openApp, playedClips, clipExists, swipe, toggleSettings } = require("../helpers");
+const { openApp, playedClips, clipExists, swipe, toggleSettings, skipIntro } = require("../helpers");
 
 /** Replace the round with fixed questions. */
 async function setDeck(page, qs) {
@@ -103,6 +103,7 @@ test("bedtime: families do it their own way, any order works as long as sleep co
 test("scrub: a ring fills for 20 seconds with a line every 5, then the hands are ready to rinse", async ({ page }) => {
   await page.clock.install();
   await page.reload();
+  await skipIntro(page);
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
   await setDeck(page, [HANDS]);
   await page.evaluate(() => { states[0].done = ["wet", "soap"]; renderQuestion(); });
@@ -250,6 +251,7 @@ test("Help me lights up the next step, foods for an empty part, or the right gea
 test("a hint appears by itself after 10 seconds, not before", async ({ page }) => {
   await page.clock.install();
   await page.reload();
+  await skipIntro(page);
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
   await setDeck(page, [GEAR]);
   await page.clock.fastForward(5_000);

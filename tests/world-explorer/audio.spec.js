@@ -36,13 +36,13 @@ const firstBlocked = async (page) => {
 
 test("what the browser blocked on open is said on the first touch", async ({ page }) => {
   const clip = await firstBlocked(page);                       // no touch yet: the browser refuses
-  await page.locator("#prompt").click();                       // the child touches the screen
+  await page.locator("#introGo").click();                      // the child taps ▶: the first question
   await expect.poll(() => log(page)).toContain("ok " + clip);
 });
 
 test("every clip goes through one audio element", async ({ page }) => {
   await firstBlocked(page);
-  await page.locator("#prompt").click();
+  await page.locator("#introGo").click();
   await expect.poll(() => log(page)).toContainEqual(expect.stringMatching(/^ok /));
   await page.locator("#sayBtn").click();                       // say the prompt again
   await expect.poll(async () => (await log(page)).filter((l) => l.startsWith("ok ")).length, { timeout: 15000 }).toBeGreaterThan(1);
@@ -51,6 +51,7 @@ test("every clip goes through one audio element", async ({ page }) => {
 
 test("a first touch on an answer is not talked over by the late prompt", async ({ page }) => {
   const clip = await firstBlocked(page);
+  await page.locator("#introGo").click();
   const choice = page.locator(".hit").first();                 // tap a continent
   const before = await page.evaluate(() => window.__calls.length);
   await choice.click();

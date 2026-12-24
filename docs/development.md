@@ -21,7 +21,7 @@ npx playwright test tests/word-pictures   # one game
 | `index.html` | 🏠 The playroom. Its `APPS` table lists every game. |
 | `apps/<id>/` | 🎮 A game: `index.html`, `audio/` (girl), `audio-m/` (boy), `extras/` (grown-ups page and prints) |
 | `grownups/`, `welcome/` | 👋 Pages for grown-ups |
-| `hub/` | 🔤 Game-name clips, the Buddy helper, the catalogue, which prints show |
+| `hub/` | 🔤 Game-name clips, the Buddy helper and its answers (`answers.js`), the catalogue, which prints show |
 | `books/` | 📚 Paperback interiors (not published) |
 | `tests/` | ✅ One folder per game, plus shared checks |
 | `tools/` | 🔧 Voices, books, catalogue, and `build-site.sh`, which decides what is published |

@@ -2,7 +2,7 @@
 // Where's it from? (fly an animal or food home) and Puzzle (tap-tap, drag or keyboard).
 // Medium: Countries (zoom in: how many, five flags) and Fly (Toronto to Hyderabad, curved, then a globe).
 const { test, expect } = require("@playwright/test");
-const { openApp, playedClips, clipExists, swipe, toggleSettings } = require("../helpers");
+const { openApp, playedClips, clipExists, swipe, toggleSettings, skipIntro } = require("../helpers");
 
 /** Replace the round with fixed items: "meet", "puzzle", "countries", "fly", { find: k } or { home: thing }. */
 async function setDeck(page, items, lv) {
@@ -684,6 +684,7 @@ test("rounds played as World Puzzle carry over to World Explorer", async ({ page
     "2026-12-02": { "world-puzzle": { rounds: 1, stars: 2 }, "world-explorer": { rounds: 1, stars: 4 } },
   } })));
   await page.reload();
+  await skipIntro(page);
   const log = await page.evaluate(() => JSON.parse(localStorage.getItem("ll.plays")));
   expect(log.days).toEqual({
     "2026-12-01": { "world-explorer": { rounds: 2, stars: 7 }, "number-pals": { rounds: 1, stars: 3 } },

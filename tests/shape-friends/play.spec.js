@@ -1,7 +1,7 @@
 // Browser play-through tests for Shape Friends.
 const TAP_GAP = 400; // ms, longer than the game's one-tap window (golden rule R1)
 const { test, expect } = require("@playwright/test");
-const { openApp, playedClips, clipExists, swipe, toggleSettings } = require("../helpers");
+const { openApp, playedClips, clipExists, swipe, toggleSettings, skipIntro } = require("../helpers");
 
 const current = (page) =>
   page.evaluate(() => {
@@ -117,6 +117,7 @@ test("Help me highlights only the correct choice", async ({ page }) => {
 test("a hint appears by itself after 10 seconds", async ({ page }) => {
   await page.clock.install();
   await page.reload();
+  await skipIntro(page);
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
   await findMode(page);
   await expect(page.locator("#choices .choice.hint")).toHaveCount(0);

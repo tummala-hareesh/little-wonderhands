@@ -1,7 +1,7 @@
 // Browser play-through tests for Bunny Hops (golden rules R1–R15, C1–C9, A1–A6, V7).
 const { test, expect } = require("@playwright/test");
 const TAP_GAP = 400; // ms, longer than the game's one-tap window (golden rule R1)
-const { openApp, playedClips, clipExists, swipe, toggleSettings } = require("../helpers");
+const { openApp, playedClips, clipExists, swipe, toggleSettings, skipIntro } = require("../helpers");
 
 // Two small boards used throughout: the bunny starts bottom left, the carrot is two right and one up.
 const HOP = { type: "hop", size: 4, start: [0, 3], goal: [2, 2], trees: [], path: ["right", "right", "up"] };
@@ -334,6 +334,7 @@ test("💡 Help me in Fix it lights the mixed-up card, then the arrow that fixes
 test("a hint appears by itself after 10 seconds", async ({ page }) => {
   await page.clock.install();
   await page.reload();
+  await skipIntro(page);
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
   await expect(page.locator(".hint")).toHaveCount(0);
   await page.clock.fastForward(10_500);

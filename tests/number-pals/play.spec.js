@@ -1,7 +1,7 @@
 // Browser play-through tests for Number Pals.
 const { test, expect } = require("@playwright/test");
 const TAP_GAP = 400; // ms, longer than the game's one-tap window (golden rule R1)
-const { openApp, playedClips, clipExists, swipe, toggleSettings } = require("../helpers");
+const { openApp, playedClips, clipExists, swipe, toggleSettings, skipIntro } = require("../helpers");
 
 const current = (page) =>
   page.evaluate(() => {
@@ -217,6 +217,7 @@ test("Help me in Show me points at the next step", async ({ page }) => {
 test("a hint appears by itself after 10 seconds", async ({ page }) => {
   await page.clock.install();
   await page.reload();
+  await skipIntro(page);
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
   await setDeck(page, [{ type: "how", n: 4 }]); // Quick look's own hint is in number-sense.spec.js
   await expect(page.locator(".hint")).toHaveCount(0);
@@ -370,6 +371,7 @@ for (const [w, h] of [[320, 568], [360, 740], [412, 915], [1280, 720]]) {
 test("the automatic hint keeps the child's own counting; it only points at the answer", async ({ page }) => {
   await page.clock.install();
   await page.reload();
+  await skipIntro(page);
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
   await setDeck(page, [{ type: "how", n: 4, thing: "bug", choices: [3, 4, 5] }]);
   await obj(page, 3).click();

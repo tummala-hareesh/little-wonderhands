@@ -1,7 +1,7 @@
 // Browser play-through tests for Feeling Friends (golden rules R1–R15, C, A, V).
 const { test, expect } = require("@playwright/test");
 const TAP_GAP = 400; // ms, longer than the game's one-tap window (golden rule R1)
-const { openApp, playedClips, clipExists, swipe, toggleSettings } = require("../helpers");
+const { openApp, playedClips, clipExists, swipe, toggleSettings, skipIntro } = require("../helpers");
 
 /** Replace the round with fixed questions, each [type, story key, choices...]. */
 async function setDeck(page, qs) {
@@ -187,6 +187,7 @@ test("Help me makes a right one glow; by itself only after a good pause", async 
   await expect(page.locator(".hint")).toHaveCount(1);
   await page.clock.install();
   await page.reload();
+  await skipIntro(page);
   await page.waitForFunction(() => typeof deck !== "undefined" && deck.length > 0);
   await page.clock.fastForward(12_000);
   await expect(page.locator(".hint")).toHaveCount(0);
