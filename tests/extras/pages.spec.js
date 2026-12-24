@@ -155,3 +155,27 @@ test("the book always shows exactly once, on a last page of its own when nothing
     expect(await page.evaluate(() => PAGES.filter((p) => p.book).length), app.id).toBe(1);
   }
 });
+
+// Owner 2026-12-24: the three sections look modern and fit the device by themselves: no half-empty screens.
+for (const [name, width, height] of [["phone", 390, 844], ["upright tablet", 820, 1180], ["tablet on its side", 1180, 820], ["computer", 1366, 768], ["big screen", 1920, 1080]]) {
+  test(`the cards fill a ${name}, with nothing cut off or on top of each other`, async ({ page, isMobile }) => {
+    test.skip(isMobile, "sets its own sizes; run once");
+    await prepare(page);
+    await page.setViewportSize({ width, height });
+    for (const step of ["print", "do", "build"]) {
+      await page.goto(`/apps/shape-friends/extras/index.html?step=${step}`);
+      const r = await page.evaluate(() => {
+        const shown = (s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length), box = (e) => e.getBoundingClientRect();
+        const cards = shown(".prints li, .card"), w = document.documentElement.clientWidth;
+        const area = cards.reduce((n, c) => n + box(c).width * box(c).height, 0);
+        const over = cards.some((a, i) => cards.slice(i + 1).some((b) => box(a).left < box(b).right - 1 && box(b).left < box(a).right - 1 && box(a).top < box(b).bottom - 1 && box(b).top < box(a).bottom - 1));
+        const cut = shown(".prints b, .card b, .card .btn").filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
+        return { bottom: Math.round(box(document.querySelector("main")).bottom), sideways: document.documentElement.scrollWidth - w, share: area / (w * innerHeight), over, cut };
+      });
+      expect(r.bottom, `${step} fits the screen`).toBeLessThanOrEqual(height + 1);
+      expect(r.bottom, `${step} reaches the bottom`).toBeGreaterThanOrEqual(height - 1);
+      expect(r.share, `${step}: cards take the room`).toBeGreaterThan(0.38);
+      expect({ sideways: r.sideways, over: r.over, cut: r.cut }, step).toEqual({ sideways: 0, over: false, cut: [] });
+    }
+  });
+}
