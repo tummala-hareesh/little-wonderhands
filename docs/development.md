@@ -64,7 +64,7 @@ More in the [voices guide](../tools/voices/README.md).
    ```
 3. Make its clips and its name clip: the two commands above, with `<id>` and then with `hub`.
 4. Add `tests/<id>/`, starting from a similar game's tests.
-5. Run `node tools/catalogue.js`, then `npm test`.
+5. Run `node tools/catalogue.js` and `node tools/build-it-for-real.js`, then `npm test`.
 
 ## 🖨️ Add prints, ideas and a book
 
@@ -74,7 +74,7 @@ A game's grown-ups page is `apps/<id>/extras/index.html`. It has four tables:
 |---|---|
 | `PRINTS` | One-page prints, `print-*.html`, for Letter and A4. `hub/extras-config.js` sets which ones show, and their order. |
 | `ACTIVITIES` | Things to do together: 3 steps, 3 things to say, a cost band |
-| `CRAFTS` | Things to build for real |
+| `CRAFTS` | Things to build for real. Run `node tools/build-it-for-real.js` after a change: each has its own page |
 | `BOOK` | The paperback, made with `node tools/book.js <id>` |
 
 - 🚫 Nothing small enough to choke on. Never a price, only the bands $, $$ and $$$.

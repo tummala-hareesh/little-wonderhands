@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://little-wonderhands.vercel.app/"><b>▶️ Play now</b></a> ·
+  <a href="https://little-wonderhands.vercel.app/micro-apps/"><b>▶️ Play now</b></a> ·
   <a href="docs/games.md">🎮 The games</a> ·
   <a href="docs/development.md">🛠️ Develop</a> ·
   <a href="docs/deploy.md">🚀 Deploy</a>
