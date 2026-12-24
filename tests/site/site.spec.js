@@ -218,6 +218,8 @@ test.describe("Pages workflow shape", () => {
     expect(vercel.buildCommand).toBe("bash tools/build-site.sh _site");
     expect(vercel.outputDirectory).toBe("_site");
     expect(vercel.trailingSlash, "relative links need /welcome/, not /welcome").toBe(true);
+    // The American spelling forwards too, the plain address included (":path*" misses the one that ends in "/").
+    expect(vercel.redirects).toEqual([{ source: "/practice-it-together/(.*)", destination: "/practise-it-together/$1", permanent: false }]);
     const files = execFileSync("git", ["grep", "-l", "api.vercel.com/v1/integrations/deploy"], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
       .split("\n").filter((f) => f && f !== "tests/site/site.spec.js");
     expect(files, "a Deploy Hook address was committed").toEqual([]);
