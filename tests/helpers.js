@@ -34,7 +34,8 @@ async function prepare(page, { seed = 1, failClips = false } = {}) {
         setTimeout(() => this.dispatchEvent(new Event("error")), 5);
         return Promise.reject(new DOMException("missing", "NotSupportedError"));
       }
-      setTimeout(() => this.dispatchEvent(new Event("ended")), 5);
+      const clip = this.src;   // like a real player: no "ended" for a clip that another one has replaced
+      setTimeout(() => { if (this.src === clip) this.dispatchEvent(new Event("ended")); }, 5);
       return Promise.resolve();
     };
     HTMLMediaElement.prototype.pause = function () {};
