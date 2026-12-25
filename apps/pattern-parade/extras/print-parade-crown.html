@@ -12,8 +12,8 @@
 @page { margin: 12mm; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #e9effa; }
-.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #e9effa; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #f3eee2; }
+.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #f3eee2; }
 .bar a, .bar button {
   min-height: 44px; min-width: 44px; padding: 0 18px; border: none; border-radius: 22px; background: #fff; color: #1d3557;
   font: inherit; font-size: 1rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
@@ -40,11 +40,18 @@ table { width: 100%; border-collapse: collapse; }
 th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
 svg { display: block; flex: none; }
 svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
-.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.w { fill: #fff; }
-.t { stroke-width: 1.6; }
-.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.a, .b, .h, .a2 { fill: none; stroke: #111; stroke-width: .8; stroke-linejoin: round; stroke-linecap: round; }
+.a2 { stroke-width: 1.5; }
+.b { stroke-width: .5; }
+.h { stroke-width: .5; stroke-dasharray: 1.6 1.6; }
+.f { fill: #fff; }
 .k { fill: #111; stroke: none; }
+.g { fill: #d9d9d9; }
+.cutl { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: 3 2; }
+.fold { fill: none; stroke: #111; stroke-width: .7; stroke-dasharray: .1 1.8; stroke-linecap: round; }
+.o, .w, .t { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 2; }
 </style>
 </head>
 <body>
@@ -54,9 +61,101 @@ svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
 </nav>
 <main class="sheet">
   <h1>Parade crown</h1>
-  <p class="sub">Finish the pattern, colour it, and wear it! Same shape, same colour.</p>
-  <div class="fill"><svg viewBox="0 0 684 172" style="width:6.84in;height:1.72in" aria-hidden="true"><rect class="d" x="2" y="2" width="680" height="168"/><path class="t" d="M2 20H682 M2 152H682"/><g transform="translate(12 34) scale(1)"><circle class="w" cx="50" cy="58" r="30"/></g><g transform="translate(123 34) scale(1)"><circle class="w" cx="50" cy="58" r="30"/></g><g transform="translate(234 34) scale(1)"><path class="w" d="M50 6L94 92H6Z"/></g><g transform="translate(345 34) scale(1)"><circle class="w" cx="50" cy="58" r="30"/></g><g transform="translate(456 34) scale(1)"><circle class="w" cx="50" cy="58" r="30"/></g><g transform="translate(567 34) scale(1)"><path class="w" d="M50 6L94 92H6Z"/></g></svg><svg viewBox="0 0 684 172" style="width:6.84in;height:1.72in" aria-hidden="true"><rect class="d" x="2" y="2" width="680" height="168"/><path class="t" d="M2 20H682 M2 152H682"/><g transform="translate(12 34) scale(1)"><circle class="w" cx="50" cy="58" r="30"/></g><g transform="translate(123 34) scale(1)"><circle class="w" cx="50" cy="58" r="30"/></g><g transform="translate(234 34) scale(1)"><path class="w" d="M50 6L94 92H6Z"/></g><rect class="t" x="345" y="36" width="100" height="100" rx="10" style="stroke-dasharray:3 6"/><rect class="t" x="456" y="36" width="100" height="100" rx="10" style="stroke-dasharray:3 6"/><rect class="t" x="567" y="36" width="100" height="100" rx="10" style="stroke-dasharray:3 6"/></svg><svg viewBox="0 0 684 172" style="width:6.84in;height:1.72in" aria-hidden="true"><rect class="d" x="2" y="2" width="680" height="168"/><path class="t" d="M2 20H682 M2 152H682"/><rect class="t" x="12" y="36" width="100" height="100" rx="10" style="stroke-dasharray:3 6"/><rect class="t" x="123" y="36" width="100" height="100" rx="10" style="stroke-dasharray:3 6"/><rect class="t" x="234" y="36" width="100" height="100" rx="10" style="stroke-dasharray:3 6"/><rect class="t" x="345" y="36" width="100" height="100" rx="10" style="stroke-dasharray:3 6"/><rect class="t" x="456" y="36" width="100" height="100" rx="10" style="stroke-dasharray:3 6"/><rect class="t" x="567" y="36" width="100" height="100" rx="10" style="stroke-dasharray:3 6"/></svg><svg viewBox="0 0 684 172" style="width:6.84in;height:1.72in" aria-hidden="true"><rect class="d" x="2" y="2" width="680" height="168"/><path class="t" d="M2 20H682 M2 152H682"/><rect class="t" x="12" y="36" width="100" height="100" rx="10" style="stroke-dasharray:3 6"/><rect class="t" x="123" y="36" width="100" height="100" rx="10" style="stroke-dasharray:3 6"/><rect class="t" x="234" y="36" width="100" height="100" rx="10" style="stroke-dasharray:3 6"/><rect class="t" x="345" y="36" width="100" height="100" rx="10" style="stroke-dasharray:3 6"/><rect class="t" x="456" y="36" width="100" height="100" rx="10" style="stroke-dasharray:3 6"/><rect class="t" x="567" y="36" width="100" height="100" rx="10" style="stroke-dasharray:3 6"/></svg></div>
-  <div class="tip">A grown-up cuts out the strips on the dashes and tapes them end to end. Do the joins keep the pattern going? Wrap the crown to fit and tape it. The last two strips are for a pattern you invent. For marching, not for sleeping or climbing.</div>
+  <p class="sub">Drum, drum, hat! Finish the pattern, colour it and wear it. Same shape, same colour.</p>
+  <div class="fill"><svg viewBox="0 0 174 181.4" style="width:174mm;height:181.4mm;overflow:visible" aria-hidden="true">
+<path class="cutl" d="M2 43.1V9.5L16.17 0.5L30.33 9.5L44.5 0.5L58.67 9.5L72.83 0.5L87 9.5L101.17 0.5L115.33 9.5L129.5 0.5L143.67 9.5L157.83 0.5L172 9.5V43.1Z"/>
+<path class="b" d="M2 39.1L172 39.1"/>
+<circle class="a" cx="16.17" cy="6.5" r="1.7"/>
+<g transform="translate(16.17 24.5)"><g transform="translate(0 -1) scale(1.42)"><path class="a f" d="M-6.500 -3V4A6.500 2.200 0 0 0 6.500 4V-3"/>
+<ellipse class="a f" cx="0" cy="-3" rx="6.5" ry="2.2"/>
+<path class="b" d="M-6.500 -2L-3.600 5.800L0 -.8L3.600 5.800L6.500 -2"/>
+</g>
+</g>
+<circle class="a" cx="44.5" cy="6.5" r="1.7"/>
+<g transform="translate(44.5 24.5)"><g transform="translate(0 -1) scale(1.42)"><path class="a f" d="M-6.500 -3V4A6.500 2.200 0 0 0 6.500 4V-3"/>
+<ellipse class="a f" cx="0" cy="-3" rx="6.5" ry="2.2"/>
+<path class="b" d="M-6.500 -2L-3.600 5.800L0 -.8L3.600 5.800L6.500 -2"/>
+</g>
+</g>
+<circle class="a" cx="72.83" cy="6.5" r="1.7"/>
+<g transform="translate(72.83 25) scale(0.9)"><path class="a f" d="M0 -11L10 9L-10 9Z"/>
+<circle class="k" cx="0" cy="-12.5" r="1.8"/>
+<path class="b" d="M-7.200 3.500q2.400 3 4.800 0t4.800 0t4.800 0"/>
+</g>
+<circle class="a" cx="101.17" cy="6.5" r="1.7"/>
+<g transform="translate(101.17 24.5)"><g transform="translate(0 -1) scale(1.42)"><path class="a f" d="M-6.500 -3V4A6.500 2.200 0 0 0 6.500 4V-3"/>
+<ellipse class="a f" cx="0" cy="-3" rx="6.5" ry="2.2"/>
+<path class="b" d="M-6.500 -2L-3.600 5.800L0 -.8L3.600 5.800L6.500 -2"/>
+</g>
+</g>
+<circle class="a" cx="129.5" cy="6.5" r="1.7"/>
+<g transform="translate(129.5 24.5)"><g transform="translate(0 -1) scale(1.42)"><path class="a f" d="M-6.500 -3V4A6.500 2.200 0 0 0 6.500 4V-3"/>
+<ellipse class="a f" cx="0" cy="-3" rx="6.5" ry="2.2"/>
+<path class="b" d="M-6.500 -2L-3.600 5.800L0 -.8L3.600 5.800L6.500 -2"/>
+</g>
+</g>
+<circle class="a" cx="157.83" cy="6.5" r="1.7"/>
+<g transform="translate(157.83 25) scale(0.9)"><path class="a f" d="M0 -11L10 9L-10 9Z"/>
+<circle class="k" cx="0" cy="-12.5" r="1.8"/>
+<path class="b" d="M-7.200 3.500q2.400 3 4.800 0t4.800 0t4.800 0"/>
+</g>
+<path class="cutl" d="M2 88.7V55.1L16.17 46.1L30.33 55.1L44.5 46.1L58.67 55.1L72.83 46.1L87 55.1L101.17 46.1L115.33 55.1L129.5 46.1L143.67 55.1L157.83 46.1L172 55.1V88.7Z"/>
+<path class="b" d="M2 84.7L172 84.7"/>
+<circle class="a" cx="16.17" cy="52.1" r="1.7"/>
+<g transform="translate(16.17 70.1)"><g transform="translate(0 -1) scale(1.42)"><path class="a f" d="M-6.500 -3V4A6.500 2.200 0 0 0 6.500 4V-3"/>
+<ellipse class="a f" cx="0" cy="-3" rx="6.5" ry="2.2"/>
+<path class="b" d="M-6.500 -2L-3.600 5.800L0 -.8L3.600 5.800L6.500 -2"/>
+</g>
+</g>
+<circle class="a" cx="44.5" cy="52.1" r="1.7"/>
+<g transform="translate(44.5 70.1)"><g transform="translate(0 -1) scale(1.42)"><path class="a f" d="M-6.500 -3V4A6.500 2.200 0 0 0 6.500 4V-3"/>
+<ellipse class="a f" cx="0" cy="-3" rx="6.5" ry="2.2"/>
+<path class="b" d="M-6.500 -2L-3.600 5.800L0 -.8L3.600 5.800L6.500 -2"/>
+</g>
+</g>
+<circle class="a" cx="72.83" cy="52.1" r="1.7"/>
+<g transform="translate(72.83 70.6) scale(0.9)"><path class="a f" d="M0 -11L10 9L-10 9Z"/>
+<circle class="k" cx="0" cy="-12.5" r="1.8"/>
+<path class="b" d="M-7.200 3.500q2.400 3 4.800 0t4.800 0t4.800 0"/>
+</g>
+<circle class="a" cx="101.17" cy="52.1" r="1.7"/>
+<rect class="h" x="89.67" y="57.6" width="23" height="23" rx="3"/>
+<circle class="a" cx="129.5" cy="52.1" r="1.7"/>
+<rect class="h" x="118" y="57.6" width="23" height="23" rx="3"/>
+<circle class="a" cx="157.83" cy="52.1" r="1.7"/>
+<rect class="h" x="146.33" y="57.6" width="23" height="23" rx="3"/>
+<path class="cutl" d="M2 134.3V100.7L16.17 91.7L30.33 100.7L44.5 91.7L58.67 100.7L72.83 91.7L87 100.7L101.17 91.7L115.33 100.7L129.5 91.7L143.67 100.7L157.83 91.7L172 100.7V134.3Z"/>
+<path class="b" d="M2 130.3L172 130.3"/>
+<circle class="a" cx="16.17" cy="97.7" r="1.7"/>
+<rect class="h" x="4.67" y="103.2" width="23" height="23" rx="3"/>
+<circle class="a" cx="44.5" cy="97.7" r="1.7"/>
+<rect class="h" x="33" y="103.2" width="23" height="23" rx="3"/>
+<circle class="a" cx="72.83" cy="97.7" r="1.7"/>
+<rect class="h" x="61.33" y="103.2" width="23" height="23" rx="3"/>
+<circle class="a" cx="101.17" cy="97.7" r="1.7"/>
+<rect class="h" x="89.67" y="103.2" width="23" height="23" rx="3"/>
+<circle class="a" cx="129.5" cy="97.7" r="1.7"/>
+<rect class="h" x="118" y="103.2" width="23" height="23" rx="3"/>
+<circle class="a" cx="157.83" cy="97.7" r="1.7"/>
+<rect class="h" x="146.33" y="103.2" width="23" height="23" rx="3"/>
+<path class="cutl" d="M2 179.9V146.3L16.17 137.3L30.33 146.3L44.5 137.3L58.67 146.3L72.83 137.3L87 146.3L101.17 137.3L115.33 146.3L129.5 137.3L143.67 146.3L157.83 137.3L172 146.3V179.9Z"/>
+<path class="b" d="M2 175.9L172 175.9"/>
+<circle class="a" cx="16.17" cy="143.3" r="1.7"/>
+<rect class="h" x="4.67" y="148.8" width="23" height="23" rx="3"/>
+<circle class="a" cx="44.5" cy="143.3" r="1.7"/>
+<rect class="h" x="33" y="148.8" width="23" height="23" rx="3"/>
+<circle class="a" cx="72.83" cy="143.3" r="1.7"/>
+<rect class="h" x="61.33" y="148.8" width="23" height="23" rx="3"/>
+<circle class="a" cx="101.17" cy="143.3" r="1.7"/>
+<rect class="h" x="89.67" y="148.8" width="23" height="23" rx="3"/>
+<circle class="a" cx="129.5" cy="143.3" r="1.7"/>
+<rect class="h" x="118" y="148.8" width="23" height="23" rx="3"/>
+<circle class="a" cx="157.83" cy="143.3" r="1.7"/>
+<rect class="h" x="146.33" y="148.8" width="23" height="23" rx="3"/>
+<g transform="translate(4 -1) scale(0.05)"><g fill="none" stroke="#111" stroke-width="9" stroke-linecap="round"><circle cx="18" cy="24" r="14"/><circle cx="18" cy="76" r="14"/><path d="M30 32L96 72M30 68L96 28"/></g></g>
+
+</svg></div>
+  <div class="tip"><b>For grown-ups:</b> cut out the 4 strips and tape them end to end. Do the joins keep the pattern going? Wrap the crown to fit and tape it. The last 2 strips are for a pattern your child invents. For marching, not for sleeping or climbing.</div>
   <div class="foot"><span style="display:inline-flex;align-items:center;gap:1.5mm"><svg viewBox="14 16 172 154" style="width:7mm;height:6mm" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>Little Wonderhands · Pattern Parade · free to print</span><span>Also a paperback: <i>Little Wonderhands Pattern Builders</i></span></div>
 </main>
 <script>

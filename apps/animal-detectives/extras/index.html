@@ -336,22 +336,26 @@ dialog button { min-width: 44px; min-height: 44px; border: none; border-radius: 
 /* ---------- content: every micro app's extras page has these four tables ---------- */
 // Free one-page prints (files in this folder). art: a small outline for the tile, in a 100 × 100 box.
 const PRINTS = [
+  { href: "print-case-file.html", name: "Detective case file", kind: "Cut and fold",
+    art: "<path d=\"M8 12H92V88H8Z M50 12V88\"/><path d=\"M50 37H92 M50 63H92\" stroke-dasharray=\"6 5\"/><path d=\"M29 24V26 M22 48H36 M22 74H36\"/>" },
   { href: "print-groups-poster.html", name: "Five animal groups", kind: "Poster",
-    art: "<path d=\"M8 10H92 M8 30H92 M8 50H92 M8 70H92 M8 90H92\"/><circle cx=\"20\" cy=\"20\" r=\"5\"/><circle cx=\"20\" cy=\"40\" r=\"5\"/><circle cx=\"20\" cy=\"60\" r=\"5\"/><circle cx=\"20\" cy=\"80\" r=\"5\"/>" },
-  { href: "print-clue-match.html", name: "Follow the clue", kind: "Draw lines",
-    art: "<circle cx=\"30\" cy=\"34\" r=\"18\"/><path d=\"M43 47L60 64\"/><path d=\"M66 70H92 M66 84H92\"/>" },
-  { href: "print-animal-sort.html", name: "Animal sort", kind: "Cut and sort",
-    art: "<path d=\"M6 12H94V40H6Z M24 12V40 M42 12V40 M60 12V40 M78 12V40\"/><path d=\"M14 56H40V86H14Z M60 56H86V86H60Z\" stroke-dasharray=\"6 5\"/>" },
-  { href: "print-frog-life-cycle.html", name: "Frog life cycle", kind: "Order",
-    art: "<circle cx=\"20\" cy=\"22\" r=\"6\"/><circle cx=\"30\" cy=\"26\" r=\"6\"/><path d=\"M60 22C70 16 80 22 76 28C72 32 62 30 60 22Z M60 22L46 18\"/><path d=\"M30 76C20 60 46 56 50 70C54 56 80 60 70 76Z\"/>" },
-  { href: "print-tricky-twins.html", name: "Tricky twins", kind: "Compare",
-    art: "<path d=\"M8 50C20 30 36 30 46 50C36 70 20 70 8 50Z M54 50C66 30 82 30 92 50C82 70 66 70 54 50Z\"/>" },
-  { href: "print-mixed-up-mammals.html", name: "Mixed-up mammals", kind: "Cut and mix",
-    art: "<path d=\"M16 40L18 10L38 22H62L82 10L84 40\"/><path d=\"M6 50H94\" stroke-dasharray=\"6 6\"/><path d=\"M16 60Q18 92 50 92Q82 92 84 60\"/><ellipse cx=\"50\" cy=\"72\" rx=\"13\" ry=\"9\"/>" },
-  { href: "print-who-hatched.html", name: "Who hatched?", kind: "Fold and guess",
-    art: "<path d=\"M50 6C70 6 84 40 84 60C84 82 70 94 50 94C30 94 16 82 16 60C16 40 30 6 50 6Z\"/><path d=\"M18 54L30 44L40 56L50 44L60 56L70 44L82 54\"/>" },
+    art: "<circle cx=\"40\" cy=\"38\" r=\"28\"/><path d=\"M61 59L88 88\"/><path d=\"M30 28q2 6 6 9M44 24q2 6 6 9M36 42q2 6 6 9\"/>" },
+  { href: "print-muddy-tracks.html", name: "Muddy tracks", kind: "Look and match",
+    art: "<path d=\"M25 52C14 52 12 28 23 10Z M31 52C42 52 44 28 33 10Z\"/><path d=\"M72 62V20 M72 62L54 34 M72 62L90 34 M72 62V90\"/><path d=\"M8 80Q18 62 28 80T48 80\"/>" },
   { href: "print-secret-animal.html", name: "The secret animal", kind: "Guessing game",
     art: "<path d=\"M6 10H46V46H6Z M54 10H94V46H54Z M6 54H46V90H6Z M54 54H94V90H54Z\"/><path d=\"M66 26Q66 18 74 18Q82 19 82 25Q81 30 74 32V34 M74 40V41\"/><path d=\"M12 16L40 40 M40 16L12 40\"/>" },
+  { href: "print-tricky-twins.html", name: "Tricky twins", kind: "Look and circle",
+    art: "<path d=\"M8 36C18 18 30 18 40 36C30 54 18 54 8 36Z M60 36C70 18 82 18 92 36C82 54 70 54 60 36Z\"/><circle cx=\"50\" cy=\"70\" r=\"13\"/><path d=\"M50 83V96\"/>" },
+  { href: "print-clue-match.html", name: "Follow the clue", kind: "Draw lines",
+    art: "<circle cx=\"26\" cy=\"30\" r=\"18\"/><path d=\"M13 43L4 54M18 28q5 8 10 0q5 8 9 0\"/><path d=\"M48 34L70 66\" stroke-dasharray=\"6 6\"/><path d=\"M62 82Q64 66 78 66Q92 66 94 82Z\"/>" },
+  { href: "print-who-hatched.html", name: "Who hatched?", kind: "Fold and guess",
+    art: "<path d=\"M50 6C70 6 84 40 84 60C84 82 70 94 50 94C30 94 16 82 16 60C16 40 30 6 50 6Z\"/><path d=\"M18 54L30 44L40 56L50 44L60 56L70 44L82 54\"/>" },
+  { href: "print-animal-sort.html", name: "Animal sort", kind: "Cut and sort",
+    art: "<circle cx=\"26\" cy=\"16\" r=\"10\"/><circle cx=\"74\" cy=\"16\" r=\"10\"/><path d=\"M10 32H42V60H10Z M58 32H90V60H58Z\"/><path d=\"M10 68H42V94H10Z M58 68H90V94H58Z\" stroke-dasharray=\"6 5\"/>" },
+  { href: "print-frog-life-cycle.html", name: "Frog life cycle", kind: "Cut and order",
+    art: "<circle cx=\"50\" cy=\"16\" r=\"10\"/><circle cx=\"84\" cy=\"50\" r=\"10\"/><circle cx=\"50\" cy=\"84\" r=\"10\"/><circle cx=\"16\" cy=\"50\" r=\"10\"/><path d=\"M66 20Q78 26 81 34 M81 66Q76 78 66 81 M34 81Q22 76 19 66 M19 34Q22 24 34 20\"/>" },
+  { href: "print-mixed-up-mammals.html", name: "Mixed-up mammals", kind: "Cut and mix",
+    art: "<path d=\"M16 40L18 10L38 22H62L82 10L84 40\"/><path d=\"M6 50H94\" stroke-dasharray=\"6 6\"/><path d=\"M16 60Q18 92 50 92Q82 92 84 60\"/><ellipse cx=\"50\" cy=\"72\" rx=\"13\" ry=\"9\"/>" },
 ];
 // The print-on-demand paperback. Its source is books/animal-detectives/book.html (not on this site); the peeks are made by
 // tools/book.js. status: "soon" until it is on sale; then "available" with its isbn and url: the plain Amazon product
@@ -367,30 +371,36 @@ const BOOK = {
 // Hands-on ideas to do together, strongest first. cost: "free" | "$" | "$$" | "$$$" (under $5 / $10 / $20 for anything
 // new). from: the print it uses, if any. Nothing small enough to choke on. src: pages we opened and checked.
 const ACTIVITIES = [
-  { e: "🔍", name: "Spot my mistake", time: "15 min", ages: "3–6", cost: "free",
-    need: ["toy animals or the Animal sort print's pictures", "3–5 loops of yarn or string for hoops"],
-    steps: ["Lay out the hoops: fur, feathers, scales (or all five groups).", "Sort the animals together.", "When your child isn't looking, sneak one into the wrong hoop. Can they spot it and say why?"],
+  { e: "🔍", name: "Spot my mistake", from: "Animal sort", time: "15 min", ages: "3–6", cost: "free",
+    need: ["the cards from the Animal sort print, or toy animals", "3–5 loops of yarn or string for hoops"],
+    steps: ["Lay out a hoop for each clue: fur, feathers, gills (or all five groups).", "Sort the animals together.", "When your child isn't looking, sneak one into the wrong hoop. Can they spot it and say why?"],
     say: ["“Which clue tells you it's a bird?”", "“Something's wrong here. What is it?”", "“A whale lives in water. Is it a fish?”"],
     older: "Ages 3–4: three hoops. Ages 5–6: all five groups, and the tricky twins.",
     src: [{ t: "Montessori: five classes of vertebrates", u: "https://www.montessorialbum.com/montessori/index.php/5_Classes_of_Vertebrates_Sorting" }] },
-  { e: "🦇", name: "Tricky twins: act it out", time: "10 min", ages: "3–6", cost: "free",
+  { e: "🦇", name: "Tricky twins: act it out", from: "Tricky twins", time: "10 min", ages: "3–6", cost: "free",
     need: ["room to move"],
     steps: ["Call out an animal: “Bat!” Your child moves like a bat.", "Then its twin: “Bird!”", "Ask what tells them apart, then swap: your child calls, you move."],
     say: ["“Bat or bird: who has fur?”", "“Whale or fish: who breathes air?”", "“Frog or lizard: who has dry, scaly skin?”"],
     older: "Ages 3–4: just move. Ages 5–6: say the clue that tells the twins apart.",
     src: [] },
+  { e: "🐾", name: "Who walked here?", time: "20 min", ages: "3–6", cost: "free", from: "Muddy tracks",
+    need: ["play dough, rolled flat", "4 or 5 toy animals, each bigger than your child's fist"],
+    steps: ["Your child looks away. Press one animal's feet into the dough.", "The detective looks at the tracks, then finds the animal whose feet fit.", "Smooth the dough and trade jobs. Then press in a hand!"],
+    say: ["“How many toes can you see?”", "“Did it walk or hop? How do you know?”", "“What track would a snake leave?”"],
+    older: "Ages 3–4: choose between two animals. Ages 5–6: make a trail and tell its story, then look for real tracks in snow or mud.",
+    src: [{ t: "Ontario Parks: How to be a winter wildlife detective", u: "https://blog.ontarioparks.ca/winter-wildlife-tracking/" }] },
 ];
 // Real things to build from the game's ideas, with what you need. Grown-up does any cutting.
 const CRAFTS = [
   { e: "🔍", name: "Detective magnifier", from: "Follow the clue",
-    need: ["a paper plate", "clear plastic film or cling film", "tape", "a craft stick", "scissors (grown-up only)"],
-    steps: ["A grown-up cuts the middle out of the plate.", "Tape the clear film over the hole and the stick on as a handle.", "Go looking for clues: fur on a pet, a feather, a fish in a picture book.", "Say the clue and the group: “Feathers! A bird!”"] },
+    need: ["a paper plate", "clear plastic wrap (grown-up only)", "tape", "a craft stick", "scissors (grown-up only)"],
+    steps: ["A grown-up cuts the middle out of the plate.", "The grown-up tapes the plastic wrap tightly over the hole. Tape on the stick as a handle.", "Go looking for clues: fur on a pet, a feather, a fish in a picture book.", "Say the clue and the group: “Feathers! A bird!”"] },
   { e: "🪶", name: "Feel the clues board", from: "Five animal groups",
-    need: ["card", "glue", "a fluffy scrap (fur)", "a craft feather", "kitchen foil cut into scales (scales)", "a little bubble wrap (eggs)"],
-    steps: ["Split the card into boxes, one for each group.", "Glue a texture flat in each box: fluffy fur, a feather, shiny foil scales.", "Close your eyes and touch one. Which group's clue is it?", "Talk: what clue could you not glue? Milk and gills!"] },
+    need: ["card", "glue", "a fluffy scrap (fur)", "a craft feather", "cardboard, cut into big scales (dry scales)", "kitchen foil (a shiny fish)", "waxed paper (smooth, damp skin)"],
+    steps: ["Split the card into boxes, one for each group.", "A grown-up cuts. Glue one clue flat in each box: fur, a feather, foil, scales, waxed paper.", "Close your eyes and touch one. Which group's clue is it?", "Talk: which clues can you not glue? Milk and gills!"] },
   { e: "🐸", name: "Life cycle wheel", from: "Frog life cycle",
-    need: ["2 paper plates", "a paper fastener (split pin)", "crayons", "scissors (grown-up only)"],
-    steps: ["Split one plate into 4 parts and draw eggs, a tadpole, a tadpole with legs and a frog.", "A grown-up cuts a window in the other plate the size of one part.", "Pin the plates together in the middle.", "Turn the wheel and tell the story: first, then, next, at last."] },
+    need: ["2 paper plates, the same size", "crayons", "tape", "scissors (grown-up only)"],
+    steps: ["Draw lines to split one plate into 4 parts. Draw eggs, a tadpole, a tadpole with legs and a little frog, in order around the plate.", "A grown-up cuts a window in the other plate, as big as one part. Leave the rim whole.", "Fold a piece of tape into a tab on the rim, for a handle.", "Set the window plate on top. The rims hold it, so it needs no pin.", "Turn the top plate and tell the story: first, then, next, at last. And again!"] },
 ];
 
 /* ---------- extras page (the same in every extras page) ---------- */

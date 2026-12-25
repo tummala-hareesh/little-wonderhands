@@ -352,6 +352,12 @@ const PRINTS = [
     art: "<path d=\"M42 92C30 92 34 68 34 56C34 42 26 34 30 20C34 6 60 4 64 22C68 40 56 48 56 60C56 74 56 92 42 92Z\"/><path d=\"M80 10V90 M72 10H88 M72 90H88\"/>" },
   { href: "print-snake-line-up.html", name: "Snake line-up", kind: "Cut and compare",
     art: "<path d=\"M10 24Q22 12 34 24T58 24 M10 50Q22 38 34 50T58 50T82 50 M10 76Q22 64 34 76\" stroke-width=\"6\"/>" },
+  { href: "print-which-covers-more.html", name: "Which covers more?", kind: "Cover with tiles",
+    art: "<path d=\"M8 12H92V32H8Z M8 44H56V92H8Z M24 44V92 M40 44V92 M8 60H56 M8 76H56 M70 60H88V78H70Z\" stroke-width=\"6\"/>" },
+  { href: "print-bears-and-scarves.html", name: "Bears and scarves", kind: "First long and short",
+    art: "<circle cx=\"30\" cy=\"34\" r=\"20\"/><circle cx=\"14\" cy=\"16\" r=\"6\"/><circle cx=\"46\" cy=\"16\" r=\"6\"/><path d=\"M8 66H92V78H8Z M8 86H56V96H8Z\" stroke-width=\"6\"/>" },
+  { href: "print-fill-it-up.html", name: "Fill it up", kind: "Guess and pour",
+    art: "<path d=\"M10 18V84H32V18 M46 48V84H92V48 M10 46H32 M46 70H92\"/>" },
 ];
 // The print-on-demand paperback. Its source is books/measure-mates/book.html (not on this site); the peeks are made by
 // tools/book.js. status: "soon" until it is on sale; then "available" with its isbn and url: the plain Amazon product
@@ -380,7 +386,7 @@ const ACTIVITIES = [
     say: ["“Is the cup full every time?”", "“It looks half full. Change your guess?”", "“Tall or wide: which holds more?”"],
     older: "Ages 3–4: which holds more, the boot or the bowl? Ages 5–6: use a bigger cup. More cups, or fewer?",
     src: [] },
-  { e: "🧦", name: "Cover the mat", time: "10 min", ages: "3–6", cost: "free", from: null,
+  { e: "🧦", name: "Cover the mat", time: "10 min", ages: "3–6", cost: "free", from: "Which covers more?",
     need: ["a door mat or a big tray", "socks, then sheets of paper all the same size"],
     steps: ["Cover the mat with socks. No mat showing, no piles! Count them.", "Now cover it with sheets of paper, edge to edge, and count again.", "Which was easier to count and fit? Try another mat. Which one is bigger?"],
     say: ["“Can you still see any mat?”", "“Which shape leaves gaps?”", "“This one’s longer. Is it bigger?”"],

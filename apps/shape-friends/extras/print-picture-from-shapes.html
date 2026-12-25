@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Picture from shapes · Shape Friends</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* One printable page. Sized to fit both Letter and A4 (186 × 250 mm inside 12 mm margins). */
+@page { margin: 12mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #f3eee2; }
+.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #f3eee2; }
+.bar a, .bar button {
+  min-height: 44px; min-width: 44px; padding: 0 18px; border: none; border-radius: 22px; background: #fff; color: #1d3557;
+  font: inherit; font-size: 1rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+  text-decoration: none; cursor: pointer; box-shadow: 0 3px 0 rgba(29, 53, 87, 0.15);
+}
+.bar a:focus-visible, .bar button:focus-visible { outline: 4px solid #1d3557; outline-offset: 3px; }
+.sheet { width: 186mm; height: 250mm; margin: 8px auto 24px; padding: 6mm; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+@media screen { .sheet { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); } }
+@media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; zoom: 1 !important; } }
+h1 { margin: 0; font-size: 26pt; line-height: 1.1; }
+h2 { margin: 0; font-size: 14pt; line-height: 1.2; }
+.sub { margin: 1mm 0 3mm; font-size: 12.5pt; line-height: 1.3; }
+.foot { margin-top: auto; padding-top: 2mm; border-top: 0.4mm solid #999; font-size: 8.5pt; color: #444; display: flex; justify-content: space-between; gap: 4mm; }
+.tip { margin: 2.5mm 0 3mm; padding: 2mm 3mm; border: 0.4mm dashed #111; border-radius: 3mm; font-size: 10.5pt; line-height: 1.35; }
+.fill { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
+.row { display: flex; align-items: center; gap: 5mm; }
+.panel { border: 0.5mm solid #111; border-radius: 3mm; padding: 2.5mm 3.5mm; }
+.panel p, .fill p { margin: 0; font-size: 12.5pt; line-height: 1.3; }
+.cut { display: grid; border: 0.4mm dashed #111; }
+.cut > div { border: 0.4mm dashed #111; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.line { border-bottom: 0.5mm solid #111; display: inline-block; height: 7mm; }
+.ask { display: flex; gap: 3mm; align-items: flex-end; font-size: 13pt; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+.a, .b, .h, .a2 { fill: none; stroke: #111; stroke-width: .8; stroke-linejoin: round; stroke-linecap: round; }
+.a2 { stroke-width: 1.5; }
+.b { stroke-width: .5; }
+.h { stroke-width: .5; stroke-dasharray: 1.6 1.6; }
+.f { fill: #fff; }
+.k { fill: #111; stroke: none; }
+.g { fill: #d9d9d9; }
+.cutl { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: 3 2; }
+.fold { fill: none; stroke: #111; stroke-width: .7; stroke-dasharray: .1 1.8; stroke-linecap: round; }
+.dot { fill: #fff; stroke: none; }
+.shad { fill: #c4c4c4; stroke: #c4c4c4; stroke-width: .8; }
+.shad2 { fill: none; stroke: #c4c4c4; stroke-width: 1.5; }
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Page">
+  <a href="index.html" aria-label="Back to Shape Friends extras">◀ Back</a>
+  <button type="button" onclick="print()">🖨 Print</button>
+</nav>
+<main class="sheet">
+  <h1>Picture from shapes</h1>
+  <p class="sub">Cut out 4 big shapes. Can the same 4 shapes make 3 different pictures?</p>
+  <div class="fill"><svg viewBox="0 0 174 184" style="width:174mm;height:184mm;overflow:visible" aria-hidden="true"><rect class="b" x="0" y="0" width="174" height="95" rx="4"/>
+<path class="a2" d="M116 50V3"/><path class="a f" d="M116 3.4l11 3.4l-11 3.4Z"/>
+<path class="a f" d="M68 50L158 50L140 80L86 80Z"/><path class="a f" d="M115 6L115 50L71 50Z"/><path class="a f" d="M120 14L156 14L156 50L120 50Z"/><circle class="a f" cx="28" cy="25" r="18"/>
+<path class="b" d="M4 83q5.5 -4 11 0t11 0t11 0t11 0t11 0t11 0t11 0t11 0t11 0t11 0t11 0t11 0t11 0t11 0t11 0"/><path class="b" d="M12 60q3 -5 6 0q3 -5 6 0M40 53q3 -5 6 0q3 -5 6 0"/>
+<circle class="k" cx="6.5" cy="90" r="3.6"/><text x="6.5" y="91.8" font-size="5" font-weight="700" text-anchor="middle" style="fill:#fff">1</text><text x="12" y="91.8" font-size="5" font-weight="400" text-anchor="start"><tspan font-weight="700">Easy:</tspan> lay your shapes on the boat.</text>
+<rect class="b" x="128" y="98" width="46" height="41" rx="4"/><rect class="b" x="128" y="142" width="46" height="41" rx="4"/>
+<path class="a f" d="M160.27 130.40L133 130.40L138.45 121.31L154.82 121.31Z"/><path class="a f" d="M141.18 110.40L152.09 110.40L152.09 121.31L141.18 121.31Z"/><path class="a f" d="M137.21 110.40L156.06 110.40L146.64 100.97Z"/><circle class="a f" cx="165.5" cy="106.5" r="5.45"/>
+<circle class="k" cx="133" cy="134.8" r="3.6"/><text x="133" y="136.60000000000002" font-size="5" font-weight="700" text-anchor="middle" style="fill:#fff">2</text><text x="138.3" y="136.2" font-size="3.7" font-weight="400" text-anchor="start"><tspan font-weight="700">Medium:</tspan> a house</text>
+<g fill="#8f8f8f"><path d="M169.45 177L147.50 177L151.89 169.68L165.06 169.68Z"/><path d="M154.09 160.90L162.87 160.90L162.87 169.68L154.09 169.68Z"/><path d="M150.89 152.12L166.06 152.12L158.48 144.53Z"/><circle cx="158.48" cy="156.51" r="4.39"/></g>
+<circle class="k" cx="133" cy="177.8" r="3.6"/><text x="133" y="179.60000000000002" font-size="5" font-weight="700" text-anchor="middle" style="fill:#fff">3</text><text x="133" y="150" font-size="4.2" font-weight="700" text-anchor="start">Hard:</text><text x="133" y="155.4" font-size="4.2" font-weight="400" text-anchor="start">who</text><text x="133" y="160.8" font-size="4.2" font-weight="400" text-anchor="start">is this?</text>
+<rect class="cutl" x="0" y="98" width="125" height="85"/>
+<g transform="translate(118 99.5) scale(0.05)"><g fill="none" stroke="#111" stroke-width="9" stroke-linecap="round"><circle cx="18" cy="24" r="14"/><circle cx="18" cy="76" r="14"/><path d="M30 32L96 72M30 68L96 28"/></g></g>
+<path class="cutl" d="M3 150L93 150L75 180L21 180Z"/><text x="48" y="167" font-size="5.4" font-weight="400" text-anchor="middle">trapezoid</text>
+<path class="cutl" d="M46.50 102L46.50 146L2.50 146Z"/><text x="31" y="137" font-size="5.4" font-weight="400" text-anchor="middle">triangle</text>
+<path class="cutl" d="M49 108L85 108L85 144L49 144Z"/><text x="66.5" y="128" font-size="5.4" font-weight="400" text-anchor="middle">square</text>
+<circle class="cutl" cx="105" cy="126" r="18"/><text x="105" y="127.8" font-size="5.4" font-weight="400" text-anchor="middle">circle</text>
+<text x="108" y="157" font-size="4.8" font-weight="600" text-anchor="middle">Cut out</text><text x="108" y="163" font-size="4.8" font-weight="600" text-anchor="middle">these 4</text><text x="108" y="169" font-size="4.8" font-weight="600" text-anchor="middle">shapes.</text></svg></div>
+  <div class="tip"><b>For grown-ups:</b> you cut, your child colours. Build pictures 2 and 3 on the table; every shape is used once. Ask “What if you turn it?” <b>Answer 3:</b> a friend in a party hat: triangle, circle, square, trapezoid. Now invent picture 4!</div>
+  <div class="foot"><span style="display:inline-flex;align-items:center;gap:1.5mm"><svg viewBox="14 16 172 154" style="width:7mm;height:6mm" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>Little Wonderhands · Shape Friends · free to print</span><span>Also a paperback: <i>Little Wonderhands Shape Builders</i></span></div>
+</main>
+<script>
+// On a phone the page is shown smaller; printing always uses the real size.
+const sheet = document.querySelector(".sheet");
+function fit() { sheet.style.zoom = ""; sheet.style.zoom = String(Math.min(1, (innerWidth - 16) / sheet.offsetWidth)); }
+addEventListener("resize", fit); addEventListener("beforeprint", () => { sheet.style.zoom = ""; }); addEventListener("afterprint", fit);
+fit();
+</script>
+</body>
+</html>

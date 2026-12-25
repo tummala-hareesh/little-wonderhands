@@ -12,34 +12,43 @@
 @page { margin: 12mm; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #fff1c1; }
-.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #fff1c1; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #f3eee2; }
+.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #f3eee2; }
 .bar a, .bar button {
   min-height: 44px; min-width: 44px; padding: 0 18px; border: none; border-radius: 22px; background: #fff; color: #1d3557;
   font: inherit; font-size: 1rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
   text-decoration: none; cursor: pointer; box-shadow: 0 3px 0 rgba(29, 53, 87, 0.15);
 }
 .bar a:focus-visible, .bar button:focus-visible { outline: 4px solid #1d3557; outline-offset: 3px; }
-.sheet { width: 186mm; height: 250mm; margin: 8px auto 24px; padding: 6mm; background: #fff; display: flex; flex-direction: column; }
+.sheet { width: 186mm; height: 250mm; margin: 8px auto 24px; padding: 6mm; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
 @media screen { .sheet { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); } }
 @media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; zoom: 1 !important; } }
-h1 { margin: 0; font-size: 28pt; line-height: 1.1; }
-.sub { margin: 1mm 0 4mm; font-size: 13pt; }
+h1 { margin: 0; font-size: 26pt; line-height: 1.1; }
+h2 { margin: 0; font-size: 14pt; line-height: 1.2; }
+.sub { margin: 1mm 0 3mm; font-size: 12.5pt; line-height: 1.3; }
 .foot { margin-top: auto; padding-top: 2mm; border-top: 0.4mm solid #999; font-size: 8.5pt; color: #444; display: flex; justify-content: space-between; gap: 4mm; }
-svg.shape { fill: none; stroke: #111; stroke-width: 5; stroke-linejoin: round; }
-
-svg .h { stroke-dasharray: 9 8; stroke-width: 3.5; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 3mm; flex: 1; min-height: 0; }
-.cell { border: 0.5mm solid #111; border-radius: 4mm; padding: 3mm 4mm; display: grid; grid-template-columns: 30mm 1fr; gap: 1mm 4mm; align-items: center; }
-.cell svg { width: 30mm; height: 30mm; grid-row: span 3; }
-.cell b { font-size: 17pt; }
-.cell span { font-size: 10.5pt; line-height: 1.3; }
-.cell i { font-size: 10pt; font-style: normal; color: #333; }
-.pairs { margin-top: 3mm; border: 0.5mm dashed #111; border-radius: 4mm; padding: 3mm 4mm; font-size: 10.5pt; line-height: 1.35; }
-.pairs p { margin: 0 0 1.5mm; }
-.pairs .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5mm 6mm; margin: 1mm 0 2mm; }
-.pairs .row div { display: flex; align-items: center; gap: 1.5mm; font-size: 10.5pt; white-space: nowrap; }
-.pairs svg { width: 11mm; height: 11mm; }
+.tip { margin: 2.5mm 0 3mm; padding: 2mm 3mm; border: 0.4mm dashed #111; border-radius: 3mm; font-size: 10.5pt; line-height: 1.35; }
+.fill { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
+.row { display: flex; align-items: center; gap: 5mm; }
+.panel { border: 0.5mm solid #111; border-radius: 3mm; padding: 2.5mm 3.5mm; }
+.panel p, .fill p { margin: 0; font-size: 12.5pt; line-height: 1.3; }
+.cut { display: grid; border: 0.4mm dashed #111; }
+.cut > div { border: 0.4mm dashed #111; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.line { border-bottom: 0.5mm solid #111; display: inline-block; height: 7mm; }
+.ask { display: flex; gap: 3mm; align-items: flex-end; font-size: 13pt; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+.a, .b, .h, .a2 { fill: none; stroke: #111; stroke-width: .8; stroke-linejoin: round; stroke-linecap: round; }
+.a2 { stroke-width: 1.5; }
+.b { stroke-width: .5; }
+.h { stroke-width: .5; stroke-dasharray: 1.6 1.6; }
+.f { fill: #fff; }
+.k { fill: #111; stroke: none; }
+.g { fill: #d9d9d9; }
+.cutl { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: 3 2; }
+.fold { fill: none; stroke: #111; stroke-width: .7; stroke-dasharray: .1 1.8; stroke-linecap: round; }
 </style>
 </head>
 <body>
@@ -49,41 +58,128 @@ svg .h { stroke-dasharray: 9 8; stroke-width: 3.5; }
 </nav>
 <main class="sheet">
   <h1>Solid shapes</h1>
-  <p class="sub">You can hold a solid shape. Does it roll? Does it stack?</p>
-  <div class="grid" id="grid"></div>
-  <div class="pairs" id="pairs"></div>
+  <p class="sub">Find one of each at home. Try it: does it roll? Does it stack? Tick what you see!</p>
+  <div class="fill"><svg viewBox="0 0 174 184" style="width:174mm;height:184mm;overflow:visible" aria-hidden="true">
+<rect class="a f" x="0" y="0" width="86" height="59.6" rx="4"/>
+<text x="5" y="8.6" font-size="7.4" font-weight="700" text-anchor="start">sphere</text>
+<g transform="translate(24 29)"><circle class="a2 f" cx="0" cy="0" r="17"/>
+<path class="b" d="M-17 0A17 5.2 0 0 0 17 0"/>
+<path class="h" d="M-17 0A17 5.2 0 0 1 17 0"/>
+</g>
+<g transform="translate(64 26) scale(0.92)"><circle class="a f" cx="0" cy="0" r="14"/>
+<path class="b" d="M-14 -1Q0 7 14 -1M-13 -5Q0 2 13 -5"/>
+<path class="b" d="M0 -11.6L0.95 -9.31L3.42 -9.11L1.54 -7.5L2.12 -5.09L0 -6.38L-2.12 -5.09L-1.54 -7.5L-3.42 -9.11L-0.95 -9.31Z"/>
+</g>
+<text x="64" y="46.6" font-size="4.4" font-weight="400" text-anchor="middle">a ball</text>
+<text x="5" y="51.2" font-size="4" font-weight="400" text-anchor="start">Round all over. No flat faces.</text>
+<text x="56" y="8.6" font-size="4" font-weight="400" text-anchor="middle"></text>
+<rect class="a f" x="88" y="0" width="86" height="59.6" rx="4"/>
+<text x="93" y="8.6" font-size="7.4" font-weight="700" text-anchor="start">cube</text>
+<g transform="translate(112 29)"><path class="a2 f" d="M-15.5 14.75L6.5 14.75L6.5 -7.25L-15.5 -7.25Z"/>
+<path class="a2 f" d="M-15.5 -7.25L-6.5 -14.75L15.5 -14.75L6.5 -7.25Z"/>
+<path class="a2 f" d="M6.5 14.75L15.5 7.25L15.5 -14.75L6.5 -7.25Z"/>
+<path class="h" d="M-15.5 14.75L-6.5 7.25H15.5M-6.5 7.25V-14.75"/>
+</g>
+<g transform="translate(152 26) scale(0.92)"><path class="a f" d="M-15.5 14.75L6.5 14.75L6.5 -7.25L-15.5 -7.25Z"/>
+<path class="a f" d="M-15.5 -7.25L-6.5 -14.75L15.5 -14.75L6.5 -7.25Z"/>
+<path class="a f" d="M6.5 14.75L15.5 7.25L15.5 -14.75L6.5 -7.25Z"/>
+<text x="-4.5" y="11" font-size="15" font-weight="700" text-anchor="middle">B</text>
+<g transform="translate(11 0.4)"></g>
+</g>
+<text x="152" y="46.6" font-size="4.4" font-weight="400" text-anchor="middle">a big toy block</text>
+<text x="93" y="51.2" font-size="4" font-weight="400" text-anchor="start">6 flat faces, every one a square.</text>
+<text x="144" y="8.6" font-size="4" font-weight="400" text-anchor="middle"></text>
+<rect class="a f" x="0" y="62" width="86" height="59.6" rx="4"/>
+<text x="5" y="70.6" font-size="7.4" font-weight="700" text-anchor="start">cuboid</text>
+<g transform="translate(24 91)"><path class="a2 f" d="M-19.5 10.75L10.5 10.75L10.5 -3.25L-19.5 -3.25Z"/>
+<path class="a2 f" d="M-19.5 -3.25L-10.5 -10.75L19.5 -10.75L10.5 -3.25Z"/>
+<path class="a2 f" d="M10.5 10.75L19.5 3.25L19.5 -10.75L10.5 -3.25Z"/>
+<path class="h" d="M-19.5 10.75L-10.5 3.25H19.5M-10.5 3.25V-10.75"/>
+</g>
+<g transform="translate(64 88) scale(0.92)"><path class="a f" d="M-13 16L7 16L7 -14L-13 -14Z"/>
+<path class="a f" d="M-13 -14L-7 -19L13 -19L7 -14Z"/>
+<path class="a f" d="M7 16L13 11L13 -19L7 -14Z"/>
+<text x="-3" y="-6.5" font-size="6" font-weight="700" text-anchor="middle">OATS</text>
+<path class="a" d="M-10.5 4.5H4.5Q4 12.5 -3 12.5Q-10 12.5 -10.5 4.5Z"/>
+<path class="b" d="M-9 4.5q2.4 -4 4.6 -2q2.2 -3 4 -.4q3 -1 3.2 2.4"/>
+</g>
+<text x="64" y="108.6" font-size="4.4" font-weight="400" text-anchor="middle">a cereal box</text>
+<text x="5" y="113.2" font-size="4" font-weight="400" text-anchor="start">6 flat faces. These are rectangles.</text>
+<text x="56" y="70.6" font-size="4" font-weight="400" text-anchor="middle"></text>
+<rect class="a f" x="88" y="62" width="86" height="59.6" rx="4"/>
+<text x="93" y="70.6" font-size="7.4" font-weight="700" text-anchor="start">cylinder</text>
+<g transform="translate(112 91)"><path class="a2 f" d="M-12 -13V13A12 4 0 0 0 12 13V-13"/>
+<ellipse class="a2 f" cx="0" cy="-13" rx="12" ry="4"/>
+<path class="h" d="M-12 13A12 4 0 0 1 12 13"/>
+</g>
+<g transform="translate(152 88) scale(0.92)"><path class="a f" d="M-10 -13V13A10 3.4 0 0 0 10 13V-13"/>
+<ellipse class="a f" cx="0" cy="-13" rx="10" ry="3.4"/>
+<ellipse class="b" cx="0" cy="-13" rx="7.6" ry="2.2"/>
+<path class="b" d="M-10 -7A10 3.4 0 0 0 10 -7M-10 8A10 3.4 0 0 0 10 8"/>
+<circle class="a" cx="-2" cy="2.6" r="3.4"/>
+<circle class="b" cx="3" cy="4" r="2.6"/>
+<path class="b" d="M-2 -.8q.4 -2 2.4 -2"/>
+</g>
+<text x="152" y="108.6" font-size="4.4" font-weight="400" text-anchor="middle">a can</text>
+<text x="93" y="113.2" font-size="4" font-weight="400" text-anchor="start">2 flat circles, 1 curved side.</text>
+<text x="144" y="70.6" font-size="4" font-weight="400" text-anchor="middle"></text>
+<rect class="a f" x="0" y="124" width="86" height="59.6" rx="4"/>
+<text x="5" y="132.6" font-size="7.4" font-weight="700" text-anchor="start">cone</text>
+<g transform="translate(24 153)"><path class="a2 f" d="M0 -18L-13 13A13 4.4 0 0 0 13 13Z"/>
+<path class="h" d="M-13 13A13 4.4 0 0 1 13 13"/>
+</g>
+<g transform="translate(64 150) scale(0.92)"><path class="a f" d="M0 -14L-11 12A11 3.6 0 0 0 11 12Z"/>
+<circle class="a f" cx="0" cy="-15.4" r="2.4"/>
+<path class="b" d="M-2.6 -7.6Q0 -5.6 2.7 -7.6M-5.4 -1Q0 2.4 5.5 -1M-8.2 5.4Q0 10 8.3 5.4"/>
+</g>
+<text x="64" y="170.6" font-size="4.4" font-weight="400" text-anchor="middle">a party hat</text>
+<text x="5" y="175.2" font-size="4" font-weight="400" text-anchor="start">1 flat circle, and a point.</text>
+<text x="56" y="132.6" font-size="4" font-weight="400" text-anchor="middle"></text>
+<rect class="a f" x="88" y="124" width="86" height="59.6" rx="4"/>
+<text x="93" y="132.6" font-size="7.4" font-weight="700" text-anchor="start">pyramid</text>
+<g transform="translate(112 153)"><path class="a2 f" d="M0 -17L-17 11L7 16Z"/>
+<path class="a2 f" d="M0 -17L7 16L17 8Z"/>
+<path class="h" d="M-17 11L-7 3L17 8M-7 3L0 -17"/>
+</g>
+<g transform="translate(152 150) scale(0.92)"><path class="a f" d="M0 -14L-17 10L8 15Z"/>
+<path class="a f" d="M0 -14L8 15L17 8Z"/>
+<path class="a" d="M-1 -4.5L-8.4 11.9L2 13.9Z"/>
+<path class="b" d="M-1 -4.5L-4 12.8"/>
+<path class="b" d="M-17 10l-3 1.4M17 8l3 1"/>
+</g>
+<text x="152" y="170.6" font-size="4.4" font-weight="400" text-anchor="middle">a tent</text>
+<text x="93" y="175.2" font-size="4" font-weight="400" text-anchor="start">A square base, 4 triangles, a point.</text>
+<text x="144" y="132.6" font-size="4" font-weight="400" text-anchor="middle"></text>
+<rect class="a f" x="5" y="53.4" width="4.2" height="4.2" rx="1"/>
+<text x="11" y="57" font-size="4.2" font-weight="600" text-anchor="start">it rolls</text>
+<rect class="a f" x="34" y="53.4" width="4.2" height="4.2" rx="1"/>
+<text x="40" y="57" font-size="4.2" font-weight="600" text-anchor="start">it stacks</text>
+<rect class="a f" x="93" y="53.4" width="4.2" height="4.2" rx="1"/>
+<text x="99" y="57" font-size="4.2" font-weight="600" text-anchor="start">it rolls</text>
+<rect class="a f" x="122" y="53.4" width="4.2" height="4.2" rx="1"/>
+<text x="128" y="57" font-size="4.2" font-weight="600" text-anchor="start">it stacks</text>
+<rect class="a f" x="5" y="115.4" width="4.2" height="4.2" rx="1"/>
+<text x="11" y="119" font-size="4.2" font-weight="600" text-anchor="start">it rolls</text>
+<rect class="a f" x="34" y="115.4" width="4.2" height="4.2" rx="1"/>
+<text x="40" y="119" font-size="4.2" font-weight="600" text-anchor="start">it stacks</text>
+<rect class="a f" x="93" y="115.4" width="4.2" height="4.2" rx="1"/>
+<text x="99" y="119" font-size="4.2" font-weight="600" text-anchor="start">it rolls</text>
+<rect class="a f" x="122" y="115.4" width="4.2" height="4.2" rx="1"/>
+<text x="128" y="119" font-size="4.2" font-weight="600" text-anchor="start">it stacks</text>
+<rect class="a f" x="5" y="177.4" width="4.2" height="4.2" rx="1"/>
+<text x="11" y="181" font-size="4.2" font-weight="600" text-anchor="start">it rolls</text>
+<rect class="a f" x="34" y="177.4" width="4.2" height="4.2" rx="1"/>
+<text x="40" y="181" font-size="4.2" font-weight="600" text-anchor="start">it stacks</text>
+<rect class="a f" x="93" y="177.4" width="4.2" height="4.2" rx="1"/>
+<text x="99" y="181" font-size="4.2" font-weight="600" text-anchor="start">it rolls</text>
+<rect class="a f" x="122" y="177.4" width="4.2" height="4.2" rx="1"/>
+<text x="128" y="181" font-size="4.2" font-weight="600" text-anchor="start">it stacks</text>
+
+</svg></div>
+  <div class="tip"><b>For grown-ups:</b> dashed lines are the edges hiding at the back. Sphere: rolls. Cube and cuboid: stack. Cylinder: both, so turn it! Cone: rolls round in a circle. Pyramid: neither. Next, press the bottom of each into play dough. Which flat shape does it leave?</div>
   <div class="foot"><span style="display:inline-flex;align-items:center;gap:1.5mm"><svg viewBox="14 16 172 154" style="width:7mm;height:6mm" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>Little Wonderhands · Shape Friends · free to print</span><span>Also a paperback: <i>Little Wonderhands Shape Builders</i></span></div>
 </main>
 <script>
-// Line drawings in a 200 × 200 box. Class h = an edge you can't see from the front (dashed).
-const SOLID = {
-  sphere: '<circle cx="100" cy="100" r="72"/><path d="M28 100A72 22 0 0 0 172 100"/><path class="h" d="M28 100A72 22 0 0 1 172 100"/>',
-  cube: '<path d="M40 80H130V170H40Z M40 80L75 45H165L130 80 M165 45V135L130 170"/><path class="h" d="M75 45V135H165 M75 135L40 170"/>',
-  cuboid: '<path d="M20 90H140V165H20Z M20 90L60 60H180L140 90 M180 60V135L140 165"/><path class="h" d="M60 60V135H180 M60 135L20 165"/>',
-  cylinder: '<ellipse cx="100" cy="45" rx="55" ry="16"/><path d="M45 45V155 M155 45V155 M45 155A55 16 0 0 0 155 155"/><path class="h" d="M45 155A55 16 0 0 1 155 155"/>',
-  cone: '<path d="M100 25L40 160 M100 25L160 160 M40 160A60 18 0 0 0 160 160"/><path class="h" d="M40 160A60 18 0 0 1 160 160"/>',
-  pyramid: '<path d="M35 165H135L170 135 M100 30L35 165 M100 30L135 165 M100 30L170 135"/><path class="h" d="M35 165L70 135H170 M100 30L70 135"/>',
-};
-// Names as in the app (SHAPES_3D); "like" are the app's own objects for each solid (OBJECTS).
-const ROWS = [
-  ["sphere", "A sphere is round all over. It has no flat faces. It rolls every way.", "a ball, an orange, a globe"],
-  ["cube", "A cube has six flat faces. Every face is a square. It stacks.", "a dice, an ice cube"],
-  ["cuboid", "A cuboid has six flat faces. Its faces are rectangles. It stacks.", "a box, a brick"],
-  ["cylinder", "A cylinder has two flat faces, both circles, and one curved side. It rolls and it stacks.", "a can, a battery"],
-  ["cone", "A cone has one flat face, a circle, and a point at the top. It rolls round in a circle.", "an ice cream cone"],
-  ["pyramid", "This pyramid has a square at the bottom and four triangles that meet at a point.", "a tent"],
-];
-const svgOf = (inner, cls = "shape") => `<svg class="${cls}" viewBox="0 0 200 200" aria-hidden="true">${inner}</svg>`;
-document.getElementById("grid").innerHTML = ROWS.map(([name, line, like]) =>
-  `<div class="cell">${svgOf(SOLID[name])}<b>${name}</b><span>${line}</span><i>Look for: ${like}</i></div>`).join("");
-const FLAT = { circle: '<circle cx="100" cy="100" r="70"/>', square: '<path d="M35 35H165V165H35Z"/>',
-  rectangle: '<path d="M15 55H185V145H15Z"/>', triangle: '<path d="M100 25L180 165H20Z"/>' };
-const PAIRS = [["circle", "cylinder"], ["square", "cube"], ["rectangle", "cuboid"], ["triangle", "pyramid"]];
-document.getElementById("pairs").innerHTML = `<p><b>Flat or solid?</b> A flat shape is drawn on paper. A solid shape has
-  flat faces you can touch. Find each flat shape on its solid:</p><div class="row">` +
-  PAIRS.map(([f, s]) => `<div>${svgOf(FLAT[f])} ${f} → ${svgOf(SOLID[s])} ${s}</div>`).join("") + `</div>
-  <p><b>For grown-ups:</b> press a cup, a box and a block into play dough and look at the prints they leave.</p>`;
-
 // On a phone the page is shown smaller; printing always uses the real size.
 const sheet = document.querySelector(".sheet");
 function fit() { sheet.style.zoom = ""; sheet.style.zoom = String(Math.min(1, (innerWidth - 16) / sheet.offsetWidth)); }

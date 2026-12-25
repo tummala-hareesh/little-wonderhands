@@ -344,7 +344,7 @@ const PRINTS = [
     art: '<circle cx="22" cy="26" r="14"/><path d="M64 14H92V40H64Z M22 66L36 90H8Z M64 66L92 90" /><path d="M38 28L62 78" stroke-dasharray="6 6"/>' },
   { href: "print-build-a-truck.html", name: "Build a truck", kind: "Cut & glue",
     art: '<path d="M40 24H94V70H40Z M8 40H38V70H8Z"/><circle cx="24" cy="76" r="12"/><circle cx="76" cy="76" r="12"/>' },
-  { href: "print-shape-hunt.html", name: "Shape hunt", kind: "Tick list",
+  { href: "print-shape-hunt.html", name: "Shape hunt", kind: "Find and tick",
     art: '<path d="M10 14H34V38H10Z M10 58H34V82H10Z M16 26L22 32L32 18 M16 70L22 76L32 62"/><path d="M46 26H92 M46 70H92"/>' },
   { href: "print-hexagon-puzzle.html", name: "Hexagon puzzle", kind: "Puzzle",
     art: "<path d=\"M28 12H72L94 50L72 88H28L6 50Z M6 50H94 M28 12L72 88 M72 12L28 88\"/>" },
@@ -352,6 +352,10 @@ const PRINTS = [
     art: "<path d=\"M50 8L88 28V70L50 92L12 70V28Z M12 28L50 48L88 28 M50 48V92\"/><circle cx=\"31\" cy=\"60\" r=\"8\"/>" },
   { href: "print-mirror-pictures.html", name: "Mirror pictures", kind: "Draw the half",
     art: "<path d=\"M50 6V94\" stroke-dasharray=\"5 7\"/><path d=\"M50 20L18 46H26V84H50\"/><path d=\"M50 20L82 46H74V84H50\" stroke-dasharray=\"3 8\"/>" },
+  { href: "print-shape-detective.html", name: "Shape detective", kind: "Cut and sort",
+    art: "<circle cx=\"42\" cy=\"42\" r=\"32\"/><path d=\"M66 66L92 92 M28 32H56L42 58Z\"/>" },
+  { href: "print-picture-from-shapes.html", name: "Picture from shapes", kind: "Three-level puzzle",
+    art: "<path d=\"M10 66H90L78 88H22Z M46 58V10L14 58Z M54 58V22L80 58Z\"/>" },
 ];
 // The print-on-demand paperback. Its source is books/shape-friends/book.html (not on this site); the peeks are made by
 // tools/book.js. status: "soon" until it is on sale; then "available" with its isbn and url: the plain Amazon product
@@ -379,6 +383,12 @@ const ACTIVITIES = [
     say: ["“From up here, what shape is the can?” (a circle)", "“And the box?” (a rectangle or a square)", "“Which shape would you see from the side?”"],
     older: "Ages 3–4: build and name the shapes. Ages 5–6: draw the top view, then find the piece from the drawing.",
     src: [{ t: "Ontario Kindergarten (2026), via KPR DSB", u: "https://media-002-ca.cdn.govstack.com/kprschools-010-ca/media/x0yfph5h/kindergarten-overall-expectations-specific-expectations-may6-1.pdf" }] },
+  { e: "🔶", name: "Fold and find", time: "10 min", ages: "3–6", cost: "free",
+    need: ["1 square of paper each, as wide as your child’s two hands", "a crayon"],
+    steps: ["Look at your square: count the sides and corners. Fold it corner to corner. What shape is it now?", "Open it up. Fold it edge to edge instead. What shape is this one?", "Open it flat and draw over the fold lines. How many shapes can you find hiding there?"],
+    say: ["“You folded it. What changed? What stayed the same?”", "“Turn it round. Is it still a triangle?”", "“Can you fold a smaller square?”"],
+    older: "Ages 3–4: fold once, and name the shape. Ages 5–6: guess the shape before you fold a second time.",
+    src: [] },
 ];
 // Real things to build from the game's ideas, with what you need. Grown-up does any cutting.
 const CRAFTS = [

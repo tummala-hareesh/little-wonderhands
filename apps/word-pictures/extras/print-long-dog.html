@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where is the p, Long Dog? · Word Pictures</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* One printable page. Sized to fit both Letter and A4 (186 × 250 mm inside 12 mm margins). */
+@page { margin: 12mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #f3eee2; }
+.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #f3eee2; }
+.bar a, .bar button {
+  min-height: 44px; min-width: 44px; padding: 0 18px; border: none; border-radius: 22px; background: #fff; color: #1d3557;
+  font: inherit; font-size: 1rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+  text-decoration: none; cursor: pointer; box-shadow: 0 3px 0 rgba(29, 53, 87, 0.15);
+}
+.bar a:focus-visible, .bar button:focus-visible { outline: 4px solid #1d3557; outline-offset: 3px; }
+.sheet { width: 186mm; height: 250mm; margin: 8px auto 24px; padding: 6mm; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+@media screen { .sheet { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); } }
+@media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; zoom: 1 !important; } }
+h1 { margin: 0; font-size: 26pt; line-height: 1.1; }
+h2 { margin: 0; font-size: 14pt; line-height: 1.2; }
+.sub { margin: 1mm 0 3mm; font-size: 12.5pt; line-height: 1.3; }
+.foot { margin-top: auto; padding-top: 2mm; border-top: 0.4mm solid #999; font-size: 8.5pt; color: #444; display: flex; justify-content: space-between; gap: 4mm; }
+.tip { margin: 2.5mm 0 3mm; padding: 2mm 3mm; border: 0.4mm dashed #111; border-radius: 3mm; font-size: 10.5pt; line-height: 1.35; }
+.fill { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
+.row { display: flex; align-items: center; gap: 5mm; }
+.panel { border: 0.5mm solid #111; border-radius: 3mm; padding: 2.5mm 3.5mm; }
+.panel p, .fill p { margin: 0; font-size: 12.5pt; line-height: 1.3; }
+.cut { display: grid; border: 0.4mm dashed #111; }
+.cut > div { border: 0.4mm dashed #111; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.line { border-bottom: 0.5mm solid #111; display: inline-block; height: 7mm; }
+.ask { display: flex; gap: 3mm; align-items: flex-end; font-size: 13pt; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+.m { fill: none; stroke: #111; stroke-width: .7; stroke-linejoin: round; stroke-linecap: round; }
+.mw { fill: #fff; stroke: #111; stroke-width: .7; stroke-linejoin: round; stroke-linecap: round; }
+.cutl { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: 3 2; }
+.fold { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: .1 1.8; stroke-linecap: round; }
+.thin { fill: none; stroke: #777; stroke-width: .3; }
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Page">
+  <a href="index.html" aria-label="Back to Word Pictures extras">◀ Back</a>
+  <button type="button" onclick="print()">🖨 Print</button>
+</nav>
+<main class="sheet">
+  <h1>Where is the p, Long Dog?</h1>
+  <p class="sub">Say the word slowly. Where is the <b>p</b> sound: first, in the middle or last?</p>
+  <div class="fill"><svg viewBox="0 0 174 183" style="width:174mm;height:183mm;overflow:visible" aria-hidden="true"><path class="mw" style="stroke-width:1.1" d="M154 34C166 32 172 20 168 6C164 2 160 6 161 12C161 20 158 24 150 25Z"/><path class="mw" style="stroke-width:1.1" d="M42 62V76Q35 76 35 81H54V62Z"/><path class="mw" style="stroke-width:1.1" d="M64 62V76Q57 76 57 81H76V62Z"/><path class="mw" style="stroke-width:1.1" d="M121 62V76Q114 76 114 81H133V62Z"/><path class="mw" style="stroke-width:1.1" d="M143 62V76Q136 76 136 81H155V62Z"/><rect class="mw" style="stroke-width:1.1" x="34" y="14" width="126" height="54" rx="20"/><path class="mw" style="stroke-width:1.1" d="M40 12H156V70H40Z"/><path class="m" d="M40 16.500H156M40 65.500H156"/><path class="m" style="stroke-width:.5" d="M43 12V16.5M43 65.5V70M46 12V16.5M46 65.5V70M49 12V16.5M49 65.5V70M52 12V16.5M52 65.5V70M55 12V16.5M55 65.5V70M58 12V16.5M58 65.5V70M61 12V16.5M61 65.5V70M64 12V16.5M64 65.5V70M67 12V16.5M67 65.5V70M70 12V16.5M70 65.5V70M73 12V16.5M73 65.5V70M76 12V16.5M76 65.5V70M79 12V16.5M79 65.5V70M82 12V16.5M82 65.5V70M85 12V16.5M85 65.5V70M88 12V16.5M88 65.5V70M91 12V16.5M91 65.5V70M94 12V16.5M94 65.5V70M97 12V16.5M97 65.5V70M100 12V16.5M100 65.5V70M103 12V16.5M103 65.5V70M106 12V16.5M106 65.5V70M109 12V16.5M109 65.5V70M112 12V16.5M112 65.5V70M115 12V16.5M115 65.5V70M118 12V16.5M118 65.5V70M121 12V16.5M121 65.5V70M124 12V16.5M124 65.5V70M127 12V16.5M127 65.5V70M130 12V16.5M130 65.5V70M133 12V16.5M133 65.5V70M136 12V16.5M136 65.5V70M139 12V16.5M139 65.5V70M142 12V16.5M142 65.5V70M145 12V16.5M145 65.5V70M148 12V16.5M148 65.5V70M151 12V16.5M151 65.5V70M154 12V16.5M154 65.5V70"/><rect class="mw" style="" x="45.4" y="18.5" width="35.2" height="45" rx="2.5"/><text x="63" y="41" font-size="8" text-anchor="middle" font-weight="600" >first</text><text x="63" y="49" font-size="6" text-anchor="middle" font-weight="400" >p _ _</text><rect class="mw" style="" x="81.8" y="18.5" width="35.2" height="45" rx="2.5"/><text x="99.4" y="41" font-size="8" text-anchor="middle" font-weight="600" >middle</text><text x="99.4" y="49" font-size="6" text-anchor="middle" font-weight="400" >_ p _</text><rect class="mw" style="" x="118.2" y="18.5" width="35.2" height="45" rx="2.5"/><text x="135.8" y="41" font-size="8" text-anchor="middle" font-weight="600" >last</text><text x="135.8" y="49" font-size="6" text-anchor="middle" font-weight="400" >_ _ p</text><path class="mw" style="stroke-width:1.1" d="M26 14C38 14 44 24 43 36C42 46 34 50 24 49C14 49 2 48 2 41C2 35 10 33 14 30C14 20 18 14 26 14Z"/><path class="k" d="M2.500 38C2 34 8 33 9.500 36C9.500 40 4 42 2.500 38Z"/><circle class="k" cx="20" cy="27" r="1.7"/><path class="m" d="M8 43Q15 46 21 41M17 21.500Q19.500 20 22 21.500"/><path class="mw" style="stroke-width:1.1;fill:#111" d="M29 15C40 13 47 26 44 42C41 50 33 48 32 40C31 32 27 24 29 15Z"/><g transform="translate(3.4 96) scale(0.28)"><path class="w" d="M20 34L12 8L40 18ZM80 34L88 8L60 18Z"/><circle class="w" cx="50" cy="54" r="38"/><circle class="k" cx="34" cy="44" r="3.4"/><circle class="k" cx="66" cy="44" r="3.4"/><ellipse class="w" cx="50" cy="62" rx="17" ry="12"/><ellipse class="k" cx="44" cy="62" rx="3" ry="4.500"/><ellipse class="k" cx="56" cy="62" rx="3" ry="4.500"/><path class="t" d="M38 80Q50 88 62 80"/></g><text x="17.4" y="132" font-size="5.4" text-anchor="middle" font-weight="400" >pig</text><g transform="translate(38.2 96) scale(0.28)"><path class="w" d="M50 32C36 22 12 28 14 56C16 80 34 96 50 88C66 96 84 80 86 56C88 28 64 22 50 32Z"/><path class="o" d="M50 32C50 22 52 14 58 8"/><path class="w" d="M56 20C62 8 76 6 84 10C80 22 68 26 56 20Z"/><path class="t" d="M26 50C26 42 30 38 36 36"/></g><text x="52.2" y="132" font-size="5.4" text-anchor="middle" font-weight="400" >apple</text><g transform="translate(73 96) scale(0.28)"><path class="w" d="M72 36H80A14 14 0 0 1 80 66H70"/><path class="w" d="M20 26H74L68 82Q47 90 26 82Z"/><ellipse class="w" cx="47" cy="26" rx="27" ry="7"/><path class="t" d="M23 48H72"/></g><text x="87" y="132" font-size="5.4" text-anchor="middle" font-weight="400" >cup</text><g transform="translate(107.8 96) scale(0.28)"><path class="w" d="M14 8H30L46 42V94H14ZM86 8H70L54 42V94H86Z"/><path class="t" d="M22 8L38 44V94M78 8L62 44V94"/><path class="o" style="stroke-width:3.4" d="M44 46H50M50 51H56M44 56H50M50 61H56M44 66H50M50 71H56M44 76H50M50 81H56M44 86H50M50 91H56"/><path class="o" style="stroke-width:2.2" d="M33 14L38 12M37 23L42 21M41 32L46 30M67 14L62 12M63 23L58 21M59 32L54 30"/><path class="w" d="M42 34H58L56 50H44Z"/><path class="w" d="M46 46H54L56 68Q50 74 44 68Z"/><circle class="k" cx="50" cy="63" r="2.4"/></g><text x="121.8" y="132" font-size="5.4" text-anchor="middle" font-weight="400" >zipper</text><g transform="translate(142.6 96) scale(0.28)"><g transform="rotate(45 50 50)"><path class="w" d="M42 6H58V70L50 94L42 70Z"/><path class="k" d="M46.500 83H53.500L50 95Z"/><path class="o" d="M42 70H58M42 34H58"/><path class="w" d="M58 9H66V36" /></g></g><text x="156.6" y="132" font-size="5.4" text-anchor="middle" font-weight="400" >pen</text><g transform="translate(3.4 142) scale(0.28)"><path class="w" d="M6 22L35 12L65 22L94 12V78L65 88L35 78L6 88Z"/><path class="t" d="M35 12V78M65 22V88"/><path class="d" style="stroke-dasharray:5 6" d="M16 74Q24 48 44 58T76 36"/><path class="o" style="stroke-width:4" d="M72 26L84 38M84 26L72 38"/><path class="t" d="M14 34Q20 28 26 34M46 34L51 26L56 34Z"/></g><text x="17.4" y="178" font-size="5.4" text-anchor="middle" font-weight="400" >map</text><g transform="translate(38.2 142) scale(0.28)"><path class="w" d="M62 44L94 14Q100 16 98 22L70 54Z"/><circle class="w" cx="42" cy="62" r="34"/><circle class="t" cx="42" cy="62" r="27"/><path class="w" d="M26 60Q28 44 42 46Q58 44 58 60Q64 74 48 76Q38 82 30 74Q22 70 26 60Z"/><circle class="w" cx="42" cy="61" r="8" style="stroke-width:2"/></g><text x="52.2" y="178" font-size="5.4" text-anchor="middle" font-weight="400" >pan</text><g transform="translate(73 142) scale(0.28)"><path class="w" d="M16 62C16 32 34 20 50 20C68 20 80 34 80 60Z"/><path class="w" d="M50 60C70 54 90 58 97 70C82 74 66 72 50 66Z"/><path class="t" d="M50 20C42 34 40 48 42 62M50 20C60 32 64 46 64 58"/><circle class="k" cx="50" cy="18" r="4"/></g><text x="87" y="178" font-size="5.4" text-anchor="middle" font-weight="400" >cap</text><g transform="translate(107.8 142) scale(0.28)"><ellipse class="w" cx="26" cy="14" rx="8" ry="9"/><ellipse class="w" cx="74" cy="14" rx="8" ry="9"/><path class="w" d="M28 48C22 24 34 10 50 10C66 10 78 24 72 48Z"/><path class="w" d="M50 42C64 42 90 40 92 66C93 86 74 92 50 92C26 92 7 86 8 66C10 40 36 42 50 42Z"/><circle class="k" cx="39" cy="30" r="3.6"/><circle class="k" cx="61" cy="30" r="3.6"/><ellipse class="k" cx="36" cy="55" rx="4" ry="5"/><ellipse class="k" cx="64" cy="55" rx="4" ry="5"/><path class="o" d="M20 72Q50 86 80 72"/><path class="w" d="M34 77V85H42V79M58 79V85H66V77"/></g><text x="121.8" y="178" font-size="5.4" text-anchor="middle" font-weight="400" >hippo</text><text x="156.6" y="144" font-size="4.6" text-anchor="middle" font-weight="400" >I thought of…</text><path class="cutl" d="M0 90V182"/><path class="cutl" d="M34.8 90V182"/><path class="cutl" d="M69.6 90V182"/><path class="cutl" d="M104.4 90V182"/><path class="cutl" d="M139.2 90V182"/><path class="cutl" d="M174 90V182"/><path class="cutl" d="M0 90H174"/><path class="cutl" d="M0 136H174"/><path class="cutl" d="M0 182H174"/></svg></div>
+  <div class="tip">A grown-up cuts out the 10 cards. Put each one on Long Dog. Make the p pop: “a<b>p</b>… le”. Draw your own p word on the empty card. <b>First:</b> pig, pen, pan. <b>Middle:</b> apple, zipper, hippo. <b>Last:</b> cup, map, cap. Ages 3–4: first and last cards only.</div>
+  <div class="foot"><span style="display:inline-flex;align-items:center;gap:1.5mm"><svg viewBox="14 16 172 154" style="width:7mm;height:6mm" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>Little Wonderhands · Word Pictures · free to print</span><span>Also a paperback: <i>Little Wonderhands Word Builders</i></span></div>
+</main>
+<script>
+// On a phone the page is shown smaller; printing always uses the real size.
+const sheet = document.querySelector(".sheet");
+function fit() { sheet.style.zoom = ""; sheet.style.zoom = String(Math.min(1, (innerWidth - 16) / sheet.offsetWidth)); }
+addEventListener("resize", fit); addEventListener("beforeprint", () => { sheet.style.zoom = ""; }); addEventListener("afterprint", fit);
+fit();
+</script>
+</body>
+</html>
