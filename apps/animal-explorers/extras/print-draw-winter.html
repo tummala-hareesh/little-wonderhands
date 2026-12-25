@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Draw them in winter · Animal Explorers</title>
+<title>Finish the winter picture · Animal Explorers</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
@@ -12,8 +12,8 @@
 @page { margin: 12mm; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #fff1c1; }
-.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #fff1c1; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #f3eee2; }
+.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #f3eee2; }
 .bar a, .bar button {
   min-height: 44px; min-width: 44px; padding: 0 18px; border: none; border-radius: 22px; background: #fff; color: #1d3557;
   font: inherit; font-size: 1rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
@@ -24,19 +24,37 @@ body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #11
 @media screen { .sheet { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); } }
 @media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; zoom: 1 !important; } }
 h1 { margin: 0; font-size: 26pt; line-height: 1.1; }
+h2 { margin: 0; font-size: 14pt; line-height: 1.2; }
 .sub { margin: 1mm 0 3mm; font-size: 12.5pt; line-height: 1.3; }
 .foot { margin-top: auto; padding-top: 2mm; border-top: 0.4mm solid #999; font-size: 8.5pt; color: #444; display: flex; justify-content: space-between; gap: 4mm; }
-.e { font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif; filter: grayscale(1) contrast(1.15); line-height: 1; }
-.tip { margin-top: 3mm; padding: 2mm 3mm; border: 0.4mm dashed #111; border-radius: 3mm; font-size: 10.5pt; line-height: 1.35; }
-table.t { width: 100%; border-collapse: collapse; }
-table.t th, table.t td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; vertical-align: middle; font-size: 11pt; }
-.box { display: inline-block; width: 7mm; height: 7mm; border: 0.5mm solid #111; border-radius: 1.5mm; margin-right: 1.5mm; vertical-align: middle; }
-.cells { display: grid; gap: 2.5mm; flex: 1; min-height: 0; grid-auto-rows: 1fr; }
-.cell { border: 0.5mm solid #111; border-radius: 3mm; padding: 1.5mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1mm; min-height: 0; overflow: hidden; }
-.dot { display: inline-block; width: 3.2mm; height: 3.2mm; border-radius: 50%; background: #111; }
-.trace { fill: none; stroke: #111; stroke-width: 1.3; stroke-dasharray: 3 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.out { fill: #fff; stroke: #111; stroke-width: 2.5; stroke-linejoin: round; }
-
+.tip { margin: 2.5mm 0 3mm; padding: 2mm 3mm; border: 0.4mm dashed #111; border-radius: 3mm; font-size: 10.5pt; line-height: 1.35; }
+.fill { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
+.row { display: flex; align-items: center; gap: 5mm; }
+.panel { border: 0.5mm solid #111; border-radius: 3mm; padding: 2.5mm 3.5mm; }
+.panel p, .fill p { margin: 0; font-size: 12.5pt; line-height: 1.3; }
+.cut { display: grid; border: 0.4mm dashed #111; }
+.cut > div { border: 0.4mm dashed #111; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.line { border-bottom: 0.5mm solid #111; display: inline-block; height: 7mm; }
+.ask { display: flex; gap: 3mm; align-items: flex-end; font-size: 13pt; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+.m { fill: none; stroke: #111; stroke-width: .7; stroke-linejoin: round; stroke-linecap: round; }
+.mw { fill: #fff; stroke: #111; stroke-width: .7; stroke-linejoin: round; stroke-linecap: round; }
+.cutl { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: 3 2; }
+.fold { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: .1 1.8; stroke-linecap: round; }
+.thin { fill: none; stroke: #777; stroke-width: .3; }
+.o, .w, .t { stroke-width: calc(var(--s) * 1px); }
+.t { stroke-width: calc(var(--s) * .6px); }
+.cutl { stroke-width: .6; }
+.fill > svg { overflow: visible; } /* lines along the edge print at their full width */
+.white { fill: #fff; stroke: none; }
 </style>
 </head>
 <body>
@@ -45,13 +63,13 @@ table.t th, table.t td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-alig
   <button type="button" onclick="print()">🖨 Print</button>
 </nav>
 <main class="sheet">
-  <h1>Draw them in winter</h1>
-  <p class="sub">Draw each animal where it is in winter: a den, a nest, a lake. Read the fact together.</p>
-  <div class="cells" style="grid-template-columns:1fr 1fr"><div class="cell"><span class="e" style="font-size:70pt;opacity:0.3" aria-hidden="true">🐻</span><span style="font-size:11pt;padding:0 3mm">Bears sleep all winter in a cozy den.</span></div><div class="cell"><span class="e" style="font-size:70pt;opacity:0.3" aria-hidden="true">🦉</span><span style="font-size:11pt;padding:0 3mm">Owls fluff up their feathers to keep warm.</span></div><div class="cell"><span class="e" style="font-size:70pt;opacity:0.3" aria-hidden="true">🦔</span><span style="font-size:11pt;padding:0 3mm">Hedgehogs curl up in a nest of leaves and sleep.</span></div><div class="cell"><span class="e" style="font-size:70pt;opacity:0.3" aria-hidden="true">🦆</span><span style="font-size:11pt;padding:0 3mm">Many ducks fly south to where it's warm.</span></div></div>
+  <h1>Finish the winter picture</h1>
+  <p class="sub">Someone is missing in four places. Draw who you think is there.</p>
+  <div class="fill"><svg viewBox="0 0 174 184" style="width:174mm;height:184mm" aria-hidden="true"><rect class="mw" x="0" y="0" width="174" height="184" rx="4" style="stroke-width:.8"/><g transform="translate(20 22) scale(0.2308)" style="--s:3.25"><path class="w" d="M50 42C44 28 45 14 53 3C62 14 63 30 60 42Z"/><path class="w" d="M34 44C50 36 74 40 100 51C78 60 48 60 36 52Z"/><path class="t" d="M84 47L97 51L84 55"/><path class="k" d="M3 38L10 33C14 29 21 30 24 34C30 37 36 39 41 41C40 47 37 51 34 51C27 47 20 43 12 41Z"/><path d="M15 34.500C18 33 21 35 22 38C20 41 16 40 15 34.500Z" fill="#fff"/><path class="w" d="M50 45C54 28 66 12 86 5C89 20 82 38 70 47Z"/><path class="t" d="M58 44C62 32 70 20 82 11M64 45C70 36 77 26 84 19M50 51Q60 53 70 50"/></g><g transform="translate(48 11) scale(0.2308)" style="--s:3.25"><path class="w" d="M50 42C44 28 45 14 53 3C62 14 63 30 60 42Z"/><path class="w" d="M34 44C50 36 74 40 100 51C78 60 48 60 36 52Z"/><path class="t" d="M84 47L97 51L84 55"/><path class="k" d="M3 38L10 33C14 29 21 30 24 34C30 37 36 39 41 41C40 47 37 51 34 51C27 47 20 43 12 41Z"/><path d="M15 34.500C18 33 21 35 22 38C20 41 16 40 15 34.500Z" fill="#fff"/><path class="w" d="M50 45C54 28 66 12 86 5C89 20 82 38 70 47Z"/><path class="t" d="M58 44C62 32 70 20 82 11M64 45C70 36 77 26 84 19M50 51Q60 53 70 50"/></g><g transform="translate(48 36) scale(0.2308)" style="--s:3.25"><path class="w" d="M50 42C44 28 45 14 53 3C62 14 63 30 60 42Z"/><path class="w" d="M34 44C50 36 74 40 100 51C78 60 48 60 36 52Z"/><path class="t" d="M84 47L97 51L84 55"/><path class="k" d="M3 38L10 33C14 29 21 30 24 34C30 37 36 39 41 41C40 47 37 51 34 51C27 47 20 43 12 41Z"/><path d="M15 34.500C18 33 21 35 22 38C20 41 16 40 15 34.500Z" fill="#fff"/><path class="w" d="M50 45C54 28 66 12 86 5C89 20 82 38 70 47Z"/><path class="t" d="M58 44C62 32 70 20 82 11M64 45C70 36 77 26 84 19M50 51Q60 53 70 50"/></g><rect x="9" y="54.8" width="64" height="7.6" rx="3.800" fill="#fff" stroke="#111" stroke-width=".5"/><text x="41" y="60.2" font-size="4.3" text-anchor="middle" font-weight="600">Finish the V. Who else flies?</text><g style="--s:0.75"><circle class="w" cx="150" cy="20" r="9"/><path class="t" d="M147 19v1M153 19v1M146 23q4 3 8 0"/></g><path class="m" style="stroke-width:.45" d="M89.92 12.8L94.08 15.2M92 11.6L92 16.4M94.08 12.8L89.92 15.2"/><path class="m" style="stroke-width:.45" d="M101.92 28.8L106.08 31.2M104 27.6L104 32.4M106.08 28.8L101.92 31.2"/><path class="m" style="stroke-width:.45" d="M115.92 10.8L120.08 13.2M118 9.6L118 14.4M120.08 10.8L115.92 13.2"/><path class="m" style="stroke-width:.45" d="M85.92 32.8L90.08 35.2M88 31.6L88 36.4M90.08 32.8L85.92 35.2"/><path class="m" style="stroke-width:.45" d="M127.92 24.8L132.08 27.2M130 23.6L130 28.4M132.08 24.8L127.92 27.2"/><path class="m" style="stroke-width:.45" d="M9.92 10.8L14.08 13.2M12 9.6L12 14.4M14.08 10.8L9.92 13.2"/><path class="m" style="stroke-width:.45" d="M7.92 44.8L12.08 47.2M10 43.6L10 48.4M12.08 44.8L7.92 47.2"/><path class="m" style="stroke-width:.45" d="M95.92 48.8L100.08 51.2M98 47.6L98 52.4M100.08 48.8L95.92 51.2"/><path class="m" style="stroke-width:.45" d="M109.92 42.8L114.08 45.2M112 41.6L112 46.4M114.08 42.8L109.92 45.2"/><g style="--s:0.75"><path class="o" d="M.4 84C30 66 62 74 88 82S140 66 173.600 74"/></g><g style="--s:0.75"><path class="w" d="M150 104C153 88 152 70 148 54L138 44L141 41.500L149.500 48L149 33H153L154 48L163 38L166 40.500L156.500 54C159 70 160 88 166 104C160 101 155 101 150 104Z"/><path class="t" d="M154 62v9M157 78v8M155 92v5"/><path class="w" d="M149.500 60L112 54L112 51L149 55Z"/><path class="t" d="M118 52V62"/><path class="w" d="M104 72L118 60L132 72Z"/><rect class="w" x="108" y="72" width="20" height="13" rx="1"/><path class="w" d="M103 85H133V88.500H103Z"/><path class="t" d="M110 82q4-4 8-2t8-1"/></g><rect x="94" y="91.8" width="46" height="7.6" rx="3.800" fill="#fff" stroke="#111" stroke-width=".5"/><text x="117" y="97.2" font-size="4.3" text-anchor="middle" font-weight="600">Who came to eat?</text><g transform="translate(8 108) rotate(68 3.25 5.69) scale(0.1625)" style="--s:4.62"><ellipse class="k" cx="12" cy="16" rx="5.5" ry="15" transform="rotate(-8 12 16)"/><ellipse class="k" cx="28" cy="16" rx="5.5" ry="15" transform="rotate(8 28 16)"/><ellipse class="k" cx="15" cy="46" rx="3.6" ry="6"/><ellipse class="k" cx="24" cy="60" rx="3.6" ry="6"/></g><g transform="translate(22 102.5) rotate(68 3.25 5.69) scale(0.1625)" style="--s:4.62"><ellipse class="k" cx="12" cy="16" rx="5.5" ry="15" transform="rotate(-8 12 16)"/><ellipse class="k" cx="28" cy="16" rx="5.5" ry="15" transform="rotate(8 28 16)"/><ellipse class="k" cx="15" cy="46" rx="3.6" ry="6"/><ellipse class="k" cx="24" cy="60" rx="3.6" ry="6"/></g><g transform="translate(36 97) rotate(68 3.25 5.69) scale(0.1625)" style="--s:4.62"><ellipse class="k" cx="12" cy="16" rx="5.5" ry="15" transform="rotate(-8 12 16)"/><ellipse class="k" cx="28" cy="16" rx="5.5" ry="15" transform="rotate(8 28 16)"/><ellipse class="k" cx="15" cy="46" rx="3.6" ry="6"/><ellipse class="k" cx="24" cy="60" rx="3.6" ry="6"/></g><g transform="translate(49.5 91.5) rotate(68 3.25 5.69) scale(0.1625)" style="--s:4.62"><ellipse class="k" cx="12" cy="16" rx="5.5" ry="15" transform="rotate(-8 12 16)"/><ellipse class="k" cx="28" cy="16" rx="5.5" ry="15" transform="rotate(8 28 16)"/><ellipse class="k" cx="15" cy="46" rx="3.6" ry="6"/><ellipse class="k" cx="24" cy="60" rx="3.6" ry="6"/></g><g transform="translate(-12 1)"><g style="--s:0.75"><path class="w" d="M76 98C70 94 71 86 78 86C78 78 88 76 91 81C97 78 103 84 100 89C105 92 103 98 98 98Z"/><path class="t" d="M80 90q3-3 6 0M89 86q3-2 5 1M92 93q3-2 5 0"/></g></g><rect x="7" y="82.8" width="48" height="7.6" rx="3.800" fill="#fff" stroke="#111" stroke-width=".5"/><text x="31" y="88.2" font-size="4.3" text-anchor="middle" font-weight="600">Who hopped this way?</text><g style="--s:0.75"><path class="o" d="M.4 126C22 120 36 124 52 121S70 120 74 122M132 124C146 118 160 126 173.600 122"/><path class="w" d="M70 124C74 117 74 111 72 105H100C98 111 99 117 106 124"/><ellipse class="w" cx="86" cy="105" rx="14" ry="4"/><ellipse class="t" cx="86" cy="105" rx="9" ry="2.4"/><ellipse class="t" cx="86" cy="105" rx="4" ry="1"/><path class="t" d="M80 112v8M91 111v9"/><path class="w" d="M20 178C14 146 44 130 88 130C132 130 160 146 154 178Z"/><path class="o" d="M74 122C70 129 58 128 50 134M102 122C108 128 118 128 126 134M88 123V130"/><path class="t" d="M28 178q3-6 8-1M40 178q4-7 9 0M52 178q4-5 8 0M112 178q4-6 9 0M124 178q4-7 9 0M136 178q4-6 9 0"/></g><rect x="59" y="135.8" width="58" height="7.6" rx="3.800" fill="#fff" stroke="#111" stroke-width=".5"/><text x="88" y="141.2" font-size="4.3" text-anchor="middle" font-weight="600">Who is asleep in the den?</text></svg></div>
+  <div class="tip">There is no one right answer, so ask <b>“How do you know?”</b> <b>Ideas:</b> more geese · a chickadee or a blue jay · a snowshoe hare · a black bear or a groundhog. <b>Easier:</b> draw one. <b>Harder:</b> tell the story: what happens here in spring?</div>
   <div class="foot"><span style="display:inline-flex;align-items:center;gap:1.5mm"><svg viewBox="14 16 172 154" style="width:7mm;height:6mm" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>Little Wonderhands · Animal Explorers · free to print</span><span>Also a paperback: <i>Little Wonderhands Animal Builders</i></span></div>
 </main>
 <script>
-
 // On a phone the page is shown smaller; printing always uses the real size.
 const sheet = document.querySelector(".sheet");
 function fit() { sheet.style.zoom = ""; sheet.style.zoom = String(Math.min(1, (innerWidth - 16) / sheet.offsetWidth)); }

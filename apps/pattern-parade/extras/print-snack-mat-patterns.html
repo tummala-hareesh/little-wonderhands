@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snack-mat patterns · Pattern Parade</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* One printable page. Sized to fit both Letter and A4 (186 × 250 mm inside 12 mm margins). */
+@page { margin: 12mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #f3eee2; }
+.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #f3eee2; }
+.bar a, .bar button {
+  min-height: 44px; min-width: 44px; padding: 0 18px; border: none; border-radius: 22px; background: #fff; color: #1d3557;
+  font: inherit; font-size: 1rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+  text-decoration: none; cursor: pointer; box-shadow: 0 3px 0 rgba(29, 53, 87, 0.15);
+}
+.bar a:focus-visible, .bar button:focus-visible { outline: 4px solid #1d3557; outline-offset: 3px; }
+.sheet { width: 186mm; height: 250mm; margin: 8px auto 24px; padding: 6mm; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+@media screen { .sheet { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); } }
+@media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; zoom: 1 !important; } }
+h1 { margin: 0; font-size: 26pt; line-height: 1.1; }
+h2 { margin: 0; font-size: 14pt; line-height: 1.2; }
+.sub { margin: 1mm 0 3mm; font-size: 12.5pt; line-height: 1.3; }
+.foot { margin-top: auto; padding-top: 2mm; border-top: 0.4mm solid #999; font-size: 8.5pt; color: #444; display: flex; justify-content: space-between; gap: 4mm; }
+.tip { margin: 2.5mm 0 3mm; padding: 2mm 3mm; border: 0.4mm dashed #111; border-radius: 3mm; font-size: 10.5pt; line-height: 1.35; }
+.fill { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
+.row { display: flex; align-items: center; gap: 5mm; }
+.panel { border: 0.5mm solid #111; border-radius: 3mm; padding: 2.5mm 3.5mm; }
+.panel p, .fill p { margin: 0; font-size: 12.5pt; line-height: 1.3; }
+.cut { display: grid; border: 0.4mm dashed #111; }
+.cut > div { border: 0.4mm dashed #111; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.line { border-bottom: 0.5mm solid #111; display: inline-block; height: 7mm; }
+.ask { display: flex; gap: 3mm; align-items: flex-end; font-size: 13pt; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+.a, .b, .h, .a2 { fill: none; stroke: #111; stroke-width: .8; stroke-linejoin: round; stroke-linecap: round; }
+.a2 { stroke-width: 1.5; }
+.b { stroke-width: .5; }
+.h { stroke-width: .5; stroke-dasharray: 1.6 1.6; }
+.f { fill: #fff; }
+.k { fill: #111; stroke: none; }
+.g { fill: #d9d9d9; }
+.cutl { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: 3 2; }
+.fold { fill: none; stroke: #111; stroke-width: .7; stroke-dasharray: .1 1.8; stroke-linecap: round; }
+.o, .w, .t { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 2; }
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Page">
+  <a href="index.html" aria-label="Back to Pattern Parade extras">◀ Back</a>
+  <button type="button" onclick="print()">🖨 Print</button>
+</nav>
+<main class="sheet">
+  <h1>Snack-mat patterns</h1>
+  <p class="sub">Point and say it: apple, banana, apple, banana… What comes next? Put it on the mat!</p>
+  <div class="fill"><svg viewBox="0 0 174 184.5" style="width:174mm;height:184.5mm;overflow:visible" aria-hidden="true">
+<rect class="a f" x="3" y="0" width="168" height="28" rx="3"/>
+<path class="b" d="M3 2L0 2"/>
+<path class="b" d="M171 2L174 2"/>
+<path class="b" d="M3 4.2L0 4.2"/>
+<path class="b" d="M171 4.2L174 4.2"/>
+<path class="b" d="M3 6.4L0 6.4"/>
+<path class="b" d="M171 6.4L174 6.4"/>
+<path class="b" d="M3 8.6L0 8.6"/>
+<path class="b" d="M171 8.6L174 8.6"/>
+<path class="b" d="M3 10.8L0 10.8"/>
+<path class="b" d="M171 10.8L174 10.8"/>
+<path class="b" d="M3 13L0 13"/>
+<path class="b" d="M171 13L174 13"/>
+<path class="b" d="M3 15.2L0 15.2"/>
+<path class="b" d="M171 15.2L174 15.2"/>
+<path class="b" d="M3 17.4L0 17.4"/>
+<path class="b" d="M171 17.4L174 17.4"/>
+<path class="b" d="M3 19.6L0 19.6"/>
+<path class="b" d="M171 19.6L174 19.6"/>
+<path class="b" d="M3 21.8L0 21.8"/>
+<path class="b" d="M171 21.8L174 21.8"/>
+<path class="b" d="M3 24L0 24"/>
+<path class="b" d="M171 24L174 24"/>
+<path class="b" d="M3 26.2L0 26.2"/>
+<path class="b" d="M171 26.2L174 26.2"/>
+<g transform="translate(22 14)"><path class="a f" d="M0 -5C-4 -8 -9.500 -6 -9.500 0S-4.500 10.500 -2 9.600Q0 9 2 9.600C4.500 10.500 9.500 6 9.500 0S4 -8 0 -5Z"/>
+<path class="a" d="M0 -5Q0 -8.500 2 -10.500"/>
+<path class="b f" d="M1.500 -8Q5 -11.500 8 -9.500Q5.500 -6.500 1.500 -8Z"/>
+<path class="b" d="M-6.400 -1.500Q-6 -3.600 -4 -4"/>
+</g>
+<g transform="translate(48 14)"><path class="a f" d="M-9 -8C-9.500 3 -3 9.500 9 8.500C10.800 8 10.500 6 9 5.800C2 5.500 -4 1 -5.800 -8.600Z"/>
+<path class="a f" d="M-9 -8L-9.300 -10.500H-6.300L-5.800 -8.600"/>
+<path class="b" d="M-7.300 -6C-6.500 1.500 -1.500 6.500 7 7"/>
+</g>
+<g transform="translate(74 14)"><path class="a f" d="M0 -5C-4 -8 -9.500 -6 -9.500 0S-4.500 10.500 -2 9.600Q0 9 2 9.600C4.500 10.500 9.500 6 9.500 0S4 -8 0 -5Z"/>
+<path class="a" d="M0 -5Q0 -8.500 2 -10.500"/>
+<path class="b f" d="M1.500 -8Q5 -11.500 8 -9.500Q5.500 -6.500 1.500 -8Z"/>
+<path class="b" d="M-6.400 -1.500Q-6 -3.600 -4 -4"/>
+</g>
+<g transform="translate(100 14)"><path class="a f" d="M-9 -8C-9.500 3 -3 9.500 9 8.500C10.800 8 10.500 6 9 5.800C2 5.500 -4 1 -5.800 -8.600Z"/>
+<path class="a f" d="M-9 -8L-9.300 -10.500H-6.300L-5.800 -8.600"/>
+<path class="b" d="M-7.300 -6C-6.500 1.500 -1.500 6.500 7 7"/>
+</g>
+<rect class="h" x="115" y="3" width="22" height="22" rx="2"/>
+<rect class="h" x="141" y="3" width="22" height="22" rx="2"/>
+<rect class="a f" x="3" y="30.5" width="168" height="28" rx="3"/>
+<path class="b" d="M3 32.5L0 32.5"/>
+<path class="b" d="M171 32.5L174 32.5"/>
+<path class="b" d="M3 34.7L0 34.7"/>
+<path class="b" d="M171 34.7L174 34.7"/>
+<path class="b" d="M3 36.9L0 36.9"/>
+<path class="b" d="M171 36.9L174 36.9"/>
+<path class="b" d="M3 39.1L0 39.1"/>
+<path class="b" d="M171 39.1L174 39.1"/>
+<path class="b" d="M3 41.3L0 41.3"/>
+<path class="b" d="M171 41.3L174 41.3"/>
+<path class="b" d="M3 43.5L0 43.5"/>
+<path class="b" d="M171 43.5L174 43.5"/>
+<path class="b" d="M3 45.7L0 45.7"/>
+<path class="b" d="M171 45.7L174 45.7"/>
+<path class="b" d="M3 47.9L0 47.9"/>
+<path class="b" d="M171 47.9L174 47.9"/>
+<path class="b" d="M3 50.1L0 50.1"/>
+<path class="b" d="M171 50.1L174 50.1"/>
+<path class="b" d="M3 52.3L0 52.3"/>
+<path class="b" d="M171 52.3L174 52.3"/>
+<path class="b" d="M3 54.5L0 54.5"/>
+<path class="b" d="M171 54.5L174 54.5"/>
+<path class="b" d="M3 56.7L0 56.7"/>
+<path class="b" d="M171 56.7L174 56.7"/>
+<g transform="translate(22 44.5)"><path class="a f" d="M-7.500 9V-.5C-11 -2 -10.500 -8.500 -5 -8.500H5C10.500 -8.500 11 -2 7.500 -.5V9Z"/>
+<path class="b" d="M-5.300 6.800V-2C-8 -3.300 -7 -6.300 -4.500 -6.300H4.500C7 -6.300 8 -3.300 5.300 -2V6.800Z"/>
+</g>
+<g transform="translate(48 44.5)"><path class="a f" d="M-9.5 1L6 -7L9.5 1Z"/>
+<path class="a f" d="M-9.5 1L9.5 1L9.5 8.5L-9.5 8.5Z"/>
+<circle class="b" cx="-4" cy="4.8" r="1.6"/>
+<circle class="b" cx="4" cy="5.2" r="2"/>
+<circle class="b" cx="4" cy="-2.3" r="1.2"/>
+</g>
+<g transform="translate(74 44.5)"><path class="a f" d="M-7.500 9V-.5C-11 -2 -10.500 -8.500 -5 -8.500H5C10.500 -8.500 11 -2 7.500 -.5V9Z"/>
+<path class="b" d="M-5.300 6.800V-2C-8 -3.300 -7 -6.300 -4.500 -6.300H4.500C7 -6.300 8 -3.300 5.300 -2V6.800Z"/>
+</g>
+<g transform="translate(100 44.5)"><path class="a f" d="M-9.5 1L6 -7L9.5 1Z"/>
+<path class="a f" d="M-9.5 1L9.5 1L9.5 8.5L-9.5 8.5Z"/>
+<circle class="b" cx="-4" cy="4.8" r="1.6"/>
+<circle class="b" cx="4" cy="5.2" r="2"/>
+<circle class="b" cx="4" cy="-2.3" r="1.2"/>
+</g>
+<rect class="h" x="115" y="33.5" width="22" height="22" rx="2"/>
+<rect class="h" x="141" y="33.5" width="22" height="22" rx="2"/>
+<rect class="a f" x="3" y="61" width="168" height="28" rx="3"/>
+<path class="b" d="M3 63L0 63"/>
+<path class="b" d="M171 63L174 63"/>
+<path class="b" d="M3 65.2L0 65.2"/>
+<path class="b" d="M171 65.2L174 65.2"/>
+<path class="b" d="M3 67.4L0 67.4"/>
+<path class="b" d="M171 67.4L174 67.4"/>
+<path class="b" d="M3 69.6L0 69.6"/>
+<path class="b" d="M171 69.6L174 69.6"/>
+<path class="b" d="M3 71.8L0 71.8"/>
+<path class="b" d="M171 71.8L174 71.8"/>
+<path class="b" d="M3 74L0 74"/>
+<path class="b" d="M171 74L174 74"/>
+<path class="b" d="M3 76.2L0 76.2"/>
+<path class="b" d="M171 76.2L174 76.2"/>
+<path class="b" d="M3 78.4L0 78.4"/>
+<path class="b" d="M171 78.4L174 78.4"/>
+<path class="b" d="M3 80.6L0 80.6"/>
+<path class="b" d="M171 80.6L174 80.6"/>
+<path class="b" d="M3 82.8L0 82.8"/>
+<path class="b" d="M171 82.8L174 82.8"/>
+<path class="b" d="M3 85L0 85"/>
+<path class="b" d="M171 85L174 85"/>
+<path class="b" d="M3 87.2L0 87.2"/>
+<path class="b" d="M171 87.2L174 87.2"/>
+<g transform="translate(22 75)"><path class="a f" d="M0 -7C-4 -7 -3.500 -2 -5.500 1C-9 6 -5 10.500 0 10.500S9 6 5.500 1C3.500 -2 4 -7 0 -7Z"/>
+<path class="a" d="M0 -7Q0 -9.500 1.500 -11"/>
+<path class="b f" d="M1 -8.500Q4.500 -11.500 7.500 -9Q4.500 -6.500 1 -8.500Z"/>
+</g>
+<g transform="translate(48 75)"><path class="a f" d="M0 -7C-4 -7 -3.500 -2 -5.500 1C-9 6 -5 10.500 0 10.500S9 6 5.500 1C3.500 -2 4 -7 0 -7Z"/>
+<path class="a" d="M0 -7Q0 -9.500 1.500 -11"/>
+<path class="b f" d="M1 -8.500Q4.500 -11.500 7.500 -9Q4.500 -6.500 1 -8.500Z"/>
+</g>
+<g transform="translate(74 75)"><path class="a f" d="M-7 0L7 0L5 9.5L-5 9.5Z"/>
+<path class="b" d="M-3 .5L-2.200 9.500M3 .5L2.200 9.500M0 .5V9.500"/>
+<path class="a f" d="M-7.500 .8C-11.500 -1 -9 -6 -6 -5.600C-5 -10.500 5 -10.500 6 -5.600C9 -6 11.500 -1 7.500 .8Z"/>
+<path class="b" d="M-4 -4l1 1M1.500 -6l1 1M4 -2.500l1 1M-1 -2l1 1"/>
+</g>
+<g transform="translate(100 75)"><path class="a f" d="M0 -7C-4 -7 -3.500 -2 -5.500 1C-9 6 -5 10.500 0 10.500S9 6 5.500 1C3.500 -2 4 -7 0 -7Z"/>
+<path class="a" d="M0 -7Q0 -9.500 1.500 -11"/>
+<path class="b f" d="M1 -8.500Q4.500 -11.500 7.500 -9Q4.500 -6.500 1 -8.500Z"/>
+</g>
+<g transform="translate(126 75)"><path class="a f" d="M0 -7C-4 -7 -3.500 -2 -5.500 1C-9 6 -5 10.500 0 10.500S9 6 5.500 1C3.500 -2 4 -7 0 -7Z"/>
+<path class="a" d="M0 -7Q0 -9.500 1.500 -11"/>
+<path class="b f" d="M1 -8.500Q4.500 -11.500 7.500 -9Q4.500 -6.500 1 -8.500Z"/>
+</g>
+<rect class="h" x="141" y="64" width="22" height="22" rx="2"/>
+<text x="0" y="99" font-size="5.6" font-weight="700" text-anchor="start">My own snack mat</text>
+<rect class="a f" x="3" y="101" width="168" height="28" rx="3"/>
+<rect class="h" x="11" y="104" width="22" height="22" rx="2"/>
+<rect class="h" x="37" y="104" width="22" height="22" rx="2"/>
+<rect class="h" x="63" y="104" width="22" height="22" rx="2"/>
+<rect class="h" x="89" y="104" width="22" height="22" rx="2"/>
+<rect class="h" x="115" y="104" width="22" height="22" rx="2"/>
+<rect class="h" x="141" y="104" width="22" height="22" rx="2"/>
+<path class="b" d="M3 103L0 103"/>
+<path class="b" d="M171 103L174 103"/>
+<path class="b" d="M3 105.2L0 105.2"/>
+<path class="b" d="M171 105.2L174 105.2"/>
+<path class="b" d="M3 107.4L0 107.4"/>
+<path class="b" d="M171 107.4L174 107.4"/>
+<path class="b" d="M3 109.6L0 109.6"/>
+<path class="b" d="M171 109.6L174 109.6"/>
+<path class="b" d="M3 111.8L0 111.8"/>
+<path class="b" d="M171 111.8L174 111.8"/>
+<path class="b" d="M3 114L0 114"/>
+<path class="b" d="M171 114L174 114"/>
+<path class="b" d="M3 116.2L0 116.2"/>
+<path class="b" d="M171 116.2L174 116.2"/>
+<path class="b" d="M3 118.4L0 118.4"/>
+<path class="b" d="M171 118.4L174 118.4"/>
+<path class="b" d="M3 120.6L0 120.6"/>
+<path class="b" d="M171 120.6L174 120.6"/>
+<path class="b" d="M3 122.8L0 122.8"/>
+<path class="b" d="M171 122.8L174 122.8"/>
+<path class="b" d="M3 125L0 125"/>
+<path class="b" d="M171 125L174 125"/>
+<path class="b" d="M3 127.2L0 127.2"/>
+<path class="b" d="M171 127.2L174 127.2"/>
+<rect class="cutl" x="9" y="132.5" width="156" height="51" rx="0"/>
+<path class="cutl" d="M9 158L165 158"/>
+<path class="cutl" d="M35 132.5L35 183.5"/>
+<path class="cutl" d="M61 132.5L61 183.5"/>
+<path class="cutl" d="M87 132.5L87 183.5"/>
+<path class="cutl" d="M113 132.5L113 183.5"/>
+<path class="cutl" d="M139 132.5L139 183.5"/>
+<g transform="translate(1.5 133.5) scale(0.06)"><g fill="none" stroke="#111" stroke-width="9" stroke-linecap="round"><circle cx="18" cy="24" r="14"/><circle cx="18" cy="76" r="14"/><path d="M30 32L96 72M30 68L96 28"/></g></g>
+<g transform="translate(22 145.25)"><path class="a f" d="M0 -5C-4 -8 -9.500 -6 -9.500 0S-4.500 10.500 -2 9.600Q0 9 2 9.600C4.500 10.500 9.500 6 9.500 0S4 -8 0 -5Z"/>
+<path class="a" d="M0 -5Q0 -8.500 2 -10.500"/>
+<path class="b f" d="M1.500 -8Q5 -11.500 8 -9.500Q5.500 -6.500 1.500 -8Z"/>
+<path class="b" d="M-6.400 -1.500Q-6 -3.600 -4 -4"/>
+</g>
+<g transform="translate(22 170.75)"><path class="a f" d="M0 -5C-4 -8 -9.500 -6 -9.500 0S-4.500 10.500 -2 9.600Q0 9 2 9.600C4.500 10.500 9.500 6 9.500 0S4 -8 0 -5Z"/>
+<path class="a" d="M0 -5Q0 -8.500 2 -10.500"/>
+<path class="b f" d="M1.500 -8Q5 -11.500 8 -9.500Q5.500 -6.500 1.500 -8Z"/>
+<path class="b" d="M-6.400 -1.500Q-6 -3.600 -4 -4"/>
+</g>
+<g transform="translate(48 145.25)"><path class="a f" d="M-9 -8C-9.500 3 -3 9.500 9 8.500C10.800 8 10.500 6 9 5.800C2 5.500 -4 1 -5.800 -8.600Z"/>
+<path class="a f" d="M-9 -8L-9.300 -10.500H-6.300L-5.800 -8.600"/>
+<path class="b" d="M-7.300 -6C-6.500 1.500 -1.500 6.500 7 7"/>
+</g>
+<g transform="translate(48 170.75)"><path class="a f" d="M-9 -8C-9.500 3 -3 9.500 9 8.500C10.800 8 10.500 6 9 5.800C2 5.500 -4 1 -5.800 -8.600Z"/>
+<path class="a f" d="M-9 -8L-9.300 -10.500H-6.300L-5.800 -8.600"/>
+<path class="b" d="M-7.300 -6C-6.500 1.500 -1.500 6.500 7 7"/>
+</g>
+<g transform="translate(74 145.25)"><path class="a f" d="M-7.500 9V-.5C-11 -2 -10.500 -8.500 -5 -8.500H5C10.500 -8.500 11 -2 7.500 -.5V9Z"/>
+<path class="b" d="M-5.300 6.800V-2C-8 -3.300 -7 -6.300 -4.500 -6.300H4.500C7 -6.300 8 -3.300 5.300 -2V6.800Z"/>
+</g>
+<g transform="translate(74 170.75)"><path class="a f" d="M-7.500 9V-.5C-11 -2 -10.500 -8.500 -5 -8.500H5C10.500 -8.500 11 -2 7.500 -.5V9Z"/>
+<path class="b" d="M-5.300 6.800V-2C-8 -3.300 -7 -6.300 -4.500 -6.300H4.500C7 -6.300 8 -3.300 5.300 -2V6.800Z"/>
+</g>
+<g transform="translate(100 145.25)"><path class="a f" d="M-9.5 1L6 -7L9.5 1Z"/>
+<path class="a f" d="M-9.5 1L9.5 1L9.5 8.5L-9.5 8.5Z"/>
+<circle class="b" cx="-4" cy="4.8" r="1.6"/>
+<circle class="b" cx="4" cy="5.2" r="2"/>
+<circle class="b" cx="4" cy="-2.3" r="1.2"/>
+</g>
+<g transform="translate(100 170.75)"><path class="a f" d="M-9.5 1L6 -7L9.5 1Z"/>
+<path class="a f" d="M-9.5 1L9.5 1L9.5 8.5L-9.5 8.5Z"/>
+<circle class="b" cx="-4" cy="4.8" r="1.6"/>
+<circle class="b" cx="4" cy="5.2" r="2"/>
+<circle class="b" cx="4" cy="-2.3" r="1.2"/>
+</g>
+<g transform="translate(126 145.25)"><path class="a f" d="M0 -7C-4 -7 -3.500 -2 -5.500 1C-9 6 -5 10.500 0 10.500S9 6 5.500 1C3.500 -2 4 -7 0 -7Z"/>
+<path class="a" d="M0 -7Q0 -9.500 1.500 -11"/>
+<path class="b f" d="M1 -8.500Q4.500 -11.500 7.500 -9Q4.500 -6.500 1 -8.500Z"/>
+</g>
+<g transform="translate(126 170.75)"><path class="a f" d="M0 -7C-4 -7 -3.500 -2 -5.500 1C-9 6 -5 10.500 0 10.500S9 6 5.500 1C3.500 -2 4 -7 0 -7Z"/>
+<path class="a" d="M0 -7Q0 -9.500 1.500 -11"/>
+<path class="b f" d="M1 -8.500Q4.500 -11.500 7.500 -9Q4.500 -6.500 1 -8.500Z"/>
+</g>
+<g transform="translate(152 145.25)"><path class="a f" d="M-7 0L7 0L5 9.5L-5 9.5Z"/>
+<path class="b" d="M-3 .5L-2.200 9.500M3 .5L2.200 9.500M0 .5V9.500"/>
+<path class="a f" d="M-7.500 .8C-11.500 -1 -9 -6 -6 -5.600C-5 -10.500 5 -10.500 6 -5.600C9 -6 11.500 -1 7.500 .8Z"/>
+<path class="b" d="M-4 -4l1 1M1.500 -6l1 1M4 -2.500l1 1M-1 -2l1 1"/>
+</g>
+<g transform="translate(152 170.75)"><path class="a f" d="M-7 0L7 0L5 9.5L-5 9.5Z"/>
+<path class="b" d="M-3 .5L-2.200 9.500M3 .5L2.200 9.500M0 .5V9.500"/>
+<path class="a f" d="M-7.500 .8C-11.500 -1 -9 -6 -6 -5.600C-5 -10.500 5 -10.500 6 -5.600C9 -6 11.500 -1 7.500 .8Z"/>
+<path class="b" d="M-4 -4l1 1M1.500 -6l1 1M4 -2.500l1 1M-1 -2l1 1"/>
+</g>
+
+</svg></div>
+  <div class="tip"><b>For grown-ups:</b> cut out the 12 snacks. Mat 1: apple, banana. Mat 2: toast, cheese. Mat 3: muffin. Don’t glue, so you can play again. <b>First time?</b> Put snacks on top of the pictures. <b>Older?</b> Use 3 snacks in turns on your own mat.</div>
+  <div class="foot"><span style="display:inline-flex;align-items:center;gap:1.5mm"><svg viewBox="14 16 172 154" style="width:7mm;height:6mm" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>Little Wonderhands · Pattern Parade · free to print</span><span>Also a paperback: <i>Little Wonderhands Pattern Builders</i></span></div>
+</main>
+<script>
+// On a phone the page is shown smaller; printing always uses the real size.
+const sheet = document.querySelector(".sheet");
+function fit() { sheet.style.zoom = ""; sheet.style.zoom = String(Math.min(1, (innerWidth - 16) / sheet.offsetWidth)); }
+addEventListener("resize", fit); addEventListener("beforeprint", () => { sheet.style.zoom = ""; }); addEventListener("afterprint", fit);
+fit();
+</script>
+</body>
+</html>

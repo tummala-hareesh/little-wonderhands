@@ -346,12 +346,16 @@ const PRINTS = [
     art: "<ellipse cx=\"50\" cy=\"60\" rx=\"22\" ry=\"28\"/><path d=\"M50 32V88 M28 50L10 42 M28 70L10 76 M72 50L90 42 M72 70L90 76 M42 30L34 12 M58 30L66 12\"/>" },
   { href: "print-secret-star.html", name: "Secret star", kind: "Draw a map",
     art: "<path d=\"M50 10L61 38L92 40L68 59L76 90L50 72L24 90L32 59L8 40L39 38Z\"/>" },
-  { href: "print-build-a-snowman.html", name: "Build a snowman", kind: "Put in order",
+  { href: "print-build-a-snowman.html", name: "Build a snowman", kind: "Cut and order",
     art: "<circle cx=\"50\" cy=\"68\" r=\"24\"/><circle cx=\"50\" cy=\"30\" r=\"15\"/><path d=\"M34 14H66\"/>" },
   { href: "print-code-bracelet.html", name: "Code that never ends", kind: "Make a ring",
     art: "<ellipse cx=\"50\" cy=\"34\" rx=\"42\" ry=\"18\"/><path d=\"M8 34V62C8 88 92 88 92 62V34 M50 80V60 M40 69L50 58L60 69\"/>" },
   { href: "print-pixel-picture.html", name: "Secret pixel picture", kind: "Colour by code",
     art: "<path d=\"M10 10H90V90H10Z M30 10V90 M50 10V90 M70 10V90 M10 30H90 M10 50H90 M10 70H90\"/><path d=\"M36 36L44 44 M56 36L64 44 M36 56L44 64\" stroke-width=\"6\"/>" },
+  { href: "print-burrow-map.html", name: "Bunny’s first map", kind: "Draw the arrows",
+    art: "<ellipse cx=\"20\" cy=\"78\" rx=\"14\" ry=\"7\"/><ellipse cx=\"56\" cy=\"78\" rx=\"14\" ry=\"7\"/><path d=\"M60 48C60 12 96 12 96 48Z M72 48V38A6 6 0 0 1 84 38V48\"/><path d=\"M24 64Q38 50 52 64\" stroke-dasharray=\"4 5\"/>" },
+  { href: "print-say-it-shorter.html", name: "Say it shorter", kind: "Match the code",
+    art: "<path d=\"M8 30H92V70H8Z M54 50H78 M68 40L78 50L68 60\"/><path d=\"M20 40H34L26 48Q36 50 32 57Q27 62 20 58\"/>" },
 ];
 // The print-on-demand paperback. Its source is books/bunny-hops/book.html (not on this site); the peeks are made by
 // tools/book.js. status: "soon" until it is on sale; then "available" with its isbn and url: the plain Amazon product
@@ -375,7 +379,7 @@ const ACTIVITIES = [
     src: [{ t: "Unplugged Human Robots, Purdue Extension 4-H", u: "https://extension.purdue.edu/4-H/_docs/volunteer/resources-and-development/stem/unplugged-human-robot.pdf" }] },
   { e: "🧸", name: "Rescue the teddy", time: "15 min", ages: "4–6", cost: "free", from: "Arrow cards",
     need: ["the Arrow cards print, cut apart by a grown-up", "a soft toy to rescue", "3 cushions to go around"],
-    steps: ["Put the toy across the room and the cushions in the way.", "Your child lays arrow cards in a row on the floor, all facing the same way as you.", "Say “Go!” and walk it, one card at a time. Stop at the first card that goes wrong and change just that one."],
+    steps: ["Put the toy across the room and the cushions in the way.", "Your child lays arrow cards in a row on the floor, grass at the bottom, all facing the same way as you.", "Say “Go!” and walk it, one card at a time. Stop at the first card that goes wrong and change just that one."],
     say: ["“Show me the path with your finger first.”", "“Which card was the first to go wrong?”", "“Is there another way round?”"],
     older: "Ages 4–5: three cards. Ages 5–6: six or more, then swap jobs: your child is the robot.",
     src: [] },

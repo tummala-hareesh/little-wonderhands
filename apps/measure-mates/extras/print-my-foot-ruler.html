@@ -40,16 +40,18 @@ table { width: 100%; border-collapse: collapse; }
 th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
 svg { display: block; flex: none; }
 svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
-.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.w { fill: #fff; }
-.t { stroke-width: 1.6; }
-.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.a, .b, .h, .a2 { fill: none; stroke: #111; stroke-width: .8; stroke-linejoin: round; stroke-linecap: round; }
+.a2 { stroke-width: 1.5; }
+.b { stroke-width: .5; }
+.h { stroke-width: .5; stroke-dasharray: 1.6 1.6; }
+.f { fill: #fff; }
 .k { fill: #111; stroke: none; }
-.m { fill: none; stroke: #111; stroke-width: .7; stroke-linejoin: round; stroke-linecap: round; }
-.mw { fill: #fff; stroke: #111; stroke-width: .7; stroke-linejoin: round; stroke-linecap: round; }
+.g { fill: #d9d9d9; }
 .cutl { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: 3 2; }
-.fold { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: .1 1.8; stroke-linecap: round; }
-.thin { fill: none; stroke: #777; stroke-width: .3; }
+.fold { fill: none; stroke: #111; stroke-width: .7; stroke-dasharray: .1 1.8; stroke-linecap: round; }
+.o, .w, .t { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 2; }
 </style>
 </head>
 <body>
@@ -59,9 +61,68 @@ svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
 </nav>
 <main class="sheet">
   <h1>My foot is a ruler</h1>
-  <p class="sub">Trace your foot, cut it out, and measure everything! Put it down end to end, with no gaps.</p>
-  <div class="fill"><svg viewBox="0 0 174 178" style="width:174mm;height:178mm" aria-hidden="true"><rect class="m" style="" x="0.5" y="0.5" width="88" height="177" rx="3"/><text x="44" y="10" font-size="5.4" text-anchor="middle" font-weight="600" >Trace your foot here</text><text x="44" y="170" font-size="5" text-anchor="middle" font-weight="600" >This is my ruler!</text><rect class="m" style="" x="93" y="0.5" width="80.5" height="177" rx="3"/><text x="133" y="10" font-size="5.6" text-anchor="middle" font-weight="600" >How many of my feet?</text><rect class="m" style="" x="97" y="18" width="72" height="28" rx="2"/><g transform="translate(99 21) scale(.17)"><path class="w" d="M8 34H92V80H8Z"/><path class="w" d="M14 40H44V60H14ZM8 60H92V80H8Z"/><path class="o" d="M10 80V90M90 80V90"/></g><text x="119" y="29" font-size="5" text-anchor="start" font-weight="600" >My bed</text><path class="m" style="stroke-width:0.4" d="M121 41H143"/><text x="146" y="41" font-size="4.8" text-anchor="start" font-weight="400" >feet</text><rect class="m" style="" x="97" y="49" width="72" height="28" rx="2"/><g transform="translate(99 52) scale(.17)"><path class="w" d="M26 6H74V94H26Z"/><circle class="k" cx="64" cy="52" r="4"/></g><text x="119" y="60" font-size="5" text-anchor="start" font-weight="600" >The door</text><path class="m" style="stroke-width:0.4" d="M121 72H143"/><text x="146" y="72" font-size="4.8" text-anchor="start" font-weight="400" >feet</text><rect class="m" style="" x="97" y="80" width="72" height="28" rx="2"/><g transform="translate(99 83) scale(.17)"><path class="w" d="M6 34H94V46H6Z"/><path class="o" d="M16 46V90M84 46V90"/></g><text x="119" y="91" font-size="5" text-anchor="start" font-weight="600" >The table</text><path class="m" style="stroke-width:0.4" d="M121 103H143"/><text x="146" y="103" font-size="4.8" text-anchor="start" font-weight="400" >feet</text><rect class="m" style="" x="97" y="111" width="72" height="28" rx="2"/><g transform="translate(99 114) scale(.17)"><circle class="w" cx="15" cy="58" r="11"/><path class="w" d="M28 50H62V68H28Z"/><path class="w" d="M62 51H92V58H62ZM62 60H92V67H62Z"/><circle class="k" cx="13" cy="54" r="1.8"/></g><text x="119" y="122" font-size="5" text-anchor="start" font-weight="600" >Me, lying down</text><path class="m" style="stroke-width:0.4" d="M121 134H143"/><text x="146" y="134" font-size="4.8" text-anchor="start" font-weight="400" >feet</text><rect class="m" style="" x="97" y="142" width="72" height="28" rx="2"/><text x="101" y="153" font-size="5" text-anchor="start" font-weight="600" >I choose:</text><path class="m" style="stroke-width:0.4" d="M121 165H143"/><text x="146" y="165" font-size="4.8" text-anchor="start" font-weight="400" >feet</text></svg></div>
-  <div class="tip">Stand on the paper while a grown-up traces, then cut the foot out together. Mark each spot with a finger so you don’t lose count. Guess before you measure! Then a grown-up measures the bed with <b>their</b> foot. Why is the number smaller? (Their ruler is longer.)</div>
+  <p class="sub">Trace your foot, cut it out and measure everything! End to end, no gaps.</p>
+  <div class="fill"><svg viewBox="0 0 174 207" style="width:174mm;height:207mm;overflow:visible" aria-hidden="true">
+<rect class="a" x="0.5" y="0.5" width="96" height="206" rx="4"/>
+<text x="0" y="0" font-size="4.300" font-weight="600" text-anchor="middle" transform="translate(7 103.5) rotate(-90)">Trace your foot here. Put your heel on the bottom line.</text><text x="101" y="8" font-size="6.2" font-weight="700" text-anchor="start">How many of my feet?</text>
+<rect class="a f" x="101" y="13" width="72.5" height="23" rx="3"/>
+<g transform="translate(118 25) scale(0.95)"><path class="a2" d="M-13 -9V9M13 -3V9"/>
+<rect class="a f" x="-13" y="-1" width="26" height="6.5" rx="0.8"/>
+<rect class="a f" x="-11.5" y="-4.5" width="8" height="4" rx="1.5"/>
+<path class="b" d="M-3 -1V5.500M3 2l1.500 1.500M8 1l1.500 1.500"/>
+</g>
+<text x="136" y="22" font-size="5" font-weight="600" text-anchor="start">my bed</text>
+<path class="a" d="M136 32L154 32"/>
+<text x="157" y="31" font-size="5" font-weight="400" text-anchor="start">feet</text>
+<rect class="a f" x="101" y="38.5" width="72.5" height="23" rx="3"/>
+<g transform="translate(118 50.5) scale(0.95)"><rect class="a f" x="-6.5" y="-11" width="13" height="22" rx="0.5"/>
+<rect class="b" x="-4" y="-8.5" width="8" height="7.5" rx="0.4"/>
+<rect class="b" x="-4" y="1.5" width="8" height="7" rx="0.4"/>
+<circle class="k" cx="4.4" cy="0.2" r="0.8"/>
+<path class="a" d="M-10 11L10 11"/>
+</g>
+<text x="136" y="47.5" font-size="5" font-weight="600" text-anchor="start">the door</text>
+<path class="a" d="M136 57.5L154 57.5"/>
+<text x="157" y="56.5" font-size="5" font-weight="400" text-anchor="start">feet</text>
+<rect class="a f" x="101" y="64" width="72.5" height="23" rx="3"/>
+<g transform="translate(118 76) scale(0.95)"><rect class="a f" x="-13" y="-6" width="26" height="3.5" rx="0.6"/>
+<path class="a2" d="M-10 -2.5L-10 9"/>
+<path class="a2" d="M10 -2.5L10 9"/>
+<path class="b f" d="M-4 -7.500Q-4 -6 0 -6T4 -7.500L4.500 -9H-4.500Z"/>
+</g>
+<text x="136" y="73" font-size="5" font-weight="600" text-anchor="start">the table</text>
+<path class="a" d="M136 83L154 83"/>
+<text x="157" y="82" font-size="5" font-weight="400" text-anchor="start">feet</text>
+<rect class="a f" x="101" y="89.5" width="72.5" height="23" rx="3"/>
+<g transform="translate(118 101.5) scale(0.95)"><path class="a" d="M-14 7H14"/>
+<circle class="a f" cx="-10" cy="1.5" r="4"/>
+<rect class="a f" x="-6" y="-1.5" width="11" height="7" rx="2"/>
+<path class="a2" d="M5 1L14 1"/>
+<path class="a2" d="M5 4.5L14 4.5"/>
+<circle class="k" cx="-11" cy="0.6" r="0.5"/>
+</g>
+<text x="136" y="98.5" font-size="5" font-weight="600" text-anchor="start">me, lying down</text>
+<path class="a" d="M136 108.5L154 108.5"/>
+<text x="157" y="107.5" font-size="5" font-weight="400" text-anchor="start">feet</text>
+<rect class="a f" x="101" y="115" width="72.5" height="23" rx="3"/>
+<text x="105" y="124" font-size="5" font-weight="600" text-anchor="start">I choose:</text>
+<path class="a" d="M136 134L154 134"/>
+<text x="157" y="133" font-size="5" font-weight="400" text-anchor="start">feet</text>
+<rect class="h" x="101" y="143" width="72.5" height="63.5" rx="3"/>
+<text x="105" y="150" font-size="3.75" font-weight="400" text-anchor="start"><tspan font-weight='700'>For grown-ups:</tspan> stand your child on</text>
+<text x="105" y="154.75" font-size="3.75" font-weight="400" text-anchor="start">the page and trace. Cut the foot out.</text>
+<text x="105" y="159.5" font-size="3.75" font-weight="400" text-anchor="start">Put it down heel to toe, no gaps, and</text>
+<text x="105" y="164.25" font-size="3.75" font-weight="400" text-anchor="start">mark each spot with a finger. Guess</text>
+<text x="105" y="169" font-size="3.75" font-weight="400" text-anchor="start">before you measure!</text>
+<text x="105" y="173.75" font-size="3.75" font-weight="400" text-anchor="start"></text>
+<text x="105" y="178.5" font-size="3.75" font-weight="400" text-anchor="start">Then measure the bed with <tspan font-weight='700'>your</tspan> foot.</text>
+<text x="105" y="183.25" font-size="3.75" font-weight="400" text-anchor="start">Why is the number smaller? (Your</text>
+<text x="105" y="188" font-size="3.75" font-weight="400" text-anchor="start">ruler is longer.)</text>
+<text x="105" y="192.75" font-size="3.75" font-weight="400" text-anchor="start"></text>
+<text x="105" y="197.5" font-size="3.75" font-weight="400" text-anchor="start">Foot too long for the box? Trace it on</text>
+<text x="105" y="202.25" font-size="3.75" font-weight="400" text-anchor="start">the back of the page.</text>
+
+</svg></div>
   <div class="foot"><span style="display:inline-flex;align-items:center;gap:1.5mm"><svg viewBox="14 16 172 154" style="width:7mm;height:6mm" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>Little Wonderhands · Measure Mates · free to print</span><span>Also a paperback: <i>Little Wonderhands Measure Builders</i></span></div>
 </main>
 <script>

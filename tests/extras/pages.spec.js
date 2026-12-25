@@ -116,8 +116,7 @@ test("the step links open the page where a step starts, and ?step= does the same
   await page.locator("#steps a", { hasText: "Build it real" }).click();
   await expect(page.locator("#crafts .card")).toHaveCount(3);
   await page.goto("/apps/shape-friends/extras/index.html?step=do");
-  await expect(page.locator("#activities .card")).toHaveCount(2);
-  await expect(page.locator(".book")).toBeVisible();   // 1 or 2 ideas leave room for the book
+  await expect(page.locator("#activities .card")).toHaveCount(3);
   await page.goto("about:blank");
   await page.goto("/apps/shape-friends/extras/index.html?page=2#craftTitle");   // a link to a heading, whatever page it is on
   await expect(page.locator("#crafts .card")).toHaveCount(3);

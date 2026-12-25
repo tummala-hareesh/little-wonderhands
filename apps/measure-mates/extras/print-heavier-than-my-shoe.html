@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Heavier than my shoe? · Measure Mates</title>
+<title>Heavier than my shoe · Measure Mates</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
@@ -40,11 +40,18 @@ table { width: 100%; border-collapse: collapse; }
 th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
 svg { display: block; flex: none; }
 svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
-.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.w { fill: #fff; }
-.t { stroke-width: 1.6; }
-.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.a, .b, .h, .a2 { fill: none; stroke: #111; stroke-width: .8; stroke-linejoin: round; stroke-linecap: round; }
+.a2 { stroke-width: 1.5; }
+.b { stroke-width: .5; }
+.h { stroke-width: .5; stroke-dasharray: 1.6 1.6; }
+.f { fill: #fff; }
 .k { fill: #111; stroke: none; }
+.g { fill: #d9d9d9; }
+.cutl { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: 3 2; }
+.fold { fill: none; stroke: #111; stroke-width: .7; stroke-dasharray: .1 1.8; stroke-linecap: round; }
+.o, .w, .t { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 2; }
 </style>
 </head>
 <body>
@@ -55,9 +62,40 @@ svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
 <main class="sheet">
   <h1>Heavier than my shoe?</h1>
   <p class="sub">Shoe in one hand, something else in the other. Shut your eyes. Which arm goes down?</p>
-  <div style="display:flex;justify-content:center"><svg viewBox="0 0 330 204.6" style="width:3.3in;height:2.046in" aria-hidden="true"><path class="w" d="M165 158.6L193 200.6H137Z"/><g transform="rotate(-10 165 158.6)"><rect class="w" x="10" y="152.6" width="310" height="12" rx="6"/><g transform="translate(11.700000000000003 72.7) scale(0.85)"><path class="w" d="M10 40C24 48 34 46 40 34L62 54C72 62 92 60 92 80H10Z"/><path class="o" d="M10 82H92"/><path class="t" d="M46 44L38 54 M54 50L46 60"/></g><g transform="translate(233.3 72.7) scale(0.85)"><path class="w" d="M20 82C14 48 44 14 84 10C90 44 66 76 30 80Z"/><path class="o" d="M10 94L66 30"/><path class="t" d="M34 66L58 64 M46 52L70 47 M34 66L33 48 M46 52L48 32"/></g></g></svg></div>
-  <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4mm"><div class="panel"><h2>Heavier than my shoe</h2></div><div class="panel"><h2>Lighter than my shoe</h2></div><div class="panel"><h2>Big, but light!</h2></div><div class="panel"><h2>Small, but heavy!</h2></div></div>
-  <div class="tip">Draw what you find. Ask: “Which arm is working harder?” If it’s too close to tell, put each thing in a bag with handles and let your arms hang down. Choose things a small child can lift, and nothing that breaks.</div>
+  <div class="fill"><svg viewBox="0 0 174 184" style="width:174mm;height:184mm;overflow:visible" aria-hidden="true">
+<path class="a2" d="M80 53L80 65"/>
+<path class="a2" d="M94 53L94 65"/>
+<path class="a2" d="M75 65.5h6M93 65.5h6"/>
+<path class="a f" d="M79 30Q87 27 95 30L99 54H75Z"/>
+<path class="a f" d="M79.5 30.5L56 42L57.5 46L78 38Z"/>
+<path class="a f" d="M94.5 30.5L117 18L119 22L96.5 38Z"/>
+<circle class="a f" cx="87" cy="17" r="11.5"/>
+<path class="a f" d="M75.7 15Q78 3 87 3.5T98.3 15Q91 14 88 9Q83 15 75.7 15Z"/>
+<path class="b" d="M81 18.5q2 1.800 4 0M89 18.5q2 1.800 4 0M84 23.5q3 2.600 6 0"/>
+<circle class="a f" cx="55" cy="44.3" r="3.2"/>
+<circle class="a f" cx="119.5" cy="19.4" r="3.2"/>
+<g transform="translate(38 20.5)"><g transform="translate(0 0) scale(0.24)"><path class="w" d="M10 40C24 48 34 46 40 34L62 54C72 62 92 60 92 80H10Z"/><path class="o" d="M10 82H92"/><path class="t" d="M46 44L38 54M54 50L46 60"/></g>
+</g>
+<g transform="translate(118 -4) scale(0.22)"><path class="w" d="M20 82C14 48 44 14 84 10C90 44 66 76 30 80Z"/><path class="o" d="M10 94L66 30"/><path class="t" d="M34 66L58 64M46 52L70 47M34 66L33 48M46 52L48 32"/></g>
+<path class="a2" d="M27 30V44M22.500 39.500L27 44.500L31.500 39.500"/>
+<path class="a2" d="M149 22V8M144.500 12.500L149 7.500L153.500 12.500"/>
+<text x="27" y="53" font-size="4.7" font-weight="600" text-anchor="middle">heavier: goes down</text>
+<text x="147" y="30" font-size="4.7" font-weight="600" text-anchor="middle">lighter: goes up</text>
+<rect class="a f" x="0" y="70" width="85.5" height="55" rx="4"/>
+<text x="4.5" y="78.5" font-size="5.6" font-weight="700" text-anchor="start">Heavier than my shoe</text>
+<g transform="translate(78 77)"><path class="a2" d="M0 -4V3M-2.500 .5L0 3.500L2.500 .5"/>
+</g>
+<rect class="a f" x="88.5" y="70" width="85.5" height="55" rx="4"/>
+<text x="93" y="78.5" font-size="5.6" font-weight="700" text-anchor="start">Lighter than my shoe</text>
+<g transform="translate(166.5 77)"><path class="a2" d="M0 4V-3M-2.500 -.5L0 -3.500L2.500 -.5"/>
+</g>
+<rect class="a f" x="0" y="127.5" width="85.5" height="55" rx="4"/>
+<text x="4.5" y="136" font-size="5.6" font-weight="700" text-anchor="start">Big, but light!</text>
+<rect class="a f" x="88.5" y="127.5" width="85.5" height="55" rx="4"/>
+<text x="93" y="136" font-size="5.6" font-weight="700" text-anchor="start">Small, but heavy!</text>
+
+</svg></div>
+  <div class="tip"><b>For grown-ups:</b> your child draws what they find. Ask “Which arm is working harder?” Too close to tell? Put each thing in a bag with handles and let both arms hang down. Choose things a small child can lift, bigger than a toilet-paper roll, that won’t break.</div>
   <div class="foot"><span style="display:inline-flex;align-items:center;gap:1.5mm"><svg viewBox="14 16 172 154" style="width:7mm;height:6mm" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>Little Wonderhands · Measure Mates · free to print</span><span>Also a paperback: <i>Little Wonderhands Measure Builders</i></span></div>
 </main>
 <script>

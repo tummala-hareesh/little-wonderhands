@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silly sentence flip book · Word Pictures</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* One printable page. Sized to fit both Letter and A4 (186 × 250 mm inside 12 mm margins). */
+@page { margin: 12mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #f3eee2; }
+.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #f3eee2; }
+.bar a, .bar button {
+  min-height: 44px; min-width: 44px; padding: 0 18px; border: none; border-radius: 22px; background: #fff; color: #1d3557;
+  font: inherit; font-size: 1rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+  text-decoration: none; cursor: pointer; box-shadow: 0 3px 0 rgba(29, 53, 87, 0.15);
+}
+.bar a:focus-visible, .bar button:focus-visible { outline: 4px solid #1d3557; outline-offset: 3px; }
+.sheet { width: 186mm; height: 250mm; margin: 8px auto 24px; padding: 6mm; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+@media screen { .sheet { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); } }
+@media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; zoom: 1 !important; } }
+h1 { margin: 0; font-size: 26pt; line-height: 1.1; }
+h2 { margin: 0; font-size: 14pt; line-height: 1.2; }
+.sub { margin: 1mm 0 3mm; font-size: 12.5pt; line-height: 1.3; }
+.foot { margin-top: auto; padding-top: 2mm; border-top: 0.4mm solid #999; font-size: 8.5pt; color: #444; display: flex; justify-content: space-between; gap: 4mm; }
+.tip { margin: 2.5mm 0 3mm; padding: 2mm 3mm; border: 0.4mm dashed #111; border-radius: 3mm; font-size: 10.5pt; line-height: 1.35; }
+.fill { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
+.row { display: flex; align-items: center; gap: 5mm; }
+.panel { border: 0.5mm solid #111; border-radius: 3mm; padding: 2.5mm 3.5mm; }
+.panel p, .fill p { margin: 0; font-size: 12.5pt; line-height: 1.3; }
+.cut { display: grid; border: 0.4mm dashed #111; }
+.cut > div { border: 0.4mm dashed #111; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.line { border-bottom: 0.5mm solid #111; display: inline-block; height: 7mm; }
+.ask { display: flex; gap: 3mm; align-items: flex-end; font-size: 13pt; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 1.6; }
+.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.k { fill: #111; stroke: none; }
+.m { fill: none; stroke: #111; stroke-width: .7; stroke-linejoin: round; stroke-linecap: round; }
+.mw { fill: #fff; stroke: #111; stroke-width: .7; stroke-linejoin: round; stroke-linecap: round; }
+.cutl { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: 3 2; }
+.fold { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: .1 1.8; stroke-linecap: round; }
+.thin { fill: none; stroke: #777; stroke-width: .3; }
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Page">
+  <a href="index.html" aria-label="Back to Word Pictures extras">◀ Back</a>
+  <button type="button" onclick="print()">🖨 Print</button>
+</nav>
+<main class="sheet">
+  <h1>Silly sentence flip book</h1>
+  <p class="sub">Flip the pages and read. The pig ran to the hat? How silly! Can you make all 27?</p>
+  <div class="fill"><svg viewBox="0 0 174 183" style="width:174mm;height:183mm;overflow:visible" aria-hidden="true"><rect class="cutl" style="" x="0.3" y="0.3" width="173.4" height="59.4" rx="0"/><rect class="m" style="fill:#e4e4e4;stroke:none" x="0.6" y="0.6" width="172.8" height="8.6" rx="0"/><text x="87" y="6.7" font-size="4.4" text-anchor="middle" font-weight="400" >top page: no glue on this side</text><path class="cutl" d="M58 9.2V60M116 9.2V60"/><g transform="translate(12.5 12.5) scale(0.33)"><path class="w" d="M16 44L14 10L38 24H62L86 10L84 44C92 74 72 92 50 92C28 92 8 74 16 44Z"/><circle class="k" cx="34" cy="50" r="4"/><circle class="k" cx="66" cy="50" r="4"/><path class="k" d="M45 62H55L50 68Z"/><path class="t" d="M50 68V72C46 78 40 77 38 73M50 72C54 78 60 77 62 73M30 64L6 58M30 68L6 72M70 64L94 58M70 68L94 72"/></g><text x="29" y="55.5" font-size="8.4" text-anchor="middle" font-weight="600" >The cat</text><g transform="translate(70.5 12.5) scale(0.33)"><path class="w" d="M12 62H88V72H12Z"/><path class="o" d="M22 72L16 97M78 72L84 97"/><path class="w" d="M26 62C18 34 32 10 50 10C68 10 82 34 74 62Z"/><circle class="k" cx="42" cy="32" r="2.800"/><circle class="k" cx="58" cy="32" r="2.800"/><path class="t" d="M42 42Q50 50 58 42"/><path class="w" d="M34 56Q30 74 36 84H46Q42 72 45 58ZM66 56Q70 74 64 84H54Q58 72 55 58Z"/><path class="t" d="M4 52L10 58M96 52L90 58"/></g><text x="87" y="55.5" font-size="8.4" text-anchor="middle" font-weight="600" >sat on</text><g transform="translate(128.5 12.5) scale(0.33)"><rect class="w" x="6" y="20" width="88" height="56" rx="9"/><rect class="t" x="13" y="28" width="15" height="18" rx="2"/><rect class="t" x="33" y="28" width="15" height="18" rx="2"/><rect class="t" x="53" y="28" width="15" height="18" rx="2"/><rect class="t" x="74" y="28" width="14" height="42" rx="2"/><path class="o" d="M6 54H72"/><ellipse class="w" cx="27" cy="77" rx="11" ry="11"/><ellipse class="w" cx="68" cy="77" rx="11" ry="11"/><ellipse class="t" cx="27" cy="77" rx="4" ry="4"/><ellipse class="t" cx="68" cy="77" rx="4" ry="4"/></g><text x="145" y="55.5" font-size="8.4" text-anchor="middle" font-weight="600" >the bus.</text><rect class="cutl" style="" x="0.3" y="61.5" width="173.4" height="59.4" rx="0"/><rect class="m" style="fill:#e4e4e4;stroke:none" x="0.6" y="61.8" width="172.8" height="8.6" rx="0"/><text x="87" y="67.9" font-size="4.4" text-anchor="middle" font-weight="400" >glue here</text><path class="cutl" d="M58 70.4V121.2M116 70.4V121.2"/><g transform="translate(12.5 73.7) scale(0.33)"><path class="w" d="M20 34L12 8L40 18ZM80 34L88 8L60 18Z"/><circle class="w" cx="50" cy="54" r="38"/><circle class="k" cx="34" cy="44" r="3.4"/><circle class="k" cx="66" cy="44" r="3.4"/><ellipse class="w" cx="50" cy="62" rx="17" ry="12"/><ellipse class="k" cx="44" cy="62" rx="3" ry="4.500"/><ellipse class="k" cx="56" cy="62" rx="3" ry="4.500"/><path class="t" d="M38 80Q50 88 62 80"/></g><text x="29" y="116.7" font-size="8.4" text-anchor="middle" font-weight="600" >The pig</text><g transform="translate(70.5 73.7) scale(0.33)"><path class="w" d="M30 52C26 26 38 14 50 14C62 14 74 26 70 52Z"/><circle class="k" cx="43" cy="34" r="2.800"/><circle class="k" cx="57" cy="34" r="2.800"/><path class="w" d="M14 46H86L76 96H24Z"/><path class="w" d="M10 40H90V52H10Z"/><path class="w" d="M34 38Q40 34 42 40V46H33ZM66 38Q60 34 58 40V46H67Z"/><path class="t" d="M30 66H70M32 78H68M50 2V8M28 8L32 13M72 8L68 13"/></g><text x="87" y="116.7" font-size="8.4" text-anchor="middle" font-weight="600" >hid in</text><g transform="translate(128.5 73.7) scale(0.33)"><path class="k" d="M12 44L36 28H88L66 44Z"/><path class="w" d="M12 44L2 30L26 14L36 28ZM36 28L44 10H94L88 28Z"/><path class="w" d="M12 44H66V94H12Z"/><path class="w" d="M66 44L88 28V76L66 94Z"/><path class="w" d="M88 28L98 42L77 58L66 44Z"/><path class="t" d="M22 80V66M17 71L22 66L27 71M36 80V66M31 71L36 66L41 71"/></g><text x="145" y="116.7" font-size="8.4" text-anchor="middle" font-weight="600" >the box.</text><rect class="cutl" style="" x="0.3" y="122.7" width="173.4" height="59.4" rx="0"/><rect class="m" style="fill:#e4e4e4;stroke:none" x="0.6" y="123" width="172.8" height="8.6" rx="0"/><text x="87" y="129.1" font-size="4.4" text-anchor="middle" font-weight="400" >glue here</text><path class="cutl" d="M58 131.6V182.4M116 131.6V182.4"/><g transform="translate(12.5 134.9) scale(0.33)"><path class="w" d="M66 56C62 36 70 20 82 16C87 26 86 40 80 54Z"/><path class="w" d="M74 60C76 42 86 30 98 30C100 42 94 56 84 66Z"/><path class="w" d="M30 22C22 30 20 44 14 56C10 76 28 88 50 88C74 88 88 72 84 50C76 56 68 58 60 54C50 48 48 34 46 24C44 14 34 14 30 22Z"/><path class="w" d="M30 20C24 16 26 8 32 11C32 4 40 3 41 9C46 5 51 11 46 19Q38 13 30 20Z"/><path class="k" d="M27 27L14 32L26 37Z"/><path class="w" d="M25 38Q18 46 24 50Q31 48 29 39Z"/><circle class="k" cx="36" cy="27" r="3"/><path class="w" d="M42 60Q56 52 72 60Q66 78 50 76Q42 72 42 60Z"/><path class="t" d="M52 64Q58 66 62 63"/><path class="o" d="M42 88V97M34 97H48M58 87V97M50 97H64"/></g><text x="29" y="177.9" font-size="8.4" text-anchor="middle" font-weight="600" >The hen</text><g transform="translate(70.5 134.9) scale(0.33)"><path class="w" d="M40 66L22 82L10 78L6 86L24 94L50 74ZM62 66L76 80L70 94H86L90 78L70 58Z"/><path class="w" d="M36 66C24 40 38 10 58 10C76 10 84 34 74 62Q56 78 36 66Z"/><circle class="k" cx="58" cy="32" r="2.800"/><circle class="k" cx="73" cy="32" r="2.800"/><path class="w" d="M58 44Q64 56 74 45Z"/><path class="o" d="M40 46L24 54L18 44M76 48L90 44L92 34"/><path class="t" d="M4 28H24M0 42H12M6 62H22"/></g><text x="87" y="177.9" font-size="8.4" text-anchor="middle" font-weight="600" >ran to</text><g transform="translate(128.5 134.9) scale(0.33)"><path class="w" d="M30 66L34 20Q50 12 66 20L70 66Z"/><path class="k" d="M31 54H69L70 66H30Z"/><ellipse class="w" cx="50" cy="70" rx="42" ry="11"/><path class="w" d="M30 68L31 56H69L70 68Q50 78 30 68Z" style="fill:#111"/></g><text x="145" y="177.9" font-size="8.4" text-anchor="middle" font-weight="600" >the hat.</text></svg></div>
+  <div class="tip"><b>1.</b> A grown-up cuts out the 3 long strips. <b>2.</b> Stack them and glue only the grey tops together. <b>3.</b> Snip up the 2 short dashed lines to the grey, through all 3 pages. Now flip each part! Read it, then act it out. Which one made you laugh?</div>
+  <div class="foot"><span style="display:inline-flex;align-items:center;gap:1.5mm"><svg viewBox="14 16 172 154" style="width:7mm;height:6mm" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>Little Wonderhands · Word Pictures · free to print</span><span>Also a paperback: <i>Little Wonderhands Word Builders</i></span></div>
+</main>
+<script>
+// On a phone the page is shown smaller; printing always uses the real size.
+const sheet = document.querySelector(".sheet");
+function fit() { sheet.style.zoom = ""; sheet.style.zoom = String(Math.min(1, (innerWidth - 16) / sheet.offsetWidth)); }
+addEventListener("resize", fit); addEventListener("beforeprint", () => { sheet.style.zoom = ""; }); addEventListener("afterprint", fit);
+fit();
+</script>
+</body>
+</html>

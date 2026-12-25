@@ -336,22 +336,30 @@ dialog button { min-width: 44px; min-height: 44px; border: none; border-radius: 
 /* ---------- content: every micro app's extras page has these four tables ---------- */
 // Free one-page prints (files in this folder). art: a small outline for the tile, in a 100 × 100 box.
 const PRINTS = [
-  { href: "print-colour-the-continents.html", name: "Colour the continents", kind: "Colour",
-    art: "<path d=\"M10 24C18 10 40 12 42 26C44 40 30 46 26 58C22 46 6 40 10 24Z\"/><path d=\"M56 30C64 22 80 24 86 34C90 46 78 56 70 70C64 56 50 44 56 30Z\"/>" },
-  { href: "print-where-from.html", name: "Where is it from?", kind: "Draw lines",
-    art: "<circle cx=\"22\" cy=\"26\" r=\"13\"/><path d=\"M58 22H92 M58 74H92\"/><path d=\"M38 30L56 70\" stroke-dasharray=\"6 6\"/>" },
-  { href: "print-colour-the-flags.html", name: "Colour the flags", kind: "Colour",
-    art: "<path d=\"M12 20H88V74H12Z M37 20V74 M63 20V74\"/><path d=\"M12 20V94\"/>" },
-  { href: "print-my-passport.html", name: "My explorer passport", kind: "Stamp",
-    art: "<path d=\"M20 8H80V92H20Z\"/><circle cx=\"50\" cy=\"40\" r=\"16\"/><path d=\"M34 40H66 M50 24C42 32 42 48 50 56C58 48 58 32 50 24 M34 72H66\"/>" },
-  { href: "print-food-hunt.html", name: "World food hunt", kind: "Tick list",
-    art: "<path d=\"M10 14H34V38H10Z M10 58H34V82H10Z M16 26L22 32L32 18 M16 70L22 76L32 62\"/><path d=\"M46 26H92 M46 70H92\"/>" },
-  { href: "print-my-place-in-the-world.html", name: "My place in the world", kind: "All about me",
-    art: "<circle cx=\"50\" cy=\"50\" r=\"44\"/><circle cx=\"50\" cy=\"60\" r=\"32\"/><circle cx=\"50\" cy=\"70\" r=\"20\"/><path d=\"M44 68V69 M56 68V69 M44 76Q50 81 56 76\"/>" },
   { href: "print-treasure-map.html", name: "A treasure map of my room", kind: "Draw a map",
     art: "<path d=\"M8 14H92V86H8Z M36 14V86 M64 14V86 M8 38H92 M8 62H92\"/><path d=\"M70 68L86 80 M86 68L70 80\" stroke-width=\"6\"/>" },
+  { href: "print-make-a-globe-ball.html", name: "Make a globe ball", kind: "Cut and glue",
+    art: "<circle cx=\"50\" cy=\"50\" r=\"42\"/><path d=\"M50 8C22 32 22 68 50 92C78 68 78 32 50 8Z M50 8V92 M8 50H92\"/>" },
+  { href: "print-my-walk-map.html", name: "My walk map", kind: "Walk and draw",
+    art: "<path d=\"M20 92V80C20 66 76 72 76 56C76 40 24 50 24 32C24 20 60 24 72 14\" stroke-dasharray=\"8 6\"/><path d=\"M36 76H58V94H36Z M36 32H58V48H36Z M74 6L92 14L74 24Z\"/>" },
+  { href: "print-my-place-in-the-world.html", name: "My place in the world", kind: "All about me",
+    art: "<circle cx=\"50\" cy=\"50\" r=\"44\"/><circle cx=\"50\" cy=\"60\" r=\"32\"/><circle cx=\"50\" cy=\"70\" r=\"20\"/><path d=\"M44 68V69 M56 68V69 M44 76Q50 81 56 76\"/>" },
+  { href: "print-compass-walk.html", name: "Compass walk", kind: "Cut and move",
+    art: "<circle cx=\"50\" cy=\"50\" r=\"43\"/><path d=\"M50 18L58 42L82 50L58 58L50 82L42 58L18 50L42 42Z M50 18V50\"/>" },
+  { href: "print-colour-the-continents.html", name: "Colour the continents", kind: "Colour",
+    art: "<path d=\"M10 24C18 10 40 12 42 26C44 40 30 46 26 58C22 46 6 40 10 24Z\"/><path d=\"M56 30C64 22 80 24 86 34C90 46 78 56 70 70C64 56 50 44 56 30Z\"/>" },
+  { href: "print-hello-cube.html", name: "Say hello around the world", kind: "Make and roll",
+    art: "<path d=\"M12 34L46 16L86 30V72L50 90L12 74Z M12 34L50 48L86 30 M50 48V90\"/><path d=\"M22 56V57 M38 62V63 M22 66Q28 76 38 72\"/>" },
+  { href: "print-my-passport.html", name: "My explorer passport", kind: "Fold and stamp",
+    art: "<path d=\"M20 8H80V92H20Z\"/><circle cx=\"50\" cy=\"40\" r=\"16\"/><path d=\"M34 40H66 M50 24C42 32 42 48 50 56C58 48 58 32 50 24 M34 72H66\"/>" },
+  { href: "print-where-from.html", name: "Where is it from?", kind: "Draw lines",
+    art: "<circle cx=\"22\" cy=\"26\" r=\"13\"/><path d=\"M58 22H92 M58 74H92\"/><path d=\"M38 30L56 70\" stroke-dasharray=\"6 6\"/>" },
+  { href: "print-food-hunt.html", name: "World food hunt", kind: "Find and colour",
+    art: "<path d=\"M10 10H90V90H10Z M10 50H90\"/><path d=\"M28 20C44 24 40 42 28 42C16 42 14 24 28 20Z M56 42C54 16 82 16 80 42Z M20 66H48C46 84 22 84 20 66Z M60 84V66L68 58L76 66V84Z\"/>" },
   { href: "print-post-a-card.html", name: "A postcard from far away", kind: "Write and draw",
     art: "<path d=\"M6 20H94V80H6Z M50 20V80 M72 28H86V44H72Z M58 54H88 M58 66H88\"/><path d=\"M12 70L24 46L34 60L40 52L46 70\"/>" },
+  { href: "print-colour-the-flags.html", name: "Colour the flags", kind: "Colour",
+    art: "<path d=\"M12 20H88V74H12Z M32 20V74 M68 20V74\"/><path d=\"M12 20V94 M50 30L56 42L64 44L58 52L60 60H40L42 52L36 44L44 42Z M50 60V68\"/>" },
 ];
 // The print-on-demand paperback. Its source is books/world-explorer/book.html (not on this site); the peeks are made by
 // tools/book.js. status: "soon" until it is on sale; then "available" with its isbn and url: the plain Amazon product
@@ -379,6 +387,12 @@ const ACTIVITIES = [
     say: ["“Who shall we ask?”", "“Where is that on the map?”", "“What does it taste like?”"],
     older: "Ages 3–4: wash, stir and taste. Ages 5–6: ask the questions and count the ingredients. Check allergies; a grown-up handles the stove and knives.",
     src: [] },
+  { e: "🌗", name: "Good morning, good night", time: "10 min", ages: "4–6", cost: "free", from: "Make a globe ball",
+    need: ["the globe ball you made (or any ball, with a paper dot for home)", "a flashlight, held by a grown-up", "a room you can make dark"],
+    steps: ["Put a dot on the ball where you live. The flashlight is the Sun: keep it still.", "Turn the ball slowly. Say “Good morning!” when your dot comes into the light, and “Good night!” when it goes dark.", "Stop when home is bright. Look at the dark side: who is sleeping now?"],
+    say: ["“Is it day or night at our dot?”", "“What are you doing when it is dark?”", "“Did the Sun move, or did the ball turn?”"],
+    older: "Ages 4–5: just say good morning and good night. Ages 6+: find India. When it is noon in Canada, it is night there! Never shine the light in anyone’s eyes.",
+    src: [] },
 ];
 // Real things to build from the game's ideas, with what you need. Grown-up does any cutting.
 const CRAFTS = [
@@ -386,11 +400,11 @@ const CRAFTS = [
     need: ["the Colour the continents print", "crayons", "card and glue", "a blue sheet of paper (the sea)", "scissors (grown-up only)"],
     steps: ["Colour the continents and glue the page onto card.", "A grown-up cuts out each continent.", "Put them back together on the blue sea.", "Name each one as you place it. Where do you live?"] },
   { e: "🛂", name: "Passport stamps", from: "My explorer passport",
-    need: ["the My explorer passport print, folded in half", "a potato or a cork", "paint", "a plate"],
-    steps: ["A grown-up cuts a simple shape into the potato: a star, a circle.", "Dip it in paint on the plate.", "Each time you learn about a continent, stamp its box.", "Fill all 7 to finish your trip around the world!"] },
+    need: ["the My explorer passport print, folded into a book", "half a potato, or a piece of clean sponge", "paint", "a plate"],
+    steps: ["A grown-up cuts a simple shape: a star or a circle, big enough to hold.", "Dip it in paint on the plate.", "Each time you learn about a continent, stamp its page.", "Fill all 7 pages to finish your trip around the world!"] },
   { e: "🍽️", name: "Around-the-world picnic", from: "World food hunt",
     need: ["foods from the World food hunt", "a blanket", "the Colour the continents map"],
-    steps: ["Pick 3 foods from different continents (popcorn, pineapple, noodles…).", "Lay the map on the blanket.", "Put each food on its continent before you eat it.", "Talk: which one would you like to travel to?"] },
+    steps: ["Pick 3 foods from different continents (pizza, noodles, a potato…). A grown-up cuts food small and checks allergies.", "Lay the map on the blanket.", "Put each food on its continent before you eat it.", "Talk: which one would you like to travel to?"] },
 ];
 
 /* ---------- extras page (the same in every extras page) ---------- */
