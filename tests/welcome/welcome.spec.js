@@ -122,8 +122,8 @@ test("what the page promises is there: 8 prints and 3 builds or more for every t
   await expect(page.locator("#how")).toContainText("At least eight free pages per topic");
   await expect(page.locator("#how")).toContainText("Three projects per topic");
   await expect(page.locator("#levels li h3")).toHaveText(["Easy", "Medium", "Hard"]);
-  for (const { id, extras } of hubApps()) {
-    if (extras === false) {   // a new game: the page says its prints are still to come
+  for (const { id } of hubApps()) {
+    if (new RegExp(`id: "${id}"[^}]*extras: false`).test(fs.readFileSync(path.join(ROOT, "micro-apps/index.html"), "utf8"))) {   // a new game: the page says its prints are still to come
       await expect(page.locator(`#topics .topic:has(a[href="apps/${id}/index.html"])`), id).toContainText("prints and projects are on the way");
       continue;
     }
