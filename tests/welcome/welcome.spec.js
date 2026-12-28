@@ -9,7 +9,7 @@ const URL_PATH = "/index.html";
 // Reference sources this grown-ups page may cite (owner decision 2026-12-17). Nothing else leaves the site.
 const REFERENCES = new Set(["www.montessori-canada.ca", "en.wikipedia.org", "www.dcp.edu.gov.on.ca", "caringforkids.cps.ca"]);
 const STEPS = ["Watch", "Play", "Explore together", "Paper and pencil", "Design it for real", "Build it for real"];
-const SUPPORT = "https://buymeacoffee.com/haritum1989"; // owner decision 2026-12-23: this page only, a plain link
+const SUPPORT = "https://buymeacoffee.com/haritum1989"; // owner decision 2026-12-23: one page only, a plain link; on About since 2026-12-28
 const SOON = ["Watch", "Design it for real"];
 const NUMBER = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
   "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one", "twenty-two"];
@@ -31,7 +31,7 @@ test("loads cleanly with the logo, the top bar and every section", async ({ page
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator("h1")).toHaveText("A big hand, a small hand, and something to wonder about.");
   await expect(page.locator("header svg").first()).toBeVisible();
-  for (const id of ["places", "how", "topics", "levels", "builds", "questions", "support"]) await expect(page.locator(`#${id}`)).toBeVisible();
+  for (const id of ["places", "how", "topics", "levels", "builds", "questions"]) await expect(page.locator(`#${id}`)).toBeVisible();
   await expect(page.locator("header a.play")).toBeVisible();
   await expect(page.locator("header a.play")).toHaveAttribute("href", "micro-apps/index.html");
   expect(problems).toEqual([]);
@@ -71,7 +71,7 @@ test("links stay on the site, except clean Amazon links and cited references", a
     if (h.startsWith("#")) { expect(await page.locator(h).count(), h).toBe(1); continue; }
     if (/^[a-z]+:|^\/\//i.test(h)) {
       const u = new URL(h);
-      expect(h === SUPPORT || isCleanAmazonLink(h) || (u.protocol === "https:" && REFERENCES.has(u.hostname)), h).toBe(true);
+      expect(isCleanAmazonLink(h) || (u.protocol === "https:" && REFERENCES.has(u.hostname)), h).toBe(true);
       expect(rel, h).toContain("noopener");
       expect(rel, h).toContain("noreferrer");
       continue;
@@ -83,10 +83,10 @@ test("links stay on the site, except clean Amazon links and cited references", a
   for (const host of REFERENCES) expect(cited, host).toContain(host);
 });
 
-test("Support the initiative: one plain link, on this page only, and nothing from that site loads", async ({ page }) => {
+test("Support the initiative: one plain link, on the About page only, and nothing from that site loads", async ({ page }) => {
   const asked = [];
   page.on("request", (r) => asked.push(r.url()));
-  await open(page);
+  await open(page, "/about/index.html");
   const link = page.locator('a[href*="buymeacoffee"]');
   await expect(link).toHaveCount(1);
   await expect(link).toHaveAttribute("href", SUPPORT);
@@ -95,7 +95,7 @@ test("Support the initiative: one plain link, on this page only, and nothing fro
   await expect(page.locator("#support")).toContainText("free either way");
   expect(asked.filter((u) => /buymeacoffee|bmc/i.test(u))).toEqual([]);
   // Never where a child plays, and not on the other pages.
-  const others = [...["micro-apps/index.html", "practise-it-together/index.html", "about/index.html", "build-it-for-real/index.html", "hub/buddy.js", "hub/catalogue.js"],
+  const others = [...["index.html", "micro-apps/index.html", "practise-it-together/index.html", "build-it-for-real/index.html", "hub/buddy.js", "hub/catalogue.js"],
     ...fs.readdirSync(path.join(ROOT, "apps")).flatMap((d) => [`apps/${d}/index.html`, `apps/${d}/extras/index.html`])];
   for (const f of others.filter((f) => fs.existsSync(path.join(ROOT, f)))) expect(fs.readFileSync(path.join(ROOT, f), "utf8"), f).not.toMatch(/buymeacoffee/i);
 });

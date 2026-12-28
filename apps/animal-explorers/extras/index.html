@@ -68,6 +68,7 @@ button, input, select { font: inherit; }
 .tint:nth-child(6n + 6) { --tint: #ffd5de; }
 .bar { max-width: 1280px; margin: 0 auto; padding: 6px 14px 0; display: flex; align-items: center; gap: 10px; }
 .bar h1 { flex: 1; font-size: 1.3rem; line-height: 1.1; }
+@media (max-width: 430px) { .bar .logo { display: none; } } /* room for the name beside Home */
 .bar h1 small { display: block; font: 600 0.9rem/1.3 Nunito, ui-rounded, system-ui, sans-serif; color: #dbe6f2; }
 .path { max-width: 560px; margin: 0 auto; padding: 4px 8px 8px; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); }
 .path li { position: relative; }
@@ -279,7 +280,7 @@ dialog button { min-width: 44px; min-height: 44px; border: none; border-radius: 
   <div class="bar">
     <a class="back" href="../../../practise-it-together/index.html" aria-label="Back to all games, for grown-ups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></a>
     <h1><span id="gameName"></span><small>For grown-ups · off the screen</small></h1>
-    <a class="site-home" href="https://little-wonderhands.vercel.app/">Home</a>
+    <a class="site-home" href="../../../index.html">Home</a>
     <svg class="logo" viewBox="14 16 172 154" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#3fb8e6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#ff8a9e" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#ffc93c"/></svg>
   </div>
   <nav aria-label="The four steps"><ol class="path" id="steps"></ol></nav>

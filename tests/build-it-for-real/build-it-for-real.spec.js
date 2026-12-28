@@ -78,7 +78,7 @@ test("tiles: buttons, arrow keys and the pictures below move between games, and 
   await page.getByRole("button", { name: LIST[5].name }).click(); await expect(count).toHaveText("Game 6 of 21");
   await page.locator(`#${LIST[5].id} a`).first().click();
   await expect(page.locator("h1")).toHaveText(LIST[5].projects[0].name);
-  await page.getByRole("link", { name: "All tiles" }).click();
+  await page.locator("footer").getByRole("link", { name: "Build it for real" }).click();
   await expect(count).toHaveText("Game 6 of 21");
 });
 
@@ -113,7 +113,7 @@ for (let part = 0; part < PARTS; part++) test(`every page fits a 320 px phone an
       await page.setViewportSize({ width, height });
       const bad = await page.evaluate(() => [
         ...(document.documentElement.scrollWidth > innerWidth ? ["sideways scrolling"] : []),
-        ...[...document.querySelectorAll("a, button, label")].filter((e) => { const r = e.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; }).map((e) => "small: " + e.textContent.trim()),
+        ...[...document.querySelectorAll("a, button, label")].filter((e) => { const r = e.getBoundingClientRect(); return e.getClientRects().length && (r.height < 43.5 || r.width < 43.5); }).map((e) => "small: " + e.textContent.trim()),
         ...[...document.querySelectorAll("h1, .step p, .step h3, .who, .bar li, .tile a, .btn")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => "cut off: " + e.textContent.trim())]);
       expect(bad, `${url} at ${width}`).toEqual([]);
     }
@@ -121,13 +121,14 @@ for (let part = 0; part < PARTS; part++) test(`every page fits a 320 px phone an
   expect(errors).toEqual([]);
 });
 
-test("evening mode works and nothing but the font is asked of anyone else", async ({ page }) => {
+test("evening mode, chosen on Practise it together, works here too, and nothing but the font is asked of anyone else", async ({ page }) => {
   const asked = []; page.on("request", (r) => { if (/^http/.test(r.url()) && new URL(r.url()).hostname !== "127.0.0.1") asked.push(new URL(r.url()).host); });
-  await page.goto(READY[0].url);
+  await page.goto("/practise-it-together/index.html");
   await page.getByRole("button", { name: "On", exact: true }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-evening", "");
-  await page.goto(BASE + "index.html");
-  await expect(page.getByRole("button", { name: "On", exact: true })).toHaveAttribute("aria-pressed", "true");
+  for (const url of [READY[0].url, BASE + "index.html"]) {
+    await page.goto(url);
+    await expect(page.locator("html")).toHaveAttribute("data-evening", "");
+  }
   expect(new Set(asked)).toEqual(new Set(["fonts.googleapis.com"]));
 });
 
@@ -137,7 +138,7 @@ test("works from disk (file://): tile to project, next project, and back to the 
   await expect(page.locator("h1")).toHaveText(LIST[0].projects[0].name);
   await page.getByRole("link", { name: /^Next:/ }).click();
   await expect(page.locator("h1")).toHaveText(LIST[0].projects[1].name);
-  await page.getByRole("link", { name: "All tiles" }).click();
-  await page.getByRole("link", { name: "The games" }).click();
+  await page.locator("footer").getByRole("link", { name: "Build it for real" }).click();
+  await page.locator("header").getByRole("link", { name: "Play", exact: true }).click();
   await expect(page.locator(".tile")).toHaveCount(fs.readdirSync(path.join(ROOT, "apps")).filter((d) => fs.existsSync(path.join(ROOT, "apps", d, "audio"))).length);
 });

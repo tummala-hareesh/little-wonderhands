@@ -9,7 +9,7 @@ const os = require("os");
 const path = require("path");
 const { execFileSync } = require("child_process");
 const { test, expect } = require("@playwright/test");
-const { prepare, ROOT } = require("../helpers");
+const { prepare, skipIntro, ROOT } = require("../helpers");
 
 const SCRIPT = path.join(ROOT, "tools", "build-site.sh");
 const ALLOWED_TOP = new Set(["index.html", "micro-apps", "practise-it-together", "printables", "build-it-for-real", "about", "apps", "hub", "grownups", "welcome", ".nojekyll"]); // must match tools/build-site.sh
@@ -99,6 +99,7 @@ test.describe("built site", () => {
       await page.clock.fastForward(gap + 50);
       await tile.click();
       await expect(page.locator("h1"), a.id).toHaveText(a.name);
+      await skipIntro(page);
       await page.locator("a.home").click();
       await expect(page).toHaveURL(home);
     }
