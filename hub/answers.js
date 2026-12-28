@@ -136,6 +136,7 @@ var BUDDY_GAMES = {
   "world-explorer": ["Your child meets the continents, finds where foods and animals come from, and does a map puzzle.", "Following a way on a map with a compass, and continent riddles."],
   "sign-spotters": ["Your child finds road signs, then says what the car should do.", "Four signs, two things at once, and picking the right road."],
   "town-helpers": ["Your child finds who can help, where they work, and ways to help too.", "Two helpers together, and the road to the right house."],
+  "paper-pals": ["Your child picks something to fold, taps a corner to see each fold, then folds real paper, one step at a time.", "Trickier folds like a heart and a samurai helmet, and thinking back one fold."],
   "bunny-hops": ["Your child lays arrow cards to guide Bunny to the carrot, and fixes a mixed-up path.", "Doing it 2 or 3 times, and picking up a strawberry on the way."],
   "feeling-friends": ["Your child names feelings, picks kind things to do, and visits a calm corner. Nothing about feelings is saved.", "Two friends who feel differently, or one friend with two feelings."],
   "move-makers": ["Your child puts the device down and moves, standing or sitting: freezing, listening, and making a dance.", "Watching a dance, remembering it, and dancing it back."],

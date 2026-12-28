@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paper Pals</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- design tokens (the same in every page) ---------- */
+:root {
+  --ink: #1d3557; --soft: #53637a; --card: #fffdf8; --cream: #fbf7f0;
+  --accent: #e05252; --accent-dark: #b23b3b; --ok: #06d6a0; --hl: #ffd23f;
+  --pink: #ff8a9e; --blue: #3fb8e6; --yel: #ffc93c;
+}
+/* Evening mode: dimmer, warmer colours for the whole page, pictures and emoji included. */
+html[data-evening] { filter: brightness(0.8) sepia(0.08) saturate(0.9); }
+/* ---------- end design tokens ---------- */
+:root { --bg: #fdeee0; --slot: #fff6ea; --slot-edge: #b97a3f; --side: clamp(150px, min(38vh, 88vw), 360px); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  display: flex; flex-direction: column; align-items: center;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+header { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; }
+h1 { margin: 0; font-size: clamp(1.2rem, 4vw, 1.7rem); font-weight: 700; }
+.head-right { display: flex; gap: 8px; align-items: center; }
+.head-left { display: flex; gap: 10px; align-items: center; flex: 1; min-width: 0; }
+.head-left h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#stars { white-space: nowrap; }
+@media (max-width: 360px) {
+  header { padding: 8px 10px; gap: 6px; }
+  .head-left { gap: 6px; }
+  .home { width: 44px; height: 44px; font-size: 1.3rem; }
+  .head-left h1 { font-size: 1.1rem; }
+}
+.home {
+  width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: var(--card); font-size: 1.5rem; text-decoration: none; box-shadow: 0 4px 0 rgba(29, 53, 87, 0.15);
+}
+.home:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+.home:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 53, 87, 0.15); }
+#stars {
+  background: var(--card); border-radius: 999px; padding: 6px 14px; font-size: 1.05rem; font-weight: 600;
+  box-shadow: 0 4px 0 rgba(29, 53, 87, 0.15);
+}
+#stars.pop { animation: pop 0.5s cubic-bezier(.2, 1.6, .4, 1); }
+.chip {
+  font-family: inherit; font-size: 1.05rem; font-weight: 600; min-width: 48px; min-height: 44px; padding: 6px 12px;
+  border: none; border-radius: 999px; background: var(--slot); color: var(--ink); cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+main {
+  flex: 1; min-height: 0; width: 100%; max-width: 600px;
+  padding: 0 60px 8px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(6px, 1.4vh, 14px);
+}
+#setup {
+  position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 8;
+  width: min(94vw, 480px); display: none; flex-wrap: wrap; gap: 12px 20px; justify-content: center;
+  background: var(--card); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
+}
+#setup.open { display: flex; }
+.opt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.opt > span { font-weight: 600; }
+.voice-select {
+  font-family: inherit; font-size: 1rem; font-weight: 600; padding: 8px 12px; max-width: 240px;
+  border-radius: 999px; border: none; background: var(--slot); color: var(--ink); min-height: 44px;
+}
+#progress { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; min-height: 18px; }
+.dot { width: 14px; height: 14px; border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 2px var(--slot-edge); }
+.dot.lost { background: #c9d6e6; box-shadow: none; }
+.dot.on { background: var(--ok); box-shadow: none; }
+.dot.cur { outline: 3px solid var(--ink); outline-offset: 2px; }
+#prompt {
+  min-height: clamp(44px, 8vh, 64px); display: flex; align-items: center; justify-content: center;
+  background: var(--card); border-radius: 24px; padding: 6px 18px; text-align: center;
+  font-size: clamp(1.25rem, min(5.5vw, 4.5vh), 2rem); font-weight: 700;
+  box-shadow: 0 6px 0 rgba(29, 53, 87, 0.12);
+}
+
+#setup { max-height: calc(100vh - 68px); overflow-y: auto; }
+@media (max-width: 360px) { .head-left h1 { font-size: 0.98rem; } }
+#stage { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 0; }
+.paper { position: relative; width: var(--side); height: var(--side); border-radius: 24px; background: #dff1f4; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.15); }
+.paper svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; border-radius: 24px; }
+/* The corner to fold: a big yellow dot, to tap or drag. */
+.corner { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; border: 0; border-radius: 50%; background: none; cursor: pointer; display: grid; place-items: center; padding: 0; touch-action: none; font: inherit; }
+.corner span { width: 34px; height: 34px; border-radius: 50%; background: var(--hl); border: 3px solid var(--ink); display: grid; place-items: center; font-size: 1.1rem; line-height: 1; animation: pulse 1.2s ease-in-out infinite; }
+.corner.hint span { box-shadow: 0 0 0 6px var(--blue); }
+#msg { min-height: 1.5em; font-size: clamp(0.98rem, 3.5vw, 1.25rem); font-weight: 600; text-align: center; }
+#choices { display: flex; gap: clamp(6px, 2vw, 14px); justify-content: center; align-items: stretch; width: 100%; min-height: clamp(76px, 15vh, 140px); }
+.pick, .go { border: none; cursor: pointer; font-family: inherit; color: var(--ink); transition: transform 0.12s; background: var(--card); box-shadow: 0 6px 0 rgba(29, 53, 87, 0.2); }
+.pick { flex: 1 1 0; max-width: 170px; min-width: 0; border-radius: 20px; padding: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.pick .mini { width: min(100%, 14vh); aspect-ratio: 1; display: block; }
+.pick .lab { font-size: clamp(0.95rem, 4vw, 1.2rem); font-weight: 700; line-height: 1.1; }
+.pick:disabled { background: var(--slot); box-shadow: none; cursor: default; }
+.go { align-self: center; white-space: nowrap; border-radius: 999px; min-height: 64px; padding: 8px 30px; font-size: clamp(1.15rem, 5vw, 1.6rem); font-weight: 700; background: var(--hl); border: 3px solid var(--ink); box-shadow: 0 6px 0 var(--ink); }
+.go.quiet { background: var(--card); border-color: transparent; box-shadow: 0 6px 0 rgba(29, 53, 87, 0.2); font-size: clamp(1rem, 4.4vw, 1.3rem); }
+.pick:active, .go:active { transform: translateY(4px); }
+.pick.wobble { animation: wobble 0.45s; }
+.pick.hint { animation: pulse 0.8s ease-in-out infinite; outline: 5px solid var(--hl); }
+.go.hint { outline: 5px solid var(--blue); outline-offset: 3px; }
+.pick.say { outline: 5px solid var(--blue); }
+.pick.done { background: #e3fcef; box-shadow: inset 0 0 0 3px var(--ok); }
+#next.ready { animation: ready 1.2s ease-in-out infinite; }
+@keyframes ready { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+/* The shelf: what to fold today. */
+.shelf #stage, .shelf #msg, .shelf #progress { display: none; }
+.shelf #choices { display: grid; grid-template-columns: repeat(2, minmax(0, 190px)); gap: 14px; }
+.shelf .pick { max-width: none; padding: 10px 6px; }
+.shelf .pick .mini { width: min(100%, 21vh); }
+.buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.btn {
+  font-family: inherit; font-size: 1.1rem; font-weight: 600; border: none; border-radius: 999px;
+  padding: 10px 16px; min-height: 44px; background: var(--card); color: var(--ink);
+  box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); cursor: pointer;
+}
+.btn:disabled { opacity: 0.4; cursor: default; }
+.arrow {
+  position: fixed; top: 50%; transform: translateY(-50%); z-index: 5;
+  width: 52px; height: 52px; border-radius: 50%; border: none;
+  display: grid; place-items: center; background: var(--card); color: var(--ink); font-size: 1.5rem;
+  box-shadow: 0 5px 0 rgba(29, 53, 87, 0.2); cursor: pointer;
+}
+#back { left: 4px; }
+#next { right: 4px; }
+.arrow.primary { background: var(--accent); color: var(--card); box-shadow: 0 5px 0 var(--accent-dark); }
+.arrow:disabled { opacity: 0.3; cursor: default; box-shadow: none; }
+/* Narrow phones: the paper needs the full width, so the arrows move to the bottom corners. */
+@media (max-width: 479px) {
+  #setup { gap: 8px 12px; }
+  main { padding: 0 8px 66px; justify-content: safe center; }
+  .arrow { top: auto; bottom: 6px; transform: none; }
+  .buttons { position: fixed; bottom: 6px; left: 50%; transform: translateX(-50%); z-index: 5; flex-wrap: nowrap; }
+  .buttons .btn { min-width: 52px; min-height: 52px; padding: 6px 12px; font-size: 1.4rem; }
+  .buttons .lbl { display: none; }
+}
+@media (max-width: 479px) and (max-height: 620px) {
+  main { gap: 5px; }
+  #prompt { font-size: 1.05rem; line-height: 1.15; min-height: 40px; }
+  #msg { font-size: 0.88rem; line-height: 1.15; }
+  .shelf .pick .mini { width: min(100%, 17vh); }
+}
+/* Phones on their side: the paper on the left, the words and choices on the right. */
+@media (max-height: 500px) and (min-width: 560px) {
+  :root { --side: min(calc(100vh - 84px), 42vw); }
+  header { padding: 4px 16px; }
+  main {
+    max-width: 1000px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 16px; row-gap: 5px;
+    grid-template-areas: "stage progress" "stage prompt" "stage msg" "stage choices" "stage buttons";
+    align-content: center; align-items: center; justify-items: center; padding: 0 64px 6px;
+  }
+  #progress { grid-area: progress; } #prompt { grid-area: prompt; min-height: 40px; font-size: 1.2rem; line-height: 1.2; } #stage { grid-area: stage; }
+  #msg { grid-area: msg; font-size: 1rem; line-height: 1.2; } .buttons { grid-area: buttons; } #choices { grid-area: choices; min-height: 24vh; padding-bottom: 6px; }
+  .buttons .btn { padding: 6px 14px; font-size: 1rem; }
+  .pick { padding: 4px; } .pick .mini { width: min(100%, 22vh); }
+  .go { min-height: 52px; font-size: 1.15rem; padding: 4px 24px; }
+  .shelf main { display: flex; }
+  .shelf #choices { grid-template-columns: repeat(4, minmax(0, 150px)); }
+  .shelf .pick .mini { width: min(100%, 30vh); }
+}
+/* The very smallest phones on their side (568 x 320). */
+@media (max-height: 340px) and (min-width: 560px) {
+  :root { --side: min(calc(100vh - 78px), 38vw); }
+  header { padding: 2px 16px; }
+  main { row-gap: 3px; padding-bottom: 4px; }
+  #progress { min-height: 12px; gap: 4px; } .dot { width: 9px; height: 9px; }
+  #prompt { min-height: 30px; padding: 3px 12px; font-size: 0.95rem; line-height: 1.15; }
+  #msg { font-size: 0.82rem; line-height: 1.12; min-height: 1.12em; }
+  #choices { min-height: 20vh; padding-bottom: 4px; } .pick .mini { width: min(100%, 19vh); }
+  .go { min-height: 46px; font-size: 1rem; }
+  .buttons .lbl { display: none; } .buttons .btn { min-width: 52px; padding: 4px 12px; }
+}
+/* ---------- cheer (the same in every game) ---------- */
+/* A right answer: eight dots pop out once. Only transform and opacity move, so the browser draws it without any script. */
+#burst { position: fixed; left: 50%; top: 36%; width: 0; height: 0; pointer-events: none; }
+#burst i { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+#burst b { position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; border-radius: 50%; background: var(--yel);
+  opacity: 0; animation: burstOut 0.8s ease-out; }
+#burst i:nth-child(4n+2) b { background: var(--pink); }
+#burst i:nth-child(4n+3) b { background: var(--blue); }
+#burst i:nth-child(4n) b { background: var(--ok); }
+@keyframes burstOut { 0% { transform: translateY(0) scale(0.4); opacity: 1; } 60% { opacity: 1; } 100% { transform: translateY(-30vmin) scale(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #burst { display: none; } }
+/* ---------- end cheer ---------- */
+
+@keyframes pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes wobble { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px) rotate(-4deg); } 75% { transform: translateX(8px) rotate(4deg); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* round rules: the victory shield, Practise again, a locked answer */
+.win { display: grid; place-items: center; }
+.win .shield { width: clamp(120px, min(36vw, 24vh), 200px); height: auto; animation: shieldIn 0.7s ease-out both; }
+@keyframes shieldIn { from { transform: scale(0.4) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.practise { min-height: 60px; padding: 0 28px; border-radius: 999px; border: 3px solid #1d3557; background: #ffd23f;
+  color: #1d3557; font: 700 clamp(1.1rem, 4.5vw, 1.5rem) Fredoka, "Trebuchet MS", system-ui, sans-serif; cursor: pointer; box-shadow: 0 5px 0 #1d3557; }
+.practise:active { transform: translateY(3px); box-shadow: 0 2px 0 #1d3557; }
+.practise:focus-visible { outline: 4px solid #1d3557; outline-offset: 4px; }
+.answer { outline: 5px dashed #1d3557 !important; outline-offset: 2px; }
+.tried { opacity: 0.4; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .win .shield { animation: none; } }
+/* ---------- level (the same in every game) ---------- */
+#levelNote { flex-basis: 100%; margin: 0; text-align: center; font-size: 0.95rem; color: var(--soft); }
+/* ---------- end level ---------- */
+/* ---------- settings gate (the same in every game) ---------- */
+#settingsBtn { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+#settingsBtn.holding { background: #ffd23f; }
+#settingsBtn.holding::after { content: ""; position: absolute; inset: -5px; border-radius: inherit; border: 4px solid #1d3557;
+  pointer-events: none; animation: gate-fill 2s linear forwards; }
+@keyframes gate-fill { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+#settingsBtn.nudge { animation: gate-nudge 0.4s; }
+@keyframes gate-nudge { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #settingsBtn.holding::after { animation: none; }
+  #settingsBtn.nudge { animation: none; outline: 4px dashed #1d3557; }
+}
+/* ---------- end settings gate ---------- */
+/* ---------- quick intro (the same in every game) ---------- */
+/* What we will learn, said once when the game opens; then the first question starts by itself. ▶ skips it. */
+#intro { position: fixed; inset: 0; z-index: 30; background: var(--bg); color: var(--ink); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: clamp(10px, 3.5vh, 30px); padding: 12px 20px; text-align: center; overflow-y: auto; }
+#intro .intro-pics { display: flex; gap: 14px; font-size: clamp(2.6rem, min(17vw, 15vh), 6rem); line-height: 1.15; }
+#intro h2 { margin: 0; font-size: clamp(1.4rem, 6vw, 2.2rem); line-height: 1.15; }
+#intro p { margin: 0; max-width: 24em; font-size: clamp(1.1rem, 4.6vw, 1.5rem); font-weight: 600; line-height: 1.3; }
+#introGo { width: 96px; height: 96px; flex: none; border: 0; border-radius: 50%; background: var(--accent-dark); color: #fff; font: inherit; font-size: 2.4rem;
+  line-height: 1; cursor: pointer; box-shadow: 0 6px 0 var(--ink); animation: introGo 1.6s ease-in-out infinite; }
+#introGo:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+@keyframes introGo { 50% { transform: scale(1.07); } }
+@media (max-height: 420px) { #intro { gap: 12px; } #introGo { width: 72px; height: 72px; font-size: 1.9rem; } }
+@media (prefers-reduced-motion: reduce) { #introGo { animation: none; } }
+/* ---------- end quick intro ---------- */
+</style>
+<script>
+/* ---------- evening mode (the same in every page) ---------- */
+// Grown-ups choose Off, On or Match device (follows the device's dark mode) in the grown-ups corner or a game's
+// settings. Saved on this browser only (ll.evening). Runs in <head> so a page never flashes bright first.
+(() => {
+  const KEY = "ll.evening", dark = matchMedia("(prefers-color-scheme: dark)");
+  const get = () => { try { return localStorage.getItem(KEY) || "off"; } catch (e) { return "off"; } };
+  const apply = () => {
+    const m = get();
+    document.documentElement.toggleAttribute("data-evening", m === "on" || (m === "auto" && dark.matches));
+    document.querySelectorAll("[data-evening-choice]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.eveningChoice === m)));
+  };
+  window.setEvening = m => { try { localStorage.setItem(KEY, m); } catch (e) {} apply(); };
+  apply();
+  if (dark.addEventListener) dark.addEventListener("change", apply);
+  addEventListener("storage", e => { if (e.key === KEY) apply(); });
+  document.addEventListener("DOMContentLoaded", apply);
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-evening-choice]");
+    if (b) setEvening(b.dataset.eveningChoice);
+  });
+})();
+/* ---------- end evening mode ---------- */
+</script>
+</head>
+<body>
+<header>
+  <div class="head-left">
+    <a class="home" href="../../micro-apps/index.html" aria-label="Home">🏠</a>
+    <h1>Paper Pals</h1>
+  </div>
+  <div class="head-right">
+    <div id="stars" aria-label="Stars">⭐ 0</div>
+    <button class="chip" id="settingsBtn" aria-expanded="false" aria-label="Settings (grown-ups: press and hold)">⚙️</button>
+  </div>
+</header>
+
+<div id="setup" aria-label="Settings">
+  <!-- level (the same in every game) -->
+  <div class="opt level" role="group" aria-label="Level">
+    <span>Level</span>
+    <button class="chip" data-group="level" data-val="easy" aria-pressed="false">Easy</button>
+    <button class="chip" data-group="level" data-val="medium" aria-pressed="false">Medium</button>
+    <button class="chip" data-group="level" data-val="hard" aria-pressed="false">Hard</button>
+    <p id="levelNote"></p>
+  </div>
+  <!-- end level -->
+  <div class="opt">
+    <span>Game</span>
+    <button class="chip" data-group="mode" data-val="fold" aria-pressed="false">Just fold</button>
+    <button class="chip" data-group="mode" data-val="guess" aria-pressed="true">Fold and guess</button>
+  </div>
+  <div class="opt">
+    <span>Voice</span>
+    <select id="voice" class="voice-select" aria-label="Voice">
+      <option value="girl">Girl</option>
+      <option value="boy">Boy</option>
+    </select>
+  </div>
+  <div class="opt">
+    <span>Evening colours</span>
+    <button class="chip" data-evening-choice="off" aria-pressed="true">Off</button><button class="chip" data-evening-choice="on" aria-pressed="false">On</button><button class="chip" data-evening-choice="auto" aria-pressed="false">Match device</button>
+  </div>
+</div>
+
+<main>
+  <div id="progress" aria-label="Round progress"></div>
+  <div id="prompt" aria-live="polite"></div>
+  <div id="stage"></div>
+  <div id="msg" aria-live="polite"></div>
+  <div id="choices" aria-label="Choices"></div>
+  <div class="buttons">
+    <button class="btn" id="sayBtn" aria-label="Say it">🔊<span class="lbl"> Say it</span></button>
+    <button class="btn" id="hintBtn" aria-label="Help me">💡<span class="lbl"> Help me</span></button>
+  </div>
+</main>
+
+<button class="arrow" id="back" aria-label="Step before">◀</button>
+<button class="arrow primary" id="next" aria-label="Next step">▶</button>
+<div id="burst" aria-hidden="true"></div>
+
+<script>
+/* ---------- content ---------- */
+// Each model folds from one square of paper (the airplane from a plain sheet), 100 wide, y down.
+// start: "diamond" | "square" | "sheet"; up: "back" = the coloured side starts face down.
+// steps: { say, f: [folds] }. A fold is { line: [x, y, x2, y2], from: [x, y] } (the corner the child taps; its side moves):
+//   behind: folds to the back; top: only the front n layers there; half: "l" | "r" = only layers on that half;
+//   open: folded, then opened again. { turn: true } turns the paper over.
+// face: drawn on at the end, on the finished paper.
+const EYES = (x, x2, y, r = 2.6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#1d1a17"/><circle cx="${x2}" cy="${y}" r="${r}" fill="#1d1a17"/>`;
+const INKED = 'fill="none" stroke="#1d1a17" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+const MODELS = [
+  { k: "dog", say: "dog", level: "easy", start: "diamond", up: "back", color: "#d99a5b", dark: "#b97a3f",
+    steps: [
+      { say: "Fold the top corner down to the bottom corner.", f: [{ line: [0, 50, 100, 50], from: [50, 0] }] },
+      { say: "Fold the two side corners down to make floppy ears.", f: [{ line: [32, 50, 13.9, 63.9], from: [0, 50] }, { line: [68, 50, 86.1, 63.9], from: [100, 50] }] },
+      { say: "Fold the bottom tip up a little. That's the nose!", f: [{ line: [0, 90, 100, 90], from: [50, 100], top: 2 }] },
+    ],
+    face: EYES(40, 60, 65) + `<ellipse cx="50" cy="82" rx="5" ry="3.6" fill="#1d1a17"/>` },
+  { k: "cat", say: "cat", level: "easy", start: "diamond", up: "back", color: "#f2a65a", dark: "#d98436",
+    steps: [
+      { say: "Fold the bottom corner up to the top corner.", f: [{ line: [0, 50, 100, 50], from: [50, 100] }] },
+      { say: "Fold the top tip down.", f: [{ line: [0, 14, 100, 14], from: [50, 0] }] },
+      { say: "Fold the two side corners up to make pointy ears.", f: [{ line: [44, 50, 18.1, 31.9], from: [0, 50] }, { line: [56, 50, 81.9, 31.9], from: [100, 50] }] },
+      { say: "Turn your paper over. Hello, cat!", f: [{ turn: true }] },
+    ],
+    face: EYES(40, 60, 29) + `<path d="M47 36H53L50 39Z" fill="#1d1a17"/><path d="M50 39Q46 44 43 41M50 39Q54 44 57 41M32 36L22 34M32 39L22 40M68 36L78 34M68 39L78 40" ${INKED}/>` },
+  { k: "tulip", say: "tulip", level: "easy", start: "diamond", up: "back", color: "#ff6f91", dark: "#e0486d",
+    steps: [
+      { say: "Fold the bottom corner up to the top corner.", f: [{ line: [0, 50, 100, 50], from: [50, 100] }] },
+      { say: "Fold one side corner up, like a petal.", f: [{ line: [42, 50, 17.3, 32.7], from: [0, 50] }] },
+      { say: "Fold the other side corner up. Three petals!", f: [{ line: [58, 50, 82.7, 32.7], from: [100, 50] }] },
+    ],
+    face: `<path d="M50 50V98" stroke="#2f9e5b" stroke-width="4" stroke-linecap="round"/><path d="M50 86Q66 84 72 66Q54 66 50 86ZM50 92Q34 90 28 74Q46 74 50 92Z" fill="#43b872" stroke="#1d3557" stroke-width="1.2"/>` },
+  { k: "cone", say: "ice cream cone", level: "easy", start: "diamond", up: "back", color: "#d9a05b", dark: "#c98a3e",
+    steps: [
+      { say: "Fold one side to the middle.", f: [{ line: [50, 100, 8.6, 0], from: [0, 50] }] },
+      { say: "Fold the other side to the middle too.", f: [{ line: [50, 100, 91.4, 0], from: [100, 50] }] },
+      { say: "Fold the top tip behind.", f: [{ line: [0, 13, 100, 13], from: [50, 0], behind: true }] },
+    ],
+    face: `<path d="M44 20L46 24M55 18L53 22M50 27L53 25M38 27L41 28M60 27L62 25" stroke="#e05252" stroke-width="2" stroke-linecap="round"/><circle cx="50" cy="9" r="5" fill="#e05252" stroke="#1d3557" stroke-width="1.2"/>` },
+
+  { k: "bunny", say: "bunny", level: "medium", start: "diamond", up: "back", color: "#b9a7e8", dark: "#9a85d6",
+    steps: [
+      { say: "Fold the bottom corner up to the top corner.", f: [{ line: [0, 50, 100, 50], from: [50, 100] }] },
+      { say: "Fold the long bottom edge up a little.", f: [{ line: [0, 43, 100, 43], from: [50, 50] }] },
+      { say: "Fold both sides up along the middle. Long ears!", f: [{ line: [50, 43, 7, 0], from: [7, 43] }, { line: [50, 43, 93, 0], from: [93, 43] }] },
+      { say: "Turn your paper over.", f: [{ turn: true }] },
+      { say: "Fold the top corner down, in front of the ears.", f: [{ line: [0, 18, 100, 18], from: [50, 0], top: 2 }] },
+      { say: "Fold the bottom tip behind. That's the chin!", f: [{ line: [0, 38, 100, 38], from: [50, 43], behind: true }] },
+    ],
+    face: EYES(43, 57, 24, 1.8) + `<ellipse cx="50" cy="29" rx="1.8" ry="1.3" fill="#e0486d"/>` },
+  { k: "cup", say: "cup", level: "medium", start: "diamond", up: "back", color: "#4cb8c4", dark: "#2f97a3",
+    steps: [
+      { say: "Fold the bottom corner up to the top corner.", f: [{ line: [0, 50, 100, 50], from: [50, 100] }] },
+      { say: "Fold one side corner across to the other side.", f: [{ line: [0, 0, 0, 0], from: [100, 50], to: [29.3, 20.7] }] },
+      { say: "Fold the other corner across too.", f: [{ line: [0, 0, 0, 0], from: [0, 50], to: [70.7, 20.7] }] },
+      { say: "Fold the front flap down.", f: [{ line: [0, 20.7, 100, 20.7], from: [50, 0], top: 1 }] },
+      { say: "Fold the back flap behind. Now it opens!", f: [{ line: [0, 20.7, 100, 20.7], from: [50, 0], behind: true }] },
+    ],
+    face: `<g transform="translate(0 -2)">${EYES(45, 55, 28, 2)}<path d="M46 34Q50 38 54 34" ${INKED}/></g><path d="M44 16Q41 12 44 8M55 16Q52 12 55 8" fill="none" stroke="#8d9fd0" stroke-width="2" stroke-linecap="round"/>` },
+  { k: "whale", say: "whale", level: "medium", start: "diamond", up: "back", color: "#4a90d9", dark: "#2f72ba",
+    steps: [
+      { say: "Fold the top edge down to the middle.", f: [{ line: [100, 50, 0, 8.6], from: [50, 0] }] },
+      { say: "Fold the bottom edge up to the middle.", f: [{ line: [100, 50, 0, 91.4], from: [50, 100] }] },
+      { say: "Fold the side tip in to the middle.", f: [{ line: [14.65, 0, 14.65, 100], from: [0, 50] }] },
+      { say: "Fold the bottom half up, behind.", f: [{ line: [0, 50, 100, 50], from: [50, 70.7], behind: true }] },
+      { say: "Fold the tail up. Splash!", f: [{ line: [76, 50, 86, 40], from: [100, 50] }] },
+    ],
+    face: `<circle cx="24" cy="41" r="2" fill="#1d1a17"/><path d="M15.5 45.5Q20 48 25 45.5" ${INKED}/><path d="M30 17Q30 6 22 6M30 17Q30 6 38 6" fill="none" stroke="#3fb8e6" stroke-width="2.6" stroke-linecap="round"/>` },
+  { k: "plane", say: "airplane", level: "medium", start: "sheet", up: "back", color: "#ef6f6c", dark: "#cf4b48",
+    steps: [
+      { say: "Fold your paper in half, side to side. Then open it.", f: [{ line: [50, 0, 50, 100], from: [88, 50], open: true }] },
+      { say: "Fold the two top corners to the middle line.", f: [{ line: [50, 0, 12, 38], from: [12, 0] }, { line: [50, 0, 88, 38], from: [88, 0] }] },
+      { say: "Fold both slanted sides to the middle line.", f: [{ line: [50, 0, 8.6, 100], from: [12, 38] }, { line: [50, 0, 91.4, 100], from: [88, 38] }] },
+      { say: "Fold it in half, behind.", f: [{ line: [50, 0, 50, 100], from: [12, 95], behind: true }] },
+      { say: "Fold one wing down, and one wing behind.", f: [{ line: [62, 0, 62, 100], from: [88, 100], top: 4 }, { line: [62, 0, 62, 100], from: [88, 100], behind: true }] },
+    ],
+    art: (c, d) => `<polygon points="50,4 92,84 54,74" fill="${c}"/><polygon points="50,4 8,84 46,74" fill="${c}"/><polygon points="50,4 54,74 50,94 46,74" fill="${d}"/><path d="M50 4V94" fill="none"/>`,
+    note: "Fly it where there is lots of room, never at a face.",
+    face: `<path d="M66 60L78 74M34 60L22 74" stroke="#fffdf8" stroke-width="4" stroke-linecap="round"/>` },
+
+  { k: "heart", say: "heart", level: "hard", start: "diamond", up: "back", color: "#ef476f", dark: "#cc2f57", back: "#f7708f", lead: "both",
+    steps: [
+      { say: "Fold the top corner down to the middle.", f: [{ line: [0, 25, 100, 25], from: [50, 0] }] },
+      { say: "Fold the bottom corner up to the top edge.", f: [{ line: [0, 62.5, 100, 62.5], from: [50, 100] }] },
+      { say: "Fold both sides up along the middle.", f: [{ line: [50, 62.5, 0, 12.5], from: [0, 50] }, { line: [50, 62.5, 100, 12.5], from: [100, 50] }] },
+      { say: "Turn your paper over.", f: [{ turn: true }] },
+      { say: "Fold the two top points behind.", f: [{ line: [0, 18, 100, 18], from: [37.5, 12.5], behind: true, half: "l" }, { line: [0, 18, 100, 18], from: [62.5, 12.5], behind: true, half: "r" }] },
+      { say: "Fold the two side corners behind. A heart!", f: [{ line: [24, 0, 24, 100], from: [18.7, 31.2], behind: true }, { line: [76, 0, 76, 100], from: [81.3, 31.2], behind: true }] },
+    ],
+    face: EYES(41, 59, 36) + `<path d="M44 43Q50 49 56 43" ${INKED}/>` },
+  { k: "helmet", say: "samurai helmet", level: "hard", start: "diamond", up: "back", color: "#5a7fd6", dark: "#3f62b5",
+    steps: [
+      { say: "Fold the top corner down to the bottom corner.", f: [{ line: [0, 50, 100, 50], from: [50, 0] }] },
+      { say: "Fold both side corners down to the bottom corner.", f: [{ line: [50, 50, 25, 75], from: [0, 50] }, { line: [50, 50, 75, 75], from: [100, 50] }] },
+      { say: "Fold both front points up to the top.", f: [{ line: [0, 75, 100, 75], from: [47, 98], top: 2, half: "l" }, { line: [0, 75, 100, 75], from: [53, 98], top: 2, half: "r" }] },
+      { say: "Fold the points out to the sides. Two horns!", f: [{ line: [50, 75, 37.1, 52.3], from: [47, 53], top: 2, half: "l" }, { line: [50, 75, 62.9, 52.3], from: [53, 53], top: 2, half: "r" }] },
+      { say: "Fold one bottom layer up, most of the way.", f: [{ line: [0, 81, 100, 81], from: [50, 100], top: 1 }] },
+      { say: "Fold the edge up again to make the brim.", f: [{ line: [0, 75, 100, 75], from: [50, 81], top: 2 }] },
+      { say: "Fold the last flap behind. Try it on a teddy!", f: [{ line: [0, 75, 100, 75], from: [50, 100], behind: true }] },
+    ],
+    face: `<circle cx="50" cy="62" r="5" fill="#ffc93c" stroke="#1d3557" stroke-width="1.2"/><circle cx="50" cy="62" r="1.8" fill="#e05252"/>` },
+  { k: "chooser", say: "paper chooser", level: "hard", start: "square", up: "back", color: "#2fb58a", dark: "#1f9470",
+    steps: [
+      { say: "Fold all four corners to the middle.", f: [[0, 0], [100, 0], [100, 100], [0, 100]].map(([x, y]) => ({ from: [x, y], to: [50, 50] })) },
+      { say: "Turn your paper over.", f: [{ turn: true }] },
+      { say: "Fold all four corners to the middle again.", f: [[50, 0], [100, 50], [50, 100], [0, 50]].map(([x, y]) => ({ from: [x, y], to: [50, 50] })) },
+      { say: "Turn it over again.", f: [{ turn: true }] },
+      { say: "Fold it in half, then put your fingers in the pockets.", f: [{ line: [0, 50, 100, 50], from: [50, 75], behind: true }] },
+    ],
+    art: (c, d) => `<polygon points="50,52 22,18 8,58" fill="${d}"/><polygon points="50,52 78,18 92,58" fill="${d}"/><polygon points="50,52 22,18 50,34 78,18" fill="${c}"/><polygon points="50,52 8,58 30,92 50,74" fill="${c}"/><polygon points="50,52 92,58 70,92 50,74" fill="${c}"/>`,
+    face: `<circle cx="34" cy="68" r="4.5" fill="#ffc93c"/><circle cx="66" cy="68" r="4.5" fill="#ff8a9e"/><circle cx="24" cy="44" r="4.5" fill="#3fb8e6"/><circle cx="76" cy="44" r="4.5" fill="#fffdf8"/>` },
+];
+const LEVELS = {
+  easy: { choices: 2, guesses: ["after"] },
+  medium: { choices: 3, guesses: ["after", "after"] },
+  hard: { choices: 3, guesses: ["after", "before"] },
+};
+const LEVEL_NOTES = { easy: "3 or 4 easy steps", medium: "5 or 6 steps", hard: "5 to 7 trickier steps, and thinking back one fold" };
+const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Fantastic folding!"];
+// The quick intro: pictures, and what we will learn (clip intro).
+const INTRO = { pics: "🐶 🌷 🐱", say: "Let's fold paper, one step at a time! Get a square of paper and a grown-up." };
+// Spoken text for the device voices (the clip files use the same words)
+const PHRASES = {
+  "intro": INTRO.say,
+  "pick": "What shall we fold?",
+  "start-diamond": "Turn your paper like a diamond, with the white side up.",
+  "start-both": "Turn your paper like a diamond.",
+  "start-square": "Put your square of paper down with the white side up.",
+  "start-sheet": "Use a big sheet of paper. Stand it up tall.",
+  "tap-dot": "Tap the yellow dot to fold.", "other": "Now the next one!",
+  "now-you": "Now you fold your paper! Press the fold flat.",
+  "what-after": "What will it look like after this fold?", "what-before": "What did it look like before this fold?",
+  "like-this": "It looks like this!", "draw": "Now draw on it, any way you like!",
+  "try-again": "Try again!", "here-it-is": "Here it is!", "all-right": "You got them all! Here is your shield!",
+  "practise-again": "Good job! Let's practise again.", "lets-practise": "Let's practise!",
+};
+const DEVICE_PHRASES = {};
+// The girl/boy clips (audio/, audio-m/) are made with Kokoro (tools/voices) from clipText(). false = the device voice says it.
+let CLIPS_RECORDED = true;
+const FOLD_MS = 420; // each half of a fold
+
+/* ---------- folding: real paper, layer by layer ---------- */
+// A paper is a list of layers, back to front: { p: corners, up: coloured side showing, dark }. A fold cuts each layer that
+// moves along the line, mirrors the moving part and lays the parts down in turned-over order, as paper does.
+const START = {
+  diamond: [[50, 0], [100, 50], [50, 100], [0, 50]],
+  square: [[0, 0], [100, 0], [100, 100], [0, 100]],
+  sheet: [[12, 0], [88, 0], [88, 100], [12, 100]],
+};
+const EPS = 1e-6;
+const sideOf = (l, [x, y]) => (l[2] - l[0]) * (y - l[1]) - (l[3] - l[1]) * (x - l[0]);
+function mirror(l, [x, y]) {
+  const dx = l[2] - l[0], dy = l[3] - l[1], t = ((x - l[0]) * dx + (y - l[1]) * dy) / (dx * dx + dy * dy);
+  return [2 * (l[0] + t * dx) - x, 2 * (l[1] + t * dy) - y];
+}
+// The part of a layer on one side of the line.
+function cut(poly, l, sign) {
+  const out = [];
+  poly.forEach((a, i) => {
+    const b = poly[(i + 1) % poly.length], sa = sideOf(l, a) * sign, sb = sideOf(l, b) * sign;
+    if (sa >= -EPS) out.push(a);
+    if ((sa > EPS && sb < -EPS) || (sa < -EPS && sb > EPS)) { const t = sa / (sa - sb); out.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); }
+  });
+  return out;
+}
+function area(p) { return Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2; }
+function middle(p) { return [p.reduce((s, a) => s + a[0], 0) / p.length, p.reduce((s, a) => s + a[1], 0) / p.length]; }
+// The fold line: given, or halfway between a corner and where it goes.
+function lineOf(f) {
+  if (!f.to) return f.line;
+  const mx = (f.from[0] + f.to[0]) / 2, my = (f.from[1] + f.to[1]) / 2, dx = f.to[0] - f.from[0], dy = f.to[1] - f.from[1];
+  return [mx - dy, my + dx, mx + dy, my - dx];
+}
+function goesTo(f) { return f.to || mirror(lineOf(f), f.from); }
+function startPaper(m) { return [{ p: START[m.start], up: m.up !== "back", dark: false }]; }
+// → { still, before, after, paper }: what stays, the moving part before and after, and the whole paper when it's done.
+function fold(paper, f) {
+  if (f.turn) {
+    const over = paper.map(a => ({ p: a.p.map(([x, y]) => [100 - x, y]), up: !a.up, dark: a.dark })).reverse();
+    return { still: [], before: paper, after: over, paper: over };
+  }
+  const l = lineOf(f), sign = Math.sign(sideOf(l, f.from));
+  const parts = paper.map(a => ({ a, move: cut(a.p, l, sign) })).map(x => ({ ...x, moves: x.move.length > 2 && area(x.move) > 0.05 }));
+  let can = parts.filter(x => x.moves && (!f.half || (middle(x.move)[0] < 50) === (f.half === "l")));
+  if (f.top) can = f.behind ? can.slice(0, f.top) : can.slice(-f.top);
+  const still = [], before = [], after = [];
+  parts.forEach(x => {
+    if (!can.includes(x)) { still.push(x.a); return; }
+    const stay = cut(x.a.p, l, -sign);
+    if (stay.length > 2 && area(stay) > 0.05) still.push({ ...x.a, p: stay });
+    before.push({ ...x.a, p: x.move });
+    after.unshift({ p: x.move.map(q => mirror(l, q)), up: !x.a.up, dark: !x.a.dark });
+  });
+  return { still, before, after, paper: f.open ? paper : f.behind ? [...after, ...still] : [...still, ...after] };
+}
+// The paper before step s (s = steps.length: finished). Every fold before it is done.
+function paperAt(m, s, folds = 0) {
+  let paper = startPaper(m);
+  m.steps.slice(0, s).forEach(st => st.f.forEach(f => { paper = fold(paper, f).paper; }));
+  if (folds) m.steps[s].f.slice(0, folds).forEach(f => { paper = fold(paper, f).paper; });
+  return paper;
+}
+const pts = p => p.map(([x, y]) => `${+x.toFixed(2)},${+y.toFixed(2)}`).join(" ");
+function layersSVG(m, layers) {
+  return layers.map(a => `<polygon points="${pts(a.p)}" fill="${a.up ? (a.dark ? m.dark : m.color) : m.back || "#fff6e3"}"/>`).join("");
+}
+
+/* ---------- state ---------- */
+const $ = id => document.getElementById(id);
+/* ---------- level (the same in every game) ---------- */
+// Easy, Medium or Hard, chosen by a grown-up: here for this game (ll.level.<game>), or in the playroom's grown-ups
+// corner for every game (ll.level). This browser only. Nothing chosen yet: the game starts at its own first level.
+function savedLevel(game, first) {
+  for (const key of ["ll.level." + game, "ll.level"]) {
+    try { const v = localStorage.getItem(key); if (["easy", "medium", "hard"].includes(v)) return v; } catch (e) {}
+  }
+  return first;
+}
+function saveLevel(game, v) { try { localStorage.setItem("ll.level." + game, v); } catch (e) {} }
+function showLevel(v) {
+  document.querySelectorAll('.chip[data-group="level"]').forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === v)));
+  $("levelNote").textContent = LEVEL_NOTES[v];
+}
+/* ---------- end level ---------- */
+let level = savedLevel("paper-pals", "easy");
+let mode = "guess";      // "fold": folding only
+let shelf = true;        // choosing what to fold
+let deck = [];       // the steps of the model being folded
+let states = [];     // per step: see freshState()
+let index = 0;       // deck.length means the finish screen
+let hintTimer = null;
+let runTimer = null; // set while a fold is moving
+let seq = 0;         // changes whenever audio is stopped, so old callbacks do nothing
+// One audio element for every clip: iOS only keeps letting a page play through an element a touch started.
+const player = new Audio();
+let blocked = null;  // what the browser refused to play before the child touched the page
+
+/* ---------- helpers ---------- */
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function solvedCount() { return states.filter(s => s.solved).length; }
+
+/* ---------- play log: finished rounds, on this device only (shown in the hub's grown-ups corner) ---------- */
+const PLAYS_KEY = "ll.plays";
+let logged = false; // this round's finish is already in the log
+function dayKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function recordRound(app, stars) {
+  try {
+    let log = null;
+    try { log = JSON.parse(localStorage.getItem(PLAYS_KEY)); } catch (e) {}
+    if (!log || log.v !== 1 || typeof log.days !== "object" || !log.days) log = { v: 1, days: {} };
+    const cut = new Date(); cut.setDate(cut.getDate() - 30);
+    const oldest = dayKey(cut);
+    Object.keys(log.days).forEach(k => { if (k < oldest) delete log.days[k]; });
+    const today = dayKey(new Date());
+    const day = log.days[today] = log.days[today] || {};
+    const entry = day[app] = day[app] || { rounds: 0, stars: 0 };
+    entry.rounds += 1; entry.stars += stars;
+    localStorage.setItem(PLAYS_KEY, JSON.stringify(log));
+  } catch (e) {} // storage blocked or full: play goes on
+}
+
+/* ---------- the paper on the stage ---------- */
+// What the child sees: the paper before fold j of this step, with room for where the corners will go.
+function modelOf(k) { return MODELS.find(m => m.k === k); }
+function boxOf(polys, extra = []) {
+  const all = polys.flat().concat(extra), xs = all.map(p => p[0]), ys = all.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const w = Math.max(x1 - x0, y1 - y0, 46) + 18;
+  return { x: (x0 + x1 - w) / 2, y: (y0 + y1 - w) / 2, w };
+}
+function stepBox(m, s) {
+  const st = m.steps[s], polys = [], ends = [];
+  st.f.forEach((f, j) => { polys.push(...paperAt(m, s, j).map(a => a.p)); if (!f.turn) ends.push(goesTo(f)); });
+  return boxOf(polys.concat(paperAt(m, s + 1).map(a => a.p)), ends);
+}
+function sheet(b, inner, cls = "") {
+  return `<svg class="${cls}" viewBox="${b.x.toFixed(2)} ${b.y.toFixed(2)} ${b.w.toFixed(2)} ${b.w.toFixed(2)}" aria-hidden="true"><g stroke="#1d3557" stroke-width="${(b.w / 90).toFixed(2)}" stroke-linejoin="round">${inner}</g></svg>`;
+}
+function finished(m, drawn, cls) {
+  const paper = m.art ? m.art(m.color, m.dark) : layersSVG(m, paperAt(m, m.steps.length));
+  return sheet(m.art || m.k === "tulip" ? { x: -4, y: -4, w: 108 } : boxOf(paperAt(m, m.steps.length).map(a => a.p)), paper + (drawn ? m.face : ""), cls);
+}
+// The fold line, and an arrow from the corner to where it goes.
+function guide(f, b) {
+  if (f.turn) return "";
+  const l = lineOf(f), a = f.from, z = goesTo(f), dx = z[0] - a[0], dy = z[1] - a[1], n = Math.hypot(dx, dy) || 1, u = b.w / 100;
+  const long = 200 / (Math.hypot(l[2] - l[0], l[3] - l[1]) || 1), ex = (l[2] - l[0]) * long, ey = (l[3] - l[1]) * long;
+  const bend = Math.min(n * 0.22, 12), cx = (a[0] + z[0]) / 2 - dy / n * bend, cy = (a[1] + z[1]) / 2 + dx / n * bend;
+  const t = Math.atan2(z[1] - cy, z[0] - cx), h = r => `${(z[0] - 6 * u * Math.cos(t + r)).toFixed(1)} ${(z[1] - 6 * u * Math.sin(t + r)).toFixed(1)}`;
+  return `<path d="M${l[0] - ex} ${l[1] - ey}L${l[2] + ex} ${l[3] + ey}" fill="none" stroke-dasharray="${3 * u} ${3 * u}" opacity="0.55"/>` +
+    `<path d="M${a[0]} ${a[1]}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${z[0].toFixed(1)} ${z[1].toFixed(1)}M${h(0.6)}L${z[0].toFixed(1)} ${z[1].toFixed(1)}L${h(-0.6)}" fill="none" stroke="#b23b3b" stroke-width="${2 * u}" stroke-linecap="round"/>`;
+}
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+// One fold: the moving part closes to the line, then opens on the other side. Two short moves the browser makes by itself
+// (transform only); timers, never animation events, take the next step, so nothing can be left half folded.
+function playFold(q, j, done) {
+  const m = modelOf(q.m), f = m.steps[q.s].f[j], b = stepBox(m, q.s), r = fold(paperAt(m, q.s, j), f);
+  if (calm()) { done(); return; }
+  const l = f.turn ? [50, 0, 50, 100] : lineOf(f), angle = Math.atan2(l[3] - l[1], l[2] - l[0]) * 180 / Math.PI;
+  const flat = k => `rotate(${angle.toFixed(2)}deg) scaleY(${k}) rotate(${(-angle).toFixed(2)}deg)`;
+  const base = sheet(b, layersSVG(m, r.still));
+  const moves = [[r.before, 1, 0], [r.after, 0, 1], ...(f.open ? [[r.after, 1, 0], [r.before, 0, 1]] : [])];
+  let i = 0;
+  const next = () => {
+    if (i >= moves.length) { runTimer = null; done(); return; }
+    const [part, from, to] = moves[i++], moving = sheet(b, layersSVG(m, part), "moving");
+    $("stage").innerHTML = `<div class="paper">${f.behind ? moving + base : base + moving}</div>`;
+    const el = $("stage").querySelector(".moving");
+    el.style.transformOrigin = `${((l[0] + l[2]) / 2 - b.x) / b.w * 100}% ${((l[1] + l[3]) / 2 - b.y) / b.w * 100}%`;
+    el.style.transform = flat(from);
+    void el.getBoundingClientRect();
+    el.style.transition = `transform ${FOLD_MS}ms ${to ? "ease-out" : "ease-in"}`;
+    el.style.transform = flat(to);
+    runTimer = setTimeout(next, FOLD_MS + (f.open && i === 2 ? 500 : 30));
+  };
+  next();
+}
+
+/* ---------- guess the fold ---------- */
+// What a paper looks like, point by point, so two papers in one question never look the same.
+function look(paper, n = 24) {
+  let s = "";
+  for (let i = 0; i < n * n; i++) {
+    const x = -10 + (i % n + 0.5) * 120 / n, y = -10 + (Math.floor(i / n) + 0.5) * 120 / n;
+    const top = [...paper].reverse().find(a => inside(a.p, x, y));
+    s += top ? (top.up ? "c" : "w") : ".";
+  }
+  return s;
+}
+function inside(p, x, y) {
+  let on = false;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) on = !on;
+  }
+  return on;
+}
+// How much of what is seen differs, 0 to 1.
+function differs(a, b) {
+  const x = look(a), y = look(b);
+  let seen = 0, off = 0;
+  for (let i = 0; i < x.length; i++) if (x[i] !== "." || y[i] !== ".") { seen++; if (x[i] !== y[i]) off++; }
+  return seen ? off / seen : 0;
+}
+const CLEAR = 0.2;   // at least this much must differ
+// Steps worth guessing about: the paper really changes, and it isn't only turned over or folded and opened.
+function guessable(m) {
+  return m.steps.map((_, s) => s).filter(s => !m.steps[s].f.some(f => f.turn || f.open) && differs(paperAt(m, s), paperAt(m, s + 1)) >= CLEAR);
+}
+// The right paper and others that look clearly different: other steps of this model first, then other models' papers.
+function optionsFor(m, s, type, n) {
+  const right = paperAt(m, type === "after" ? s + 1 : s), shown = paperAt(m, type === "after" ? s : s + 1);
+  const mine = shuffle(m.steps.map((_, i) => [m.k, i]).concat([[m.k, m.steps.length]]));
+  const others = shuffle(MODELS.filter(x => x.k !== m.k && x.start === "diamond").flatMap(x => x.steps.map((_, i) => [x.k, i + 1])));
+  const picks = [[m.k, type === "after" ? s + 1 : s]], papers = [right];
+  for (const [k, i] of [...mine, ...others]) {
+    if (picks.length === n) break;
+    const p = paperAt(modelOf(k), i);
+    if (differs(p, shown) >= CLEAR && papers.every(x => differs(p, x) >= CLEAR)) { picks.push([k, i]); papers.push(p); }
+  }
+  const order = shuffle(picks.map((_, i) => i));
+  return { opts: order.map(i => picks[i]), a: order.indexOf(0) };
+}
+
+/* ---------- questions ---------- */
+function makeDeck(k) {
+  const m = modelOf(k), L = LEVELS[m.level], list = m.steps.map((_, s) => ({ type: "fold", m: k, s }));
+  if (mode === "guess") {
+    const where = shuffle(guessable(m)).slice(0, L.guesses.length);
+    L.guesses.slice(0, where.length).forEach((type, i) => {
+      const s = where[i], at = list.findIndex(q => q.type === "fold" && q.s === s);
+      list.splice(type === "after" ? at : at + 1, 0, { type, m: k, s, ...optionsFor(m, s, type, L.choices) });
+    });
+  }
+  return [...list, { type: "done", m: k }];
+}
+// done: folds made in this step. guess questions: wrong = the choices tried.
+function freshState() { return { solved: false, lost: false, tries: 0, wrong: [], done: 0 }; }
+const isGuess = q => q.type === "after" || q.type === "before";
+
+function article(w) { return /^[aeiou]/i.test(w) ? "an" : "a"; }
+function clipText(name) {
+  const at = name.indexOf("-"), kind = name.slice(0, at), k = name.slice(at + 1);
+  if (PHRASES[name]) return PHRASES[name];
+  if (kind === "p") return PRAISE[Number(k)] || "";
+  if (kind === "m" && modelOf(k)) return modelOf(k).say;
+  if (kind === "made" && modelOf(k)) return `You folded ${article(modelOf(k).say)} ${modelOf(k).say}!`;
+  if (kind === "note" && modelOf(k)) return modelOf(k).note || "";
+  if (kind === "s") { const [mk, i] = k.split("-"), m = modelOf(mk); return m && m.steps[i] ? m.steps[i].say : ""; }
+  return DEVICE_PHRASES[name] || "";
+}
+const leadOf = m => m.lead ? `start-${m.lead}` : `start-${m.start}`;
+const stepClip = q => `s-${q.m}-${q.s}`;
+const doneClips = q => [`made-${q.m}`, ...(modelOf(q.m).note ? [`note-${q.m}`] : [])];
+// pickPraise(): after a right answer; pickPraise(true) is for free play, where no choice is wrong.
+const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
+
+/* ---------- audio ---------- */
+function stopAudio() {
+  seq++;
+  blocked = null;
+  try { player.pause(); } catch (e) {}
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
+}
+function speakDevice(text, done, pitch = 1.2) {
+  let fired = false;
+  const fin = () => { if (!fired) { fired = true; setTimeout(done, 300); } };
+  try {
+    if (!("speechSynthesis" in window) || !text) return fin();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.85; u.pitch = pitch;
+    u.onend = fin; u.onerror = fin;
+    window.__utter = u;
+    speechSynthesis.resume();
+    speechSynthesis.speak(u);
+    setTimeout(fin, 4000);
+  } catch (e) { fin(); }
+}
+// Play one clip with the chosen voice, then call done exactly once.
+// Built-in voices without recorded clips (or a clip that fails to play) use the device voice.
+// If the browser refuses to play before the first touch, call refused instead (no device voice: it would be refused too).
+function playOne(name, done, refused) {
+  let fired = false;
+  const d = () => { if (!fired) { fired = true; done(); } };
+  if (name === null) { setTimeout(d, 450); return; }
+  const voice = $("voice").value;
+  const pitch = voice === "boy" ? 0.95 : 1.25;
+  if (!CLIPS_RECORDED) { speakDevice(clipText(name), d, pitch); return; }
+  const token = seq;
+  let fell = false;
+  const fallback = () => {
+    if (fell || fired) return;
+    fell = true;
+    if (token === seq) speakDevice(clipText(name), d, pitch); else d();
+  };
+  player.onended = d;
+  player.onerror = fallback;
+  player.src = (voice === "boy" ? "audio-m/" : "audio/") + name + ".wav";
+  const p = player.play();
+  if (p && typeof p.catch === "function") p.catch(e => {
+    if (e && e.name === "NotAllowedError" && refused && !fired && token === seq) { fired = true; refused(); }
+    else fallback();
+  });
+}
+// Play clips in order. onStep(i) runs as clip i starts (used to light up each choice as it is named).
+function playSequence(names, onStep) {
+  stopAudio();
+  const token = seq;
+  let i = 0;
+  const next = () => {
+    if (token !== seq) return;
+    if (i >= names.length) return;
+    const k = i++;
+    if (onStep) onStep(k);
+    playOne(names[k], next, () => { blocked = { names: names.slice(k), onStep, from: k }; });
+  };
+  next();
+}
+// The first touch or key press anywhere: play what the browser refused before it.
+function playBlocked() {
+  if (!blocked) return;
+  const { names, onStep, from } = blocked;
+  playSequence(names, onStep && (k => onStep(k + from)));
+}
+["click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, playBlocked, true));
+
+
+/* ---------- game flow ---------- */
+/* ---------- round rules (the same block is in every Little Wonderhands game; golden rules R1-R15) ---------- */
+// Pick-one questions: a burst of taps counts once; 1st wrong tap = "Try again!", 2nd wrong tap locks the
+// question as missed and shows + says the right answer. Right on either tap counts. The victory shield
+// shows only when every question is right; otherwise "Good job! Let's practise again" replays the missed ones.
+const SHIELD = '<svg class="shield" viewBox="0 -6 120 128" role="img" aria-label="Victory shield"><path d="M60 14L102 28V62C102 90 84 108 60 118C36 108 18 90 18 62V28Z" fill="#2fb5a5" stroke="#1d3557" stroke-width="5" stroke-linejoin="round"/><path d="M60 24L92 35V62C92 84 78 98 60 106C42 98 28 84 28 62V35Z" fill="#fff8e6" stroke="#1d3557" stroke-width="3" stroke-linejoin="round" opacity="0.95"/><path d="M36 50H84L60 76Z" fill="#d99a5b" stroke="#1d3557" stroke-width="4" stroke-linejoin="round"/><path d="M36 50L44 70L52 50ZM84 50L76 70L68 50Z" fill="#b97a3f" stroke="#1d3557" stroke-width="3" stroke-linejoin="round"/><circle cx="55" cy="58" r="2.4" fill="#1d3557"/><circle cx="65" cy="58" r="2.4" fill="#1d3557"/><path d="M56 68H64L60 73Z" fill="#1d3557"/><polygon points="60.0,-7.0 64.1,2.3 74.3,3.4 66.7,10.2 68.8,20.1 60.0,15.0 51.2,20.1 53.3,10.2 45.7,3.4 55.9,2.3" fill="#ffd23f" stroke="#1d3557" stroke-width="4" stroke-linejoin="round"/></svg>';
+const RETRIES = 1;                         // wrong taps allowed before the question locks
+const TAP_GAP = 350;                       // ms: a double tap or a mash inside this counts once
+let tapLock = 0, tapOn = null;
+function tapBusy() {                       // true for a second tap on the same question within TAP_GAP
+  const t = Date.now(), st = states[index];
+  if (tapOn === st && t < tapLock) return true;
+  tapOn = st;
+  tapLock = t + TAP_GAP;
+  return false;
+}
+function isLocked(st) { return !!(st.solved || st.lost); }
+function rightCount() { return states.filter(s => s.solved).length; }
+function allRight() { return deck.length > 0 && rightCount() === deck.length; }
+function anyAnswered() { return states.some(s => s.solved || s.lost || s.tries); }
+function finishClips() { return [allRight() ? "all-right" : anyAnswered() ? "practise-again" : "lets-practise"]; }
+function finishText() {
+  const n = rightCount(), stars = n ? " " + "⭐".repeat(n) : "";
+  if (!anyAnswered()) return "Let's practise!";
+  return allRight() ? `You got ${n} of ${n}! Here is your shield!${stars}` : `Good job! You got ${n} of ${deck.length}. Let's practise again!${stars}`;
+}
+function finishHTML() {
+  return allRight()
+    ? `<div class="win">${SHIELD}</div>`
+    : '<button id="practise" class="practise" type="button">🔁 Practise again</button>';
+}
+function practiseAgain() {                 // a short round of just the missed and skipped ones
+  logged = false;
+  stopAudio();
+  deck = deck.filter((_, i) => !states[i].solved);
+  states = deck.map(freshState);
+  index = 0;
+  renderQuestion();
+  sayPrompt();
+}
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#practise")) practiseAgain(); });
+
+function newGame() {
+  logged = false;
+  stopAudio();
+  shelf = true;
+  deck = makeDeck(shelfModels()[0].k);
+  states = deck.map(freshState);
+  index = 0;
+  renderQuestion();
+  sayPrompt();
+}
+// The shelf: what to fold today, at this level.
+function shelfModels() { return MODELS.filter(m => m.level === level); }
+function openModel(k) {
+  shelf = false;
+  logged = false;
+  deck = makeDeck(k);
+  states = deck.map(freshState);
+  index = 0;
+  renderQuestion();
+  sayPrompt();
+}
+function sayPrompt() {
+  if (index >= deck.length || runTimer) return;
+  if (shelf) {
+    const all = shelfModels();
+    playSequence(["pick", ...all.map(m => `m-${m.k}`)], i => lightUp(i - 1));
+    return;
+  }
+  const q = deck[index], st = states[index];
+  if (q.type === "done") playSequence(st.solved ? doneClips(q) : [...doneClips(q), "draw"]);
+  else if (isGuess(q)) playSequence([isLocked(st) ? "like-this" : `what-${q.type}`]);
+  else if (st.solved) playSequence([stepClip(q), "now-you"]);
+  else playSequence([...(q.s === 0 ? [leadOf(modelOf(q.m))] : []), stepClip(q), ...(q.s === 0 ? ["tap-dot"] : [])]);
+}
+function lightUp(i) { [...$("choices").children].forEach((b, j) => b.classList.toggle("say", i === j)); }
+function renderDots() {
+  const box = $("progress");
+  box.innerHTML = "";
+  deck.forEach((_, i) => {
+    const d = document.createElement("span");
+    d.className = "dot" + (states[i] && states[i].solved ? " on" : "") + (states[i] && states[i].lost ? " lost" : "") + (i === index ? " cur" : "");
+    box.appendChild(d);
+  });
+  box.setAttribute("aria-label", `Step ${Math.min(index + 1, deck.length)} of ${deck.length}`);
+}
+function promptText(q) {
+  if (q.type === "done") return clipText(`made-${q.m}`);
+  return isGuess(q) ? PHRASES[`what-${q.type}`] : clipText(stepClip(q));
+}
+function msgText(q, st) {
+  if (q.type === "done") return modelOf(q.m).note || (st.solved ? "Fold another one any time!" : PHRASES["draw"]);
+  if (isGuess(q)) return isLocked(st) ? PHRASES["like-this"] : "Look at the line and the arrow.";
+  return st.solved ? PHRASES["now-you"] : q.s === 0 && !st.done ? PHRASES[leadOf(modelOf(q.m))] : PHRASES["tap-dot"];
+}
+function renderStage(q, st) {
+  const m = modelOf(q.m);
+  if (q.type === "done") { $("stage").innerHTML = `<div class="paper">${finished(m, st.solved)}</div>`; return; }
+  const b = stepBox(m, q.s), folds = m.steps[q.s].f;
+  if (isGuess(q)) {
+    const after = q.type === "before" || isLocked(st);
+    const f = folds[0];
+    $("stage").innerHTML = `<div class="paper">${sheet(b, layersSVG(m, paperAt(m, after ? q.s + 1 : q.s)) + (after ? "" : folds.map(x => guide(x, b)).join("")))}</div>`;
+    return;
+  }
+  const f = st.solved ? null : folds[st.done];
+  const at = f && (f.turn ? [50, b.y + b.w / 2] : f.from);
+  $("stage").innerHTML = `<div class="paper">${sheet(b, layersSVG(m, paperAt(m, q.s, st.solved ? folds.length : st.done)) + (f ? guide(f, b) : ""))}` +
+    (f ? `<button class="corner" id="corner" aria-label="${f.turn ? "Turn the paper over" : "Fold this corner"}" style="left:${((at[0] - b.x) / b.w * 100).toFixed(2)}%;top:${((at[1] - b.y) / b.w * 100).toFixed(2)}%"><span aria-hidden="true">${f.turn ? "🔄" : ""}</span></button>` : "") + "</div>";
+}
+function bigButton(cls, e, text) { return `<button class="${cls}" aria-label="${text}"><span aria-hidden="true">${e}</span> ${text}</button>`; }
+function renderChoices(q, st) {
+  const box = $("choices");
+  if (q.type === "fold") { box.innerHTML = st.solved ? bigButton("go quiet", "👀", "Show me again") : bigButton("go", modelOf(q.m).steps[q.s].f[st.done].turn ? "🔄" : "👆", modelOf(q.m).steps[q.s].f[st.done].turn ? "Turn it over" : "Fold it"); return; }
+  if (q.type === "done") { box.innerHTML = st.solved ? "" : bigButton("go", "✏️", "Draw on it"); return; }
+  const m = modelOf(q.m), papers = q.opts.map(([k, i]) => paperAt(modelOf(k), i)), b = boxOf(papers.flatMap(p => p.map(a => a.p)));
+  box.innerHTML = papers.map((p, i) => {
+    const cls = isLocked(st) ? (i === q.a ? (st.solved ? " done" : " answer") : " tried") : st.wrong.includes(i) ? " tried" : "";
+    return `<button class="pick${cls}" aria-label="Paper ${i + 1}"${isLocked(st) && i !== q.a ? " disabled" : ""}>${sheet(b, layersSVG(m, p), "mini")}</button>`;
+  }).join("");
+}
+function renderShelf() {
+  $("progress").innerHTML = "";
+  $("progress").setAttribute("aria-label", "Pick a model");
+  $("prompt").textContent = PHRASES["pick"];
+  $("stage").innerHTML = "";
+  $("msg").textContent = "";
+  $("choices").innerHTML = shelfModels().map(m => `<button class="pick" aria-label="${m.say}">${finished(m, true, "mini")}<span class="lab" aria-hidden="true">${m.say}</span></button>`).join("");
+}
+function renderQuestion() {
+  clearTimeout(runTimer);
+  runTimer = null;
+  if (index >= deck.length) shelf = false;
+  document.body.classList.toggle("shelf", shelf);
+  $("stars").textContent = "⭐ " + solvedCount();
+  if (index >= deck.length) { renderFinish(); return; }
+  if (shelf) { renderShelf(); setNav(); resetHint(); return; }
+  const q = deck[index], st = states[index];
+  renderDots();
+  $("prompt").textContent = promptText(q);
+  $("msg").textContent = msgText(q, st);
+  renderStage(q, st);
+  renderChoices(q, st);
+  setNav();
+  resetHint();
+}
+function renderFinish() {
+  const n = solvedCount();
+  if (!logged && anyAnswered()) { logged = true; recordRound("paper-pals", n); }
+  $("progress").innerHTML = "";
+  $("progress").setAttribute("aria-label", "All done");
+  $("prompt").textContent = "All done!";
+  $("stage").innerHTML = finishHTML();
+  $("choices").innerHTML = "";
+  $("msg").textContent = finishText();
+  clearTimeout(hintTimer);
+  setNav();
+}
+function setNav() {
+  const over = index >= deck.length;
+  $("back").disabled = shelf;
+  $("back").setAttribute("aria-label", index === 0 ? "Pick another model" : "Step before");
+  $("next").textContent = over ? "🔁" : (!shelf && index === deck.length - 1 ? "🏁" : "▶");
+  $("next").setAttribute("aria-label", over ? "Play again" : shelf ? "Fold the first one" : (index === deck.length - 1 ? "Finish" : "Next step"));
+  $("next").classList.toggle("ready", !shelf && !over && isLocked(states[index]));
+  $("sayBtn").disabled = over;
+  $("hintBtn").disabled = over;
+}
+function goNext() {
+  if (index >= deck.length) { newGame(); return; }
+  if (shelf) { openModel(shelfModels()[0].k); return; }
+  index++;
+  renderQuestion();
+  if (index < deck.length) sayPrompt();
+  else playSequence(finishClips());
+}
+// Back from the first step is the shelf, to pick something else.
+function goBack() {
+  if (shelf) return;
+  if (index === 0) { newGame(); return; }
+  index = Math.min(index, deck.length) - 1;
+  renderQuestion();
+  sayPrompt();
+}
+function restart(el, cls) {
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+/* ---------- 👆 fold: tap or drag the corner; there is no wrong answer ---------- */
+function foldNow() {
+  const q = deck[index], st = states[index];
+  if (shelf || !q || q.type !== "fold" || st.solved || runTimer) return;
+  stopAudio();
+  clearTimeout(hintTimer);
+  $("choices").innerHTML = "";
+  beep(520, 0.12, "sine");
+  playFold(q, st.done, () => {
+    st.done++;
+    if (st.done < modelOf(q.m).steps[q.s].f.length) {      // the other corner, too
+      renderQuestion();
+      $("msg").textContent = PHRASES["other"];
+      $("corner").focus({ preventScroll: true });
+      playSequence(["other"]);
+      return;
+    }
+    st.solved = true;                                       // now the child folds the real paper, for as long as it takes
+    renderQuestion();
+    restart($("stars"), "pop");
+    beep(784, 0.2);
+    playSequence(["now-you"]);
+    $("next").focus({ preventScroll: true });
+  });
+}
+// The whole step once more, slowly enough to copy.
+function showAgain() {
+  const q = deck[index], folds = modelOf(q.m).steps[q.s].f;
+  if (runTimer) return;
+  $("choices").innerHTML = "";
+  playSequence([stepClip(q)]);
+  const from = j => { if (j < folds.length) playFold(q, j, () => from(j + 1)); else { renderQuestion(); $("next").focus({ preventScroll: true }); } };
+  from(0);
+}
+/* ---------- 🤔 guess (a quiz question: one retry, then lock) ---------- */
+function answer(i, btn) {
+  const q = deck[index], st = states[index];
+  if (isLocked(st) || st.wrong.includes(i) || tapBusy()) return;
+  if (i === q.a) { celebrate(); return; }
+  st.tries++;
+  st.wrong.push(i);
+  if (st.tries > RETRIES) { lockMissed(); return; }
+  restart(btn, "wobble");
+  btn.classList.add("tried");
+  beep(220, 0.15, "sine");
+  $("msg").textContent = "Try again! Look at the line and the arrow.";
+  playSequence(["try-again"]);
+  resetHint();
+}
+function choose(i) {
+  if (index >= deck.length || runTimer) return;
+  const btn = $("choices").children[i];
+  if (!btn) return;
+  audio();
+  if (shelf) { openModel(shelfModels()[i].k); return; }
+  const q = deck[index], st = states[index];
+  if (q.type === "fold") { if (st.solved) showAgain(); else foldNow(); }
+  else if (q.type === "done") { if (!st.solved) celebrate(); }
+  else answer(i, btn);
+}
+
+/* ---------- success ---------- */
+function lockMissed() {
+  const st = states[index];
+  st.lost = true;
+  clearTimeout(hintTimer);
+  renderQuestion();
+  $("next").focus({ preventScroll: true });
+  $("msg").textContent = "Here it is! " + PHRASES["like-this"];
+  playSequence(["here-it-is", "like-this"]);
+}
+// A right guess, or the finished model with its drawing on (free play: never "Correct!").
+function celebrate() {
+  const q = deck[index], st = states[index];
+  st.solved = true;
+  clearTimeout(hintTimer);
+  renderQuestion();
+  restart($("stars"), "pop");
+  $("next").focus({ preventScroll: true });
+  const pi = pickPraise(!isGuess(q));
+  $("msg").textContent = `${PRAISE[pi]} ${msgText(q, st)}`;
+  playSequence([`p-${pi}`, ...(isGuess(q) ? ["like-this"] : q.type === "done" ? doneClips(q) : ["now-you"])]);
+  fanfare();
+  burst();
+}
+
+/* ---------- help ---------- */
+function resetHint() {
+  clearTimeout(hintTimer);
+  document.querySelectorAll(".hint").forEach(t => t.classList.remove("hint"));
+  if (index < deck.length && !shelf && !isLocked(states[index])) hintTimer = setTimeout(autoHint, 12000);
+}
+function autoHint() {
+  if (index >= deck.length || shelf || isLocked(states[index])) return;
+  if ($("setup").classList.contains("open") || document.hidden) { hintTimer = setTimeout(autoHint, 12000); return; }
+  showHint();
+}
+function showHint() {
+  if (index >= deck.length || runTimer) return;
+  if (shelf || isLocked(states[index])) { sayPrompt(); return; }
+  const q = deck[index];
+  resetHint();
+  if (isGuess(q)) { $("choices").children[q.a].classList.add("hint"); playSequence([`what-${q.type}`]); return; }
+  document.querySelectorAll("#corner, .go").forEach(t => t.classList.add("hint"));
+  playSequence(q.type === "done" ? ["draw"] : [stepClip(q), "tap-dot"]);
+}
+
+/* ---------- sound effects ---------- */
+let ac = null;
+function audio() {
+  try {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+  } catch (e) { ac = null; }
+  return ac;
+}
+function beep(freq, dur = 0.2, type = "triangle", when = 0) {
+  const a = audio();
+  if (!a) return;
+  try {
+    const o = a.createOscillator(), g = a.createGain();
+    const t = a.currentTime + when;
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.25, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  } catch (e) {}
+}
+function fanfare() { [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.3, "triangle", i * 0.13)); }
+
+/* ---------- cheer (the same in every game) ---------- */
+// One short cheer at a time. A timer clears it, never an animation event, so nothing can be left on the screen.
+let burstTimer = 0;
+function burst() {
+  const box = $("burst");
+  clearTimeout(burstTimer);
+  box.textContent = "";
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < 8; i++) {
+    const arm = document.createElement("i");
+    arm.style.transform = `rotate(${i * 45}deg)`;
+    arm.appendChild(document.createElement("b"));
+    box.appendChild(arm);
+  }
+  burstTimer = setTimeout(() => { box.textContent = ""; }, 900);
+}
+/* ---------- end cheer ---------- */
+
+/* ---------- settings panel ---------- */
+function setSettings(open) {
+  $("setup").classList.toggle("open", open);
+  $("settingsBtn").setAttribute("aria-expanded", String(open));
+}
+
+/* ---------- wiring ---------- */
+$("choices").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b) choose([...$("choices").children].indexOf(b));
+});
+// Up/Down move between the choices (Enter/Space taps, as on any button).
+function moveFocus(step) {
+  const items = [...document.querySelectorAll("#choices button:not(:disabled), #practise")];
+  if (!items.length) return;
+  const at = items.indexOf(document.activeElement);
+  const to = at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length;
+  items[to].focus();
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { setSettings(false); return; }
+  if (e.target.closest && e.target.closest("#setup")) return; // keys inside settings belong to the controls
+  if (e.altKey || e.ctrlKey || e.metaKey) return; // browser shortcuts (Alt+← is Back)
+  if (e.repeat && (e.key === "ArrowRight" || e.key === "ArrowLeft")) return; // a held key must not race past the finish
+  if (e.key === "ArrowRight") { audio(); goNext(); return; }
+  if (e.key === "ArrowLeft") { audio(); goBack(); return; }
+  if (e.key === "ArrowDown") { e.preventDefault(); moveFocus(1); return; }
+  if (e.key === "ArrowUp") { e.preventDefault(); moveFocus(-1); return; }
+  // 1 to 4 pick a choice, in order.
+  if (/^[1-4]$/.test(e.key)) choose(Number(e.key) - 1);
+});
+// Swipe left for next question, right for previous
+let swipeX = null, swipeY = null;
+document.addEventListener("touchstart", e => {
+  const t = e.changedTouches[0];
+  swipeX = e.target.closest(".corner") ? null : t.clientX; swipeY = t.clientY;   // dragging a corner folds it, never turns the page
+}, { passive: true });
+document.addEventListener("touchend", e => {
+  if (swipeX === null) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - swipeX, dy = t.clientY - swipeY;
+  swipeX = null;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    audio();
+    if (dx < 0) goNext(); else goBack();
+  }
+}, { passive: true });
+// Tap the corner, or drag it.
+let drag = null;
+$("stage").addEventListener("click", e => { if (e.target.closest("#corner")) { audio(); foldNow(); } });
+$("stage").addEventListener("pointerdown", e => { drag = e.target.closest("#corner") ? [e.clientX, e.clientY] : null; });
+document.addEventListener("pointermove", e => { if (drag && Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) > 24) { drag = null; audio(); foldNow(); } });
+["pointerup", "pointercancel"].forEach(ev => document.addEventListener(ev, () => { drag = null; }));
+$("sayBtn").addEventListener("click", () => { audio(); sayPrompt(); });
+$("hintBtn").addEventListener("click", () => { audio(); showHint(); });
+$("next").addEventListener("click", () => { audio(); goNext(); });
+$("back").addEventListener("click", () => { audio(); goBack(); });
+/* ---------- settings gate (the same in every game) ---------- */
+// Changing a setting starts a new game, so a child can't open settings by accident: hold ⚙ for SETTINGS_HOLD ms
+// (or hold Enter/Space on it). A quick tap only nudges it. Once open, one tap closes them.
+const SETTINGS_HOLD = 2000;
+const gate = { timer: null, opened: false, key: false };
+const setupOpen = () => $("setup").classList.contains("open");
+function gateStart() {
+  if (gate.timer || setupOpen()) return;
+  gate.opened = false;
+  $("settingsBtn").classList.add("holding");
+  gate.timer = setTimeout(() => { gateStop(); gate.opened = true; setSettings(true); }, SETTINGS_HOLD);
+}
+function gateStop() { clearTimeout(gate.timer); gate.timer = null; $("settingsBtn").classList.remove("holding"); }
+function gateNudge() { const b = $("settingsBtn"); b.classList.remove("nudge"); void b.offsetWidth; b.classList.add("nudge"); }
+$("settingsBtn").addEventListener("pointerdown", () => { if (setupOpen()) gate.opened = false; else gateStart(); });
+["pointerup", "pointerleave", "pointercancel"].forEach(ev => $("settingsBtn").addEventListener(ev, gateStop));
+$("settingsBtn").addEventListener("contextmenu", e => e.preventDefault());
+$("settingsBtn").addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  if (gate.key || !setupOpen()) e.preventDefault();
+  if (!setupOpen() && !e.repeat) { gate.key = true; gateStart(); }
+});
+$("settingsBtn").addEventListener("keyup", e => {
+  if ((e.key === "Enter" || e.key === " ") && gate.key) { e.preventDefault(); gate.key = false; gate.opened = false; gateStop(); }
+});
+$("settingsBtn").addEventListener("blur", () => { gate.key = false; gateStop(); });
+$("settingsBtn").addEventListener("click", () => {
+  if (gate.opened) { gate.opened = false; return; }
+  if (setupOpen()) setSettings(false); else gateNudge();
+});
+/* ---------- end settings gate ---------- */
+document.addEventListener("click", e => {
+  if (!$("setup").classList.contains("open")) return;
+  if ($("setup").contains(e.target) || $("settingsBtn").contains(e.target)) return;
+  setSettings(false);
+});
+document.querySelectorAll(".chip[data-group]").forEach(b => {
+  b.addEventListener("click", () => {
+    const g = b.dataset.group;
+    document.querySelectorAll(`.chip[data-group="${g}"]`).forEach(c => {
+      c.setAttribute("aria-pressed", c === b ? "true" : "false");
+    });
+    if (g === "mode") mode = b.dataset.val;
+    if (g === "level") { level = b.dataset.val; saveLevel("paper-pals", level); showLevel(level); }
+    audio();
+    newGame();
+  });
+});
+$("voice").addEventListener("change", () => { audio(); sayPrompt(); });
+
+// Leaving the game (🏠 or Back): stop any device speech so it doesn't talk over the hub.
+addEventListener("pagehide", stopAudio);
+showLevel(level);
+newGame();
+/* ---------- quick intro (the same in every game) ---------- */
+// The card over a game that has just opened. The first question is ready behind it, and is asked when the card goes:
+// by itself after the words, or at once with ▶. A browser that waits for a first touch keeps the card until then.
+let introTimer = null;
+function closeIntro() {
+  const card = $("intro");
+  if (!card) return;
+  clearTimeout(introTimer);
+  removeEventListener("keydown", introKeys, true);
+  ["touchend", "click"].forEach(ev => removeEventListener(ev, introTouch, true));
+  [...document.body.children].forEach(n => n.removeAttribute("inert"));
+  card.remove();
+  sayPrompt();
+}
+// The game's own keys rest while the card is up; Tab, Enter and Space work ▶, and Esc skips.
+function introKeys(e) {
+  if (e.key === "Tab" || e.key === "Enter" || e.key === " ") return;
+  if (e.key === "Escape") closeIntro();
+  if (!e.ctrlKey && !e.metaKey && !e.altKey) e.stopPropagation();
+}
+// The first touch where sound had to wait: say the intro, whatever the game behind it has tried to say since.
+function introTouch(e) {
+  const waited = blocked;
+  blocked = null;
+  if (waited && e.target.id !== "introGo") sayIntro();
+}
+function openIntro() {
+  const card = document.createElement("div"), add = (tag, text, cls) => {
+    const n = document.createElement(tag);
+    n.textContent = text;
+    if (cls) n.className = cls;
+    card.appendChild(n);
+    return n;
+  };
+  card.id = "intro";
+  card.setAttribute("role", "dialog");
+  card.setAttribute("aria-modal", "true");
+  card.setAttribute("aria-label", "What we will learn");
+  add("div", INTRO.pics, "intro-pics").setAttribute("aria-hidden", "true");
+  add("h2", document.querySelector("h1").textContent);
+  add("p", INTRO.say);
+  const go = add("button", "▶");
+  go.id = "introGo";
+  go.setAttribute("aria-label", "Start");
+  go.addEventListener("click", closeIntro);
+  [...document.body.children].forEach(n => { if (!/^(SCRIPT|STYLE)$/.test(n.tagName)) n.setAttribute("inert", ""); });
+  document.body.appendChild(card);
+  addEventListener("keydown", introKeys, true);
+  ["touchend", "click"].forEach(ev => addEventListener(ev, introTouch, true));
+  go.focus({ preventScroll: true });
+  player.addEventListener("ended", () => { if (/\/intro\.wav$/.test(player.src)) introTimer = setTimeout(closeIntro, 500); });
+  sayIntro();
+  // No clip (the device voice said it) means no "ended": go on after a while, unless sound still waits for a touch.
+  setTimeout(function late() { if ($("intro")) blocked ? setTimeout(late, 4000) : closeIntro(); }, 12000);
+}
+/* ---------- end quick intro ---------- */
+const sayIntro = () => playSequence(["intro"]);
+openIntro();
+</script>
+</body>
+</html>

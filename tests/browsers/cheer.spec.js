@@ -39,6 +39,7 @@ for (const id of GAMES) {
       await page.locator(`.chip[data-group="mode"][data-val="${QUESTIONS[id]}"]`).click();
       await toggleSettings(page);
     }
+    if (id === "paper-pals") await page.evaluate(() => { mode = "fold"; openModel("dog"); });   // off the shelf
     if (id === "move-makers") await page.locator("#next").click();   // "Make some room!"
     if (id === "story-steps") await page.evaluate(() => { while (shelf || pageNow() >= 0) goNext(); });   // read to a question
     const dots = page.locator("#burst b");

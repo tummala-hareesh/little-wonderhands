@@ -5,9 +5,9 @@ const { openHub } = require("../helpers");
 test.skip(({ isMobile }) => isMobile, "sizes are set in the test; run once");
 const SIZES = [[320, 568], [375, 667], [390, 844], [568, 320], [667, 375], [844, 390], [768, 1024], [1280, 800]];
 
-/** 21 tiles, as many as the playroom is about to have. */
+/** 22 tiles, as many as the playroom is about to have. */
 const fill = (page) => page.evaluate(() => {
-  for (let i = 0; APPS.length < 21; i++) APPS.push({ ...APPS[i], id: `fake-${i}` });
+  for (let i = 0; APPS.length < 22; i++) APPS.push({ ...APPS[i], id: `fake-${i}` });
   renderTiles(); renderGobar(); fitGrid();
 });
 
