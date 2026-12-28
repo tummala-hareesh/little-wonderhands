@@ -183,8 +183,8 @@ test("grown-ups corner: a tap only wiggles; letting go or sliding off early canc
   }
 
   await holdOpen(page);
-  // A few big ways in and two settings, not a long list: it fits without scrolling.
-  await expect(page.locator("#panel a")).toHaveCount(2);
+  // The website's four other pages and a few settings, not a long list: it fits without scrolling.
+  await expect(page.locator("#panel a")).toHaveCount(4);
   expect(await page.locator("#panel .card").evaluate((c) => c.scrollHeight - c.clientHeight)).toBeLessThanOrEqual(0);
   for (const h of await page.locator("#panel a, #panel button, #panel select").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) {
     expect(h).toBeGreaterThanOrEqual(44);
@@ -195,12 +195,12 @@ test("grown-ups corner: a tap only wiggles; letting go or sliding off early canc
   await expect(page.locator("#panel")).toBeHidden();
 });
 
-test("grown-ups corner: the big button opens the grown-ups page, and ◀ there comes back", async ({ page }) => {
+test("grown-ups corner: Do it together opens, and Play in its menu comes back", async ({ page }) => {
   await openHub(page);
   await holdOpen(page);
   await page.locator('#panel a[href="../practise-it-together/index.html"]').click();
   await expect(page).toHaveURL(/\/practise-it-together\/index\.html$/);
-  await page.locator(".back").click();
+  await page.locator(".site nav").getByRole("link", { name: "Play" }).click();
   await expect(page.locator("#grid .tile").first()).toBeVisible();
 });
 

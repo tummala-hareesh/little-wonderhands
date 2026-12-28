@@ -1,43 +1,31 @@
-// The moving parts: the swipe tiles on the first page, the build timer on a project page. Nothing is saved or sent.
+// The moving parts: search and filters on the first page, the build timer on a project page. Nothing is saved or sent.
 function startPage(root, first) {
-  const $ = (s) => root.querySelector(s), still = matchMedia("(prefers-reduced-motion: reduce)");
-  const rail = $(".rail"), tick = $("#tick");
+  const $ = (s) => root.querySelector(s), q = $("#q"), tick = $("#tick");
 
-  if (rail) {
-    const tiles = [...rail.children], picks = [...$(".jump").children];
-    let now = -1, waiting = false;
-    const go = (i, quick) => {
-      const t = tiles[(i + tiles.length) % tiles.length];
-      rail.scrollTo({ left: t.offsetLeft - (rail.clientWidth - t.clientWidth) / 2, behavior: quick || still.matches ? "instant" : "smooth" });
-    };
-    const paint = () => {
-      waiting = false;
-      const mid = rail.scrollLeft + rail.clientWidth / 2;
-      const off = tiles.map((t) => (t.offsetLeft + t.clientWidth / 2 - mid) / t.clientWidth);
-      const best = off.reduce((b, d, i) => (Math.abs(d) < Math.abs(off[b]) ? i : b), 0);
-      tiles.forEach((t, i) => {
-        const r = Math.max(-1, Math.min(1, off[i]));
-        t.style.setProperty("--r", r); t.style.setProperty("--d", Math.abs(r)); t.classList.toggle("on", i === best);
+  if (q) {   // search, topic and age: like Do it together, and just as private
+    const cards = [...root.querySelectorAll(".game")], chips = [...root.querySelectorAll("#filters .chip")], on = { topic: "", age: "" };
+    const plain = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f’']/g, "");
+    const words = new Map(cards.map((c) => [c, plain(c.dataset.words)]));
+    const plural = (n) => `${n} game${n === 1 ? "" : "s"}`;
+    const fits = (c, s) => plain(q.value).split(/\s+/).every((w) => words.get(c).includes(w)) &&
+      ["topic", "age"].every((k) => !s[k] || c.dataset[k].split(" ").includes(s[k]));
+    const show = () => {
+      const n = cards.filter((c) => !(c.hidden = !fits(c, on))).length, any = Boolean(q.value.trim() || on.topic || on.age);
+      chips.forEach((b) => {   // the number is how many games you'd see with this one on
+        const { group, id } = b.dataset, many = cards.filter((c) => fits(c, { ...on, [group]: id })).length;
+        b.setAttribute("aria-pressed", String(on[group] === id));
+        b.querySelector("i").textContent = many;
+        b.setAttribute("aria-label", `${group === "age" ? "Age " : ""}${b.firstChild.textContent.trim()}, ${plural(many)}`);
       });
-      if (best === now) return;
-      now = best;
-      picks.forEach((b, i) => b.setAttribute("aria-current", String(i === now)));
-      $(".count").textContent = `Game ${now + 1} of ${tiles.length}`;
-      const j = $(".jump");
-      j.scrollTo({ left: picks[now].offsetLeft - j.clientWidth / 2 + 25, behavior: "instant" });
+      $("#count").textContent = n ? (any ? plural(n) : `All ${n} games`) : "Nothing fits all of that yet. Try taking one filter off.";
+      $("#clear").hidden = !any;
     };
-    const soon = () => { if (!waiting) { waiting = true; requestAnimationFrame(paint); } };
-    rail.addEventListener("scroll", soon, { passive: true });
-    addEventListener("resize", soon);
-    rail.addEventListener("keydown", (e) => {
-      const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-      if (by) { e.preventDefault(); go(now + by); }
-    });
-    $("#prev").onclick = () => go(now - 1);
-    $("#next").onclick = () => go(now + 1);
-    picks.forEach((b, i) => { b.onclick = () => go(i); });
-    go(Math.max(0, tiles.findIndex((t) => t.id === first)), true);
-    paint();
+    chips.forEach((b) => { b.onclick = () => { const { group, id } = b.dataset; on[group] = on[group] === id ? "" : id; show(); }; });
+    q.oninput = show;
+    $("#clear").onclick = () => { q.value = on.topic = on.age = ""; show(); q.focus(); };
+    show();
+    const from = cards.find((c) => c.id === first);
+    if (from) from.scrollIntoView();
   }
 
   if (tick) {

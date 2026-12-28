@@ -88,7 +88,7 @@ test("more than fits: the rest continue on page 2, 3…, every page fits a phone
   await expect(page).toHaveURL(/[?&]page=3\b/);
   await expect(page.locator("#printsTitle")).toBeHidden();
   await expect(page.locator("#crafts details")).toHaveCount(3);
-  await expect(page.locator('#steps [aria-current="step"]')).toHaveText("Build it real");
+  await expect(page.locator('#steps [aria-current="step"]')).toHaveText("Build it together");
   await page.goto("/apps/shape-friends/extras/index.html?page=5");
   await expect(page.locator(".pager a.next")).toHaveCount(0);
 
@@ -113,7 +113,7 @@ test("the step links open the page where a step starts, and ?step= does the same
   await page.route("**/hub/extras-config.js", (r) => r.fulfill({ contentType: "text/javascript",
     body: 'var EXTRAS_PRINTS = { "shape-friends": ["flat-shapes", "solid-shapes", "match-shapes", "build-a-truck", "shape-hunt"] };' }));
   await page.goto("/apps/shape-friends/extras/index.html");
-  await page.locator("#steps a", { hasText: "Build it real" }).click();
+  await page.locator("#steps a", { hasText: "Build it together" }).click();
   await expect(page.locator("#crafts .card")).toHaveCount(3);
   await page.goto("/apps/shape-friends/extras/index.html?step=do");
   await expect(page.locator("#activities .card")).toHaveCount(3);

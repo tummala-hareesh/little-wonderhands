@@ -1,4 +1,4 @@
-// Build it for Real: what each project page adds to the project's own text.
+// Build it together: what each project page adds to the project's own text.
 // Names, things to gather and steps are NOT here: they come from CRAFTS in apps/<id>/extras/index.html.
 // A project without an entry still gets a page, marked "Pictures coming soon".
 //   ready  minutes to get everything on the table      min  minutes for each step
