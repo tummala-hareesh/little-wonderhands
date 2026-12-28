@@ -31,6 +31,14 @@ button, input, select { font: inherit; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .top :focus-visible { outline-color: var(--yel); }
 .top { background: var(--navy); color: #fff; }
+.site-header { background: var(--navy); color: #fff; }
+.site-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px; }
+.site-brand { display: flex; align-items: center; gap: 10px; min-height: 48px; color: #fff; font: 600 22px/1 Fredoka, ui-rounded, system-ui, sans-serif; text-decoration: none; flex: none; }
+.site-brand small { display: block; margin-top: 7px; color: #dbe6f2; font: 500 13px/1.2 Nunito, ui-rounded, system-ui, sans-serif; }
+.site-logo { width: 44px; height: 40px; flex: none; }
+.site-nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.site-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 12px; color: #dbe6f2; font-weight: 700; text-decoration: none; }
+.site-nav a:hover { background: rgba(255,255,255,.08); }
 .logo { width: 38px; height: 34px; flex: none; }
 .back { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.12); text-decoration: none; }
 .back svg { width: 20px; height: 20px; }
@@ -126,7 +134,13 @@ legend { padding: 0; margin-bottom: 4px; font-weight: 700; }
 .printable-shelf p { max-width: 62ch; color: var(--soft); }
 .printable-shelf .btn { background: var(--ink); color: #fff; box-shadow: none; }
 .device h3 { font-size: 1.1rem; margin-bottom: 6px; }
-footer { margin-top: 20px; padding: 16px 0 28px; text-align: center; display: grid; justify-items: center; gap: 10px; }
+.site-footer { display: block; text-align: left; background: var(--navy); color: #c9d7e6; padding: 28px 0 36px; margin-top: 20px; }
+.site-footer .inner { display: flex; gap: 16px 28px; justify-content: space-between; flex-wrap: wrap; align-items: center; }
+.site-footer .brand { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-size: 18px; text-decoration: none; }
+.site-footer .logo { width: 34px; height: 30px; }
+.site-footer nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.site-footer nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border-radius: 10px; color: #fff; font-weight: 700; text-decoration: none; }
+.site-footer p { width: 100%; font-size: 14px; }
 @media (max-width: 350px) { .four a { font-size: 0.875rem; } }
 @media (min-width: 760px) {
   .games { grid-template-columns: repeat(2, 1fr); gap: 16px; }
@@ -138,6 +152,7 @@ footer { margin-top: 20px; padding: 16px 0 28px; text-align: center; display: gr
   #strandGames li { grid-template-columns: 240px 1fr; align-items: center; }
 }
 @media (max-width: 560px) { .printable-shelf { grid-template-columns: 1fr; } .printable-shelf .btn { justify-self: start; } }
+@media (max-width: 1040px) { .site-nav { display: none; } }
 </style>
 <script>
 /* ---------- evening mode (the same in every page) ---------- */
@@ -165,18 +180,17 @@ footer { margin-top: 20px; padding: 16px 0 28px; text-align: center; display: gr
 </script>
 </head>
 <body>
-<div class="top">
-  <header class="wrap bar">
-    <a class="back" href="../micro-apps/index.html" aria-label="Back to the playroom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></a>
-    <b>Practise it together<small>Little Wonderhands · for grown-ups</small></b>
-    <a class="home-link" href="https://little-wonderhands.vercel.app/">Home</a>
-    <svg class="logo" viewBox="14 16 172 154" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#3fb8e6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#ff8a9e" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#ffc93c"/></svg>
-  </header>
+<header class="site-header">
+  <div class="wrap site-top">
+    <a class="site-brand" href="https://little-wonderhands.vercel.app/" aria-label="Little Wonderhands website home"><svg class="site-logo" viewBox="14 16 172 154" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#3fb8e6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#ff8a9e" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#ffc93c"/></svg><span>Little Wonderhands<small>learn · connect · build</small></span></a>
+    <nav class="site-nav" aria-label="Pages"><a href="../micro-apps/index.html">Games</a><a href="index.html" aria-current="page">Practise it together</a><a href="../build-it-for-real/index.html">Build it for real</a><a href="../about/index.html">About</a><a href="../about/index.html#support">Support</a></nav>
+    <a class="btn play" href="../micro-apps/index.html">Play</a>
+  </div>
   <div class="wrap hero">
     <h1>Start on the screen. Finish at the table.</h1>
     <ol class="path" id="path" aria-label="Four steps, in order"></ol>
   </div>
-</div>
+</header>
 
 <nav class="jump" aria-label="On this page">
   <div class="wrap"><a href="#ask" id="jumpAsk" hidden>Ask</a><a href="#printables">Printables</a><a href="#find">Games</a><a href="#ontario">Ontario</a><a href="#device">Device</a></div>
@@ -225,13 +239,12 @@ footer { margin-top: 20px; padding: 16px 0 28px; text-align: center; display: gr
     </div>
   </section>
 
-  <footer>
-    <a class="btn" href="../build-it-for-real/index.html">Build it for real</a>
-    <a class="btn" href="../index.html">How it works, and questions answered</a>
-    <a class="btn" href="../about/index.html">About</a>
-    <p class="note">No accounts. No tracking. Nothing leaves this device.</p>
-  </footer>
 </main>
+<footer class="site-footer"><div class="wrap inner">
+  <a class="brand" href="https://little-wonderhands.vercel.app/" aria-label="Little Wonderhands website home"><svg class="logo" viewBox="14 16 172 154" aria-hidden="true"><defs><mask id="wh-gap-footer" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#3fb8e6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap-footer)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#ff8a9e" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#ffc93c"/></svg>Little Wonderhands · learn, connect, build</a>
+  <nav aria-label="Footer"><a href="../micro-apps/index.html">Playroom</a><a href="index.html" aria-current="page">Practise it together</a><a href="../build-it-for-real/index.html">Build it for real</a><a href="../about/index.html">About</a><a href="../index.html#questions">Questions</a><a href="../about/index.html#support">Support the initiative</a></nav>
+  <p>No ads · no accounts · nothing tracked<br>© 2026 Little Wonderhands</p>
+</div></footer>
 
 <!-- Every game, print and idea (made by tools/catalogue.js), and the buddy (optional). -->
 <script src="../hub/catalogue.js"></script>

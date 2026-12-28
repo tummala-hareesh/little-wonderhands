@@ -69,13 +69,13 @@ function picture(g, p, n, link, first) {
 }
 
 const mark = `<svg class="logo" viewBox="${logo.VIEWBOX}" aria-hidden="true">${logo.COLOR}</svg>`;
-const top = (link, button) => `<header class="top"><a class="brand" href="${SITE_HOME}" aria-label="Little Wonderhands website home">${mark}<span>Build it for Real<small>by Little Wonderhands</small></span></a>${button}</header>`;
-const footer = (link) => `<footer class="wrap"><p>For grown-ups and children to use together. No accounts, no ads, no tracking.</p>
-<nav aria-label="More"><a href="${link.root}index.html">Welcome</a><a href="${link.root}practise-it-together/index.html">Practise it together</a><a href="${link.root}about/index.html">About</a></nav>
-<div class="eve" role="group" aria-label="Evening mode"><span>Evening mode</span><button data-evening-choice="off">Off</button><button data-evening-choice="on">On</button><button data-evening-choice="auto">Match device</button></div></footer>`;
+const top = (link) => `<header class="site-head"><div class="top"><a class="brand" href="${SITE_HOME}" aria-label="Little Wonderhands website home">${mark}<span>Little Wonderhands<small>learn · connect · build</small></span></a><nav aria-label="Pages"><a href="${link.root}micro-apps/index.html">Games</a><a href="${link.root}practise-it-together/index.html">Practise it together</a><a href="${link.home()}">Build it for real</a><a href="${link.root}about/index.html">About</a><a href="${link.root}about/index.html#support">Support</a></nav><a class="btn yel" href="${link.root}micro-apps/index.html">Play</a></div></header>`;
+const footer = (link) => `<footer><div class="wrap"><span class="brand">${mark}Little Wonderhands · learn, connect, build</span>
+<nav aria-label="Footer"><a href="${link.root}micro-apps/index.html">Playroom</a><a href="${link.root}practise-it-together/index.html">Practise it together</a><a href="${link.home()}">Build it for real</a><a href="${link.root}about/index.html">About</a><a href="${link.root}index.html#questions">Questions</a><a href="${link.root}about/index.html#support">Support the initiative</a></nav>
+<p>No ads · no accounts · nothing tracked<br>© 2026 Little Wonderhands</p></div></footer>`;
 
 function homePage(list, link) {
-  return `<div class="home">${top(link, `<a class="btn line" href="${link.root}micro-apps/index.html">The games</a>`)}
+  return `<div class="home">${top(link)}
 <main><h1>What shall we build?</h1><p class="sub">Swipe to a game, then pick a project.</p>
 <div class="rail" tabindex="0" role="group" aria-label="Games. Use the left and right arrow keys.">${list.map((g) => `<section class="tile" id="${g.id}" aria-label="${esc(g.name)}"><div style="background:${g.colour}"><span class="emo" aria-hidden="true">${g.e}</span><h2>${esc(g.name)}</h2><ul>${
     g.projects.map((p) => `<li><a href="${link.project(g, p)}"><i aria-hidden="true">${p.e}</i>${esc(p.name)}</a></li>`).join("")}</ul>${g.projects.every((p) => p.plan) ? "" : '<p class="soon">Pictures coming soon</p>'}</div></section>`).join("")}</div>
@@ -85,7 +85,7 @@ function homePage(list, link) {
 
 function projectPage(g, p, link) {
   const x = p.plan, minutes = x && x.ready + x.min.reduce((a, b) => a + b, 0), next = g.projects[(g.projects.indexOf(p) + 1) % g.projects.length];
-  return `<div style="background:${g.colour}">${top(link, `<a class="btn line" href="${link.home(g)}"><span aria-hidden="true">${g.e}</span> All tiles</a>`)}
+  return `${top(link)}<div style="background:${g.colour}">
 <div class="wrap phead">${picture(g, p, 0, link, true)}
 <div><h1>${esc(p.name)}</h1><ul class="facts">${minutes ? `<li>About ${minutes} minutes</li>` : ""}<li>Ages ${esc(g.ages)}</li><li>${p.need.length} things</li><li>${p.steps.length} steps</li></ul>
 <p class="lead">Goes with the game <b>${esc(g.name)}</b>. The grown-up reads, the child builds.</p>

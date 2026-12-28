@@ -111,12 +111,6 @@ td:last-child{text-align:right;color:var(--soft);font-size:14px;white-space:nowr
 .bars i.on{background:var(--ink)}
 .how{margin-top:18px;max-width:62ch}
 a.in{font-weight:700}
-#support{background:var(--card)}
-.give{background:#fff0c2;border-radius:32px;padding:34px 38px;display:grid;grid-template-columns:170px minmax(0,1fr);gap:34px;align-items:center}
-.give svg{width:100%;height:auto}
-.give p{max-width:62ch}
-.give .btn{margin:18px 0 14px;background:var(--navy);color:#fff}
-.give .note{color:#4d5a6b}
 details.faq{background:var(--card);border-radius:16px;padding:0 16px;margin-top:8px}
 summary{cursor:pointer;font-weight:600;font-size:17px;min-height:48px;display:flex;align-items:center}
 details.more{margin-top:8px}
@@ -156,7 +150,6 @@ footer p{font-size:14px;width:100%}
   .tgrid,.lgrid{grid-template-columns:minmax(0,1fr);gap:10px}
   .topic{padding:12px 14px;gap:2px 12px} .temo{font-size:34px} .topic .ages{display:none}
   .lgrid li{display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center;padding:14px 16px} .lgrid p{grid-column:1/-1;margin-top:4px} .bars{margin:0} .bars i{width:16px}
-  .give{grid-template-columns:minmax(0,1fr);gap:14px;padding:24px 20px} .give svg{width:96px} .give .btn{width:100%}
 }
 @media (max-width:520px){.brand small{font-size:13px}}
 .glow::before{transition:opacity .8s}
@@ -193,7 +186,7 @@ footer p{font-size:14px;width:100%}
 <header>
   <div class="wrap top">
     <a class="brand" href="#top" id="top"><svg class="logo" viewBox="14 16 172 154" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#3fb8e6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#ff8a9e" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#ffc93c"/></svg><span>Little Wonderhands<small>learn · connect · build</small></span></a>
-    <nav aria-label="Pages"><a href="micro-apps/index.html">Games</a><a href="practise-it-together/index.html">Practise it together</a><a href="build-it-for-real/index.html">Build it for real</a><a href="about/index.html">About</a><a href="#support">Support</a></nav>
+    <nav aria-label="Pages"><a href="micro-apps/index.html">Games</a><a href="practise-it-together/index.html">Practise it together</a><a href="build-it-for-real/index.html">Build it for real</a><a href="about/index.html">About</a><a href="about/index.html#support">Support</a></nav>
     <a class="play btn" href="micro-apps/index.html">Play</a>
   </div>
 </header>
@@ -291,28 +284,17 @@ footer p{font-size:14px;width:100%}
     </div>
   </section>
 
-  <section class="band" id="support">
-    <div class="wrap">
-      <div class="give">
-        <svg viewBox="0 0 120 110" aria-hidden="true"><path d="M42 26q-7-8 0-15M60 24q-7-9 0-17M78 26q-7-8 0-15" fill="none" stroke="#ff8a9e" stroke-width="5" stroke-linecap="round"/><path d="M22 38h74v32a26 26 0 0 1-26 26H48a26 26 0 0 1-26-26z" fill="#3fb8e6"/><path d="M96 46h5a13 13 0 0 1 0 26h-6" fill="none" stroke="#3fb8e6" stroke-width="8"/><path d="M59 80C46 71 42 65 42 59a8.5 8.5 0 0 1 17-2 8.5 8.5 0 0 1 17 2c0 6-4 12-17 21z" fill="#fffdf8"/><path d="M14 103h90" stroke="#17324f" stroke-width="6" stroke-linecap="round"/></svg>
-        <div>
-          <h2>Support the initiative</h2>
-          <p>I'm a parent in Ontario, and I share Little Wonderhands free with every family. If it brought yours a good moment, you can buy me a coffee. It helps me make more games and prints.</p>
-          <a class="btn main" href="https://buymeacoffee.com/haritum1989" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">☕&nbsp;</span>Buy me a coffee<span aria-hidden="true">&nbsp;↗</span></a>
-          <p class="note">Always optional: the games and prints are free either way. The button opens buymeacoffee.com, a separate site with its own privacy rules. Nothing from it loads on this page.</p>
-        </div>
-      </div>
-    </div>
-  </section>
 </main>
 <footer>
   <div class="wrap">
     <span class="brand"><svg class="logo" style="width:34px;height:30px" viewBox="14 16 172 154" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#3fb8e6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#ff8a9e" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#ffc93c"/></svg>Little Wonderhands · learn, connect, build</span>
-    <nav aria-label="Footer"><a href="micro-apps/index.html">Playroom</a><a href="practise-it-together/index.html">Practise it together</a><a href="build-it-for-real/index.html">Build it for real</a><a href="about/index.html">About</a><a href="#questions">Questions</a><a href="#support">Support the initiative</a></nav>
+    <nav aria-label="Footer"><a href="micro-apps/index.html">Playroom</a><a href="practise-it-together/index.html">Practise it together</a><a href="build-it-for-real/index.html">Build it for real</a><a href="about/index.html">About</a><a href="#questions">Questions</a><a href="about/index.html#support">Support the initiative</a></nav>
     <p>No ads · no accounts · nothing tracked<br>© 2026 Little Wonderhands</p>
   </div>
 </footer>
 <script>
+// Keep old support bookmarks working after the section moved to About.
+if (location.hash === "#support") location.replace("about/index.html#support");
 // Topics: the buttons show one group at a time. Without this script every topic simply shows.
 {
   const pick = document.getElementById("pick"), areas = [...document.querySelectorAll(".area")];
