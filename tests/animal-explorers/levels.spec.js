@@ -113,5 +113,5 @@ fits(APP, [
   { name: "plan-duck", set: put(plan("duck", ["south", "flock", "skis", "den"])) },
   { name: "plan-wolf-done", set: put(plan("wolf", ["fur", "pack", "skis", "south"]), { solved: true }) },
   { name: "same", set: put(FOX, { tries: 1, missed: ["duck"] }, "fact-butterfly") },
-  { name: "same-lost", set: put({ type: "same", animal: "whale", opts: ["butterfly", "owl", "hedgehog"] }, { lost: true }) },
+  { name: "same-lost", set: put({ type: "same", animal: "whale", opts: ["butterfly", "owl", "groundhog"] }, { lost: true }) },
 ]);

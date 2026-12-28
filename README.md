@@ -35,7 +35,7 @@
 |---|---|
 | 🔤 Letters and stories | ✏️ Letter Friends · 🐱 Word Pictures · 📖 Story Steps |
 | 🔢 Numbers and shapes | 🐞 Number Pals · 🔺 Shape Friends · 🦢 Paper Pals · 🦓 Pattern Parade · 📏 Measure Mates · 🐻 Sorting Bears · 🪙 Coin Buddies |
-| 🌱 Nature and science | 🦔 Animal Explorers · 🐸 Animal Detectives · ☁️ Cloud Makers · 🌱 Nature Keepers · 🔬 Test It Lab |
+| 🌱 Nature and science | 🐿️ Animal Explorers · 🐸 Animal Detectives · ☁️ Cloud Makers · 🌱 Nature Keepers · 🔬 Test It Lab |
 | 🧭 The world and coding | 🌍 World Explorer · 🚦 Sign Spotters · 🚒 Town Helpers · 🐰 Bunny Hops |
 | 💛 Body and feelings | 🧸 Feeling Friends · 💃 Move Makers · 🥦 Healthy Heroes |
 
