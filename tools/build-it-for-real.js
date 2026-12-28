@@ -15,6 +15,7 @@ const { DRAWINGS } = require("./build-it-for-real/drawings.js");
 
 const ROOT = path.join(__dirname, "..");
 const SRC = path.join(ROOT, "build-it-for-real");
+const SITE_HOME = "https://little-wonderhands.vercel.app/";
 const COLOURS = ["#ffd23f", "#4cc9f0", "#06d6a0", "#ff9f1c", "#c6a8ff", "#ffa8bd"]; // the playroom's TILE_COLORS
 const WHO = { g: "Grown-up", c: "Child", b: "Together" };
 const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), "utf8");
@@ -68,7 +69,7 @@ function picture(g, p, n, link, first) {
 }
 
 const mark = `<svg class="logo" viewBox="${logo.VIEWBOX}" aria-hidden="true">${logo.COLOR}</svg>`;
-const top = (link, button) => `<header class="top"><a class="brand" href="${link.home()}">${mark}<span>Build it for Real<small>by Little Wonderhands</small></span></a>${button}</header>`;
+const top = (link, button) => `<header class="top"><a class="brand" href="${SITE_HOME}" aria-label="Little Wonderhands website home">${mark}<span>Build it for Real<small>by Little Wonderhands</small></span></a>${button}</header>`;
 const footer = (link) => `<footer class="wrap"><p>For grown-ups and children to use together. No accounts, no ads, no tracking.</p>
 <nav aria-label="More"><a href="${link.root}index.html">Welcome</a><a href="${link.root}practise-it-together/index.html">Practise it together</a><a href="${link.root}about/index.html">About</a></nav>
 <div class="eve" role="group" aria-label="Evening mode"><span>Evening mode</span><button data-evening-choice="off">Off</button><button data-evening-choice="on">On</button><button data-evening-choice="auto">Match device</button></div></footer>`;
