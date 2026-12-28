@@ -40,7 +40,7 @@ test("the shared blocks are the same as on the extras pages; logo and favicon ar
 
 test("the path in order, and every game with its four steps; missing ones say coming", async ({ page }) => {
   await open(page);
-  await expect(page.locator("#path b")).toHaveText(["Play", "Print", "Do it together", "Build it real"]);
+  await expect(page.locator("#path b")).toHaveText(["Play", "Print", "Do it together", "Build it together"]);
   expect(await shown(page)).toEqual(GAMES.map((g) => g.id));
   for (const g of GAMES) {
     const card = page.locator(`.game[data-id="${g.id}"]`);
@@ -50,7 +50,7 @@ test("the path in order, and every game with its four steps; missing ones say co
     if (g.extras) for (const [id, list] of [["print", g.prints], ["do", g.activities], ["build", g.crafts]]) if (list.length) want.push(id === "build" ? `../build-it-for-real/index.html#${g.id}` : `../${g.extras}?step=${id}`);
     expect(links, g.id).toEqual(want);
     await expect(card.locator(".coming"), g.id).toHaveCount(!g.extras ? 1 : 4 - want.length);
-    if (!g.extras) await expect(card.locator(".coming")).toHaveText(/Print, Do it together and Build it real: coming/);
+    if (!g.extras) await expect(card.locator(".coming")).toHaveText(/Print, Do it together and Build it together: coming/);
   }
 });
 
@@ -58,7 +58,7 @@ test("a step link opens that step", async ({ page }) => {
   await open(page);
   await page.locator('.game[data-id="number-pals"] a[href$="#number-pals"]').click();
   await expect(page).toHaveURL(/\/build-it-for-real\/index\.html#number-pals$/);
-  await expect(page.locator(".tile.on")).toHaveAttribute("id", "number-pals");
+  await expect(page.locator("#number-pals")).toBeInViewport();
   await page.goBack();
   await page.locator('.game[data-id="number-pals"] a[href$="?step=do"]').click();
   await expect(page.locator("#activities .card").first()).toBeVisible();
@@ -253,7 +253,7 @@ test("phone: no sideways scroll, 44 px targets, 16 px text, a game in sight earl
         wide: document.documentElement.scrollWidth - innerWidth,
         targets: seen.filter((e) => e.matches("a, button, input")).filter((e) => { const b = e.getBoundingClientRect(); return b.height < 44 || b.width < 44; }).map((e) => e.outerHTML.slice(0, 80)),
         text: seen.filter((e) => [...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()))
-          .filter((e) => parseFloat(getComputedStyle(e).fontSize) < (e.closest("small, i, .note, .four") ? 14 : 16)).map((e) => e.textContent.trim()),
+          .filter((e) => parseFloat(getComputedStyle(e).fontSize) < (e.closest("small, i, .note, .four, .site nav") ? 14 : 16)).map((e) => e.textContent.trim()),
         spill: seen.filter((e) => e.matches(".four a, .four .coming, .chip, .btn") && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent),
       };
     });

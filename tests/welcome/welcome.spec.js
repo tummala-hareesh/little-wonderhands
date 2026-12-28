@@ -8,7 +8,7 @@ const { prepare, openHub, isCleanAmazonLink, ROOT } = require("../helpers");
 const URL_PATH = "/index.html";
 // Reference sources this grown-ups page may cite (owner decision 2026-12-17). Nothing else leaves the site.
 const REFERENCES = new Set(["www.montessori-canada.ca", "en.wikipedia.org", "www.dcp.edu.gov.on.ca", "caringforkids.cps.ca"]);
-const STEPS = ["Watch", "Play", "Explore together", "Paper and pencil", "Design it for real", "Build it for real"];
+const STEPS = ["Watch", "Play", "Explore together", "Paper and pencil", "Design it for real", "Build it together"];
 const SUPPORT = "https://buymeacoffee.com/haritum1989"; // owner decision 2026-12-23: this page only, a plain link
 const SOON = ["Watch", "Design it for real"];
 const NUMBER = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
@@ -30,10 +30,9 @@ test("loads cleanly with the logo, the top bar and every section", async ({ page
   const problems = await open(page);
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator("h1")).toHaveText("A big hand, a small hand, and something to wonder about.");
-  await expect(page.locator("header svg").first()).toBeVisible();
+  await expect(page.locator(".site .logo")).toBeVisible();
   for (const id of ["places", "how", "topics", "levels", "builds", "questions", "support"]) await expect(page.locator(`#${id}`)).toBeVisible();
-  await expect(page.locator("header a.play")).toBeVisible();
-  await expect(page.locator("header a.play")).toHaveAttribute("href", "micro-apps/index.html");
+  await expect(page.locator('.site nav a[href="micro-apps/index.html"]')).toBeVisible();
   expect(problems).toEqual([]);
 });
 
@@ -215,7 +214,7 @@ test("fits the phone screen's width, keeps Play in reach, and touch targets are 
   test.skip(!isMobile, "a phone layout check");
   await open(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
-  await expect(page.locator("header a.play")).toBeVisible();
+  await expect(page.locator('.site nav a[href="micro-apps/index.html"]')).toBeVisible();
   const small = await page.locator("a[href]:visible:not(p a.in), summary, button:visible").evaluateAll((els) =>
     els.map((e) => [e.textContent.trim(), e.getBoundingClientRect().height]).filter(([, h]) => h > 0 && h < 44)); // 0 = folded away
   expect(small).toEqual([]);
@@ -237,11 +236,11 @@ test("every page carries the logo as its icon", () => {
   for (const f of pages) expect(fs.readFileSync(path.join(ROOT, f), "utf8"), f).toMatch(/<link rel="icon" href="data:image\/svg\+xml,/);
 });
 
-test("the welcome page leads to every part of the site, and says the right numbers", async ({ page, isMobile }) => {
+test("the welcome page leads to every part of the site, and says the right numbers", async ({ page }) => {
   await open(page);
   const to = await page.locator("#places a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   expect(to).toEqual(["micro-apps/index.html", "practise-it-together/index.html", "build-it-for-real/index.html", "about/index.html"]);
-  if (!isMobile) for (const h of to) await expect(page.locator(`header nav a[href="${h}"]`)).toBeVisible();
+  for (const h of to) await expect(page.locator(`.site nav a[href="${h}"]`)).toBeVisible();
   for (const h of to) await expect(page.locator(`footer a[href="${h}"]`)).toHaveCount(1);
   const all = require("../../tools/build-it-for-real").games();
   await expect(page.locator("#places")).toContainText(`${hubApps().length} talking games`);

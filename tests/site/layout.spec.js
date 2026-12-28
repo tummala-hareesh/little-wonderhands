@@ -1,4 +1,4 @@
-// One website (owner 2026-12-24): / is the welcome page; the games, Practise it together, Build it for real and About have
+// One website (owner 2026-12-24): / is the welcome page; the games, Do it together, Build it together and About have
 // addresses of their own, and the old addresses still work.
 const fs = require("fs");
 const path = require("path");
@@ -46,4 +46,43 @@ test("About: one page for the project and the developer, with links only inside 
   }
   const small = await page.locator("a").evaluateAll((as) => as.filter((a) => a.getBoundingClientRect().height < 44).map((a) => a.textContent));
   expect(small).toEqual([]);
+});
+
+test("one menu on every page for grown-ups, with the page you are on marked, on any screen", async ({ page }) => {
+  const { withMenu, menu, CSS, ITEMS, PAGES } = require("../../tools/site-menu");
+  expect(ITEMS.map((i) => i.name)).toEqual(["Home", "Play", "Do it together", "Build it together", "About"]);
+  for (const f of Object.keys(PAGES)) expect(withMenu(read(f), f) === read(f), `${f}: run node tools/site-menu.js`).toBe(true);
+  for (const [f, up] of [["build-it-for-real/index.html", "../"], ["build-it-for-real/shape-friends/box-truck/index.html", "../../../"]]) {
+    expect(read(f), f).toContain(CSS); expect(read(f), f).toContain(menu(up, "build"));
+  }
+  await prepare(page);
+  for (const [f, now] of [["index.html", "Home"], ["practise-it-together/index.html", "Do it together"], ["build-it-for-real/index.html", "Build it together"], ["about/index.html", "About"]]) {
+    await page.goto("/" + f);
+    await expect(page.locator('.site nav [aria-current="page"]')).toHaveText(now);
+    for (const [width, height] of [[320, 568], [390, 844], [568, 320], [768, 1024], [900, 700], [1366, 768]]) {
+      await page.setViewportSize({ width, height });
+      const bad = await page.locator(".site nav a").evaluateAll((as) => as.filter((a) => {
+        const r = a.getBoundingClientRect();
+        return r.left < 0 || r.right > innerWidth + 0.5 || r.height < 44 || r.width < 44 || a.scrollWidth > a.clientWidth + 1;
+      }).map((a) => a.textContent));
+      expect(bad, `${f} at ${width}×${height}`).toEqual([]);
+    }
+  }
+});
+
+test("Play: a child sees no way to the website; the grown-ups corner has all of it", async ({ page }) => {
+  await prepare(page);
+  await page.goto("/micro-apps/index.html");
+  await expect(page.locator(".tile").first()).toBeVisible();
+  await expect(page.locator("a:visible")).toHaveCount(0);
+  const gear = page.locator("#grownups");
+  await gear.click();
+  await expect(page.locator("#holdHint")).toHaveText("Grown-ups: hold ⚙️ for 2 seconds");
+  await expect(page.locator("a:visible")).toHaveCount(0);
+  await gear.dispatchEvent("pointerdown", { button: 0, pointerId: 1 });
+  await expect(page.locator("#panel")).toBeVisible({ timeout: 5000 });
+  expect(await page.locator("#panel a:visible").evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(
+    ["../index.html", "../practise-it-together/index.html", "../build-it-for-real/index.html", "../about/index.html"]);
+  await page.locator("#panel a.main").click();
+  await expect(page.locator("h1")).toContainText("A big hand");
 });

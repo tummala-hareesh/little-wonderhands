@@ -64,6 +64,14 @@ def test_normalise_sets_peak():
     assert np.max(np.abs(y)) == pytest.approx(10 ** (mc.PEAK_DBFS / 20), rel=1e-3)
 
 
+def test_last_word_starts_in_the_pause_before_it():
+    sr = 24000
+    loud, pause = np.full(sr // 2, 0.5, dtype=np.float32), np.zeros(sr // 20, dtype=np.float32)
+    y = mc.last_word(np.concatenate([loud, pause, loud]), 0.55, sr)
+    assert len(loud) <= len(y) <= len(loud) + len(pause)
+    assert y[0] == 0 and y[-1] == 0.5
+
+
 def test_resample_length():
     y = mc.resample(np.zeros(24000, dtype=np.float32), 24000, 22050)
     assert len(y) == 22050

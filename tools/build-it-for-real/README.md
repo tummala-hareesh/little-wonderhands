@@ -1,4 +1,4 @@
-# 🔨 Build it for Real
+# 🔨 Build it together
 
 The pages in `build-it-for-real/` are made by `tools/build-it-for-real.js`. Don't edit them by hand.
 

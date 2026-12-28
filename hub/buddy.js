@@ -832,7 +832,7 @@ var Buddy = (() => {
       { id: "play", step: "Play", name: g.name, e: g.e, href: g.href, note: `ages ${g.ages}` },
       row("print", "Print", print, print && folder(g) + print.href, print && print.kind, "prints", "No prints yet"),
       row("together", "Do it together", act, act && hrefOf(g, "activities", act), act && act.time, "activities", "No idea card yet"),
-      row("build", "Build it real", craft, craft && hrefOf(g, "crafts", craft), craft && `goes with the “${craft.from}” print`, "crafts", "No project yet"),
+      row("build", "Build it together", craft, craft && hrefOf(g, "crafts", craft), craft && `goes with the “${craft.from}” print`, "crafts", "No project yet"),
     ];
   }
   const hrefOf = (g, key, x) => key === "prints" ? folder(g) + x.href : key === "activities" ? `${folder(g)}index.html?print=${encodeURIComponent(x.slug)}` : craftHref(g, x);
@@ -973,7 +973,7 @@ var Buddy = (() => {
     }
     if (focus === "print") return say("print", "Free prints", "Each one is a single page, black and white. Ask me for a topic to see more.", { items: spread(cat, "prints", undefined, 5) });
     if (focus === "together" || has(/what (can|could|should|do) (we|i|you) do|(something|things?|anything) to do/)) return say("together", "Do it together", "Short ideas for you and your child, off the screen.", { items: spread(cat, "activities", undefined, 5) });
-    if (focus === "build") return say("build", "Build it real", "Projects with things from home. A grown-up does the cutting.", { items: spread(cat, "crafts", undefined, 5) });
+    if (focus === "build") return say("build", "Build it together", "Projects with things from home. A grown-up does the cutting.", { items: spread(cat, "crafts", undefined, 5) });
     if (has(/\b(games?|apps?|play|start|recommend|suggest\w*|best|ideas?|bored)\b/)) return say("games", "Good games to start with", "Tell me a topic or an age and I can narrow it down.", { games: cat.map(g => g.id), items: starters(cat).map(gameItem) });
     if (has(/^(hi|hello|hey|help|thanks|thank you)\b|what can you do/)) return say("hello", "Hello!", "Ask me for a topic, an age, something to print, or something to make.");
     return unknown();

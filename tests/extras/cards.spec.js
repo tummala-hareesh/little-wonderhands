@@ -1,4 +1,4 @@
-// Print and do it offline (owner 2026-12-22): every "Do it together" and "Build it real" card prints as one clean page
+// Print and do it offline (owner 2026-12-22): every "Do it together" and "Build it together" card prints as one clean page
 // (extras/index.html?print=<slug>), and ?print=all is the whole pack with a checklist in front.
 const fs = require("fs");
 const path = require("path");
@@ -98,7 +98,7 @@ for (const g of GAMES) {
       await expect(page.locator("#pack")).toContainText(`${cards.length} cards`);
       await page.locator("#pack").click();
       await expect(page.locator(".sheet")).toHaveCount(cards.length + 1);
-      await expect(page.locator(".sheet.cover .order h2")).toHaveText(["1. Play", "2. Print", "3. Do it together", "4. Build it real"]);
+      await expect(page.locator(".sheet.cover .order h2")).toHaveText(["1. Play", "2. Print", "3. Do it together", "4. Build it together"]);
       const cover = await page.locator(".sheet.cover").innerText();
       const shown = await page.evaluate(() => SHOWN.map((p) => p.name));
       let at = 0;

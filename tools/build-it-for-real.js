@@ -1,4 +1,5 @@
-// Writes build-it-for-real/: one page of swipe tiles (a tile for each game) and one page for each project.
+// Writes build-it-for-real/ (Build it together): one page with a card for each game, laid out like Do it together, and one
+// page for each project.
 //   node tools/build-it-for-real.js                 write the pages
 //   node tools/build-it-for-real.js --check         exit 1 if they are out of date
 //   node tools/build-it-for-real.js --prompts FILE  the AI picture prompts, with copy buttons (for the owner, not on the site)
@@ -10,6 +11,7 @@ const path = require("path");
 const vm = require("vm");
 const { slug } = require("./catalogue.js");
 const logo = require("../tests/brand/logo.js");
+const siteMenu = require("./site-menu.js");
 const { PROJECTS, STYLE } = require("./build-it-for-real/projects.js");
 const { DRAWINGS } = require("./build-it-for-real/drawings.js");
 
@@ -43,7 +45,7 @@ function games() {
       return { ...c, id, key: `${a.id}-${id}`, plan, print: print ? { name: print.name, href: folder + print.href } : null };
     });
     for (const id of Object.keys(PROJECTS[a.id] || {})) if (!projects.some((p) => p.id === id)) throw new Error(`projects.js: no project ${a.id}/${id}`);
-    return { id: a.id, e: a.e, name: a.name, ages: a.ages, colour: COLOURS[i % COLOURS.length], projects,
+    return { id: a.id, e: a.e, name: a.name, ages: a.ages, k: a.k, words: [a.name, a.skills, ...a.find, ...projects.map((p) => p.name)].join(" "), colour: COLOURS[i % COLOURS.length], projects,
       grownups: `${folder}index.html` };
   });
 }
@@ -67,24 +69,40 @@ function picture(g, p, n, link, first) {
   return `<div class="pic"${sky}>${inner}${TAGS[got.kind] ? `<span class="tag">${TAGS[got.kind]}</span>` : ""}</div>`;
 }
 
-const mark = `<svg class="logo" viewBox="${logo.VIEWBOX}" aria-hidden="true">${logo.COLOR}</svg>`;
-const top = (link, button) => `<header class="top"><a class="brand" href="${link.home()}">${mark}<span>Build it for Real<small>by Little Wonderhands</small></span></a>${button}</header>`;
-const footer = (link) => `<footer class="wrap"><p>For grown-ups and children to use together. No accounts, no ads, no tracking.</p>
-<nav aria-label="More"><a href="${link.root}index.html">Welcome</a><a href="${link.root}practise-it-together/index.html">Practise it together</a><a href="${link.root}about/index.html">About</a></nav>
-<div class="eve" role="group" aria-label="Evening mode"><span>Evening mode</span><button data-evening-choice="off">Off</button><button data-evening-choice="on">On</button><button data-evening-choice="auto">Match device</button></div></footer>`;
+const top = (link) => `${siteMenu.menu(link.root, "build")}\n`;
+const footer = (link) => `<footer><a class="btn" href="${link.root}index.html#questions">Questions, answered</a>
+<p class="note">No accounts. No tracking. Nothing leaves this device.</p></footer>`;
+const EVENING = `<div class="chips">${[["off", "Off"], ["on", "On"], ["auto", "Match device"]].map(([id, name]) => `<button type="button" class="chip" data-evening-choice="${id}" aria-pressed="${id === "off"}">${name}</button>`).join("")}</div>`;
+
+// The first page looks like Do it together: its styles, topics and step pictures are read from that page.
+const TOGETHER = () => read("practise-it-together", "index.html");
+const HOW = [["do", "Pick", "side by side"], ["print", "Gather", "you"], ["build", "Build", "side by side"], ["do", "Talk", "side by side"]];
+const topicsOf = (g, topics) => topics.filter((t) => g.k.some((k) => t.codes.some((c) => c.endsWith(".") ? k.startsWith(c) : k === c)));
+const agesOf = (g) => { const [a, b = a] = g.ages.split("–").map(Number); return Array.from({ length: b - a + 1 }, (_, i) => String(a + i)); };
 
 function homePage(list, link) {
-  return `<div class="home">${top(link, `<a class="btn line" href="${link.root}micro-apps/index.html">The games</a>`)}
-<main><h1>What shall we build?</h1><p class="sub">Swipe to a game, then pick a project.</p>
-<div class="rail" tabindex="0" role="group" aria-label="Games. Use the left and right arrow keys.">${list.map((g) => `<section class="tile" id="${g.id}" aria-label="${esc(g.name)}"><div style="background:${g.colour}"><span class="emo" aria-hidden="true">${g.e}</span><h2>${esc(g.name)}</h2><ul>${
-    g.projects.map((p) => `<li><a href="${link.project(g, p)}"><i aria-hidden="true">${p.e}</i>${esc(p.name)}</a></li>`).join("")}</ul>${g.projects.every((p) => p.plan) ? "" : '<p class="soon">Pictures coming soon</p>'}</div></section>`).join("")}</div>
-<div class="ctl"><button class="round" id="prev" aria-label="Game before">◀</button><span class="count" aria-live="polite"></span><button class="round" id="next" aria-label="Next game">▶</button></div>
-<div class="jump" role="group" aria-label="Jump to a game">${list.map((g) => `<button aria-label="${esc(g.name)}">${g.e}</button>`).join("")}</div></main></div>${footer(link)}`;
+  const page = TOGETHER(), topics = table(page, "TOPICS").filter((t) => list.some((g) => topicsOf(g, [t]).length)), steps = table(page, "STEPS");
+  const art = (id) => `<span class="ico ${id}"><svg viewBox="0 0 48 48" aria-hidden="true">${steps.find((s) => s.id === id).art}</svg></span>`;
+  const chips = (group, name, options) => `<fieldset><legend>${name}</legend><div class="chips">${options.map(([id, words]) =>
+    `<button type="button" class="chip" data-group="${group}" data-id="${id}" aria-pressed="false">${words} <i></i></button>`).join("")}</div></fieldset>`;
+  return `${top(link)}<header class="top"><div class="wrap hero"><div><p class="kick">Build it together</p><h1>What shall we build?</h1></div>
+<ol class="path" aria-label="Four steps, in order">${HOW.map(([id, name, who]) => `<li>${art(id)}<span><b>${name}</b><small>${who}</small></span></li>`).join("")}</ol></div></header>
+<nav class="jump" aria-label="On this page"><div class="wrap"><a href="#find">Projects</a><a href="#safe">Stay safe</a><a href="#device">Device</a></div></nav>
+<main class="wrap">
+<section id="find" aria-labelledby="findTitle"><h2 id="findTitle">Find something to build</h2>
+<label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5L21 21"/></svg><input id="q" type="search" placeholder="Try truck, bear or dough" aria-label="Search projects and games" autocomplete="off"></label>
+<div class="filters" id="filters">${chips("topic", "Topic", topics.map((t) => [t.id, t.name]))}${chips("age", "My child is", [...new Set(list.flatMap(agesOf))].sort().map((a) => [a, a]))}</div>
+<div class="found"><p id="count" role="status">All ${list.length} games</p><button type="button" class="btn" id="clear" hidden>Clear all</button></div>
+<ul class="games" id="games">${list.map((g) => `<li class="game" id="${g.id}" style="--c:${g.colour}" data-topic="${topicsOf(g, topics).map((t) => t.id).join(" ")}" data-age="${agesOf(g).join(" ")}" data-words="${esc(g.words)}"><header><span class="e" aria-hidden="true">${g.e}</span><div><h3>${esc(g.name)}</h3><p>Ages ${esc(g.ages)}</p></div></header><p>${g.projects.length} projects with things from home.${g.projects.every((p) => p.plan) ? "" : " Pictures coming soon."}</p><ul class="four three">${
+    g.projects.map((p) => `<li><a href="${link.project(g, p)}"><span class="ico" aria-hidden="true">${p.e}</span>${esc(p.name)}</a></li>`).join("")}</ul></li>`).join("\n")}</ul></section>
+<section id="safe" aria-labelledby="safeTitle"><h2 id="safeTitle">Stay safe</h2><p>A grown-up does all the cutting and stays close by the whole time. Nothing here needs small parts.</p></section>
+<section id="device" aria-labelledby="deviceTitle"><h2 id="deviceTitle">On this device</h2><h3 style="font-size:1.1rem;margin:6px 0">Evening colours</h3>${EVENING}</section>
+${footer(link)}</main>`;
 }
 
 function projectPage(g, p, link) {
   const x = p.plan, minutes = x && x.ready + x.min.reduce((a, b) => a + b, 0), next = g.projects[(g.projects.indexOf(p) + 1) % g.projects.length];
-  return `<div style="background:${g.colour}">${top(link, `<a class="btn line" href="${link.home(g)}"><span aria-hidden="true">${g.e}</span> All tiles</a>`)}
+  return `${top(link)}<div style="background:${g.colour}"><div class="wrap"><a class="more" href="${link.home(g)}">◀ All projects</a></div>
 <div class="wrap phead">${picture(g, p, 0, link, true)}
 <div><h1>${esc(p.name)}</h1><ul class="facts">${minutes ? `<li>About ${minutes} minutes</li>` : ""}<li>Ages ${esc(g.ages)}</li><li>${p.need.length} things</li><li>${p.steps.length} steps</li></ul>
 <p class="lead">Goes with the game <b>${esc(g.name)}</b>. The grown-up reads, the child builds.</p>
@@ -98,7 +116,7 @@ ${x ? `<section class="timer"><h2>Your build time</h2><output id="time">${minute
     x ? `<span class="who ${x.who[i]}">${WHO[x.who[i]]} · ${x.min[i]} min</span>` : ""}<p>${esc(s)}</p></div></li>`).join("")}</ol></section>
 <div class="wrap two">${x ? `<section><h2>Talk while you build</h2><ul class="talk">${x.talk.map((t) => `<li>“${esc(t)}”</li>`).join("")}</ul></section>` : ""}
 <section><h2>Stay safe</h2><p>${esc(x ? x.safe : "A grown-up does all the cutting and stays close by the whole time.")}</p></section></div>
-<nav class="wrap next"><a class="btn" href="${link.project(g, next)}">Next: ${esc(next.name)}</a><a class="btn line" href="${link.root}${g.grownups}">More from ${esc(g.name)}</a></nav></main>${footer(link)}`;
+<nav class="wrap next"><a class="btn" href="${link.project(g, next)}">Next: ${esc(next.name)}</a><a class="btn line" href="${link.root}${g.grownups}">More from ${esc(g.name)}</a></nav><section class="wrap sec"><h2>Evening colours</h2>${EVENING}</section></main>${footer(link)}`;
 }
 
 /** One page: <head> with the shared blocks copied from the welcome page, so they never drift. */
@@ -115,6 +133,7 @@ function shell(title, about, head, body) {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap">
 <style>
 ${between(page, "/* ---------- design tokens (the same in every page)", "/* ---------- end design tokens ---------- */")}
+${siteMenu.CSS}
 </style>
 <script>
 ${between(page, "/* ---------- evening mode (the same in every page)", "/* ---------- end evening mode ---------- */")}
@@ -135,9 +154,9 @@ const start = `<script>addEventListener("DOMContentLoaded", () => startPage(docu
 function pages() {
   const link = (up) => ({ root: "../" + up, home: (g) => `${up}index.html${g ? "#" + g.id : ""}`, project: (g, p) => `${up}${g.id}/${p.id}/index.html`, picture: (f) => `${up}pictures/${f}` });
   const list = games(), out = new Map();
-  out.set("index.html", shell("Build it for Real · Little Wonderhands", ABOUT, files("") + "\n" + start, homePage(list, link(""))));
+  out.set("index.html", shell("Build it together · Little Wonderhands", ABOUT, `<style>\n${["grown-ups look", "together pages"].map((b) => between(TOGETHER(), `/* ---------- ${b} (`, `/* ---------- end ${b} ---------- */`)).join("\n")}\n</style>\n<script src="site.js" defer></script>\n${start}`, homePage(list, link(""))));
   for (const g of list) for (const p of g.projects) {
-    out.set(`${g.id}/${p.id}/index.html`, shell(`${p.name} · Build it for Real · Little Wonderhands`, `${p.name}: ${p.steps.length} steps with things from home. Goes with the game ${g.name}, ages ${g.ages}.`,
+    out.set(`${g.id}/${p.id}/index.html`, shell(`${p.name} · Build it together · Little Wonderhands`, `${p.name}: ${p.steps.length} steps with things from home. Goes with the game ${g.name}, ages ${g.ages}.`,
       files("../../") + "\n" + start, projectPage(g, p, link("../../"))));
   }
   return out;
@@ -163,7 +182,7 @@ function prompts(file) {
     const spot = n ? String(n) : "main";
     all.push({ game: g.name, project: p.name, what: n ? `Step ${n}` : "Main picture", save: `${p.key}-${spot}`, text: `${s} ${STYLE}`, have: pictureFor(p, spot).kind });
   });
-  fs.writeFileSync(file, shell("Picture prompts for Build it for Real", "AI picture prompts with copy buttons.", `<style>${read("build-it-for-real", "style.css")}
+  fs.writeFileSync(file, shell("Picture prompts for Build it together", "AI picture prompts with copy buttons.", `<style>${read("build-it-for-real", "style.css")}
 .shot{border-top:2px solid #e6dfd2;padding:18px 0;display:grid;gap:8px}.shot code{font-size:1rem;font-weight:700;user-select:all}.shot .btn{justify-self:start}</style>`,
   `<main class="wrap sec"><h1>Picture prompts</h1><p class="lead">Copy a prompt into your image tool, then save the picture with the name shown (.png, .jpg or .webp).</p>
 ${all.map((s, i) => `${i && all[i - 1].project === s.project ? "" : `<h2 style="margin-top:34px">${esc(s.project)} · ${esc(s.game)}</h2>`}<section class="shot"><h3>${s.what}</h3><p>${esc(s.text)}</p><p>Save it as <code>${s.save}</code></p><button class="btn" data-copy="${i}">Copy the prompt</button></section>`).join("")}</main>

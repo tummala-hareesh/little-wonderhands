@@ -51,6 +51,8 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
           mask: radial-gradient(circle, transparent 27px, #000 28px);
 }
 #grownups.wiggle { animation: wiggle 0.4s; }
+#holdHint { position: fixed; z-index: 6; top: calc(68px + env(safe-area-inset-top)); right: 10px; margin: 0; padding: 8px 14px; border-radius: 16px; background: var(--ink); color: #fff; font-size: 1rem; pointer-events: none; }
+#holdHint[hidden] { display: none; }
 
 main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 80px; display: flex; flex-direction: column; gap: 14px; }
 
@@ -136,14 +138,14 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 80
 #panel h2 { margin: 0 0 8px; font-size: 1.3rem; }
 #panel h3 { margin: 16px 0 6px; font-size: 1.05rem; }
 #panel .close { float: right; margin-bottom: 12px; width: 44px; height: 44px; border: none; border-radius: 50%; background: var(--slot); font-size: 1.2rem; cursor: pointer; }
-/* A few big ways in; everything else lives on the Practise it together page. */
+/* The website's pages. A child never sees these: they sit behind the 2 s hold (owner 2026-12-28). */
+#panel .ways { clear: both; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #panel .way {
-  clear: both; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 14px; margin-top: 10px; border-radius: 18px;
-  background: var(--slot); color: var(--ink); font-size: 1.1rem; font-weight: 600; line-height: 1.2; text-decoration: none;
+  display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 6px 10px; border-radius: 18px;
+  background: var(--slot); color: var(--ink); font-size: 1.05rem; font-weight: 600; line-height: 1.15; text-decoration: none;
 }
-#panel .way.main { min-height: 76px; background: var(--ink); color: #fff; font-size: 1.2rem; }
-#panel .way small { display: block; margin-top: 3px; font-size: 1rem; font-weight: 400; }
-#panel .way svg { flex: none; width: 24px; height: 24px; margin-left: auto; }
+#panel .way.main { background: var(--ink); color: #fff; }
+#panel .way small { display: block; font-size: 0.9rem; font-weight: 400; }
 #panel .way:focus-visible { outline: 4px solid var(--accent-dark); outline-offset: 2px; }
 #panel .note { margin: 16px 0 0; font-size: 1rem; color: #4a4a4a; }
 #panel #levelSay { margin-top: 6px; }
@@ -151,7 +153,6 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 80
 @media (max-height: 700px) { /* short phones: everything in the corner fits without scrolling */
   #panel h3 { margin-top: 9px; margin-bottom: 4px; }
   #panel .note { margin-top: 8px; font-size: 0.92rem; line-height: 1.3; }
-  #panel .way.main { min-height: 64px; }
   #panel { padding: 8px; }
   #panel .card { max-height: 96vh; padding: 12px 16px; }
 }
@@ -205,13 +206,18 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 720px; padding: 0 16px 80
   <button id="buddyBtn" hidden><span class="bubble" aria-hidden="true">Ask me!</span><span class="bd-face" aria-hidden="true"></span></button>
 </main>
 <button id="grownups" aria-label="Grown-ups corner (press and hold)"><span class="ring" aria-hidden="true"></span>⚙️</button>
+<p id="holdHint" role="status" hidden>Grown-ups: hold ⚙️ for 2 seconds</p>
 
 <div id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="panelTitle">
   <div class="card">
     <button class="close" id="closePanel" aria-label="Close">✕</button>
     <h2 id="panelTitle">Grown-ups corner</h2>
-    <a class="way main" href="../practise-it-together/index.html"><span>Games, prints and ideas<small>Find something to do together</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L17 12L9 20"/></svg></a>
-    <a class="way" href="../index.html"><span>How to use it at home</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L17 12L9 20"/></svg></a>
+    <nav class="ways" aria-label="Website, for grown-ups">
+      <a class="way main" href="../index.html"><span aria-hidden="true">🏠</span><span>Home<small>the website</small></span></a>
+      <a class="way" href="../practise-it-together/index.html"><span aria-hidden="true">🖍️</span><span>Do it together</span></a>
+      <a class="way" href="../build-it-for-real/index.html"><span aria-hidden="true">🚚</span><span>Build it together</span></a>
+      <a class="way" href="../about/index.html"><span aria-hidden="true">🏡</span><span>About</span></a>
+    </nav>
     <h3>Voice on this screen</h3>
     <select id="voice" class="voice-select" aria-label="Voice">
       <option value="girl">Girl</option>
@@ -545,6 +551,7 @@ function setBackgroundInert(on) {
   });
 }
 function openPanel() {
+  $("holdHint").hidden = true;
   clearSelection();
   $("panel").hidden = false;
   setBackgroundInert(true);
@@ -592,7 +599,16 @@ document.addEventListener("keyup", e => {
 document.addEventListener("keydown", e => {
   if (heldKey && e.key === heldKey) e.preventDefault(); // auto-repeat of the held key
 }, true);
-gu.addEventListener("click", () => { if (!openedByHold) wiggle(); openedByHold = false; });
+// A tap shows a written hint: children this young can't read it, grown-ups can.
+let hintTimer = null;
+gu.addEventListener("click", () => {
+  if (!openedByHold) {
+    wiggle();
+    $("holdHint").hidden = false;
+    clearTimeout(hintTimer); hintTimer = setTimeout(() => { $("holdHint").hidden = true; }, 3000);
+  }
+  openedByHold = false;
+});
 gu.addEventListener("contextmenu", e => e.preventDefault());
 
 $("closePanel").addEventListener("click", closePanel);

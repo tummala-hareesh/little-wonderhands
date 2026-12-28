@@ -34,14 +34,10 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offs
 .wrap{max-width:1180px;margin:auto;padding:0 20px}
 .sub{color:var(--soft);max-width:60ch}
 .note{font-size:13px;color:var(--soft)}
-header,.hero{background:var(--navy);color:#fff}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:16px}
+.hero{background:var(--navy);color:#fff}
 .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:22px;text-decoration:none;line-height:1;min-height:48px;color:#fff}
 .brand small{display:block;margin-top:7px;font-size:13px;font-weight:500;color:#dbe6f2;letter-spacing:.02em}
 .logo{width:44px;height:40px;flex:none}
-.top nav{display:flex;gap:4px;flex-wrap:wrap}
-.top nav a{color:#dbe6f2;text-decoration:none;font-weight:700;padding:0 12px;border-radius:12px;min-height:44px;display:inline-flex;align-items:center}
-.top nav a:hover{background:rgba(255,255,255,.08)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:999px;font-weight:600;font-size:18px;text-decoration:none}
 .btn.main,a.play{background:var(--yel);color:var(--navy)}
 a.play{min-height:46px;padding:0 22px;font-size:17px}
@@ -137,7 +133,6 @@ footer p{font-size:14px;width:100%}
 .places a:hover{transform:translateY(-3px)}
 .pe{font-size:clamp(64px,8vw,96px);line-height:1.15}
 .places b{font:600 24px/1.1 Fredoka,ui-rounded,"Segoe UI",system-ui,sans-serif}
-@media (max-width:1040px){.top nav{display:none}}
 @media (max-width:860px){.places{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.places{grid-template-columns:minmax(0,1fr);gap:14px}.places a{display:grid;grid-template-columns:auto 1fr;gap:0 16px;align-items:center;padding:12px 18px;border-radius:24px}.pe{grid-row:1/3;font-size:52px}.places b{align-self:end;font-size:21px}.places a>span:last-child{align-self:start;line-height:1.3}}
 @media (prefers-reduced-motion:reduce){.places a{transition:none}}
@@ -148,7 +143,6 @@ footer p{font-size:14px;width:100%}
   .tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   section.band{padding:48px 0}
   .glow{max-width:300px}
-  .top nav{display:none}
 }
 @media (max-width:640px){
   section.band{padding:38px 0} .hero{padding-bottom:36px} .glow{max-width:180px} .split{gap:20px}
@@ -163,6 +157,36 @@ footer p{font-size:14px;width:100%}
 .glow:not([data-settled])::before{opacity:0}
 .disc{will-change:transform}
 @media (prefers-reduced-motion:reduce){.glow::before{transition:none}}
+/* ---------- site menu (the same in every page; tools/site-menu.js) ---------- */
+.site { background: #17324f; color: #fff; }
+.site > div { max-width: 1180px; margin: 0 auto; padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 6px 20px; }
+.site a { color: inherit; text-decoration: none; }
+.site .name { display: flex; align-items: center; gap: 10px; min-height: 48px; font: 600 1.3rem/1.05 Fredoka, ui-rounded, system-ui, sans-serif; }
+.site .name small { display: block; margin-top: 3px; font-size: 0.875rem; font-weight: 500; color: #dbe6f2; }
+.site .logo { width: 44px; height: 40px; flex: none; }
+.site nav { display: flex; gap: 4px; }
+.site nav a { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 15px; border-radius: 23px; font: 600 1.05rem/1.1 Fredoka, ui-rounded, system-ui, sans-serif; text-align: center; }
+.site nav a:hover { background: rgba(255, 255, 255, 0.12); }
+.site nav a[aria-current] { background: var(--yel); color: #17324f; }
+.site nav svg { display: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.site a:focus-visible { outline: 3px solid var(--yel); outline-offset: 2px; }
+.site nav a[aria-current]:focus-visible { outline-color: #fff; }
+/* Phones and small tablets: five picture buttons under the name, always all in view. */
+@media (max-width: 899px) {
+  .site > div { flex-direction: column; align-items: stretch; padding: 6px 8px 8px; }
+  .site .name { padding-left: 8px; }
+  .site nav { display: grid; grid-template-columns: 1fr 1fr 1.6fr 1.6fr 1.2fr; gap: 2px; }
+  .site nav a { flex-direction: column; justify-content: flex-start; gap: 4px; min-width: 0; min-height: 64px; padding: 7px 0 6px; border-radius: 16px; font-size: 0.9rem; }
+  .site nav svg { display: block; flex: none; }
+}
+@media (max-width: 899px) and (max-height: 500px) {
+  .site > div { flex-direction: row; align-items: center; }
+  .site .name span { display: none; }
+  .site nav { flex: 1; }
+  .site nav a { min-height: 58px; padding-top: 5px; }
+}
+@media print { .site { display: none; } }
+/* ---------- end site menu ---------- */
 </style>
 <script>
 /* ---------- evening mode (the same in every page) ---------- */
@@ -190,13 +214,10 @@ footer p{font-size:14px;width:100%}
 </script>
 </head>
 <body>
-<header>
-  <div class="wrap top">
-    <a class="brand" href="#top" id="top"><svg class="logo" viewBox="14 16 172 154" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#3fb8e6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#ff8a9e" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#ffc93c"/></svg><span>Little Wonderhands<small>learn · connect · build</small></span></a>
-    <nav aria-label="Pages"><a href="micro-apps/index.html">Games</a><a href="practise-it-together/index.html">Practise it together</a><a href="build-it-for-real/index.html">Build it for real</a><a href="about/index.html">About</a><a href="#support">Support</a></nav>
-    <a class="play btn" href="micro-apps/index.html">Play</a>
-  </div>
-</header>
+<!-- site menu (tools/site-menu.js) -->
+<div class="site"><div><a class="name" href="index.html"><svg class="logo" viewBox="14 16 172 154" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#3fb8e6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#ff8a9e" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#ffc93c"/></svg><span>Little Wonderhands<small>learn · connect · build</small></span></a>
+<nav aria-label="Main menu"><a href="index.html" aria-current="page"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 23L24 8l17 15 M12 20v20h24V20 M20 40V29h8v11"/></svg>Home</a><a href="micro-apps/index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="9" width="36" height="30" rx="6"/><path d="M20 17v14l11-7z"/></svg>Play</a><a href="practise-it-together/index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="13" r="6"/><path d="M6 40V32a11 11 0 0 1 21-4"/><circle cx="34" cy="26" r="4.5"/><path d="M26 41v-1a8 8 0 0 1 16 0v1"/></svg>Do it together</a><a href="build-it-for-real/index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 27h16v14H7z M25 27h16v14H25z M16 24l8-15 8 15z"/></svg>Build it together</a><a href="about/index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M24 22v11 M24 15v.5"/></svg>About</a></nav></div></div>
+<!-- end site menu -->
 <main>
   <section class="hero">
     <div class="wrap split">
@@ -215,8 +236,8 @@ footer p{font-size:14px;width:100%}
       <h2>Where to go</h2>
       <ul class="places">
         <li><a href="micro-apps/index.html" style="background:#ffd23f"><span class="pe" aria-hidden="true">🔺</span><b>Play</b><span>22 talking games. Your child picks a friend and starts.</span></a></li>
-        <li><a href="practise-it-together/index.html" style="background:#ff9db0"><span class="pe" aria-hidden="true">🖍️</span><b>Practise it together</b><span>Free prints and ideas for every game.</span></a></li>
-        <li><a href="build-it-for-real/index.html" style="background:#5fcdf2"><span class="pe" aria-hidden="true">🚚</span><b>Build it for real</b><span>63 projects with things from home, step by step.</span></a></li>
+        <li><a href="practise-it-together/index.html" style="background:#ff9db0"><span class="pe" aria-hidden="true">🖍️</span><b>Do it together</b><span>Free prints and ideas for every game.</span></a></li>
+        <li><a href="build-it-for-real/index.html" style="background:#5fcdf2"><span class="pe" aria-hidden="true">🚚</span><b>Build it together</b><span>63 projects with things from home, step by step.</span></a></li>
         <li><a href="about/index.html" style="background:#cdb3ff"><span class="pe" aria-hidden="true">🏡</span><b>About</b><span>What this is, and who makes it.</span></a></li>
       </ul>
     </div>
@@ -226,7 +247,7 @@ footer p{font-size:14px;width:100%}
     <div class="wrap">
       <h2>Three acts for every topic</h2>
       <p class="sub">Your child leads, then you join in, then you make something real. Do one act a day, or all three on a rainy afternoon.</p>
-      <div class="actgrid"><div class="act" style="background:#eef8fd"><span class="tag">Child leads</span><h3>Learn</h3><div class="step"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><rect x="4" y="8" width="48" height="40" rx="10" fill="#ffe3e8"/><path d="M20 38l10-17 10 17z" fill="#ff8a9e"/><path d="M12 22q4-6 10-7M44 34q-3 5-8 7" fill="none" stroke="#1d3557" stroke-width="3" stroke-linecap="round" opacity=".55"/><path d="M42 12q1.2 4.8 6 6q-4.8 1.2-6 6q-1.2-4.8-6-6q4.8-1.2 6-6z" fill="#ffc93c"/></svg><div><h4>Watch <span class="soon">coming soon</span></h4><p>A short narrated animation shows the idea, like what makes a triangle a triangle.</p></div></div><div class="step"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><rect x="3" y="18" width="16" height="16" rx="5" fill="#ddf2fb"/><path d="M11 22l5 8H6z" fill="#3fb8e6"/><rect x="37" y="18" width="16" height="16" rx="5" fill="#ddf2fb"/><rect x="41" y="22" width="8" height="8" rx="2" fill="#3fb8e6"/><rect x="18" y="12" width="20" height="24" rx="6" fill="#dcf4ea" stroke="#7fd6b5" stroke-width="3"/><circle cx="28" cy="24" r="6" fill="#7fd6b5"/><path d="M31 33v11l3-3 3 6 3-1-3-6h4z" fill="#1d3557" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><div><h4>Play</h4><p>A quick quiz game with a friendly voice. A second try if needed, then the answer is shown and said.</p></div></div></div><div class="act" style="background:#f4f0fe"><span class="tag">Together</span><h3>Connect</h3><div class="step"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><circle cx="19" cy="22" r="12" fill="#ff8a9e"/><circle cx="38" cy="31" r="9" fill="#3fb8e6"/><path d="M8 50c2-9 8-13 11-13s9 4 11 13zM28 50c2-7 6-10 10-10s8 3 10 10z" fill="#1d3557" opacity=".85"/></svg><div><h4>Explore together</h4><p>Talk-and-find ideas for you both: hunt for circles in the kitchen, name them, count them.</p></div></div><div class="step"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><rect x="8" y="5" width="32" height="44" rx="5" fill="#fff" stroke="#1d3557" stroke-width="3"/><path d="M15 17h18M15 25h18M15 33h10" stroke="#1d3557" stroke-width="3" stroke-linecap="round" opacity=".5"/><path d="M47 16l5 5-19 19-7 2 2-7z" fill="#ffc93c"/></svg><div><h4>Paper and pencil</h4><p>At least eight free pages per topic: mazes, puzzles, games and tracing. They print from any browser, on Letter or A4.</p></div></div></div><div class="act" style="background:#fff8e3"><span class="tag">Hands on</span><h3>Build</h3><div class="step"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><path d="M28 14c-6-4-14-5-22-4v32c8-1 16 0 22 4z" fill="#7fd6b5"/><path d="M28 14c6-4 14-5 22-4v32c-8-1-16 0-22 4z" fill="#b9a7f5"/></svg><div><h4>Design it for real <span class="soon">coming soon</span></h4><p>An optional paperback of cut, colour and build pages. Peek at pages first before ordering.</p></div></div><div class="step"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><rect x="6" y="24" width="30" height="20" rx="4" fill="#ffc93c"/><rect x="36" y="30" width="14" height="14" rx="3" fill="#ff8a9e"/><circle cx="16" cy="46" r="6" fill="#1d3557"/><circle cx="40" cy="46" r="6" fill="#1d3557"/></svg><div><h4>Build it for real</h4><p>Three projects per topic, made mostly from things at home, with a list of what you need and clear steps.</p></div></div></div></div>
+      <div class="actgrid"><div class="act" style="background:#eef8fd"><span class="tag">Child leads</span><h3>Learn</h3><div class="step"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><rect x="4" y="8" width="48" height="40" rx="10" fill="#ffe3e8"/><path d="M20 38l10-17 10 17z" fill="#ff8a9e"/><path d="M12 22q4-6 10-7M44 34q-3 5-8 7" fill="none" stroke="#1d3557" stroke-width="3" stroke-linecap="round" opacity=".55"/><path d="M42 12q1.2 4.8 6 6q-4.8 1.2-6 6q-1.2-4.8-6-6q4.8-1.2 6-6z" fill="#ffc93c"/></svg><div><h4>Watch <span class="soon">coming soon</span></h4><p>A short narrated animation shows the idea, like what makes a triangle a triangle.</p></div></div><div class="step"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><rect x="3" y="18" width="16" height="16" rx="5" fill="#ddf2fb"/><path d="M11 22l5 8H6z" fill="#3fb8e6"/><rect x="37" y="18" width="16" height="16" rx="5" fill="#ddf2fb"/><rect x="41" y="22" width="8" height="8" rx="2" fill="#3fb8e6"/><rect x="18" y="12" width="20" height="24" rx="6" fill="#dcf4ea" stroke="#7fd6b5" stroke-width="3"/><circle cx="28" cy="24" r="6" fill="#7fd6b5"/><path d="M31 33v11l3-3 3 6 3-1-3-6h4z" fill="#1d3557" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><div><h4>Play</h4><p>A quick quiz game with a friendly voice. A second try if needed, then the answer is shown and said.</p></div></div></div><div class="act" style="background:#f4f0fe"><span class="tag">Together</span><h3>Connect</h3><div class="step"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><circle cx="19" cy="22" r="12" fill="#ff8a9e"/><circle cx="38" cy="31" r="9" fill="#3fb8e6"/><path d="M8 50c2-9 8-13 11-13s9 4 11 13zM28 50c2-7 6-10 10-10s8 3 10 10z" fill="#1d3557" opacity=".85"/></svg><div><h4>Explore together</h4><p>Talk-and-find ideas for you both: hunt for circles in the kitchen, name them, count them.</p></div></div><div class="step"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><rect x="8" y="5" width="32" height="44" rx="5" fill="#fff" stroke="#1d3557" stroke-width="3"/><path d="M15 17h18M15 25h18M15 33h10" stroke="#1d3557" stroke-width="3" stroke-linecap="round" opacity=".5"/><path d="M47 16l5 5-19 19-7 2 2-7z" fill="#ffc93c"/></svg><div><h4>Paper and pencil</h4><p>At least eight free pages per topic: mazes, puzzles, games and tracing. They print from any browser, on Letter or A4.</p></div></div></div><div class="act" style="background:#fff8e3"><span class="tag">Hands on</span><h3>Build</h3><div class="step"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><path d="M28 14c-6-4-14-5-22-4v32c8-1 16 0 22 4z" fill="#7fd6b5"/><path d="M28 14c6-4 14-5 22-4v32c-8-1-16 0-22 4z" fill="#b9a7f5"/></svg><div><h4>Design it for real <span class="soon">coming soon</span></h4><p>An optional paperback of cut, colour and build pages. Peek at pages first before ordering.</p></div></div><div class="step"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><rect x="6" y="24" width="30" height="20" rx="4" fill="#ffc93c"/><rect x="36" y="30" width="14" height="14" rx="3" fill="#ff8a9e"/><circle cx="16" cy="46" r="6" fill="#1d3557"/><circle cx="40" cy="46" r="6" fill="#1d3557"/></svg><div><h4>Build it together</h4><p>Three projects per topic, made mostly from things at home, with a list of what you need and clear steps.</p></div></div></div></div>
     </div>
   </section>
 
@@ -259,7 +280,7 @@ footer p{font-size:14px;width:100%}
   <section class="band" id="builds">
     <div class="wrap bgrid">
       <div>
-        <h2>Build it for real, on a small budget</h2>
+        <h2>Build it together, on a small budget</h2>
         <p class="sub">Like a recipe: what you need, how much, and what you probably already have. We aim for household things first and under $20 for anything new.</p>
         <dl class="tags"><dt>Age</dt><dd><span class=chip>Perfect for ages 3 to 6</span></dd><dt>Help</dt><dd><span class=chip>Build with a grown-up</span></dd><dt>Budget</dt><dd><span class=chip>under $5</span><span class=chip>under $10</span><span class=chip>under $20</span></dd><dt>Steps</dt><dd><span class=chip>Short and clear</span></dd></dl>
       </div>
@@ -308,7 +329,7 @@ footer p{font-size:14px;width:100%}
 <footer>
   <div class="wrap">
     <span class="brand"><svg class="logo" style="width:34px;height:30px" viewBox="14 16 172 154" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#3fb8e6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#ff8a9e" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#ffc93c"/></svg>Little Wonderhands · learn, connect, build</span>
-    <nav aria-label="Footer"><a href="micro-apps/index.html">Playroom</a><a href="practise-it-together/index.html">Practise it together</a><a href="build-it-for-real/index.html">Build it for real</a><a href="about/index.html">About</a><a href="#questions">Questions</a><a href="#support">Support the initiative</a></nav>
+    <nav aria-label="Footer"><a href="micro-apps/index.html">Play</a><a href="practise-it-together/index.html">Do it together</a><a href="build-it-for-real/index.html">Build it together</a><a href="about/index.html">About</a><a href="#questions">Questions</a><a href="#support">Support the initiative</a></nav>
     <p>No ads · no accounts · nothing tracked<br>© 2026 Little Wonderhands</p>
   </div>
 </footer>

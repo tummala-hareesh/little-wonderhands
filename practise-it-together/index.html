@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Practise it together · Little Wonderhands</title>
+<title>Do it together · Little Wonderhands</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -56,18 +56,16 @@ button, input, select { font: inherit; }
 .ico.do, .ico.build { background: linear-gradient(115deg, var(--pink) 50%, var(--blue) 50%); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 /* ---------- end grown-ups look ---------- */
-/* ---------- this page ---------- */
+/* ---------- together pages (the same in Do it together and Build it together) ---------- */
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
-.bar { display: flex; align-items: center; gap: 10px; padding-top: 8px; padding-bottom: 8px; }
-.bar b { flex: 1; font: 600 1.1rem/1.1 Fredoka, ui-rounded, system-ui, sans-serif; }
-.bar b small { display: block; font: 600 0.9rem/1.3 Nunito, ui-rounded, system-ui, sans-serif; color: #dbe6f2; }
-/* Always at hand: the way to each part of the page, and back to the playroom's side of it. */
+.kick { color: var(--yel); font: 600 1.1rem/1.2 Fredoka, ui-rounded, system-ui, sans-serif; margin-bottom: 6px; }
+/* Always at hand: the way to each part of the page. */
 .jump { position: sticky; top: 0; z-index: 5; background: var(--navy); }
 .jump .wrap { display: flex; gap: 6px; padding-top: 6px; padding-bottom: 6px; }
 .jump a { flex: 1; max-width: 170px; min-height: 44px; display: grid; place-items: center; padding: 0 6px; border-radius: 22px; background: rgba(255, 255, 255, 0.12); color: #fff; text-align: center; text-decoration: none; font: 600 1rem/1.1 Fredoka, ui-rounded, system-ui, sans-serif; }
 .jump :focus-visible { outline-color: var(--yel); }
 main > section { scroll-margin-top: 56px; }
-.hero { padding-top: 10px; padding-bottom: 22px; }
+.hero { padding-top: 18px; padding-bottom: 22px; }
 .hero h1 { font-size: clamp(1.7rem, 5vw, 2.6rem); line-height: 1.1; max-width: 20ch; }
 .path { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); }
 .path li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; line-height: 1.15; }
@@ -96,12 +94,15 @@ legend { padding: 0; margin-bottom: 4px; font-weight: 700; }
 
 /* Games: the same four steps, each a way in */
 .games { list-style: none; padding: 0; display: grid; gap: 12px; align-items: start; }
-.game { background: var(--card); border-radius: 20px; padding: 14px; box-shadow: inset 0 0 0 1.5px var(--line); }
-.game header { display: flex; gap: 12px; align-items: center; }
-.game .e { font-size: 2rem; line-height: 1; }
+.game { height: 100%; background: var(--card); border-radius: 24px; padding: 0 14px 14px; box-shadow: inset 0 0 0 1.5px var(--line); overflow: hidden; scroll-margin-top: 70px; }
+.game header { display: flex; gap: 12px; align-items: center; margin: 0 -14px 10px; padding: 10px 16px; background: var(--c); }
+.game .e { font-size: 2.6rem; line-height: 1.1; }
 .game h3 { font-size: 1.2rem; }
 .game p { line-height: 1.3; }
 .four { list-style: none; padding: 0; margin-top: 10px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.three a { hyphens: auto; overflow-wrap: anywhere; }
+.three .ico { background: var(--card); font-size: 1.5rem; }
 .four a, .four .coming { height: 100%; min-height: 76px; padding: 8px 2px; justify-content: center; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; text-decoration: none; font: 600 0.95rem/1.1 Fredoka, ui-rounded, system-ui, sans-serif; }
 .four a { background: var(--cream); box-shadow: inset 0 0 0 1.5px var(--line); }
 .four .ico { width: 38px; height: 38px; }
@@ -133,6 +134,37 @@ footer { margin-top: 20px; padding: 16px 0 28px; text-align: center; display: gr
   .device { grid-template-columns: 1fr 1fr; }
   #strandGames li { grid-template-columns: 240px 1fr; align-items: center; }
 }
+/* ---------- end together pages ---------- */
+/* ---------- site menu (the same in every page; tools/site-menu.js) ---------- */
+.site { background: #17324f; color: #fff; }
+.site > div { max-width: 1180px; margin: 0 auto; padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 6px 20px; }
+.site a { color: inherit; text-decoration: none; }
+.site .name { display: flex; align-items: center; gap: 10px; min-height: 48px; font: 600 1.3rem/1.05 Fredoka, ui-rounded, system-ui, sans-serif; }
+.site .name small { display: block; margin-top: 3px; font-size: 0.875rem; font-weight: 500; color: #dbe6f2; }
+.site .logo { width: 44px; height: 40px; flex: none; }
+.site nav { display: flex; gap: 4px; }
+.site nav a { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 15px; border-radius: 23px; font: 600 1.05rem/1.1 Fredoka, ui-rounded, system-ui, sans-serif; text-align: center; }
+.site nav a:hover { background: rgba(255, 255, 255, 0.12); }
+.site nav a[aria-current] { background: var(--yel); color: #17324f; }
+.site nav svg { display: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.site a:focus-visible { outline: 3px solid var(--yel); outline-offset: 2px; }
+.site nav a[aria-current]:focus-visible { outline-color: #fff; }
+/* Phones and small tablets: five picture buttons under the name, always all in view. */
+@media (max-width: 899px) {
+  .site > div { flex-direction: column; align-items: stretch; padding: 6px 8px 8px; }
+  .site .name { padding-left: 8px; }
+  .site nav { display: grid; grid-template-columns: 1fr 1fr 1.6fr 1.6fr 1.2fr; gap: 2px; }
+  .site nav a { flex-direction: column; justify-content: flex-start; gap: 4px; min-width: 0; min-height: 64px; padding: 7px 0 6px; border-radius: 16px; font-size: 0.9rem; }
+  .site nav svg { display: block; flex: none; }
+}
+@media (max-width: 899px) and (max-height: 500px) {
+  .site > div { flex-direction: row; align-items: center; }
+  .site .name span { display: none; }
+  .site nav { flex: 1; }
+  .site nav a { min-height: 58px; padding-top: 5px; }
+}
+@media print { .site { display: none; } }
+/* ---------- end site menu ---------- */
 </style>
 <script>
 /* ---------- evening mode (the same in every page) ---------- */
@@ -160,17 +192,16 @@ footer { margin-top: 20px; padding: 16px 0 28px; text-align: center; display: gr
 </script>
 </head>
 <body>
-<div class="top">
-  <header class="wrap bar">
-    <a class="back" href="../micro-apps/index.html" aria-label="Back to the playroom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></a>
-    <b>Practise it together<small>Little Wonderhands · for grown-ups</small></b>
-    <svg class="logo" viewBox="14 16 172 154" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#3fb8e6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#ff8a9e" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#ffc93c"/></svg>
-  </header>
+<!-- site menu (tools/site-menu.js) -->
+<div class="site"><div><a class="name" href="../index.html"><svg class="logo" viewBox="14 16 172 154" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#3fb8e6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#ff8a9e" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#ffc93c"/></svg><span>Little Wonderhands<small>learn · connect · build</small></span></a>
+<nav aria-label="Main menu"><a href="../index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 23L24 8l17 15 M12 20v20h24V20 M20 40V29h8v11"/></svg>Home</a><a href="../micro-apps/index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="9" width="36" height="30" rx="6"/><path d="M20 17v14l11-7z"/></svg>Play</a><a href="../practise-it-together/index.html" aria-current="page"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="13" r="6"/><path d="M6 40V32a11 11 0 0 1 21-4"/><circle cx="34" cy="26" r="4.5"/><path d="M26 41v-1a8 8 0 0 1 16 0v1"/></svg>Do it together</a><a href="../build-it-for-real/index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 27h16v14H7z M25 27h16v14H25z M16 24l8-15 8 15z"/></svg>Build it together</a><a href="../about/index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M24 22v11 M24 15v.5"/></svg>About</a></nav></div></div>
+<!-- end site menu -->
+<header class="top">
   <div class="wrap hero">
-    <h1>Start on the screen. Finish at the table.</h1>
+    <div><p class="kick">Do it together</p><h1>Start on the screen. Finish at the table.</h1></div>
     <ol class="path" id="path" aria-label="Four steps, in order"></ol>
   </div>
-</div>
+</header>
 
 <nav class="jump" aria-label="On this page">
   <div class="wrap"><a href="#ask" id="jumpAsk" hidden>Ask</a><a href="#find">Games</a><a href="#ontario">Ontario</a><a href="#device">Device</a></div>
@@ -212,9 +243,7 @@ footer { margin-top: 20px; padding: 16px 0 28px; text-align: center; display: gr
   </section>
 
   <footer>
-    <a class="btn" href="../build-it-for-real/index.html">Build it for real</a>
-    <a class="btn" href="../index.html">How it works, and questions answered</a>
-    <a class="btn" href="../about/index.html">About</a>
+    <a class="btn" href="../index.html#questions">Questions, answered</a>
     <p class="note">No accounts. No tracking. Nothing leaves this device.</p>
   </footer>
 </main>
@@ -288,7 +317,7 @@ const STEPS = [
   { id: "play", name: "Play", who: "your child", art: '<rect x="8" y="10" width="32" height="28" rx="5"/><path d="M20 18v12l10-6z"/>' },
   { id: "print", name: "Print", who: "you", art: '<path d="M12 6h16l8 8v28H12z M28 6v8h8 M18 24h12 M18 32h12"/>' },
   { id: "do", name: "Do it together", who: "side by side", art: '<circle cx="17" cy="13" r="6"/><path d="M6 40V32a11 11 0 0 1 21-4"/><circle cx="34" cy="26" r="4.5"/><path d="M26 41v-1a8 8 0 0 1 16 0v1"/>' },
-  { id: "build", name: "Build it real", who: "side by side", art: '<path d="M7 27h16v14H7z M25 27h16v14H25z M16 24l8-15 8 15z"/>' },
+  { id: "build", name: "Build it together", who: "side by side", art: '<path d="M7 27h16v14H7z M25 27h16v14H25z M16 24l8-15 8 15z"/>' },
 ];
 const stepArt = s => `<svg viewBox="0 0 48 48" aria-hidden="true">${s.art}</svg>`;
 const stepIcon = s => `<span class="ico ${s.id}">${stepArt(s)}</span>`;
@@ -346,6 +375,7 @@ function toggled(group, id) {
 $("filters").innerHTML = GROUPS.map(g => `<fieldset><legend>${g.name}</legend><div class="chips">${g.options.map(o =>
   `<button type="button" class="chip" data-group="${g.id}" data-id="${o.id}" aria-pressed="false">${o.name} <i></i></button>`).join("")}</div></fieldset>`).join("");
 
+const COLOURS = ["#ffd23f", "#4cc9f0", "#06d6a0", "#ff9f1c", "#c6a8ff", "#ffa8bd"];   // the playroom's tiles
 function gameCard(g) {
   const extras = "../" + g.extras, step = (id, n, one, href = `${extras}?step=${id}`) => {
     const s = STEPS.find(x => x.id === id);
@@ -353,10 +383,10 @@ function gameCard(g) {
       : `<li><span class="coming">${s.name}: coming</span></li>`;
   };
   const rest = g.extras ? step("print", g.prints.length, "print") + step("do", g.activities.length, "idea") + step("build", g.crafts.length, "build", "../build-it-for-real/index.html#" + g.id)
-    : `<li style="grid-column:span 3"><span class="coming">Print, Do it together and Build it real: coming</span></li>`;
+    : `<li style="grid-column:span 3"><span class="coming">Print, Do it together and Build it together: coming</span></li>`;
   const fits = state.have.length ? ideasFor(g, state.have) : [];
-  return `<li class="game" data-id="${g.id}"><header><span class="e" aria-hidden="true">${g.e}</span><div><h3>${g.name}</h3><p class="soft">Ages ${g.ages}</p></div></header>` +
-    `<p style="margin-top:6px">${g.skills}</p><ul class="four"><li><a href="../${g.href}" aria-label="Play ${g.name}">${stepIcon(STEPS[0])}Play</a></li>${rest}</ul>` +
+  return `<li class="game" data-id="${g.id}" style="--c:${COLOURS[CATALOGUE.indexOf(g) % COLOURS.length]}"><header><span class="e" aria-hidden="true">${g.e}</span><div><h3>${g.name}</h3><p>Ages ${g.ages}</p></div></header>` +
+    `<p>${g.skills}</p><ul class="four"><li><a href="../${g.href}" aria-label="Play ${g.name}">${stepIcon(STEPS[0])}Play</a></li>${rest}</ul>` +
     (fits.length ? `<ul class="fits">${fits.map(a => `<li><span><b>${a.name}</b><small>${a.time} · ${COST[a.cost]}${a.from ? ` · needs the ${a.from} print` : ""}</small></span>` +
       `<a class="btn" href="${extras}?print=${a.slug}" aria-label="Open the card: ${a.name}">Open</a></li>`).join("")}</ul>` : "") + `</li>`;
 }

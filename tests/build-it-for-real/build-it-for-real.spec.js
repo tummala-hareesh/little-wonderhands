@@ -1,4 +1,4 @@
-// Build it for Real (build-it-for-real/, made by tools/build-it-for-real.js): swipe tiles and a page for each project.
+// Build it for Real (build-it-for-real/, made by tools/build-it-for-real.js): a card for each game and a page for each project.
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -67,19 +67,39 @@ test.describe("files", () => {
   });
 });
 
-test("tiles: buttons, arrow keys and the pictures below move between games, and round the end", async ({ page }) => {
+test("the first page looks like Do it together: the same menu, top, search and cards", async ({ page }) => {
+  const look = async (url) => {
+    await page.goto(url);
+    return page.evaluate(() => Object.fromEntries([".site", ".site nav a", "header.top", ".kick", "h1", ".jump a", "main h2", ".search input", ".chip", ".game", ".game header", ".game h3", ".four a", "footer .btn"].map((s) => {
+      const c = getComputedStyle(document.querySelector(s));
+      return [s, [c.fontFamily, c.fontSize, c.fontWeight, c.color, c.borderRadius, c.padding, c.boxShadow, c.backgroundColor].join(" | ")];
+    })));
+  };
+  expect(await look(BASE + "index.html")).toEqual(await look("/practise-it-together/index.html"));
+});
+
+test("search, topic and age find projects; Clear all brings every game back; a project leads back to its game", async ({ page }) => {
   await page.goto(BASE + "index.html");
-  const count = page.locator(".count");
-  await expect(count).toHaveText("Game 1 of 21");
-  await page.locator("#next").click(); await expect(count).toHaveText("Game 2 of 21");
-  await page.locator("#prev").click(); await expect(count).toHaveText("Game 1 of 21");
-  await page.locator("#prev").click(); await expect(count).toHaveText("Game 21 of 21");
-  await page.locator(".rail").focus(); await page.keyboard.press("ArrowLeft"); await expect(count).toHaveText("Game 20 of 21");
-  await page.getByRole("button", { name: LIST[5].name }).click(); await expect(count).toHaveText("Game 6 of 21");
+  const cards = page.locator(".game:visible"), count = page.locator("#count");
+  await expect(count).toHaveText("All 21 games");
+  await page.locator("#q").fill("truck");
+  await expect(cards.first()).toHaveAttribute("id", "shape-friends");
+  expect(await cards.count()).toBeLessThan(21);
+  await page.locator("#q").fill("zzzz");
+  await expect(cards).toHaveCount(0);
+  await expect(count).toHaveText(/^Nothing fits/);
+  await page.locator("#clear").click();
+  await expect(cards).toHaveCount(21);
+  const three = page.locator('.chip[data-group="age"][data-id="3"]');
+  await three.click();
+  await expect(three).toHaveAttribute("aria-pressed", "true");
+  await expect(cards).toHaveCount(LIST.filter((g) => g.ages.startsWith("3")).length);
+  await page.locator("#clear").click();
   await page.locator(`#${LIST[5].id} a`).first().click();
   await expect(page.locator("h1")).toHaveText(LIST[5].projects[0].name);
-  await page.getByRole("link", { name: "All tiles" }).click();
-  await expect(count).toHaveText("Game 6 of 21");
+  await page.getByRole("link", { name: "All projects" }).click();
+  await expect(page).toHaveURL(new RegExp(`#${LIST[5].id}$`));
+  await expect(page.locator(`#${LIST[5].id}`)).toBeInViewport();
 });
 
 test("steps go down one page, with picture and words swapping sides", async ({ page }) => {
@@ -113,8 +133,8 @@ for (let part = 0; part < PARTS; part++) test(`every page fits a 320 px phone an
       await page.setViewportSize({ width, height });
       const bad = await page.evaluate(() => [
         ...(document.documentElement.scrollWidth > innerWidth ? ["sideways scrolling"] : []),
-        ...[...document.querySelectorAll("a, button, label")].filter((e) => { const r = e.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; }).map((e) => "small: " + e.textContent.trim()),
-        ...[...document.querySelectorAll("h1, .step p, .step h3, .who, .bar li, .tile a, .btn")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => "cut off: " + e.textContent.trim())]);
+        ...[...document.querySelectorAll("a, button, label")].filter((e) => e.offsetParent).filter((e) => { const r = e.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; }).map((e) => "small: " + e.textContent.trim()),
+        ...[...document.querySelectorAll("h1, .step p, .step h3, .who, .bar li, .four a, .site nav a, .btn")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => "cut off: " + e.textContent.trim())]);
       expect(bad, `${url} at ${width}`).toEqual([]);
     }
   }
@@ -137,7 +157,7 @@ test("works from disk (file://): tile to project, next project, and back to the 
   await expect(page.locator("h1")).toHaveText(LIST[0].projects[0].name);
   await page.getByRole("link", { name: /^Next:/ }).click();
   await expect(page.locator("h1")).toHaveText(LIST[0].projects[1].name);
-  await page.getByRole("link", { name: "All tiles" }).click();
-  await page.getByRole("link", { name: "The games" }).click();
+  await page.getByRole("link", { name: "All projects" }).click();
+  await page.locator(".site nav").getByRole("link", { name: "Play" }).click();
   await expect(page.locator(".tile")).toHaveCount(fs.readdirSync(path.join(ROOT, "apps")).filter((d) => fs.existsSync(path.join(ROOT, "apps", d, "audio"))).length);
 });

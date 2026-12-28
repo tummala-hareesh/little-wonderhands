@@ -37,7 +37,7 @@ test.describe("Buddy.ask", () => {
     for (const g of CATALOGUE) {
       const a = ask(g.name, CATALOGUE);
       expect(a.games[0], g.name).toBe(g.id);
-      expect(a.steps.map((s) => s.step)).toEqual(["Play", "Print", "Do it together", "Build it real"]);
+      expect(a.steps.map((s) => s.step)).toEqual(["Play", "Print", "Do it together", "Build it together"]);
       expect(a.steps[0].href).toBe(g.href);
       const [, p, t, b] = a.steps;
       for (const [step, list] of [[p, g.prints], [t, g.activities], [b, g.crafts]]) {

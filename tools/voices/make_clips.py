@@ -213,12 +213,31 @@ def audition(manifest, voices, out_dir, synth, count=5):
         body="\n".join(rows)))
 
 
+# On its own, Kokoro slurs the first sound of "Correct!" and a listener can hear "Incorrect" (2026-12-28). Said at the end of
+# a sentence it is clear, so those clips are cut from one: clip text → the sentence it is said in (its last word is kept).
+SAID_IN = {"Correct!": "Yes, correct!"}
+
+
+def last_word(x, start, sr):
+    """x from the quietest moment near `start` seconds (the pause before the word), faded in over 5 ms."""
+    step, size = sr // 400, sr // 100
+    spots = range(max(0, int((start - 0.09) * sr)), min(len(x) - size, int((start + 0.09) * sr)), step)
+    y = np.array(x[min(spots, key=lambda i: float(np.mean(x[i:i + size] ** 2))):], dtype=np.float32)
+    n = min(len(y), sr // 200)
+    y[:n] *= np.linspace(0, 1, n, dtype=np.float32)
+    return y
+
+
 def kokoro_synth():
     """Real synthesiser: Kokoro-82M, American English, on CPU. Model is fetched once to the HF cache."""
     from kokoro import KPipeline
     pipe = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M")
 
     def synth(text, voice, speed):
+        if text in SAID_IN:
+            r = next(iter(pipe(SAID_IN[text], voice=voice, speed=speed)))
+            word = [k for k in r.tokens if k.text.isalpha()][-1]
+            return last_word(np.asarray(r.audio, dtype=np.float32), word.start_ts, KOKORO_SR)
         parts = [np.asarray(audio, dtype=np.float32) for _, _, audio in pipe(text, voice=voice, speed=speed)]
         return np.concatenate(parts) if parts else np.zeros(0, dtype=np.float32)
     return synth
