@@ -5,6 +5,6 @@
   "buildCommand": "bash tools/build-site.sh _site",
   "outputDirectory": "_site",
   "trailingSlash": true,
-  "redirects": [{ "source": "/practice-it-together/:path*", "destination": "/practise-it-together/:path*", "permanent": false }],
+  "redirects": [{ "source": "/practice-it-together/(.*)", "destination": "/practise-it-together/$1", "permanent": false }],
   "git": { "deploymentEnabled": false }
 }
