@@ -254,7 +254,7 @@ test("phone: no sideways scroll, 44 px targets, 16 px text, a game in sight earl
         targets: seen.filter((e) => e.matches("a, button, input")).filter((e) => { const b = e.getBoundingClientRect(); return b.height < 44 || b.width < 44; }).map((e) => e.outerHTML.slice(0, 80)),
         text: seen.filter((e) => [...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()))
           .filter((e) => parseFloat(getComputedStyle(e).fontSize) < (e.closest("small, i, .note, .four") ? 14 : 16)).map((e) => e.textContent.trim()),
-        spill: seen.filter((e) => e.matches(".four a, .four .coming, .chip, .btn") && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent),
+        spill: seen.filter((e) => e.matches(".four a, .four .coming, .chip, .btn, .jump a") && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent),
       };
     });
     expect(r, `${w} px`).toEqual({ wide: 0, targets: [], text: [], spill: [] });

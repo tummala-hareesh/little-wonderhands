@@ -15,7 +15,6 @@ const { DRAWINGS } = require("./build-it-for-real/drawings.js");
 
 const ROOT = path.join(__dirname, "..");
 const SRC = path.join(ROOT, "build-it-for-real");
-const SITE_HOME = "https://little-wonderhands.vercel.app/";
 const COLOURS = ["#ffd23f", "#4cc9f0", "#06d6a0", "#ff9f1c", "#c6a8ff", "#ffa8bd"]; // the playroom's TILE_COLORS
 const WHO = { g: "Grown-up", c: "Child", b: "Together" };
 const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), "utf8");
@@ -69,9 +68,9 @@ function picture(g, p, n, link, first) {
 }
 
 const mark = `<svg class="logo" viewBox="${logo.VIEWBOX}" aria-hidden="true">${logo.COLOR}</svg>`;
-const top = (link) => `<header class="site-head"><div class="top"><a class="brand" href="${SITE_HOME}" aria-label="Little Wonderhands website home">${mark}<span>Little Wonderhands<small>learn · connect · build</small></span></a><nav aria-label="Pages"><a href="${link.root}micro-apps/index.html">Games</a><a href="${link.root}practise-it-together/index.html">Practise it together</a><a href="${link.home()}">Build it for real</a><a href="${link.root}about/index.html">About</a><a href="${link.root}about/index.html#support">Support</a></nav><a class="btn yel" href="${link.root}micro-apps/index.html">Play</a></div></header>`;
-const footer = (link) => `<footer><div class="wrap"><span class="brand">${mark}Little Wonderhands · learn, connect, build</span>
-<nav aria-label="Footer"><a href="${link.root}micro-apps/index.html">Playroom</a><a href="${link.root}practise-it-together/index.html">Practise it together</a><a href="${link.home()}">Build it for real</a><a href="${link.root}about/index.html">About</a><a href="${link.root}index.html#questions">Questions</a><a href="${link.root}about/index.html#support">Support the initiative</a></nav>
+const top = (link, g) => `<header class="site-head"><div class="top"><a class="brand" href="${link.root}index.html" aria-label="Little Wonderhands website home">${mark}<span>Little Wonderhands<small>learn · connect · build</small></span></a><nav aria-label="Pages"><a href="${link.root}micro-apps/index.html">Games</a><a href="${link.root}practise-it-together/index.html">Practise it together</a><a href="${link.home(g)}">Build it for real</a><a href="${link.root}about/index.html">About</a><a href="${link.root}about/index.html#support">Support</a></nav><a class="btn yel" href="${link.root}micro-apps/index.html">Play</a></div></header>`;
+const footer = (link, g) => `<footer><div class="wrap"><span class="brand">${mark}Little Wonderhands · learn, connect, build</span>
+<nav aria-label="Footer"><a href="${link.root}micro-apps/index.html">Playroom</a><a href="${link.root}practise-it-together/index.html">Practise it together</a><a href="${link.home(g)}">Build it for real</a><a href="${link.root}about/index.html">About</a><a href="${link.root}index.html#questions">Questions</a><a href="${link.root}about/index.html#support">Support the initiative</a></nav>
 <p>No ads · no accounts · nothing tracked<br>© 2026 Little Wonderhands</p></div></footer>`;
 
 function homePage(list, link) {
@@ -85,7 +84,7 @@ function homePage(list, link) {
 
 function projectPage(g, p, link) {
   const x = p.plan, minutes = x && x.ready + x.min.reduce((a, b) => a + b, 0), next = g.projects[(g.projects.indexOf(p) + 1) % g.projects.length];
-  return `${top(link)}<div style="background:${g.colour}">
+  return `${top(link, g)}<div style="background:${g.colour}">
 <div class="wrap phead">${picture(g, p, 0, link, true)}
 <div><h1>${esc(p.name)}</h1><ul class="facts">${minutes ? `<li>About ${minutes} minutes</li>` : ""}<li>Ages ${esc(g.ages)}</li><li>${p.need.length} things</li><li>${p.steps.length} steps</li></ul>
 <p class="lead">Goes with the game <b>${esc(g.name)}</b>. The grown-up reads, the child builds.</p>
@@ -99,7 +98,7 @@ ${x ? `<section class="timer"><h2>Your build time</h2><output id="time">${minute
     x ? `<span class="who ${x.who[i]}">${WHO[x.who[i]]} · ${x.min[i]} min</span>` : ""}<p>${esc(s)}</p></div></li>`).join("")}</ol></section>
 <div class="wrap two">${x ? `<section><h2>Talk while you build</h2><ul class="talk">${x.talk.map((t) => `<li>“${esc(t)}”</li>`).join("")}</ul></section>` : ""}
 <section><h2>Stay safe</h2><p>${esc(x ? x.safe : "A grown-up does all the cutting and stays close by the whole time.")}</p></section></div>
-<nav class="wrap next"><a class="btn" href="${link.project(g, next)}">Next: ${esc(next.name)}</a><a class="btn line" href="${link.root}${g.grownups}">More from ${esc(g.name)}</a></nav></main>${footer(link)}`;
+<nav class="wrap next"><a class="btn" href="${link.project(g, next)}">Next: ${esc(next.name)}</a><a class="btn line" href="${link.root}${g.grownups}">More from ${esc(g.name)}</a></nav></main>${footer(link, g)}`;
 }
 
 /** One page: <head> with the shared blocks copied from the welcome page, so they never drift. */

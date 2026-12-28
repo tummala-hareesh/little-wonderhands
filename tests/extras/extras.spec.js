@@ -76,7 +76,7 @@ test("pages a child can reach never link out: the hub and every game", () => {
 
 test("the book sources are not part of the published site", () => {
   const script = fs.readFileSync(path.join(ROOT, "tools", "build-site.sh"), "utf8");
-  expect(script).toMatch(/^SITE_PATHS=\(index\.html micro-apps practise-it-together build-it-for-real about apps hub grownups welcome\)$/m);
+  expect(script).toMatch(/^SITE_PATHS=\(index\.html micro-apps practise-it-together printables build-it-for-real about apps hub grownups welcome\)$/m);
 });
 
 for (const app of WITH_EXTRAS) {
