@@ -354,10 +354,11 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 
 <script>
 /* ---------- content ---------- */
-// Safety first: only signs that mean the same for a child on foot in most countries, and every line
+// The signs a child sees on an Ontario street (owner 2026-12-28; shapes and colours from ontario.ca, Official MTO Driver's
+// Handbook, Signs, read 2026-12-28). Safety first: every line
 // about crossing says "with a grown-up" and "look and listen" (tests/sign-spotters/content.spec.js checks).
-// Shape names (clip shape-<k>), the same words Shape Friends uses.
-const SHAPES = ["octagon", "triangle", "circle", "square", "rectangle"];
+// Shape names (clip shape-<k>), the same words Shape Friends uses, and "diamond", as everyone calls that sign.
+const SHAPES = ["octagon", "triangle", "square", "rectangle", "pentagon", "diamond"];
 // What a sign tells you (clip mean-<k> says `line`). stop/slow/go are also the Road trip buttons.
 const MEANINGS = [
   { k: "stop", say: "Stop", e: "🛑", line: "Stop!" },
@@ -368,19 +369,19 @@ const MEANINGS = [
   { k: "wait", say: "Wait", e: "✋", line: "Wait and let others go first!" },
   { k: "lights", say: "Watch the lights", e: "🚦", line: "Red means cars stop. Green means cars go!" },
   { k: "walk", say: "Walk", e: "🚶", line: "Walk across with a grown-up. Look and listen first!" },
-  { k: "cross-here", say: "Cross here", e: "🚸", line: "A place to cross, with a grown-up. Look and listen first!" },
+  { k: "people", say: "Watch for people", e: "🚸", line: "Watch for people! We cross with a grown-up. Look and listen first!" },
 ];
 // The signs (clip sign-<k> says `say`). shape: a SHAPES key; color: the main colour, for hints;
 // means: a MEANINGS key. The picture for each is SIGN_ART[k].
 const SIGNS = [
   { k: "stop", say: "stop sign", shape: "octagon", color: "red", means: "stop" },
   { k: "traffic-light", say: "traffic light", shape: "rectangle", color: "black", means: "lights" },
-  { k: "walk", say: "walk sign", shape: "square", color: "green", means: "walk" },
-  { k: "crossing", say: "crossing sign", shape: "square", color: "blue", means: "cross-here" },
-  { k: "school", say: "school sign", shape: "triangle", color: "red", means: "careful" },
-  { k: "road-works", say: "road works sign", shape: "triangle", color: "red", means: "careful" },
-  { k: "give-way", say: "give way sign", shape: "triangle", color: "red", means: "wait" },
-  { k: "no-entry", say: "no entry sign", shape: "circle", color: "red", means: "no-way" },
+  { k: "walk", say: "walk sign", shape: "square", color: "black", means: "walk" },
+  { k: "crossing", say: "crossing sign", shape: "diamond", color: "yellow", means: "people" },
+  { k: "school", say: "school sign", shape: "pentagon", color: "yellow", means: "careful" },
+  { k: "construction", say: "construction sign", shape: "diamond", color: "orange", means: "careful" },
+  { k: "yield", say: "yield sign", shape: "triangle", color: "red", means: "wait" },
+  { k: "do-not-enter", say: "do not enter sign", shape: "square", color: "red", means: "no-way" },
 ];
 // Traffic lights in Road trip (clip light-<k> says `say`).
 const LIGHTS = [
@@ -395,11 +396,11 @@ const TRIP = [
   { light: "yellow", act: "slow" },
   { light: "green", act: "go" },
   { sign: "stop", act: "stop" },
-  { sign: "no-entry", act: "stop" },
+  { sign: "do-not-enter", act: "stop" },
   { sign: "walk", act: "stop", teddy: true },
   { sign: "school", act: "slow" },
-  { sign: "road-works", act: "slow" },
-  { sign: "give-way", act: "slow" },
+  { sign: "construction", act: "slow" },
+  { sign: "yield", act: "slow" },
   { sign: "crossing", act: "slow" },
 ];
 const ACTIONS = ["stop", "slow", "go"]; // the Road trip buttons, always in this order
@@ -443,9 +444,10 @@ function walker(x, y, s, col) {
     `<path d="M20 16 L17 36 M19 21 L8 31 M19 21 L31 28 M17 36 L7 56 M17 36 L29 56" stroke="${col}" stroke-width="5.5" ` +
     `stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>`;
 }
-function warning(inner) {
-  return `<polygon points="50,5 97,91 3,91" fill="${RED}" stroke-linejoin="round"/>` +
-    `<polygon points="50,23 82,82 18,82" fill="${WHITE}"/>` + inner;
+// A diamond, as Canadian warning signs are: yellow for "watch for this", orange for road work.
+function diamond(col, inner) {
+  return `<polygon points="50,2 98,50 50,98 2,50" fill="${col}"/>` +
+    `<polygon points="50,8 92,50 50,92 8,50" fill="none" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/>` + inner;
 }
 // on: which light is lit ("red" | "yellow" | "green"); none = all three (the sign in Find the sign).
 function lightArt(on) {
@@ -457,15 +459,16 @@ const SIGN_ART = {
   "stop": () => `<polygon points="${octagon(48)}" fill="${WHITE}"/><polygon points="${octagon(43)}" fill="${RED}"/>` +
     `<text x="50" y="59" text-anchor="middle" font-size="25" font-weight="700" fill="${WHITE}" font-family="Arial, Helvetica, sans-serif">STOP</text>`,
   "traffic-light": () => lightArt(null),
-  "walk": () => `<rect x="6" y="6" width="88" height="88" rx="12" fill="${DARK}"/>` + walker(28, 15, 1.2, "#3ddc84"),
-  "crossing": () => `<rect x="5" y="5" width="90" height="90" rx="12" fill="#1d6fd1" stroke="${WHITE}" stroke-width="4"/>` +
-    `<polygon points="50,14 88,82 12,82" fill="${WHITE}"/>` + walker(39, 34, 0.55, "#111") +
-    [28, 40, 52, 64].map(x => `<rect x="${x}" y="70" width="7" height="8" fill="#111"/>`).join(""),
-  "school": () => warning(walker(29, 44, 0.55, "#111") + walker(49, 49, 0.46, "#111")),
-  "road-works": () => warning(walker(33, 42, 0.55, "#111") +
-    `<path d="M52 79 Q63 62 75 79 Z" fill="#111"/><path d="M47 58 L62 74" stroke="#111" stroke-width="4" stroke-linecap="round"/>`),
-  "give-way": () => `<polygon points="3,9 97,9 50,95" fill="${RED}" stroke-linejoin="round"/><polygon points="20,18 80,18 50,73" fill="${WHITE}"/>`,
-  "no-entry": () => `<circle cx="50" cy="50" r="47" fill="${RED}"/><rect x="17" y="41" width="66" height="18" rx="3" fill="${WHITE}"/>`,
+  "walk": () => `<rect x="6" y="6" width="88" height="88" rx="12" fill="${DARK}"/>` + walker(28, 15, 1.2, WHITE),
+  "crossing": () => diamond("#ffd60a", walker(35, 20, 0.8, "#111") + `<path d="M36 71H66" stroke="#111" stroke-width="3.5" stroke-linecap="round"/>`),
+  "school": () => `<polygon points="50,3 97,43 97,96 3,96 3,43" fill="#d9f21b"/>` +
+    `<polygon points="50,10 91,46 91,90 9,90 9,46" fill="none" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/>` +
+    walker(41, 30, 0.92, "#111") + walker(18, 45, 0.68, "#111"),
+  "construction": () => diamond("#ff8c1a", walker(27, 24, 0.76, "#111") +
+    `<path d="M39 39L58 64" stroke="#111" stroke-width="3.5" stroke-linecap="round"/><path d="M52 68Q60 54 69 68Z" fill="#111"/>`),
+  "yield": () => `<polygon points="3,9 97,9 50,95" fill="${RED}" stroke-linejoin="round"/><polygon points="20,18 80,18 50,73" fill="${WHITE}"/>`,
+  "do-not-enter": () => `<rect x="4" y="4" width="92" height="92" rx="8" fill="${WHITE}" stroke="${DARK}" stroke-width="2.5"/>` +
+    `<circle cx="50" cy="50" r="39" fill="${RED}"/><rect x="22" y="42" width="56" height="16" rx="2" fill="${WHITE}"/>`,
 };
 function svg(inner) { return `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">${inner}</svg>`; }
 function signSVG(k) { return svg(SIGN_ART[k]()); }
@@ -479,7 +482,7 @@ const CAR_SVG = `<svg viewBox="0 0 120 60" aria-hidden="true" focusable="false">
 // Easy | Medium | Hard: `choices` = signs offered in "Find the sign"; `signs` and `acts` = fewer of them on Easy;
 // `alike` = one of the others has the same shape; `drive` = the Road trip is a drive with new kinds of stops.
 const LEVELS = {
-  easy: { choices: 2, signs: ["stop", "traffic-light", "walk", "no-entry"], trip: ["red", "green", "stop"], acts: ["stop", "go"] },
+  easy: { choices: 2, signs: ["stop", "traffic-light", "walk", "do-not-enter"], trip: ["red", "green", "stop"], acts: ["stop", "go"] },
   medium: { choices: 3, acts: ACTIONS },
   hard: { choices: 4, acts: ACTIONS, alike: true, drive: true },
 };
@@ -513,9 +516,9 @@ const TWO = [
 // Why, after a first miss (clip why-<k>), for the lights and signs on the road.
 const WHY = {
   "red": "Red tells cars to wait.", "yellow": "Yellow means red comes next.", "green": "Green means the road is open.",
-  "stop": "This sign has eight sides.", "no-entry": "Cars can't go in here.", "walk": "People are walking here.",
-  "school": "Children may be near the road.", "road-works": "People are working on the road.",
-  "give-way": "Other cars go first here.", "crossing": "People may be walking here.",
+  "stop": "This sign has eight sides.", "do-not-enter": "Cars can't go in here.", "walk": "People are walking here.",
+  "school": "Children may be near the road.", "construction": "People are working on the road.",
+  "yield": "Other cars go first here.", "crossing": "People may be walking here.",
 };
 const NEXT_LIGHT = { green: "yellow", yellow: "red", red: "green" };
 const WAYS = ["left", "ahead", "right"]; // the roads where it splits
@@ -608,7 +611,7 @@ function findQuestion(sign) {
   const others = [...twin, ...shuffle(pool.filter(s => s.shape !== sign.shape))].slice(0, L.choices - 1);
   return { type: "find", sign, choices: shuffle([sign, ...others]) };
 }
-// Two things at once: a TWO entry. Next light: the light now. Fork: one road is open (`way`), the others say no entry.
+// Two things at once: a TWO entry. Next light: the light now. Fork: one road is open (`way`), the others say do not enter.
 // Arrow: every road is open and a sign says which `way`.
 function driveStop(kind, two) {
   if (kind === "two") return { type: "two", ev: two };
@@ -755,7 +758,7 @@ function missClips(q, value) {
     return s.shape === q.sign.shape ? ["thats-the", `sign-${s.k}`] : ["look-again", ...shapeClips(q.sign)];
   }
   if (q.type === "next") return ["look-again", "lights-in-order"];
-  if (q.type === "fork") return ["look-again", q.arrow ? "follow-arrow" : "why-no-entry"];
+  if (q.type === "fork") return ["look-again", q.arrow ? "follow-arrow" : "why-do-not-enter"];
   return ["look-again", `why-${q.type === "two" ? q.ev.why : q.ev.light || q.ev.sign}`];
 }
 function missText(q, value) {
@@ -850,7 +853,7 @@ function renderFork(q, st, box) {
   box.innerHTML = FORK_SVG + (q.arrow ? `<div class="arrowsign" role="img" aria-label="arrow sign: ${q.way}">${arrowSVG(q.way)}</div>` : "") +
     WAYS.map(w => {
       const open = q.arrow || w === q.way;
-      return `<button class="way${markOf(st, w, q.way)}" data-value="${w}" aria-label="${w} road${open ? "" : ", no entry sign"}">${open ? '<span aria-hidden="true">🌳</span>' : signSVG("no-entry")}</button>`;
+      return `<button class="way${markOf(st, w, q.way)}" data-value="${w}" aria-label="${w} road${open ? "" : ", do not enter sign"}">${open ? '<span aria-hidden="true">🌳</span>' : signSVG("do-not-enter")}</button>`;
     }).join("") + `<div id="topcar" class="${st.solved ? q.way : ""}">${TOPCAR_SVG}</div>`;
 }
 function renderStage() {

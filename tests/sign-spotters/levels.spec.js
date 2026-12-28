@@ -93,11 +93,11 @@ test("two at once: a miss says why, right says why and what to do", async ({ pag
 test("the road splits: tap the open road; two misses lock it and show the way", async ({ page }) => {
   await openApp(page, "sign-spotters", { seed: 5 });
   await ask(page, FORK);
-  await expect(answer(page, "left")).toHaveAttribute("aria-label", "left road, no entry sign");
+  await expect(answer(page, "left")).toHaveAttribute("aria-label", "left road, do not enter sign");
   await answer(page, "left").click();
   await answer(page, "ahead").click(); // too soon: one burst of taps counts once
   expect(await page.evaluate(() => states[0].tries)).toBe(1);
-  await expect.poll(() => said(page)).toEqual(["look-again", "why-no-entry", "which-way"]);
+  await expect.poll(() => said(page)).toEqual(["look-again", "why-do-not-enter", "which-way"]);
   await page.waitForTimeout(TAP_GAP);
   await answer(page, "ahead").click();
   await expect(answer(page, "right")).toHaveClass(/answer/);

@@ -179,12 +179,12 @@ test("keys: 1–3 pick an answer; Up/Down move focus and Enter taps", async ({ p
 });
 
 test("Help me highlights the right answer and repeats the question", async ({ page }) => {
-  await setDeck(page, [{ winter: "hedgehog" }]);
+  await setDeck(page, [{ winter: "groundhog" }]);
   await page.locator("#hintBtn").click();
   await expect(choice(page, "sleep")).toHaveClass(/hint/);
   await expect(page.locator("#choices .hint")).toHaveCount(1);
   await expect(page.locator("#msg")).toHaveText("Here's a clue! 💡");
-  await expect.poll(() => spoken(page)).toEqual(["hedgehog", "What does it do in winter?"]);
+  await expect.poll(() => spoken(page)).toEqual(["groundhog", "What does it do in winter?"]);
 });
 
 test("a hint appears by itself after 10 seconds", async ({ page }) => {

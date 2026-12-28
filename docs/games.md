@@ -27,7 +27,7 @@ The [checklist](ontario-kindergarten-checklist.md) has them all.
 
 | Game | Ages | What a child does | Ontario |
 |---|---|---|---|
-| 🦔 **Animal Explorers** | 3–6 | Finds out what animals do in winter, and which group they belong to. | B13.1 |
+| 🐿️ **Animal Explorers** | 3–6 | Finds out what animals do in winter, and which group they belong to. | B13.1 |
 | 🐸 **Animal Detectives** | 4–6 | Taps the clues that make a mammal, bird, fish, reptile or amphibian. | |
 | ☁️ **Cloud Makers** | 4–6 | Makes it rain: sun, cloud, rain, sea, and round again. | B13.1 |
 | 🌱 **Nature Keepers** | 3–6 | Sorts living and not living, looks after a pond, finds who lives where. | B13.2, D23.1–D23.3 |
@@ -66,7 +66,7 @@ remembered on this device only. **Easy** and **Medium** grow a game's main idea.
 | 📏 Measure Mates | Measures with blocks, end to end, and with a string. |
 | 🐻 Sorting Bears | Two hoops that overlap, and "How many more?" |
 | 🪙 Coin Buddies | Pays the same price two ways, and counts loonies and toonies. |
-| 🦔 Animal Explorers | Packs a winter plan, and finds who does the same in winter. |
+| 🐿️ Animal Explorers | Packs a winter plan, and finds who does the same in winter. |
 | 🐸 Animal Detectives | Tricky animals like bats and whales, and a secret animal to find with clues. |
 | ☁️ Cloud Makers | Puts the water cycle in order, and thinks back one step. |
 | 🌱 Nature Keepers | Puts a life in order, and finds what a plant needs. |

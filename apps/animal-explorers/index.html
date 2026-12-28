@@ -341,10 +341,21 @@ const GROUPS = [
 ];
 // k = clip key (a-<k> says `say`, fact-<k> says FACTS[k]), e = emoji (Unicode ≤ 13),
 // group = a GROUPS key (null: not in Animal groups), way = a WAYS key (omitted: not in Winter ways).
-// No animals with mixed winter answers (turtles, squirrels).
+// No animals with mixed winter answers (turtles, squirrels), and only ones that make sense in Canada for the winter questions
+// (owner 2026-12-28: no hedgehog, none live wild here). Groundhog: Ontario Parks, "one of Canada's few true hibernators", burrows
+// below the frost line. Rabbits don't sleep in burrows here: they shelter in brush (Ottawa Field-Naturalists' Club, Penn State).
+// There is no groundhog emoji, so it is drawn, as big as one.
+const GROUNDHOG = '<svg viewBox="0 0 100 100" focusable="false" style="width:1em;height:1em;display:inline-block;vertical-align:-0.12em">' +
+  '<path d="M74 78Q96 80 92 62Q80 58 70 66Z" fill="#5d3f2b"/><ellipse cx="50" cy="66" rx="29" ry="29" fill="#9a6b47"/><ellipse cx="50" cy="71" rx="17" ry="20" fill="#d9b48c"/>' +
+  '<circle cx="29" cy="18" r="8" fill="#7a5236"/><circle cx="71" cy="18" r="8" fill="#7a5236"/><circle cx="29" cy="19" r="4" fill="#d9a98c"/><circle cx="71" cy="19" r="4" fill="#d9a98c"/>' +
+  '<path d="M50 6C72 6 80 22 80 34C80 50 66 57 50 57C34 57 20 50 20 34C20 22 28 6 50 6Z" fill="#9a6b47"/><ellipse cx="50" cy="42" rx="18" ry="12.5" fill="#ecd3b4"/>' +
+  '<circle cx="36" cy="27" r="4.6" fill="#1d1a17"/><circle cx="64" cy="27" r="4.6" fill="#1d1a17"/><circle cx="37.5" cy="25.5" r="1.5" fill="#fff"/><circle cx="65.5" cy="25.5" r="1.5" fill="#fff"/>' +
+  '<ellipse cx="50" cy="35" rx="6.5" ry="4.5" fill="#3b2a20"/><path d="M50 39V44M42 43Q46 47 50 44Q54 47 58 43" fill="none" stroke="#3b2a20" stroke-width="2.2" stroke-linecap="round"/>' +
+  '<path d="M46.5 46H53.5V52.5H46.5ZM50 46V52.5" fill="#fff" stroke="#3b2a20" stroke-width="1"/>' +
+  '<path d="M27 62Q38 64 42 72M73 62Q62 64 58 72" fill="none" stroke="#7a5236" stroke-width="8" stroke-linecap="round"/><ellipse cx="35" cy="94" rx="12" ry="5" fill="#3f2b1f"/><ellipse cx="65" cy="94" rx="12" ry="5" fill="#3f2b1f"/></svg>';
 const ANIMALS = [
   { k: "bear", say: "bear", e: "🐻", group: "mammal", way: "sleep" },
-  { k: "hedgehog", say: "hedgehog", e: "🦔", group: "mammal", way: "sleep" },
+  { k: "groundhog", say: "groundhog", e: GROUNDHOG, group: "mammal", way: "sleep" },
   { k: "bat", say: "bat", e: "🦇", group: "mammal", way: "sleep" },
   { k: "frog", say: "frog", e: "🐸", group: null, way: "sleep" },   // an amphibian (see GROUPS)
   { k: "ladybug", say: "ladybug", e: "🐞", group: "insect", way: "sleep" },
@@ -373,7 +384,7 @@ const ANIMALS = [
 // One short, true sentence per Winter ways animal (clip fact-<k>). A grown-up checks these before release.
 const FACTS = {
   bear: "Bears sleep all winter in a cozy den.",
-  hedgehog: "Hedgehogs curl up in a nest of leaves and sleep.",
+  groundhog: "Groundhogs sleep all winter in a burrow deep underground.",
   bat: "Many bats sleep all winter in caves.",
   frog: "Some frogs sleep in the mud until spring.",
   ladybug: "Ladybugs snuggle together and sleep until spring.",
@@ -384,7 +395,7 @@ const FACTS = {
   duck: "Many ducks fly south to where it's warm.",
   swan: "Many swans fly far away to warmer places.",
   fox: "Foxes grow a thick, warm coat.",
-  rabbit: "Rabbits snuggle up in warm burrows.",
+  rabbit: "Rabbits hide from the cold wind under thick bushes.",
   owl: "Owls fluff up their feathers to keep warm.",
   wolf: "Wolves have thick fur to keep warm in the snow.",
 };
@@ -427,7 +438,7 @@ const PRAISE = ["Correct!", "That's right!", "You got it!", "Well done!", "Super
 const pickPraise = open => open ? 3 + Math.floor(Math.random() * (PRAISE.length - 3)) : Math.floor(Math.random() * PRAISE.length);
 // Spoken text for the device voices (the clip files use the same words)
 // The quick intro: pictures, and what we will learn (clip intro).
-const INTRO = { pics: "🦔 ❄️ 🐻", say: "Let's find out what animals do when winter comes!" };
+const INTRO = { pics: "🐻 ❄️ 🦇", say: "Let's find out what animals do when winter comes!" };
 const PHRASES = {
   "intro": INTRO.say,
   "here-it-is": "Here it is!", "all-right": "You got them all! Here is your shield!",

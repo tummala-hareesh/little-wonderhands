@@ -37,7 +37,7 @@ test("Easy has mammal, bird and fish; Medium adds more; every button has a cue a
   }
 });
 
-test("animals have unique keys, a name, an emoji, and a known group and way", () => {
+test("animals have unique keys, a name, a picture, and a known group and way", () => {
   const keys = C.ANIMALS.map((a) => a.k);
   expect(new Set(keys).size).toBe(keys.length);
   const groups = C.GROUPS.map((g) => g.k), ways = C.WAYS.map((w) => w.k);
@@ -45,7 +45,9 @@ test("animals have unique keys, a name, an emoji, and a known group and way", ()
     expect(a.k, JSON.stringify(a)).toMatch(/^[a-z-]+$/);
     expect(a.say, a.k).toMatch(/^[a-z ]+$/);
     expect(a.e, a.k).toBeTruthy();
-    expect(a.e, a.k).not.toMatch(/[A-Za-z0-9]/);
+    // A picture, never letters: an emoji, or a drawing the size of one with no words in it.
+    if (a.e.startsWith("<svg")) { expect(a.e, a.k).toMatch(/^<svg viewBox="0 0 100 100"[^>]*width:1em;height:1em[^>]*>.*<\/svg>$/); expect(a.e, a.k).not.toMatch(/<text/); expect(a.e.replace(/<[^>]*>/g, ""), a.k).toBe(""); }
+    else expect(a.e, a.k).not.toMatch(/[A-Za-z0-9]/);
     if (a.group !== null) expect(groups, a.k).toContain(a.group);
     if (a.way !== undefined) expect(ways, a.k).toContain(a.way);
     expect(a.group !== null || a.way !== undefined, `${a.k} is in neither game`).toBe(true);

@@ -12,7 +12,7 @@ const current = (page) =>
 
 /**
  * Replace the round with fixed questions:
- * { find: "stop", choices: ["stop", "walk", "no-entry"] } or { trip: "red" | "<sign key>" }.
+ * { find: "stop", choices: ["stop", "walk", "do-not-enter"] } or { trip: "red" | "<sign key>" }.
  */
 async function setDeck(page, qs) {
   await page.evaluate((qs) => {
@@ -64,16 +64,16 @@ test("starts a 5-question round with a spoken prompt", async ({ page }) => {
 });
 
 test("Find the sign: signs are pictures labelled with their names", async ({ page }) => {
-  await setDeck(page, [{ find: "stop", choices: ["walk", "stop", "no-entry"] }]);
+  await setDeck(page, [{ find: "stop", choices: ["walk", "stop", "do-not-enter"] }]);
   await expect(page.locator("#prompt")).toHaveText("Find the stop sign!");
   await expect(page.locator("#choices .choice")).toHaveCount(3);
   await expect(choice(page, "stop")).toHaveAttribute("aria-label", "stop sign");
-  await expect(choice(page, "no-entry")).toHaveAttribute("aria-label", "no entry sign");
+  await expect(choice(page, "do-not-enter")).toHaveAttribute("aria-label", "do not enter sign");
   await expect(choice(page, "stop").locator("svg polygon")).toHaveCount(2);
 });
 
 test("Find the sign: the right sign scores a star and says its name, shape and meaning", async ({ page }) => {
-  await setDeck(page, [{ find: "stop", choices: ["walk", "stop", "no-entry"] }, { find: "walk" }]);
+  await setDeck(page, [{ find: "stop", choices: ["walk", "stop", "do-not-enter"] }, { find: "walk" }]);
   await page.locator("#sayBtn").click();
   await expect.poll(() => spoken(page)).toEqual(["Find the", "stop sign"]);
   await page.evaluate(() => { window.__spoken.length = 0; window.__clips.length = 0; });
@@ -90,13 +90,13 @@ test("Find the sign: a wrong sign wobbles and says Let's look again, never Wrong
   await setDeck(page, [{ find: "school", choices: ["school", "stop", "crossing"] }]);
   await choice(page, "crossing").click();
   await expect(choice(page, "crossing")).toHaveClass(/wobble/);
-  await expect(page.locator("#msg")).toHaveText("Let's look again! It's a triangle.");
+  await expect(page.locator("#msg")).toHaveText("Let's look again! It's a pentagon.");
   await expect(page.locator("#stars")).toHaveText("⭐ 0");
-  await expect.poll(() => spoken(page)).toEqual(["Let's look again!", "It's a", "triangle", "Find the", "school sign"]);
+  await expect.poll(() => spoken(page)).toEqual(["Let's look again!", "It's a", "pentagon", "Find the", "school sign"]);
   await page.waitForTimeout(TAP_GAP);
   await choice(page, "school").click();
   await expect(page.locator("#stars")).toHaveText("⭐ 1");
-  await expect(page.locator("#msg")).toHaveText(/It's a triangle\. Be careful!$/);
+  await expect(page.locator("#msg")).toHaveText(/It's a pentagon\. Be careful!$/);
   // tapping again after solving changes nothing
   await choice(page, "stop").click();
   await expect(choice(page, "stop")).not.toHaveClass(/wobble/);
@@ -162,7 +162,7 @@ test("a solved Road trip question shows the car where it ended when you come bac
 
 test("keys: S and G answer Road trip, 1–3 pick a sign", async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboard is a desktop feature");
-  await setDeck(page, [{ trip: "red" }, { trip: "green" }, { find: "no-entry", choices: ["stop", "walk", "no-entry"] }]);
+  await setDeck(page, [{ trip: "red" }, { trip: "green" }, { find: "do-not-enter", choices: ["stop", "walk", "do-not-enter"] }]);
   await page.keyboard.press("g");
   await expect(page.locator("#msg")).toHaveText("Let's look again! Red tells cars to wait.");
   await page.waitForTimeout(TAP_GAP);
@@ -180,7 +180,7 @@ test("keys: S and G answer Road trip, 1–3 pick a sign", async ({ page, isMobil
 
 test("Up/Down move focus through the answers; Enter taps", async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboard is a desktop feature");
-  await setDeck(page, [{ find: "walk", choices: ["walk", "stop", "no-entry"] }]);
+  await setDeck(page, [{ find: "walk", choices: ["walk", "stop", "do-not-enter"] }]);
   await page.keyboard.press("ArrowDown");
   await expect(choice(page, "walk")).toBeFocused();
   await page.keyboard.press("ArrowDown");
@@ -192,12 +192,12 @@ test("Up/Down move focus through the answers; Enter taps", async ({ page, isMobi
 });
 
 test("Help me highlights the right answer and repeats the question", async ({ page }) => {
-  await setDeck(page, [{ find: "give-way", choices: ["stop", "give-way", "walk"] }, { trip: "yellow" }]);
+  await setDeck(page, [{ find: "yield", choices: ["stop", "yield", "walk"] }, { trip: "yellow" }]);
   await page.locator("#hintBtn").click();
-  await expect(choice(page, "give-way")).toHaveClass(/hint/);
+  await expect(choice(page, "yield")).toHaveClass(/hint/);
   await expect(page.locator("#choices .hint")).toHaveCount(1);
   await expect(page.locator("#msg")).toHaveText("Look for the triangle!");
-  await expect.poll(() => spoken(page)).toEqual(["Find the", "give way sign"]);
+  await expect.poll(() => spoken(page)).toEqual(["Find the", "yield sign"]);
   await page.locator("#next").click();
   await page.locator("#hintBtn").click();
   await expect(choice(page, "slow")).toHaveClass(/hint/);
@@ -313,7 +313,7 @@ test("settings: game type and round size each start a new game; Esc closes", asy
 test("no missing audio (404) during play in either voice; no clip requests while clips aren't recorded", async ({ page }) => {
   const bad = [];
   page.on("response", (r) => { if (r.status() >= 400) bad.push(r.url()); });
-  await setDeck(page, [{ find: "stop", choices: ["stop", "walk", "no-entry"] }, { trip: "walk" }]);
+  await setDeck(page, [{ find: "stop", choices: ["stop", "walk", "do-not-enter"] }, { trip: "walk" }]);
   await choice(page, "walk").click();
   await choice(page, "stop").click();
   await toggleSettings(page);
@@ -336,10 +336,10 @@ test("no missing audio (404) during play in either voice; no clip requests while
 
 test("with recorded clips, the built-in voices play the right files from audio/ and audio-m/", async ({ page }) => {
   await page.evaluate(() => { CLIPS_RECORDED = true; });
-  await setDeck(page, [{ trip: "road-works" }]);
+  await setDeck(page, [{ trip: "construction" }]);
   await page.locator("#sayBtn").click();
   await expect.poll(() => playedClips(page)).toEqual(
-    ["sign-road-works", "what-do"].map((n) => `/apps/sign-spotters/audio/${n}.wav`)
+    ["sign-construction", "what-do"].map((n) => `/apps/sign-spotters/audio/${n}.wav`)
   );
   await toggleSettings(page);
   await page.locator("#voice").selectOption("boy");
@@ -361,7 +361,7 @@ for (const [w, h] of [[320, 568], [360, 740], [412, 915], [1280, 720]]) {
     test.skip(isMobile, "viewport set explicitly; run once");
     await page.setViewportSize({ width: w, height: h });
     const problems = [];
-    for (const q of [{ find: "road-works", choices: ["road-works", "stop", "traffic-light"] }, { trip: "walk" }]) {
+    for (const q of [{ find: "construction", choices: ["construction", "stop", "traffic-light"] }, { trip: "walk" }]) {
       await setDeck(page, [q]);
       problems.push(...(await page.evaluate(() => {
         const arrows = ["back", "next"].map((id) => document.getElementById(id).getBoundingClientRect());

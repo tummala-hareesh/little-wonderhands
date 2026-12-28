@@ -9,7 +9,7 @@ var EXTRAS_PRINTS = {
   "shape-friends": ["hexagon-puzzle", "shape-detective", "shape-hunt", "flat-shapes", "picture-from-shapes", "solid-shapes", "shape-cube", "mirror-pictures", "build-a-truck", "match-shapes"],
   "word-pictures": ["the-van", "word-window", "long-dog", "silly-sentences", "word-ladder", "letter-tiles", "rhyming-mittens", "sound-boxes", "trace-words", "picture-crossword"],
   "number-pals": ["numbers-poster", "count-and-circle", "bus-stop-stories", "teen-train", "fair-shares", "trace-numbers", "who-is-hiding", "race-to-10", "dot-cards", "dot-to-dot", "counting-hunt", "build-a-clock"],
-  "sign-spotters": ["turning-traffic-light", "signs-poster", "way-to-school", "colour-the-light", "signs-for-my-house", "sign-match", "colour-the-signs", "sign-walk"],
+  "sign-spotters": ["stop-look-listen", "signs-poster", "paper-street", "snowy-signs", "turning-traffic-light", "sign-match", "way-to-school", "sign-walk", "colour-the-signs", "signs-for-my-house"],
   "animal-explorers": ["winter-homes", "winter-ways", "monarch-trip", "under-the-snow", "quiet-leaves", "nature-walk", "draw-winter", "hide-the-hare", "fly-south", "bird-count"],
   "cloud-makers": ["raindrop-race", "water-cycle", "rain-or-snow", "cloud-spotter", "puddle-detective", "label-the-cycle", "weather-mobile", "rain-gauge", "weather-chart", "where-will-it-land"],
   "animal-detectives": ["case-file", "groups-poster", "muddy-tracks", "secret-animal", "tricky-twins", "clue-match", "who-hatched", "animal-sort", "frog-life-cycle", "mixed-up-mammals"],

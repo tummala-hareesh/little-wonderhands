@@ -114,7 +114,7 @@ stays the site's front door):
 
 Swapped bottle caps, buttons, pebbles, sequins and found feathers for safe household items; "torch" → flashlight,
 "miles" → kilometres. Tests: crafts, prints, books and the welcome example ask for nothing small enough to choke on.
-Still to do: Sign Spotters uses UK sign names and looks (give way, no entry, road works, red-triangle school sign);
+Done 2026-12-28: Sign Spotters now shows Ontario signs (yield, do not enter, construction, yellow-green school sign);
 Ontario's are yield, do not enter, construction (orange diamond) and school zone (yellow-green pentagon). Needs the
 owner's go-ahead: game table, art, clips in both voices, prints and book.
 
