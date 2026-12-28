@@ -60,6 +60,7 @@ A grown-up picks: hold ⚙️ in a game for that game, or in the playroom for al
 
 - ⚙️ **Settings:** press and hold the gear for 2 seconds. Pick a girl or boy voice, Easy, Medium or Hard, or evening colours.
 - 🖨️ **Prints and ideas:** open [Practise it together](https://little-wonderhands.vercel.app/practise-it-together/).
+- 📚 **Printable booklets:** browse [free activity booklets](printables/index.html) about pets, builders, dinosaurs, ocean life, bugs, community helpers, space, shopping, weather and backyard nature.
 - 🏡 **Using it at home:** start with the [welcome page](https://little-wonderhands.vercel.app/).
 - ⬇️ **Offline copy:** Code → Download ZIP → unzip → open `index.html`.
 
@@ -81,6 +82,10 @@ npm test                          # every test, desktop and phone
 | 🚀 [Deploy](docs/deploy.md) | How a merged pull request goes live on Vercel and GitHub Pages |
 | 🔁 [Learning loop](docs/learning-loop.md) | Why the games lead away from the screen |
 | 🎙️ [Voices](tools/voices/README.md) | Making the voice clips |
+
+## 🖨️ Printable booklets
+
+Each booklet is a self-contained HTML page with an A4 print layout and a **Print / Save PDF** button. Browse them at [`printables/index.html`](printables/index.html). Booklet content and the matching static pages are maintained in [`tools/printables.js`](tools/printables.js); after editing the source, run `node tools/printables.js` to regenerate the pages.
 
 ## 💡 Contributing
 

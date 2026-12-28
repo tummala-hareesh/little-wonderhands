@@ -121,6 +121,9 @@ legend { padding: 0; margin-bottom: 4px; font-weight: 700; }
 .log { list-style: none; padding: 0; margin: 6px 0; }
 .log li { padding: 6px 0; border-top: 1.5px solid var(--line); }
 .device { display: grid; gap: 20px 40px; }
+.printable-shelf { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; margin-top: 10px; padding: 18px; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); }
+.printable-shelf p { max-width: 62ch; color: var(--soft); }
+.printable-shelf .btn { background: var(--ink); color: #fff; box-shadow: none; }
 .device h3 { font-size: 1.1rem; margin-bottom: 6px; }
 footer { margin-top: 20px; padding: 16px 0 28px; text-align: center; display: grid; justify-items: center; gap: 10px; }
 @media (max-width: 350px) { .four a { font-size: 0.875rem; } }
@@ -133,6 +136,7 @@ footer { margin-top: 20px; padding: 16px 0 28px; text-align: center; display: gr
   .device { grid-template-columns: 1fr 1fr; }
   #strandGames li { grid-template-columns: 240px 1fr; align-items: center; }
 }
+@media (max-width: 560px) { .printable-shelf { grid-template-columns: 1fr; } .printable-shelf .btn { justify-self: start; } }
 </style>
 <script>
 /* ---------- evening mode (the same in every page) ---------- */
@@ -173,12 +177,20 @@ footer { margin-top: 20px; padding: 16px 0 28px; text-align: center; display: gr
 </div>
 
 <nav class="jump" aria-label="On this page">
-  <div class="wrap"><a href="#ask" id="jumpAsk" hidden>Ask</a><a href="#find">Games</a><a href="#ontario">Ontario</a><a href="#device">Device</a></div>
+  <div class="wrap"><a href="#ask" id="jumpAsk" hidden>Ask</a><a href="#printables">Printables</a><a href="#find">Games</a><a href="#ontario">Ontario</a><a href="#device">Device</a></div>
 </nav>
 
 <main class="wrap">
   <!-- The playroom's buddy answers here (hub/buddy.js). Without it this part stays away. -->
   <section id="ask" aria-label="Ask" hidden></section>
+
+  <section id="printables" aria-labelledby="printablesTitle">
+    <h2 id="printablesTitle">Printables for curious kids</h2>
+    <div class="printable-shelf">
+      <div><p><b>Colour, notice, talk and draw.</b></p><p>Open a short activity booklet about pets, dinosaurs, space, weather and more. Each one is made for ages 3–7 and prints on A4 paper.</p></div>
+      <a class="btn" href="../printables/index.html">Browse 10 printable booklets <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
 
   <section id="find" aria-labelledby="findTitle">
     <h2 id="findTitle">Find something to do</h2>
