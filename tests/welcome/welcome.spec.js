@@ -12,7 +12,7 @@ const STEPS = ["Watch", "Play", "Explore together", "Paper and pencil", "Design 
 const SUPPORT = "https://buymeacoffee.com/haritum1989"; // owner decision 2026-12-23: this page only, a plain link
 const SOON = ["Watch", "Design it for real"];
 const NUMBER = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
-  "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one"];
+  "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one", "twenty-two"];
 
 const hubApps = () => [...fs.readFileSync(path.join(ROOT, "micro-apps", "index.html"), "utf8")
   .matchAll(/\{ id: "([^"]+)", href: "[^"]+", e: "[^"]+", name: "([^"]+)"/g)].map((m) => ({ id: m[1], name: m[2] }));

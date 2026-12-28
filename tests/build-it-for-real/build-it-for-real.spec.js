@@ -139,5 +139,5 @@ test("works from disk (file://): tile to project, next project, and back to the 
   await expect(page.locator("h1")).toHaveText(LIST[0].projects[1].name);
   await page.getByRole("link", { name: "All tiles" }).click();
   await page.getByRole("link", { name: "The games" }).click();
-  await expect(page.locator(".tile")).toHaveCount(LIST.length);
+  await expect(page.locator(".tile")).toHaveCount(fs.readdirSync(path.join(ROOT, "apps")).filter((d) => fs.existsSync(path.join(ROOT, "apps", d, "audio"))).length);
 });
