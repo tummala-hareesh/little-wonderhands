@@ -20,6 +20,9 @@ module.exports = defineConfig({
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
+    // Firefox and Safari's engine run tests/browsers only (npx playwright install firefox webkit, once).
+    { name: "firefox", testMatch: /tests\/browsers\//, use: { ...devices["Desktop Firefox"] } },
+    { name: "safari", testMatch: /tests\/browsers\//, use: { ...devices["iPad (gen 7)"] } },
   ],
   webServer: {
     command: `python3 -m http.server ${PORT} --bind 127.0.0.1 --directory .`,

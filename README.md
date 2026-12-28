@@ -21,7 +21,7 @@
 
 ## ✨ What it is
 
-21 small games that talk, so a child who can't read yet can play alone. Big pictures, big buttons, kind words.
+22 small games that talk, so a child who can't read yet can play alone. Big pictures, big buttons, kind words.
 
 | | | |
 |---|---|---|
@@ -34,7 +34,7 @@
 | Topic | Games |
 |---|---|
 | 🔤 Letters and stories | ✏️ Letter Friends · 🐱 Word Pictures · 📖 Story Steps |
-| 🔢 Numbers and shapes | 🐞 Number Pals · 🔺 Shape Friends · 🦓 Pattern Parade · 📏 Measure Mates · 🐻 Sorting Bears · 🪙 Coin Buddies |
+| 🔢 Numbers and shapes | 🐞 Number Pals · 🔺 Shape Friends · 🦢 Paper Pals · 🦓 Pattern Parade · 📏 Measure Mates · 🐻 Sorting Bears · 🪙 Coin Buddies |
 | 🌱 Nature and science | 🐿️ Animal Explorers · 🐸 Animal Detectives · ☁️ Cloud Makers · 🌱 Nature Keepers · 🔬 Test It Lab |
 | 🧭 The world and coding | 🌍 World Explorer · 🚦 Sign Spotters · 🚒 Town Helpers · 🐰 Bunny Hops |
 | 💛 Body and feelings | 🧸 Feeling Friends · 💃 Move Makers · 🥦 Healthy Heroes |
@@ -69,7 +69,7 @@ One HTML file per game. No build step, no runtime dependencies.
 
 ```bash
 npm install                       # once
-npx playwright install chromium   # once
+npx playwright install chromium firefox webkit   # once
 npm run serve                     # http://127.0.0.1:4173/
 npm test                          # every test, desktop and phone
 ```

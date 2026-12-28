@@ -18,6 +18,7 @@ The [checklist](ontario-kindergarten-checklist.md) has them all.
 |---|---|---|---|
 | 🐞 **Number Pals** | 3–6 | Counts to 20, sees how many at a glance, makes a number, adds, takes away and shares fairly. | A6.2, A6.4, A6.5, A6.7–A6.12 |
 | 🔺 **Shape Friends** | 3–6 | Meets shapes, builds pictures from them, finds them in real things, matches halves. | A9.1, A9.2, A9.4, A9.5 |
+| 🦢 **Paper Pals** | 4–6 | Folds paper step by step: a dog, a tulip, an airplane, a heart. See the fold, then fold real paper. | A9.1, C17.2, D25.2 |
 | 🦓 **Pattern Parade** | 3–6 | Finds what comes next or what's missing, and makes patterns with claps, stomps and drums. | A7.1–A7.4 |
 | 📏 **Measure Mates** | 3–6 | Compares longer, heavier, holds more, covers more. | A10.2 |
 | 🐻 **Sorting Bears** | 3–6 | Sorts into bins, builds and reads picture graphs, decides what will, might or won't happen. | A8.1–A8.4 |
@@ -62,6 +63,7 @@ remembered on this device only. **Easy** and **Medium** grow a game's main idea.
 | 📖 Story Steps | Says why it happened, and finds the page that is mixed up. |
 | 🐞 Number Pals | Numbers to 20, two groups at a glance, fixes the number train. |
 | 🔺 Shape Friends | Makes big shapes from smaller shapes. |
+| 🦢 Paper Pals | Trickier folds, and thinking back one fold. |
 | 🦓 Pattern Parade | Same pattern with new things, finds the mix-up, patterns that grow. |
 | 📏 Measure Mates | Measures with blocks, end to end, and with a string. |
 | 🐻 Sorting Bears | Two hoops that overlap, and "How many more?" |

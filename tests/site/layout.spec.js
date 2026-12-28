@@ -21,7 +21,7 @@ test("old addresses forward, filters and all", async ({ page }) => {
 });
 
 test("a child never lands on a page with links out: every game goes home to the playroom", () => {
-  expect(GAMES.length).toBe(21);
+  expect(GAMES.length).toBe(22);
   for (const id of GAMES) {
     const links = [...read(`apps/${id}/index.html`).matchAll(/<a\b[^>]*href="([^"]+)"/g)].map((m) => m[1]);
     expect(links, id).toEqual(["../../micro-apps/index.html"]);

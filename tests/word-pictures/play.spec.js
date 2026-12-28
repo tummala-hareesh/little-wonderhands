@@ -135,10 +135,10 @@ test("arrow keys move between words; a held key does not", async ({ page, isMobi
   expect((await current(page)).index).toBe(0);
 });
 
-test("confetti stays off with reduced motion", async ({ page }) => {
+test("the cheer stays off with reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await spellCurrent(page);
-  expect(await page.evaluate(() => parts.length)).toBe(0);
+  await expect(page.locator("#burst b")).toHaveCount(0);
 });
 
 test("settings controls are at least 44px tall", async ({ page }) => {

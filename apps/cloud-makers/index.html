@@ -228,7 +228,18 @@ main {
   #progress { min-height: 12px; } .dot { width: 10px; height: 10px; } #word { font-size: 0.9rem; } #msg { font-size: 0.74rem; } .buttons .lbl { display: none; }
   .choice { font-size: 0.66rem; }
 }
-canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* ---------- cheer (the same in every game) ---------- */
+/* A right answer: eight dots pop out once. Only transform and opacity move, so the browser draws it without any script. */
+#burst { position: fixed; left: 50%; top: 36%; width: 0; height: 0; pointer-events: none; }
+#burst i { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+#burst b { position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; border-radius: 50%; background: var(--yel);
+  opacity: 0; animation: burstOut 0.8s ease-out; }
+#burst i:nth-child(4n+2) b { background: var(--pink); }
+#burst i:nth-child(4n+3) b { background: var(--blue); }
+#burst i:nth-child(4n) b { background: var(--ok); }
+@keyframes burstOut { 0% { transform: translateY(0) scale(0.4); opacity: 1; } 60% { opacity: 1; } 100% { transform: translateY(-30vmin) scale(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #burst { display: none; } }
+/* ---------- end cheer ---------- */
 
 @keyframes pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
 @keyframes grow { from { transform: scale(0.4); } to { transform: scale(1.12); } }
@@ -440,7 +451,7 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 
 <button class="arrow" id="back" aria-label="Previous">◀</button>
 <button class="arrow primary" id="next" aria-label="Next">▶</button>
-<canvas id="confetti"></canvas>
+<div id="burst" aria-hidden="true"></div>
 
 <script>
 /* ---------- content ---------- */
@@ -494,7 +505,6 @@ const DEVICE_PHRASES = {};
 // the same words as the device voice. false = the built-in voices use the device voice instead
 // (tests/cloud-makers/content.spec.js fails if this is out of date either way).
 let CLIPS_RECORDED = true;
-const TILE_COLORS = ["#ffd23f", "#ff9f1c", "#4cc9f0", "#06d6a0", "#b388ff", "#ff8fab"];
 
 /* ---------- state ---------- */
 const $ = id => document.getElementById(id);
@@ -1131,7 +1141,7 @@ function showHint() {
   playSequence(promptClips(q, st));
 }
 
-/* ---------- sound effects and confetti ---------- */
+/* ---------- sound effects ---------- */
 let ac = null;
 function audio() {
   try {
@@ -1155,38 +1165,23 @@ function beep(freq, dur = 0.2, type = "triangle", when = 0) {
 }
 function fanfare() { [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.3, "triangle", i * 0.13)); }
 
-const cv = $("confetti");
-const cx = cv.getContext ? cv.getContext("2d") : null;
-let parts = [], running = false;
-function sizeCanvas() { cv.width = innerWidth; cv.height = innerHeight; }
-sizeCanvas();
-addEventListener("resize", sizeCanvas);
+/* ---------- cheer (the same in every game) ---------- */
+// One short cheer at a time. A timer clears it, never an animation event, so nothing can be left on the screen.
+let burstTimer = 0;
 function burst() {
-  if (!cx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  for (let i = 0; i < 140; i++) {
-    parts.push({
-      x: innerWidth / 2 + (Math.random() - 0.5) * 120, y: innerHeight * 0.35,
-      vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 16 - 4,
-      s: Math.random() * 8 + 6, c: TILE_COLORS[i % TILE_COLORS.length],
-      r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, life: 0
-    });
+  const box = $("burst");
+  clearTimeout(burstTimer);
+  box.textContent = "";
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < 8; i++) {
+    const arm = document.createElement("i");
+    arm.style.transform = `rotate(${i * 45}deg)`;
+    arm.appendChild(document.createElement("b"));
+    box.appendChild(arm);
   }
-  if (!running) { running = true; requestAnimationFrame(tick); }
+  burstTimer = setTimeout(() => { box.textContent = ""; }, 900);
 }
-function tick() {
-  cx.clearRect(0, 0, cv.width, cv.height);
-  parts.forEach(p => {
-    p.vy += 0.35; p.vx *= 0.99;
-    p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life++;
-    cx.save();
-    cx.translate(p.x, p.y); cx.rotate(p.r);
-    cx.fillStyle = p.c;
-    cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
-    cx.restore();
-  });
-  parts = parts.filter(p => p.y < cv.height + 20 && p.life < 300);
-  if (parts.length) requestAnimationFrame(tick); else running = false;
-}
+/* ---------- end cheer ---------- */
 
 /* ---------- settings panel ---------- */
 function setSettings(open) {
