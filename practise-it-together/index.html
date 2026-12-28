@@ -130,9 +130,9 @@ legend { padding: 0; margin-bottom: 4px; font-weight: 700; }
 .log { list-style: none; padding: 0; margin: 6px 0; }
 .log li { padding: 6px 0; border-top: 1.5px solid var(--line); }
 .device { display: grid; gap: 20px 40px; }
-.printable-shelf { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; margin-top: 10px; padding: 18px; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); }
-.printable-shelf p { max-width: 62ch; color: var(--soft); }
-.printable-shelf .btn { background: var(--ink); color: #fff; box-shadow: none; }
+.printable-intro { margin: 0 0 12px; color: var(--soft); }
+.printable-card .printable-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.printable-card .btn { flex: none; background: var(--ink); color: #fff; box-shadow: none; }
 .device h3 { font-size: 1.1rem; margin-bottom: 6px; }
 .site-footer { display: block; text-align: left; background: var(--navy); color: #c9d7e6; padding: 28px 0 36px; margin-top: 20px; }
 .site-footer .inner { display: flex; gap: 16px 28px; justify-content: space-between; flex-wrap: wrap; align-items: center; }
@@ -151,7 +151,6 @@ legend { padding: 0; margin-bottom: 4px; font-weight: 700; }
   .device { grid-template-columns: 1fr 1fr; }
   #strandGames li { grid-template-columns: 240px 1fr; align-items: center; }
 }
-@media (max-width: 560px) { .printable-shelf { grid-template-columns: 1fr; } .printable-shelf .btn { justify-self: start; } }
 @media (max-width: 1040px) { .site-nav { display: none; } }
 </style>
 <script>
@@ -202,10 +201,8 @@ legend { padding: 0; margin-bottom: 4px; font-weight: 700; }
 
   <section id="printables" aria-labelledby="printablesTitle">
     <h2 id="printablesTitle">Printables for curious kids</h2>
-    <div class="printable-shelf">
-      <div><p><b>Colour, notice, talk and draw.</b></p><p>Open a short activity booklet about pets, dinosaurs, space, weather and more. Each one is made for ages 3–7 and prints on A4 paper.</p></div>
-      <a class="btn" href="../printables/index.html">Browse 10 printable booklets <span aria-hidden="true">→</span></a>
-    </div>
+    <p class="printable-intro">Colour, notice, talk and draw. Choose a short A4 booklet for ages 3–7.</p>
+    <ul class="games" id="printableCards" aria-label="Printable activity booklets"></ul>
   </section>
 
   <section id="find" aria-labelledby="findTitle">
@@ -248,6 +245,7 @@ legend { padding: 0; margin-bottom: 4px; font-weight: 700; }
 
 <!-- Every game, print and idea (made by tools/catalogue.js), and the buddy (optional). -->
 <script src="../hub/catalogue.js"></script>
+<script src="../hub/printables.js"></script>
 <script src="../hub/answers.js"></script>
 <script src="../hub/buddy.js"></script>
 <script>
@@ -310,6 +308,9 @@ const COST = { free: "free", $: "under $5", $$: "under $10", $$$: "under $20" };
 
 /* ---------- page ---------- */
 const $ = id => document.getElementById(id);
+if (typeof PRINTABLES !== "undefined" && Array.isArray(PRINTABLES)) {
+  $("printableCards").innerHTML = PRINTABLES.map(book => `<li class="game printable-card"><header><span class="e" aria-hidden="true">${book.emoji}</span><div><h3>${book.title}</h3><p class="soft">Ages 3–7</p></div></header><p style="margin-top:6px">${book.subtitle}</p><div class="printable-actions"><span class="soft">${book.activities} activities · A4</span><a class="btn" href="../printables/${book.slug}/index.html">Open printable</a></div></li>`).join("");
+}
 /* ---------- the four steps (the same in every grown-ups page) ---------- */
 const STEPS = [
   { id: "play", name: "Play", who: "your child", art: '<rect x="8" y="10" width="32" height="28" rx="5"/><path d="M20 18v12l10-6z"/>' },
