@@ -114,9 +114,8 @@ stays the site's front door):
 
 Swapped bottle caps, buttons, pebbles, sequins and found feathers for safe household items; "torch" → flashlight,
 "miles" → kilometres. Tests: crafts, prints, books and the welcome example ask for nothing small enough to choke on.
-Done 2026-12-28: Sign Spotters now shows Ontario signs (yield, do not enter, construction, yellow-green school sign);
-Ontario's are yield, do not enter, construction (orange diamond) and school zone (yellow-green pentagon). Needs the
-owner's go-ahead: game table, art, clips in both voices, prints and book.
+Done 2026-12-28 (PR #74, waiting for the owner's review): Sign Spotters shows Ontario's signs: yield, do not enter,
+construction (orange diamond) and school zone (yellow-green pentagon), in the game, its clips, prints and book.
 
 ## Step 3c. Grown-ups pages: prints config and more pages (done 2026-12-17)
 
