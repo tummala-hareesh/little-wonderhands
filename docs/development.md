@@ -8,7 +8,7 @@ You need Node 20+ and Python 3.
 
 ```bash
 npm install
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 npm run serve                             # http://127.0.0.1:4173/
 npm test                                  # everything
 npx playwright test tests/word-pictures   # one game

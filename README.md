@@ -69,7 +69,7 @@ One HTML file per game. No build step, no runtime dependencies.
 
 ```bash
 npm install                       # once
-npx playwright install chromium   # once
+npx playwright install chromium firefox webkit   # once
 npm run serve                     # http://127.0.0.1:4173/
 npm test                          # every test, desktop and phone
 ```

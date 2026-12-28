@@ -89,6 +89,11 @@ jobs:
         if: steps.pw-cache.outputs.cache-hit != 'true'
         run: npx playwright install chromium
 
+      # Only tests/browsers runs in Firefox and Safari's engine too; that one needs their system libraries.
+      - name: Install Firefox and WebKit
+        if: matrix.app == 'browsers'
+        run: npx playwright install --with-deps firefox webkit
+
       - name: Run tests
         run: npx playwright test "tests/${{ matrix.app }}/" --shard=${{ matrix.shard }}
 
