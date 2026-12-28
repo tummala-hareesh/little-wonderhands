@@ -200,7 +200,7 @@ test("grown-ups corner: the big button opens the grown-ups page, and Play there 
   await holdOpen(page);
   await page.locator('#panel a[href="../practise-it-together/index.html"]').click();
   await expect(page).toHaveURL(/\/practise-it-together\/index\.html$/);
-  await page.locator(".site-header .play").click();
+  await page.locator(".site-header a.play").click();
   await expect(page.locator("#grid .tile").first()).toBeVisible();
 });
 
