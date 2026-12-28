@@ -40,11 +40,18 @@ table { width: 100%; border-collapse: collapse; }
 th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
 svg { display: block; flex: none; }
 svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
-.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.w { fill: #fff; }
-.t { stroke-width: 1.6; }
-.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.a, .b, .h, .a2 { fill: none; stroke: #111; stroke-width: .8; stroke-linejoin: round; stroke-linecap: round; }
+.a2 { stroke-width: 1.5; }
+.b { stroke-width: .5; }
+.h { stroke-width: .5; stroke-dasharray: 1.6 1.6; }
+.f { fill: #fff; }
 .k { fill: #111; stroke: none; }
+.g { fill: #d9d9d9; }
+.cutl { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: 3 2; }
+.fold { fill: none; stroke: #111; stroke-width: .7; stroke-dasharray: .1 1.8; stroke-linecap: round; }
+.o, .w, .t { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 2; }
 </style>
 </head>
 <body>
@@ -54,11 +61,105 @@ svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
 </nav>
 <main class="sheet">
   <h1>Me, today</h1>
-  <p class="sub">Fill in one side now. Put this page somewhere safe, and do the other side in three months.</p>
-  <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:5mm"><div class="panel" style="display:flex;flex-direction:column;justify-content:space-between"><h2>Me, today</h2><div class="ask">Date <span class="line" style="width:42mm"></span></div><div style="flex:0 0 82mm;border:0.4mm dashed #111;border-radius:3mm;padding:2mm 3mm;font-size:11pt">I look like this</div>
-  <div class="ask">I am <span class="line" style="width:16mm"></span> spoons tall</div><div class="ask">My foot: <span class="line" style="width:16mm"></span> bits</div><div class="ask">I can hop <span class="line" style="width:14mm"></span> times</div><div class="ask">I can carry <span class="line" style="width:28mm"></span></div><div class="ask">I love <span class="line" style="width:38mm"></span></div></div><div class="panel" style="display:flex;flex-direction:column;justify-content:space-between"><h2>Me, three months later</h2><div class="ask">Date <span class="line" style="width:42mm"></span></div><div style="flex:0 0 82mm;border:0.4mm dashed #111;border-radius:3mm;padding:2mm 3mm;font-size:11pt">I look like this</div>
-  <div class="ask">I am <span class="line" style="width:16mm"></span> spoons tall</div><div class="ask">My foot: <span class="line" style="width:16mm"></span> bits</div><div class="ask">I can hop <span class="line" style="width:14mm"></span> times</div><div class="ask">I can carry <span class="line" style="width:28mm"></span></div><div class="ask">I love <span class="line" style="width:38mm"></span></div></div></div>
-  <div class="tip">Use the very same spoon both times. Ask why! Lie down, and mark where each spoon ends with a finger. “Bits” are on the Bookworm ruler print. Before you look back, guess: what changed the most?</div>
+  <p class="sub">Fill in one side now. Keep the page safe, and do the other side in 3 months.</p>
+  <div class="fill"><svg viewBox="0 0 174 184.5" style="width:174mm;height:184.5mm;overflow:visible" aria-hidden="true">
+<rect class="a f" x="0" y="0" width="84.5" height="184" rx="4"/>
+<text x="42" y="9" font-size="6.2" font-weight="700" text-anchor="middle">Me, today</text>
+<text x="5" y="18" font-size="4.6" font-weight="600" text-anchor="start">Date</text>
+<path class="a" d="M18 18.5L79 18.5"/>
+<rect class="a2 f" x="5" y="23" width="74.5" height="76" rx="2"/>
+<rect class="b f" x="8" y="26" width="68.5" height="70" rx="1"/>
+<text x="42" y="33" font-size="4.2" font-weight="400" text-anchor="middle">I look like this</text>
+<g transform="translate(13 109) scale(0.8)"><g transform="translate(0 -1)"><rect class="b f" x="-1.5" y="-8" width="3" height="16" rx="0.5"/>
+<path class="b" d="M-1.5 -6L0 -6"/>
+<path class="b" d="M-1.5 -3L0 -3"/>
+<path class="b" d="M-1.5 0L0 0"/>
+<path class="b" d="M-1.5 3L0 3"/>
+<path class="b" d="M-1.5 6L0 6"/>
+<circle class="a f" cx="6" cy="-5" r="2.5"/>
+<path class="a" d="M6 -2.500V3M6 3L3.500 8M6 3L8.500 8M2.800 0H9.200"/>
+</g>
+</g>
+<text x="25" y="111" font-size="4.6" font-weight="600" text-anchor="start">I am</text>
+<path class="a" d="M38 111.5L54 111.5"/>
+<text x="56" y="111" font-size="4.6" font-weight="400" text-anchor="start">spoons tall</text>
+<g transform="translate(13 125.3) scale(0.8)"><g transform="translate(0 0)"><g transform="translate(0 0) scale(0.75)"><path class="a f" d="M0 9C-4 9 -3.500 4 -3 1C-3 -2 -5 -4 -4 -7C-3 -9 3 -9 4.500 -6C5.500 -2 3 0 3 3C3 6 3.500 9 0 9Z"/>
+<circle class="a f" cx="-3.4" cy="-10" r="1.5"/>
+<circle class="a f" cx="-0.4" cy="-11" r="1.2"/>
+<circle class="a f" cx="2.2" cy="-10.5" r="1.1"/>
+<circle class="a f" cx="4.4" cy="-9.2" r="1"/>
+<circle class="a f" cx="6" cy="-7.4" r="0.9"/>
+</g>
+</g>
+</g>
+<text x="25" y="127.3" font-size="4.6" font-weight="600" text-anchor="start">My foot</text>
+<path class="a" d="M46 127.8L57 127.8"/>
+<text x="59" y="127.3" font-size="4.6" font-weight="400" text-anchor="start">bits long</text>
+<g transform="translate(13 141.6) scale(0.8)"><path class="h" d="M-7 6Q-3 -9 1 6Q4 -5 7 5"/>
+<path class="a" d="M5 2.500L7.300 5.500L9 2.200"/>
+</g>
+<text x="25" y="143.6" font-size="4.6" font-weight="600" text-anchor="start">I can hop</text>
+<path class="a" d="M46 144.1L57 144.1"/>
+<text x="59" y="143.6" font-size="4.6" font-weight="400" text-anchor="start">times</text>
+<g transform="translate(13 157.9) scale(0.8)"><path class="a f" d="M-6 -2H6L5 8H-5Z"/>
+<path class="a" d="M-3.500 -2Q-3.500 -8 0 -8T3.500 -2"/>
+</g>
+<text x="25" y="159.9" font-size="4.6" font-weight="600" text-anchor="start">I can carry</text>
+<path class="a" d="M50 160.4L79 160.4"/>
+<g transform="translate(13 174.2) scale(0.8)"><path class="a f" d="M0 7C-10 0 -8 -7 -4 -7Q-1 -7 0 -4Q1 -7 4 -7C8 -7 10 0 0 7Z"/>
+</g>
+<text x="25" y="176.2" font-size="4.6" font-weight="600" text-anchor="start">I love</text>
+<path class="a" d="M40 176.7L79 176.7"/>
+<rect class="a f" x="89.5" y="0" width="84.5" height="184" rx="4"/>
+<text x="131.5" y="9" font-size="6.2" font-weight="700" text-anchor="middle">Me, 3 months later</text>
+<text x="94.5" y="18" font-size="4.6" font-weight="600" text-anchor="start">Date</text>
+<path class="a" d="M107.5 18.5L168.5 18.5"/>
+<rect class="a2 f" x="94.5" y="23" width="74.5" height="76" rx="2"/>
+<rect class="b f" x="97.5" y="26" width="68.5" height="70" rx="1"/>
+<text x="131.5" y="33" font-size="4.2" font-weight="400" text-anchor="middle">I look like this</text>
+<g transform="translate(102.5 109) scale(0.8)"><g transform="translate(0 -1)"><rect class="b f" x="-1.5" y="-8" width="3" height="16" rx="0.5"/>
+<path class="b" d="M-1.5 -6L0 -6"/>
+<path class="b" d="M-1.5 -3L0 -3"/>
+<path class="b" d="M-1.5 0L0 0"/>
+<path class="b" d="M-1.5 3L0 3"/>
+<path class="b" d="M-1.5 6L0 6"/>
+<circle class="a f" cx="6" cy="-5" r="2.5"/>
+<path class="a" d="M6 -2.500V3M6 3L3.500 8M6 3L8.500 8M2.800 0H9.200"/>
+</g>
+</g>
+<text x="114.5" y="111" font-size="4.6" font-weight="600" text-anchor="start">I am</text>
+<path class="a" d="M127.5 111.5L143.5 111.5"/>
+<text x="145.5" y="111" font-size="4.6" font-weight="400" text-anchor="start">spoons tall</text>
+<g transform="translate(102.5 125.3) scale(0.8)"><g transform="translate(0 0)"><g transform="translate(0 0) scale(0.75)"><path class="a f" d="M0 9C-4 9 -3.500 4 -3 1C-3 -2 -5 -4 -4 -7C-3 -9 3 -9 4.500 -6C5.500 -2 3 0 3 3C3 6 3.500 9 0 9Z"/>
+<circle class="a f" cx="-3.4" cy="-10" r="1.5"/>
+<circle class="a f" cx="-0.4" cy="-11" r="1.2"/>
+<circle class="a f" cx="2.2" cy="-10.5" r="1.1"/>
+<circle class="a f" cx="4.4" cy="-9.2" r="1"/>
+<circle class="a f" cx="6" cy="-7.4" r="0.9"/>
+</g>
+</g>
+</g>
+<text x="114.5" y="127.3" font-size="4.6" font-weight="600" text-anchor="start">My foot</text>
+<path class="a" d="M135.5 127.8L146.5 127.8"/>
+<text x="148.5" y="127.3" font-size="4.6" font-weight="400" text-anchor="start">bits long</text>
+<g transform="translate(102.5 141.6) scale(0.8)"><path class="h" d="M-7 6Q-3 -9 1 6Q4 -5 7 5"/>
+<path class="a" d="M5 2.500L7.300 5.500L9 2.200"/>
+</g>
+<text x="114.5" y="143.6" font-size="4.6" font-weight="600" text-anchor="start">I can hop</text>
+<path class="a" d="M135.5 144.1L146.5 144.1"/>
+<text x="148.5" y="143.6" font-size="4.6" font-weight="400" text-anchor="start">times</text>
+<g transform="translate(102.5 157.9) scale(0.8)"><path class="a f" d="M-6 -2H6L5 8H-5Z"/>
+<path class="a" d="M-3.500 -2Q-3.500 -8 0 -8T3.500 -2"/>
+</g>
+<text x="114.5" y="159.9" font-size="4.6" font-weight="600" text-anchor="start">I can carry</text>
+<path class="a" d="M139.5 160.4L168.5 160.4"/>
+<g transform="translate(102.5 174.2) scale(0.8)"><path class="a f" d="M0 7C-10 0 -8 -7 -4 -7Q-1 -7 0 -4Q1 -7 4 -7C8 -7 10 0 0 7Z"/>
+</g>
+<text x="114.5" y="176.2" font-size="4.6" font-weight="600" text-anchor="start">I love</text>
+<path class="a" d="M129.5 176.7L168.5 176.7"/>
+
+</svg></div>
+  <div class="tip"><b>For grown-ups:</b> your child lies down; mark head and heels, then lay one spoon end to end. Use the very same spoon both times. Ask why! “Bits” are on the Bookworm ruler print. Before you look back, guess: what changed the most?</div>
   <div class="foot"><span style="display:inline-flex;align-items:center;gap:1.5mm"><svg viewBox="14 16 172 154" style="width:7mm;height:6mm" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>Little Wonderhands · Measure Mates · free to print</span><span>Also a paperback: <i>Little Wonderhands Measure Builders</i></span></div>
 </main>
 <script>

@@ -12,8 +12,8 @@
 @page { margin: 12mm; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #e9effa; }
-.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #e9effa; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #f3eee2; }
+.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #f3eee2; }
 .bar a, .bar button {
   min-height: 44px; min-width: 44px; padding: 0 18px; border: none; border-radius: 22px; background: #fff; color: #1d3557;
   font: inherit; font-size: 1rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
@@ -40,11 +40,18 @@ table { width: 100%; border-collapse: collapse; }
 th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
 svg { display: block; flex: none; }
 svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
-.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.w { fill: #fff; }
-.t { stroke-width: 1.6; }
-.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.a, .b, .h, .a2 { fill: none; stroke: #111; stroke-width: .8; stroke-linejoin: round; stroke-linecap: round; }
+.a2 { stroke-width: 1.5; }
+.b { stroke-width: .5; }
+.h { stroke-width: .5; stroke-dasharray: 1.6 1.6; }
+.f { fill: #fff; }
 .k { fill: #111; stroke: none; }
+.g { fill: #d9d9d9; }
+.cutl { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: 3 2; }
+.fold { fill: none; stroke: #111; stroke-width: .7; stroke-dasharray: .1 1.8; stroke-linecap: round; }
+.o, .w, .t { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 2; }
 </style>
 </head>
 <body>
@@ -54,10 +61,85 @@ svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
 </nav>
 <main class="sheet">
   <h1>Kitchen music</h1>
-  <p class="sub">Get a spoon and a pot. Point to each mark and play!</p>
-  <div class="row" style="justify-content:space-around"><div class="row" style="gap:2mm"><svg viewBox="0 0 60 66" style="width:0.6in;height:0.66in" aria-hidden="true"><circle class="k" cx="30" cy="38" r="12"/></svg><span style="font-size:12.5pt">tap the table</span></div><div class="row" style="gap:2mm"><svg viewBox="0 0 60 66" style="width:0.6in;height:0.66in" aria-hidden="true"><path class="k" d="M30 4L57 60H3Z"/></svg><span style="font-size:12.5pt">BOOM! the pot</span></div><div class="row" style="gap:2mm"><svg viewBox="0 0 60 66" style="width:0.6in;height:0.66in" aria-hidden="true"><circle class="o" cx="30" cy="38" r="12"/></svg><span style="font-size:12.5pt">shh, a rest</span></div></div>
-  <div class="fill"><svg viewBox="0 0 700 92" style="width:6.8in;height:0.9in" aria-hidden="true"><path class="t" d="M4 74H696"/><circle class="k" cx="44" cy="58" r="13"/><circle class="k" cx="120" cy="58" r="13"/><path class="k" d="M196 4L228 72H164Z"/><circle class="k" cx="272" cy="58" r="13"/><circle class="k" cx="348" cy="58" r="13"/><path class="k" d="M424 4L456 72H392Z"/><circle class="k" cx="500" cy="58" r="13"/><circle class="k" cx="576" cy="58" r="13"/><path class="k" d="M652 4L684 72H620Z"/></svg><svg viewBox="0 0 700 92" style="width:6.8in;height:0.9in" aria-hidden="true"><path class="t" d="M4 74H696"/><circle class="k" cx="44" cy="58" r="13"/><path class="k" d="M120 4L152 72H88Z"/><circle class="k" cx="196" cy="58" r="13"/><path class="k" d="M272 4L304 72H240Z"/><circle class="k" cx="348" cy="58" r="13"/><path class="k" d="M424 4L456 72H392Z"/><circle class="k" cx="500" cy="58" r="13"/><path class="k" d="M576 4L608 72H544Z"/><circle class="k" cx="652" cy="58" r="13"/></svg><svg viewBox="0 0 700 92" style="width:6.8in;height:0.9in" aria-hidden="true"><path class="t" d="M4 74H696"/><circle class="k" cx="44" cy="58" r="13"/><circle class="o" cx="120" cy="58" r="13"/><path class="k" d="M196 4L228 72H164Z"/><circle class="k" cx="272" cy="58" r="13"/><circle class="o" cx="348" cy="58" r="13"/><path class="k" d="M424 4L456 72H392Z"/><circle class="k" cx="500" cy="58" r="13"/><circle class="o" cx="576" cy="58" r="13"/><path class="k" d="M652 4L684 72H620Z"/></svg><h2 style="align-self:flex-start">My song</h2><svg viewBox="0 0 700 92" style="width:6.8in;height:0.9in" aria-hidden="true"><path class="t" d="M4 74H696"/><rect class="d" x="14" y="8" width="62" height="62" rx="8"/><rect class="d" x="90" y="8" width="62" height="62" rx="8"/><rect class="d" x="166" y="8" width="62" height="62" rx="8"/><rect class="d" x="242" y="8" width="62" height="62" rx="8"/><rect class="d" x="318" y="8" width="62" height="62" rx="8"/><rect class="d" x="394" y="8" width="62" height="62" rx="8"/><rect class="d" x="470" y="8" width="62" height="62" rx="8"/><rect class="d" x="546" y="8" width="62" height="62" rx="8"/><rect class="d" x="622" y="8" width="62" height="62" rx="8"/></svg><div class="ask">It is called <span class="line" style="width:100mm"></span></div></div>
-  <div class="tip">Ask: “Which part comes back?” Then play the same song in a new costume: stomp and clap it, or whisper and shout it.</div>
+  <p class="sub">Get a spoon and a pot. Point to each mark and play! Then write a song.</p>
+  <div class="fill"><svg viewBox="0 0 174 180" style="width:174mm;height:180mm;overflow:visible" aria-hidden="true">
+<rect class="a f" x="0" y="0" width="55" height="42" rx="4"/>
+<rect class="a f" x="59.5" y="0" width="55" height="42" rx="4"/>
+<rect class="a f" x="119" y="0" width="55" height="42" rx="4"/>
+<path class="a2" d="M10 22H45M15 22V29M40 22V29"/>
+<g transform="translate(31 14) rotate(55)"><ellipse class="a f" cx="0" cy="-9" rx="3.6" ry="5"/>
+<path class="a2" d="M0 -4L0 12"/>
+</g>
+<circle class="k" cx="13" cy="36" r="3"/>
+<text x="19" y="38" font-size="5" font-weight="600" text-anchor="start">tap the table</text>
+<g transform="translate(83 18) scale(0.9)"><path class="a f" d="M-13 -5V7Q-13 10 -10 10H10Q13 10 13 7V-5Z"/>
+<ellipse class="a f" cx="0" cy="-5" rx="13" ry="3.4"/>
+<path class="a2" d="M13 -2L22 -3.5"/>
+</g>
+<g transform="translate(100.5 12) rotate(-128)"><ellipse class="a f" cx="0" cy="-9" rx="3.6" ry="5"/>
+<path class="a2" d="M0 -4L0 12"/>
+</g>
+<path class="b" d="M67 8l-3 -1.500M71 5l-1.500 -2.500"/>
+<path class="k" d="M63 39.5L68 30.5L73 39.5Z"/>
+<text x="76" y="38" font-size="5" font-weight="600" text-anchor="start">BOOM the pot!</text>
+<g transform="translate(146.5 15)"><circle class="a f" cx="0" cy="0" r="10"/>
+<path class="b" d="M-5.500 -2q1.500 1.800 3 0M2.500 -2q1.500 1.800 3 0"/>
+<circle class="a" cx="0" cy="4.5" r="1.3"/>
+<path class="a f" d="M-1.300 14V4Q0 2 1.300 4V14"/>
+</g>
+<circle class="a f" cx="131" cy="36" r="2.8"/>
+<text x="137" y="38" font-size="5" font-weight="600" text-anchor="start">shh, a rest</text>
+<path class="a" d="M10 69L174 69"/>
+<circle class="k" cx="3.7" cy="64" r="3.7"/>
+<text x="3.7" y="65.8" font-size="5" font-weight="700" text-anchor="middle" style="fill:#fff">1</text>
+<circle class="k" cx="20" cy="65.4" r="3.6"/>
+<circle class="k" cx="38" cy="65.4" r="3.6"/>
+<path class="k" d="M48.5 69L56 54L63.5 69Z"/>
+<circle class="k" cx="74" cy="65.4" r="3.6"/>
+<circle class="k" cx="92" cy="65.4" r="3.6"/>
+<path class="k" d="M102.5 69L110 54L117.5 69Z"/>
+<circle class="k" cx="128" cy="65.4" r="3.6"/>
+<circle class="k" cx="146" cy="65.4" r="3.6"/>
+<path class="k" d="M156.5 69L164 54L171.5 69Z"/>
+<path class="a" d="M10 95.5L174 95.5"/>
+<circle class="k" cx="3.7" cy="90.5" r="3.7"/>
+<text x="3.7" y="92.3" font-size="5" font-weight="700" text-anchor="middle" style="fill:#fff">2</text>
+<circle class="k" cx="20" cy="91.9" r="3.6"/>
+<path class="k" d="M30.5 95.5L38 80.5L45.5 95.5Z"/>
+<circle class="k" cx="56" cy="91.9" r="3.6"/>
+<path class="k" d="M66.5 95.5L74 80.5L81.5 95.5Z"/>
+<circle class="k" cx="92" cy="91.9" r="3.6"/>
+<path class="k" d="M102.5 95.5L110 80.5L117.5 95.5Z"/>
+<circle class="k" cx="128" cy="91.9" r="3.6"/>
+<path class="k" d="M138.5 95.5L146 80.5L153.5 95.5Z"/>
+<circle class="k" cx="164" cy="91.9" r="3.6"/>
+<path class="a" d="M10 122L174 122"/>
+<circle class="k" cx="3.7" cy="117" r="3.7"/>
+<text x="3.7" y="118.8" font-size="5" font-weight="700" text-anchor="middle" style="fill:#fff">3</text>
+<circle class="k" cx="20" cy="118.4" r="3.6"/>
+<circle class="a f" cx="38" cy="118.3" r="3.4"/>
+<path class="k" d="M48.5 122L56 107L63.5 122Z"/>
+<circle class="k" cx="74" cy="118.4" r="3.6"/>
+<circle class="a f" cx="92" cy="118.3" r="3.4"/>
+<path class="k" d="M102.5 122L110 107L117.5 122Z"/>
+<circle class="k" cx="128" cy="118.4" r="3.6"/>
+<circle class="a f" cx="146" cy="118.3" r="3.4"/>
+<path class="k" d="M156.5 122L164 107L171.5 122Z"/>
+<text x="0" y="143" font-size="6" font-weight="700" text-anchor="start">My song is called</text>
+<path class="a" d="M53 144L174 144"/>
+<rect class="h" x="0" y="151" width="18" height="24" rx="2.5"/>
+<rect class="h" x="19.5" y="151" width="18" height="24" rx="2.5"/>
+<rect class="h" x="39" y="151" width="18" height="24" rx="2.5"/>
+<rect class="h" x="58.5" y="151" width="18" height="24" rx="2.5"/>
+<rect class="h" x="78" y="151" width="18" height="24" rx="2.5"/>
+<rect class="h" x="97.5" y="151" width="18" height="24" rx="2.5"/>
+<rect class="h" x="117" y="151" width="18" height="24" rx="2.5"/>
+<rect class="h" x="136.5" y="151" width="18" height="24" rx="2.5"/>
+<rect class="h" x="156" y="151" width="18" height="24" rx="2.5"/>
+<path class="a" d="M0 178L174 178"/>
+
+</svg></div>
+  <div class="tip"><b>For grown-ups:</b> play slowly, one mark for each beat. Ask “Which part comes back?” 1: tap, tap, BOOM. 2: tap, BOOM. 3: tap, rest, BOOM. Then play the same song in a new costume: stomp and clap it, or whisper and shout it.</div>
   <div class="foot"><span style="display:inline-flex;align-items:center;gap:1.5mm"><svg viewBox="14 16 172 154" style="width:7mm;height:6mm" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>Little Wonderhands · Pattern Parade · free to print</span><span>Also a paperback: <i>Little Wonderhands Pattern Builders</i></span></div>
 </main>
 <script>

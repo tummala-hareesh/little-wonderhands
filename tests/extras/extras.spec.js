@@ -7,7 +7,7 @@ const fs = require("fs");
 const path = require("path");
 const { test, expect } = require("@playwright/test");
 const { prepare, openHub, isCleanAmazonLink, ROOT } = require("../helpers");
-const { SMALL_PARTS, REFERENCE_HOSTS } = require("./rules");
+const { SMALL_PARTS, NEVER_ASK_FOR, REFERENCE_HOSTS } = require("./rules");
 
 /** The hub's APPS table, read from the file (tests are made per app, before any page opens). */
 function hubApps() {
@@ -130,6 +130,7 @@ for (const app of WITH_EXTRAS) {
         // Nothing a small child could choke on, no wild finds, and Canadian words (owner 2026-12-17).
         const words = [...c.need, ...c.steps].join(" ");
         expect(words, c.name).not.toMatch(SMALL_PARTS);
+        expect(words, c.name).not.toMatch(NEVER_ASK_FOR);
         expect(words, c.name).not.toMatch(/\btorch\b|\bmiles?\b/i);
       }
 
@@ -228,6 +229,7 @@ for (const app of WITH_EXTRAS) {
         const text = fs.readFileSync(f, "utf8").replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " ");
         // A coin may be pictured (it's one of Shape Friends' objects); nothing small is to be gathered.
         expect(text.replace(/\bcoins?\b/gi, ""), path.relative(ROOT, f)).not.toMatch(SMALL_PARTS);
+        if (!f.endsWith("book.html")) expect(text, path.relative(ROOT, f)).not.toMatch(NEVER_ASK_FOR);
         expect(text, path.relative(ROOT, f)).not.toMatch(/(find|hunt|collect)[^.]{0,40}\bcoins?\b|"a coin/i);
       }
     });

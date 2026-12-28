@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bears and scarves · Measure Mates</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2214%207%20172%20172%22%3E%3Cdefs%3E%3Cmask%20id%3D%22wh-gap%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%23fff%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cpolyline%20points%3D%2296%2C92%20132%2C150%20162%2C80%22%20fill%3D%22none%22%20stroke%3D%22%233fb8e6%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20mask%3D%22url(%23wh-gap)%22%2F%3E%3Cpolyline%20points%3D%2232%2C64%2064%2C150%20104%2C86%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a9e%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M100%2022Q103.6%2038.4%20120%2042Q103.6%2045.6%20100%2062Q96.4%2045.6%2080%2042Q96.4%2038.4%20100%2022Z%22%20fill%3D%22%23ffc93c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* One printable page. Sized to fit both Letter and A4 (186 × 250 mm inside 12 mm margins). */
+@page { margin: 12mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #f3eee2; }
+.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #f3eee2; }
+.bar a, .bar button {
+  min-height: 44px; min-width: 44px; padding: 0 18px; border: none; border-radius: 22px; background: #fff; color: #1d3557;
+  font: inherit; font-size: 1rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+  text-decoration: none; cursor: pointer; box-shadow: 0 3px 0 rgba(29, 53, 87, 0.15);
+}
+.bar a:focus-visible, .bar button:focus-visible { outline: 4px solid #1d3557; outline-offset: 3px; }
+.sheet { width: 186mm; height: 250mm; margin: 8px auto 24px; padding: 6mm; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+@media screen { .sheet { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); } }
+@media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; zoom: 1 !important; } }
+h1 { margin: 0; font-size: 26pt; line-height: 1.1; }
+h2 { margin: 0; font-size: 14pt; line-height: 1.2; }
+.sub { margin: 1mm 0 3mm; font-size: 12.5pt; line-height: 1.3; }
+.foot { margin-top: auto; padding-top: 2mm; border-top: 0.4mm solid #999; font-size: 8.5pt; color: #444; display: flex; justify-content: space-between; gap: 4mm; }
+.tip { margin: 2.5mm 0 3mm; padding: 2mm 3mm; border: 0.4mm dashed #111; border-radius: 3mm; font-size: 10.5pt; line-height: 1.35; }
+.fill { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
+.row { display: flex; align-items: center; gap: 5mm; }
+.panel { border: 0.5mm solid #111; border-radius: 3mm; padding: 2.5mm 3.5mm; }
+.panel p, .fill p { margin: 0; font-size: 12.5pt; line-height: 1.3; }
+.cut { display: grid; border: 0.4mm dashed #111; }
+.cut > div { border: 0.4mm dashed #111; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.line { border-bottom: 0.5mm solid #111; display: inline-block; height: 7mm; }
+.ask { display: flex; gap: 3mm; align-items: flex-end; font-size: 13pt; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
+svg { display: block; flex: none; }
+svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
+.a, .b, .h, .a2 { fill: none; stroke: #111; stroke-width: .8; stroke-linejoin: round; stroke-linecap: round; }
+.a2 { stroke-width: 1.5; }
+.b { stroke-width: .5; }
+.h { stroke-width: .5; stroke-dasharray: 1.6 1.6; }
+.f { fill: #fff; }
+.k { fill: #111; stroke: none; }
+.g { fill: #d9d9d9; }
+.cutl { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: 3 2; }
+.fold { fill: none; stroke: #111; stroke-width: .7; stroke-dasharray: .1 1.8; stroke-linecap: round; }
+.o, .w, .t { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 2; }
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Page">
+  <a href="index.html" aria-label="Back to Measure Mates extras">◀ Back</a>
+  <button type="button" onclick="print()">🖨 Print</button>
+</nav>
+<main class="sheet">
+  <h1>Bears and scarves</h1>
+  <p class="sub">Brrr, it’s cold! Each bear needs a scarf that fits. Big bear, long scarf!</p>
+  <div class="fill"><svg viewBox="0 0 174 173" style="width:174mm;height:173mm;overflow:visible" aria-hidden="true">
+<path class="a" d="M0 80L174 80"/>
+<g transform="translate(33 79.5) scale(1.2)"><circle class="a f" cx="-11" cy="-55" r="5"/>
+<circle class="a f" cx="11" cy="-55" r="5"/>
+<circle class="b" cx="-11" cy="-55" r="2.2"/>
+<circle class="b" cx="11" cy="-55" r="2.2"/>
+<ellipse class="a f" cx="-12" cy="-17" rx="5" ry="9" transform="rotate(25 -12 -17)"/>
+<ellipse class="a f" cx="12" cy="-17" rx="5" ry="9" transform="rotate(-25 12 -17)"/>
+<ellipse class="a f" cx="0" cy="-17" rx="13" ry="15.5"/>
+<ellipse class="b" cx="0" cy="-16" rx="8" ry="9.5"/>
+<ellipse class="a f" cx="-7.5" cy="-3.2" rx="6" ry="3.7"/>
+<ellipse class="a f" cx="7.5" cy="-3.2" rx="6" ry="3.7"/>
+<circle class="a f" cx="0" cy="-43" r="15.5"/>
+<ellipse class="b f" cx="0" cy="-38.5" rx="6.5" ry="5"/>
+<ellipse class="k" cx="0" cy="-41" rx="2.3" ry="1.6"/>
+<path class="b" d="M0 -39.500V-37.500M-2.500 -37Q-1.200 -35.500 0 -37.500Q1.200 -35.500 2.500 -37"/>
+<circle class="k" cx="-5.5" cy="-46" r="1.1"/>
+<circle class="k" cx="5.5" cy="-46" r="1.1"/>
+</g>
+<text x="33" y="87" font-size="5.2" font-weight="700" text-anchor="middle">Big Bear</text>
+<g transform="translate(92 79.5) scale(0.87)"><circle class="a f" cx="-11" cy="-55" r="5"/>
+<circle class="a f" cx="11" cy="-55" r="5"/>
+<circle class="b" cx="-11" cy="-55" r="2.2"/>
+<circle class="b" cx="11" cy="-55" r="2.2"/>
+<ellipse class="a f" cx="-12" cy="-17" rx="5" ry="9" transform="rotate(25 -12 -17)"/>
+<ellipse class="a f" cx="12" cy="-17" rx="5" ry="9" transform="rotate(-25 12 -17)"/>
+<ellipse class="a f" cx="0" cy="-17" rx="13" ry="15.5"/>
+<ellipse class="b" cx="0" cy="-16" rx="8" ry="9.5"/>
+<ellipse class="a f" cx="-7.5" cy="-3.2" rx="6" ry="3.7"/>
+<ellipse class="a f" cx="7.5" cy="-3.2" rx="6" ry="3.7"/>
+<circle class="a f" cx="0" cy="-43" r="15.5"/>
+<ellipse class="b f" cx="0" cy="-38.5" rx="6.5" ry="5"/>
+<ellipse class="k" cx="0" cy="-41" rx="2.3" ry="1.6"/>
+<path class="b" d="M0 -39.500V-37.500M-2.500 -37Q-1.200 -35.500 0 -37.500Q1.200 -35.500 2.500 -37"/>
+<circle class="k" cx="-5.5" cy="-46" r="1.1"/>
+<circle class="k" cx="5.5" cy="-46" r="1.1"/>
+</g>
+<text x="92" y="87" font-size="5.2" font-weight="700" text-anchor="middle">Middle Bear</text>
+<g transform="translate(143 79.5) scale(0.58)"><circle class="a f" cx="-11" cy="-55" r="5"/>
+<circle class="a f" cx="11" cy="-55" r="5"/>
+<circle class="b" cx="-11" cy="-55" r="2.2"/>
+<circle class="b" cx="11" cy="-55" r="2.2"/>
+<ellipse class="a f" cx="-12" cy="-17" rx="5" ry="9" transform="rotate(25 -12 -17)"/>
+<ellipse class="a f" cx="12" cy="-17" rx="5" ry="9" transform="rotate(-25 12 -17)"/>
+<ellipse class="a f" cx="0" cy="-17" rx="13" ry="15.5"/>
+<ellipse class="b" cx="0" cy="-16" rx="8" ry="9.5"/>
+<ellipse class="a f" cx="-7.5" cy="-3.2" rx="6" ry="3.7"/>
+<ellipse class="a f" cx="7.5" cy="-3.2" rx="6" ry="3.7"/>
+<circle class="a f" cx="0" cy="-43" r="15.5"/>
+<ellipse class="b f" cx="0" cy="-38.5" rx="6.5" ry="5"/>
+<ellipse class="k" cx="0" cy="-41" rx="2.3" ry="1.6"/>
+<path class="b" d="M0 -39.500V-37.500M-2.500 -37Q-1.200 -35.500 0 -37.500Q1.200 -35.500 2.500 -37"/>
+<circle class="k" cx="-5.5" cy="-46" r="1.1"/>
+<circle class="k" cx="5.5" cy="-46" r="1.1"/>
+</g>
+<text x="143" y="87" font-size="5.2" font-weight="700" text-anchor="middle">Little Bear</text>
+<text x="0" y="96" font-size="5.6" font-weight="700" text-anchor="start">Cut out the 3 scarves. Who gets the longest one?</text>
+<g transform="translate(166 91) scale(0.05)"><g fill="none" stroke="#111" stroke-width="9" stroke-linecap="round"><circle cx="18" cy="24" r="14"/><circle cx="18" cy="76" r="14"/><path d="M30 32L96 72M30 68L96 28"/></g></g>
+<rect class="cutl" x="1" y="101" width="118" height="20" rx="0"/>
+<rect class="a f" x="8" y="103.5" width="104" height="15" rx="0"/>
+<path class="b" d="M8 104.5L3.5 104.5"/>
+<path class="b" d="M112 104.5L116.5 104.5"/>
+<path class="b" d="M8 107.1L3.5 107.1"/>
+<path class="b" d="M112 107.1L116.5 107.1"/>
+<path class="b" d="M8 109.7L3.5 109.7"/>
+<path class="b" d="M112 109.7L116.5 109.7"/>
+<path class="b" d="M8 112.3L3.5 112.3"/>
+<path class="b" d="M112 112.3L116.5 112.3"/>
+<path class="b" d="M8 114.9L3.5 114.9"/>
+<path class="b" d="M112 114.9L116.5 114.9"/>
+<path class="b" d="M8 117.5L3.5 117.5"/>
+<path class="b" d="M112 117.5L116.5 117.5"/>
+<circle class="a f" cx="14.5" cy="111" r="3.2"/>
+<circle class="a f" cx="27.5" cy="111" r="3.2"/>
+<circle class="a f" cx="40.5" cy="111" r="3.2"/>
+<circle class="a f" cx="53.5" cy="111" r="3.2"/>
+<circle class="a f" cx="66.5" cy="111" r="3.2"/>
+<circle class="a f" cx="79.5" cy="111" r="3.2"/>
+<circle class="a f" cx="92.5" cy="111" r="3.2"/>
+<circle class="a f" cx="105.5" cy="111" r="3.2"/>
+<rect class="cutl" x="1" y="125" width="170" height="20" rx="0"/>
+<rect class="a f" x="8" y="127.5" width="156" height="15" rx="0"/>
+<path class="b" d="M8 128.5L3.5 128.5"/>
+<path class="b" d="M164 128.5L168.5 128.5"/>
+<path class="b" d="M8 131.1L3.5 131.1"/>
+<path class="b" d="M164 131.1L168.5 131.1"/>
+<path class="b" d="M8 133.7L3.5 133.7"/>
+<path class="b" d="M164 133.7L168.5 133.7"/>
+<path class="b" d="M8 136.3L3.5 136.3"/>
+<path class="b" d="M164 136.3L168.5 136.3"/>
+<path class="b" d="M8 138.9L3.5 138.9"/>
+<path class="b" d="M164 138.9L168.5 138.9"/>
+<path class="b" d="M8 141.5L3.5 141.5"/>
+<path class="b" d="M164 141.5L168.5 141.5"/>
+<path class="a f" d="M14.5 129.5L18.5 135.0L14.5 140.5L10.5 135.0Z"/>
+<path class="a f" d="M27.5 129.5L31.5 135.0L27.5 140.5L23.5 135.0Z"/>
+<path class="a f" d="M40.5 129.5L44.5 135.0L40.5 140.5L36.5 135.0Z"/>
+<path class="a f" d="M53.5 129.5L57.5 135.0L53.5 140.5L49.5 135.0Z"/>
+<path class="a f" d="M66.5 129.5L70.5 135.0L66.5 140.5L62.5 135.0Z"/>
+<path class="a f" d="M79.5 129.5L83.5 135.0L79.5 140.5L75.5 135.0Z"/>
+<path class="a f" d="M92.5 129.5L96.5 135.0L92.5 140.5L88.5 135.0Z"/>
+<path class="a f" d="M105.5 129.5L109.5 135.0L105.5 140.5L101.5 135.0Z"/>
+<path class="a f" d="M118.5 129.5L122.5 135.0L118.5 140.5L114.5 135.0Z"/>
+<path class="a f" d="M131.5 129.5L135.5 135.0L131.5 140.5L127.5 135.0Z"/>
+<path class="a f" d="M144.5 129.5L148.5 135.0L144.5 140.5L140.5 135.0Z"/>
+<path class="a f" d="M157.5 129.5L161.5 135.0L157.5 140.5L153.5 135.0Z"/>
+<rect class="cutl" x="1" y="149" width="72" height="20" rx="0"/>
+<rect class="a f" x="8" y="151.5" width="58" height="15" rx="0"/>
+<path class="b" d="M8 152.5L3.5 152.5"/>
+<path class="b" d="M66 152.5L70.5 152.5"/>
+<path class="b" d="M8 155.1L3.5 155.1"/>
+<path class="b" d="M66 155.1L70.5 155.1"/>
+<path class="b" d="M8 157.7L3.5 157.7"/>
+<path class="b" d="M66 157.7L70.5 157.7"/>
+<path class="b" d="M8 160.3L3.5 160.3"/>
+<path class="b" d="M66 160.3L70.5 160.3"/>
+<path class="b" d="M8 162.9L3.5 162.9"/>
+<path class="b" d="M66 162.9L70.5 162.9"/>
+<path class="b" d="M8 165.5L3.5 165.5"/>
+<path class="b" d="M66 165.5L70.5 165.5"/>
+<path class="a" d="M13.25 151.5L13.25 166.5"/>
+<path class="a" d="M17.25 151.5L17.25 166.5"/>
+<path class="a" d="M27.75 151.5L27.75 166.5"/>
+<path class="a" d="M31.75 151.5L31.75 166.5"/>
+<path class="a" d="M42.25 151.5L42.25 166.5"/>
+<path class="a" d="M46.25 151.5L46.25 166.5"/>
+<path class="a" d="M56.75 151.5L56.75 166.5"/>
+<path class="a" d="M60.75 151.5L60.75 166.5"/>
+<text x="124" y="112.5" font-size="4.6" font-weight="600" text-anchor="start">Line up the</text>
+<text x="124" y="118" font-size="4.6" font-weight="600" text-anchor="start">ends to check!</text>
+<text x="80" y="158" font-size="4.6" font-weight="400" text-anchor="start">Say it together:</text>
+<text x="80" y="165" font-size="5.6" font-weight="700" text-anchor="start">long, longer, longest!</text>
+
+</svg></div>
+  <div class="tip"><b>For grown-ups:</b> cut on the dashed lines. Put the scarves side by side with one end lined up, so it’s fair. Big Bear gets the diamonds, Middle Bear the dots, Little Bear the stripes. <b>Next:</b> line up real scarves or socks. Which is the shortest?</div>
+  <div class="foot"><span style="display:inline-flex;align-items:center;gap:1.5mm"><svg viewBox="14 16 172 154" style="width:7mm;height:6mm" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>Little Wonderhands · Measure Mates · free to print</span><span>Also a paperback: <i>Little Wonderhands Measure Builders</i></span></div>
+</main>
+<script>
+// On a phone the page is shown smaller; printing always uses the real size.
+const sheet = document.querySelector(".sheet");
+function fit() { sheet.style.zoom = ""; sheet.style.zoom = String(Math.min(1, (innerWidth - 16) / sheet.offsetWidth)); }
+addEventListener("resize", fit); addEventListener("beforeprint", () => { sheet.style.zoom = ""; }); addEventListener("afterprint", fit);
+fit();
+</script>
+</body>
+</html>

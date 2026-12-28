@@ -4,7 +4,7 @@ const path = require("path");
 const vm = require("vm");
 const { test, expect } = require("@playwright/test");
 const { prepare, ROOT } = require("../helpers");
-const { REFERENCE_HOSTS, SMALL_PARTS } = require("./rules");
+const { REFERENCE_HOSTS, SMALL_PARTS, NEVER_ASK_FOR } = require("./rules");
 
 const html = fs.readFileSync(path.join(ROOT, "micro-apps", "index.html"), "utf8");
 const APPS = vm.runInNewContext(html.match(/const APPS = (\[[\s\S]*?\n\]);/)[1]).filter((a) => a.extras);
@@ -27,6 +27,7 @@ for (const app of APPS) {
         if (a.from) expect(names, a.name).toContain(a.from);
         const words = [a.name, a.older, ...a.need, ...a.steps, ...a.say].join(" ");
         expect(words, a.name).not.toMatch(SMALL_PARTS);
+        expect(words, a.name).not.toMatch(NEVER_ASK_FOR);
         expect(words, a.name).not.toMatch(/paper ?clips?|elastic|rubber band|\btorch\b|\bmiles?\b|\bcolor/i);
         for (const s of a.src) {
           const u = new URL(s.u);

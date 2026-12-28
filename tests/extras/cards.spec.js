@@ -174,5 +174,5 @@ test("print buttons work from disk (file://)", async ({ page }) => {
   await page.locator(".print-card").first().click();
   await expect(page.locator(".sheet h1")).toHaveText("Mystery shape bag");
   await page.locator(".tools a").click();
-  await expect(page.locator("#activities .card")).toHaveCount(2);
+  await expect(page.locator("#activities .card")).toHaveCount(3);
 });

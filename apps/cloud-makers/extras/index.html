@@ -336,20 +336,24 @@ dialog button { min-width: 44px; min-height: 44px; border: none; border-radius: 
 /* ---------- content: every micro app's extras page has these four tables ---------- */
 // Free one-page prints (files in this folder). art: a small outline for the tile, in a 100 × 100 box.
 const PRINTS = [
-  { href: "print-water-cycle.html", name: "The water cycle", kind: "Poster",
-    art: "<path d=\"M24 50C14 50 14 34 26 34C28 20 48 20 50 32C62 26 72 36 66 50Z\"/><path d=\"M34 60L30 72 M48 60L44 72\"/><path d=\"M8 88Q24 80 40 88T72 88T92 88\"/>" },
-  { href: "print-label-the-cycle.html", name: "Label the water cycle", kind: "Label",
-    art: "<path d=\"M8 12H48V30H8Z M52 70H92V88H52Z\"/><path d=\"M28 30C28 60 50 70 52 78\" stroke-dasharray=\"6 6\"/>" },
-  { href: "print-weather-chart.html", name: "My weather week", kind: "Chart",
-    art: "<path d=\"M8 10H92V90H8Z M8 30H92 M8 50H92 M8 70H92 M36 10V90\"/>" },
-  { href: "print-cloud-spotter.html", name: "Cloud spotter", kind: "Spotter",
-    art: "<path d=\"M18 46C6 46 6 28 20 28C22 12 44 12 46 26C58 20 70 30 64 46Z\"/><path d=\"M40 70H90\"/><path d=\"M50 82H80\"/>" },
-  { href: "print-rain-gauge.html", name: "Rain catcher", kind: "Measure",
-    art: "<path d=\"M34 10V84Q34 90 40 90H60Q66 90 66 84V10\"/><path d=\"M66 30H58 M66 50H58 M66 70H58\"/><path d=\"M34 64H66\" stroke-dasharray=\"5 4\"/>" },
   { href: "print-raindrop-race.html", name: "Raindrop’s big trip", kind: "Board game",
     art: "<path d=\"M8 14H92V86H8Z M26 32H74V68H26Z M8 50H26 M74 50H92 M50 14V32 M50 68V86\"/><path d=\"M50 40Q60 54 50 60Q40 54 50 40Z\"/>" },
+  { href: "print-water-cycle.html", name: "The water cycle", kind: "Poster",
+    art: "<path d=\"M44 40C34 40 34 26 45 26C47 12 66 12 69 24C80 20 88 32 82 40Z\"/><path d=\"M52 48L48 56 M66 48L62 56\"/><path d=\"M52 88L70 58L92 88\"/><path d=\"M6 82Q14 74 22 82T38 82T52 82\"/><path d=\"M18 68V40 M10 48L18 40L26 48\"/>" },
+  { href: "print-rain-or-snow.html", name: "Rain or snow?", kind: "Slide and see",
+    art: "<path d=\"M28 42C14 42 14 24 28 24C32 6 58 6 62 21C78 18 86 36 74 42Z\"/><path d=\"M32 56L26 74\"/><path d=\"M68 54V86 M54 62L82 78 M82 62L54 78\"/>" },
+  { href: "print-cloud-spotter.html", name: "Cloud spotter", kind: "Look through",
+    art: "<path d=\"M8 8H92V92H8Z\"/><path d=\"M32 66C20 66 20 50 32 50C35 34 56 34 60 47C74 45 80 60 70 66Z\"/>" },
+  { href: "print-puddle-detective.html", name: "Puddle detective", kind: "Try it outside",
+    art: "<path d=\"M8 64C10 40 90 40 92 64C90 90 10 90 8 64Z\" stroke-dasharray=\"10 8\"/><path d=\"M34 64C36 56 64 56 66 64C64 72 36 72 34 64Z\"/><circle cx=\"50\" cy=\"20\" r=\"11\"/>" },
+  { href: "print-label-the-cycle.html", name: "Label the water cycle", kind: "Cut and glue",
+    art: "<path d=\"M32 48C18 48 18 30 32 30C36 12 60 12 64 27C80 24 86 42 74 48Z\"/><path d=\"M8 66H92V90H8Z\" stroke-dasharray=\"10 8\"/>" },
   { href: "print-weather-mobile.html", name: "Weather mobile", kind: "Build it",
     art: "<path d=\"M28 44A13 13 0 0 1 27 20A16 16 0 0 1 56 14A15 15 0 0 1 72 44Z\"/><path d=\"M32 44V62 M66 44V62\"/><circle cx=\"32\" cy=\"74\" r=\"11\"/><path d=\"M66 62Q80 82 66 88Q52 82 66 62Z\"/>" },
+  { href: "print-rain-gauge.html", name: "Rain catcher", kind: "Measure",
+    art: "<path d=\"M28 10V88H72V10\"/><path d=\"M28 60H50\"/><path d=\"M72 30H58 M72 46H58 M72 62H58\"/>" },
+  { href: "print-weather-chart.html", name: "My weather week", kind: "Chart",
+    art: "<path d=\"M8 10H92V90H8Z M8 50H92 M50 10V90\"/><circle cx=\"29\" cy=\"30\" r=\"8\"/><path d=\"M71 20V40 M71 60V80 M61 70H81 M22 70H36\"/>" },
   { href: "print-where-will-it-land.html", name: "Where will it land?", kind: "Follow the line",
     art: "<path d=\"M22 8C22 40 78 40 78 86\"/><path d=\"M78 8C78 46 22 46 22 86\" stroke-dasharray=\"7 7\"/>" },
 ];
@@ -367,6 +371,12 @@ const BOOK = {
 // Hands-on ideas to do together, strongest first. cost: "free" | "$" | "$$" | "$$$" (under $5 / $10 / $20 for anything
 // new). from: the print it uses, if any. Nothing small enough to choke on. src: pages we opened and checked.
 const ACTIVITIES = [
+  { e: "💧", name: "Be the water", time: "5–10 min", ages: "3–6", cost: "free", from: "The water cycle",
+    need: ["a clear floor or lawn", "a grown-up to be the sun"],
+    steps: ["Crouch low and wiggle: you are the sea. The sun warms you, so float up slowly on your toes.", "It is cold up high. Huddle close together: you are a cloud!", "Patter your fingers and feet down like rain, then run like a river back to the sea. Go around again!"],
+    say: ["“Where are you now, little drop?”", "“What happens next?”", "“What if the air is very cold?” (float down softly, like snow)"],
+    older: "Ages 3–4: copy the grown-up. Ages 5–6: say the big word for each move, or start at the cloud and go all the way around.",
+    src: [] },
   { e: "⛄", name: "Snow-jar meltdown", time: "10 min + 3 h", ages: "3–6", cost: "free",
     need: ["a clear jar (a grown-up carries it)", "snow", "masking tape"],
     steps: ["Pack the jar full of snow. Put a strip of tape at the top of the snow.", "Your child puts a second strip where they think the water will be.", "Check every hour. Where did the water end up?"],
@@ -383,14 +393,14 @@ const ACTIVITIES = [
 // Real things to build from the game's ideas, with what you need. Grown-up does any cutting.
 const CRAFTS = [
   { e: "🫙", name: "Cloud in a jar", from: "The water cycle",
-    need: ["a clear jar", "shaving foam", "water", "blue food colouring", "a dropper or spoon"],
-    steps: ["Fill the jar most of the way with water.", "Spray a fluffy cloud of foam on top.", "Drip blue colour onto the cloud, a little at a time.", "When the cloud is full and heavy, it rains! That's precipitation."] },
+    need: ["a clear jar", "shaving foam (a grown-up sprays it; not for tasting)", "water", "blue food colouring", "a dropper or spoon"],
+    steps: ["Fill the jar most of the way with water.", "Spray a fluffy cloud of foam on top.", "Drip blue colour onto the cloud, a little at a time.", "Watch blue “rain” come through! It is a model: a real cloud is made of tiny drops of water, not foam."] },
   { e: "🧪", name: "Rain catcher", from: "Rain catcher",
-    need: ["a clear plastic bottle", "scissors (grown-up only)", "the Rain catcher print", "tape", "a little sand or soil in a sealed sandwich bag"],
-    steps: ["A grown-up cuts off the top of the bottle and turns it upside down inside as a funnel.", "Tape the ruler from the print to the side. Push the sealed bag of sand into the bottom so it stands up.", "Put it outside in an open space.", "Check it every day and fill in the chart."] },
+    need: ["a clear plastic bottle", "scissors (grown-up only)", "the Rain catcher print", "tape", "water"],
+    steps: ["A grown-up cuts off the top of a straight-sided bottle, tapes over the sharp edges, and sets the top upside down inside as a funnel.", "Tape the rain ruler to the straight part of the side. Pour in water up to 0: now it stands steady and is ready to measure.", "Put it outside in an open space.", "Check it every day, colour the chart, then tip it back to 0."] },
   { e: "🌈", name: "Sunny window rainbow", from: "Cloud spotter",
     need: ["a glass of water", "a sunny window", "white paper"],
-    steps: ["Put the glass of water on the sunny windowsill.", "Hold the paper below it and move it until you see colours.", "Talk: rainbows need sun and water drops together.", "Draw the rainbow you made."] },
+    steps: ["Put the glass of water on the sunny windowsill.", "Hold the paper below it and move it until you see colours. Look at the paper, never at the sun.", "Talk: rainbows need sun and water drops together.", "Draw the rainbow you made."] },
 ];
 
 /* ---------- extras page (the same in every extras page) ---------- */

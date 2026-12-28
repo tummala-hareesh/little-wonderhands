@@ -12,8 +12,8 @@
 @page { margin: 12mm; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #e9effa; }
-.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #e9effa; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #111; background: #f3eee2; }
+.bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #f3eee2; }
 .bar a, .bar button {
   min-height: 44px; min-width: 44px; padding: 0 18px; border: none; border-radius: 22px; background: #fff; color: #1d3557;
   font: inherit; font-size: 1rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
@@ -40,11 +40,18 @@ table { width: 100%; border-collapse: collapse; }
 th, td { border: 0.4mm solid #111; padding: 1mm 2.5mm; text-align: left; font-size: 11.5pt; }
 svg { display: block; flex: none; }
 svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
-.o, .w, .t, .d { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.w { fill: #fff; }
-.t { stroke-width: 1.6; }
-.d { stroke-width: 2.2; stroke-dasharray: 7 7; }
+.a, .b, .h, .a2 { fill: none; stroke: #111; stroke-width: .8; stroke-linejoin: round; stroke-linecap: round; }
+.a2 { stroke-width: 1.5; }
+.b { stroke-width: .5; }
+.h { stroke-width: .5; stroke-dasharray: 1.6 1.6; }
+.f { fill: #fff; }
 .k { fill: #111; stroke: none; }
+.g { fill: #d9d9d9; }
+.cutl { fill: none; stroke: #111; stroke-width: .5; stroke-dasharray: 3 2; }
+.fold { fill: none; stroke: #111; stroke-width: .7; stroke-dasharray: .1 1.8; stroke-linecap: round; }
+.o, .w, .t { fill: none; stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.w { fill: #fff; }
+.t { stroke-width: 2; }
 </style>
 </head>
 <body>
@@ -55,8 +62,142 @@ svg text { font-family: "Fredoka", "Trebuchet MS", sans-serif; fill: #111; }
 <main class="sheet">
   <h1>Pattern walk</h1>
   <p class="sub">Go outside with a grown-up. Tick what you find, and draw the part that repeats.</p>
-  <table style="flex:1"><thead><tr><th style="width:14mm">Found</th><th style="width:46mm">Look for</th><th>The part that repeats</th></tr></thead><tbody><tr style="height:9mm"><th colspan="3">People made it</th></tr><tr><td><span style="display:inline-block;width:8mm;height:8mm;border:0.5mm solid #111;border-radius:1.5mm"></span></td><td>bricks in a wall</td><td></td></tr><tr><td><span style="display:inline-block;width:8mm;height:8mm;border:0.5mm solid #111;border-radius:1.5mm"></span></td><td>a fence or railings</td><td></td></tr><tr><td><span style="display:inline-block;width:8mm;height:8mm;border:0.5mm solid #111;border-radius:1.5mm"></span></td><td>a crosswalk</td><td></td></tr><tr><td><span style="display:inline-block;width:8mm;height:8mm;border:0.5mm solid #111;border-radius:1.5mm"></span></td><td>windows in a row</td><td></td></tr><tr style="height:9mm"><th colspan="3">Nature made it</th></tr><tr><td><span style="display:inline-block;width:8mm;height:8mm;border:0.5mm solid #111;border-radius:1.5mm"></span></td><td>veins on a leaf</td><td></td></tr><tr><td><span style="display:inline-block;width:8mm;height:8mm;border:0.5mm solid #111;border-radius:1.5mm"></span></td><td>petals on a flower</td><td></td></tr><tr><td><span style="display:inline-block;width:8mm;height:8mm;border:0.5mm solid #111;border-radius:1.5mm"></span></td><td>bark on a tree</td><td></td></tr><tr><td><span style="display:inline-block;width:8mm;height:8mm;border:0.5mm solid #111;border-radius:1.5mm"></span></td><td>stripes or spots on a bug</td><td></td></tr></tbody></table>
-  <div class="tip">Ask: “Which part keeps coming back?” Patterns people make are often very even. Nature’s can change size as they go. Winter walk? Try icicles, boot prints and branches. Look with your eyes and leave bugs and plants where they are.</div>
+  <div class="fill"><svg viewBox="0 0 174 184.5" style="width:174mm;height:184.5mm;overflow:visible" aria-hidden="true">
+<text x="0" y="5" font-size="6" font-weight="700" text-anchor="start">People made it</text>
+<text x="174" y="5" font-size="4.6" font-weight="400" text-anchor="end">draw the part that repeats</text>
+<rect class="a f" x="0" y="8.5" width="85.5" height="37.5" rx="3"/>
+<g transform="translate(22 24.5) scale(0.84)"><rect class="a f" x="-18" y="-15" width="12" height="6" rx="0"/>
+<rect class="a f" x="-6" y="-15" width="12" height="6" rx="0"/>
+<rect class="a f" x="6" y="-15" width="12" height="6" rx="0"/>
+<rect class="a f" x="-18" y="-9" width="6" height="6" rx="0"/>
+<rect class="a f" x="-12" y="-9" width="12" height="6" rx="0"/>
+<rect class="a f" x="0" y="-9" width="12" height="6" rx="0"/>
+<rect class="a f" x="12" y="-9" width="6" height="6" rx="0"/>
+<rect class="a f" x="-18" y="-3" width="12" height="6" rx="0"/>
+<rect class="a f" x="-6" y="-3" width="12" height="6" rx="0"/>
+<rect class="a f" x="6" y="-3" width="12" height="6" rx="0"/>
+<rect class="a f" x="-18" y="3" width="6" height="6" rx="0"/>
+<rect class="a f" x="-12" y="3" width="12" height="6" rx="0"/>
+<rect class="a f" x="0" y="3" width="12" height="6" rx="0"/>
+<rect class="a f" x="12" y="3" width="6" height="6" rx="0"/>
+<rect class="a f" x="-18" y="9" width="12" height="6" rx="0"/>
+<rect class="a f" x="-6" y="9" width="12" height="6" rx="0"/>
+<rect class="a f" x="6" y="9" width="12" height="6" rx="0"/>
+</g>
+<rect class="a f" x="3" y="38.8" width="4.6" height="4.6" rx="1"/>
+<text x="9.5" y="42.8" font-size="4.7" font-weight="600" text-anchor="start">bricks in a wall</text>
+<rect class="h" x="45" y="12.5" width="37.5" height="29.5" rx="2"/>
+<rect class="a f" x="88.5" y="8.5" width="85.5" height="37.5" rx="3"/>
+<g transform="translate(110.5 24.5) scale(0.84)"><rect class="a f" x="-18" y="-7" width="36" height="3.5" rx="0"/>
+<rect class="a f" x="-18" y="5" width="36" height="3.5" rx="0"/>
+<path class="a f" d="M-16.5 14V-10L-14.3 -14L-12.1 -10V14Z"/>
+<path class="a f" d="M-9.3 14V-10L-7.1000000000000005 -14L-4.9 -10V14Z"/>
+<path class="a f" d="M-2.0999999999999996 14V-10L0.10000000000000053 -14L2.3000000000000007 -10V14Z"/>
+<path class="a f" d="M5.100000000000001 14V-10L7.300000000000002 -14L9.500000000000002 -10V14Z"/>
+<path class="a f" d="M12.3 14V-10L14.5 -14L16.700000000000003 -10V14Z"/>
+</g>
+<rect class="a f" x="91.5" y="38.8" width="4.6" height="4.6" rx="1"/>
+<text x="98" y="42.8" font-size="4.7" font-weight="600" text-anchor="start">a fence</text>
+<rect class="h" x="133.5" y="12.5" width="37.5" height="29.5" rx="2"/>
+<rect class="a f" x="0" y="48.3" width="85.5" height="37.5" rx="3"/>
+<g transform="translate(22 64.3) scale(0.84)"><path class="a" d="M-18 -13H18M-18 14H18"/>
+<rect class="k" x="-16.5" y="-9" width="4" height="19" rx="0"/>
+<rect class="k" x="-9.2" y="-9" width="4" height="19" rx="0"/>
+<rect class="k" x="-1.9" y="-9" width="4" height="19" rx="0"/>
+<rect class="k" x="5.4" y="-9" width="4" height="19" rx="0"/>
+<rect class="k" x="12.7" y="-9" width="4" height="19" rx="0"/>
+</g>
+<rect class="a f" x="3" y="78.6" width="4.6" height="4.6" rx="1"/>
+<text x="9.5" y="82.6" font-size="4.7" font-weight="600" text-anchor="start">a crosswalk</text>
+<rect class="h" x="45" y="52.3" width="37.5" height="29.5" rx="2"/>
+<rect class="a f" x="88.5" y="48.3" width="85.5" height="37.5" rx="3"/>
+<g transform="translate(110.5 64.3) scale(0.84)"><rect class="a f" x="-16" y="-15" width="32" height="30" rx="0"/>
+<rect class="a f" x="-12.5" y="-12" width="6.4" height="6" rx="0"/>
+<path class="b" d="M-9.3 -12L-9.3 -6"/>
+<rect class="a f" x="-3.2" y="-12" width="6.4" height="6" rx="0"/>
+<path class="b" d="M0 -12L0 -6"/>
+<rect class="a f" x="6.1" y="-12" width="6.4" height="6" rx="0"/>
+<path class="b" d="M9.3 -12L9.3 -6"/>
+<rect class="a f" x="-12.5" y="-3" width="6.4" height="6" rx="0"/>
+<path class="b" d="M-9.3 -3L-9.3 3"/>
+<rect class="a f" x="-3.2" y="-3" width="6.4" height="6" rx="0"/>
+<path class="b" d="M0 -3L0 3"/>
+<rect class="a f" x="6.1" y="-3" width="6.4" height="6" rx="0"/>
+<path class="b" d="M9.3 -3L9.3 3"/>
+<rect class="a f" x="-12.5" y="6" width="6.4" height="6" rx="0"/>
+<path class="b" d="M-9.3 6L-9.3 12"/>
+<rect class="a f" x="-3.2" y="6" width="6.4" height="6" rx="0"/>
+<path class="b" d="M0 6L0 12"/>
+<rect class="a f" x="6.1" y="6" width="6.4" height="6" rx="0"/>
+<path class="b" d="M9.3 6L9.3 12"/>
+</g>
+<rect class="a f" x="91.5" y="78.6" width="4.6" height="4.6" rx="1"/>
+<text x="98" y="82.6" font-size="4.7" font-weight="600" text-anchor="start">windows</text>
+<rect class="h" x="133.5" y="52.3" width="37.5" height="29.5" rx="2"/>
+<text x="0" y="97.5" font-size="6" font-weight="700" text-anchor="start">Nature made it</text>
+<rect class="a f" x="0" y="101" width="85.5" height="37.5" rx="3"/>
+<g transform="translate(22 117) scale(0.84)"><path class="a" d="M0 16Q-1 0 0 -16"/>
+<path class="b" d="M0 12Q-8.4 6 -14 9Q-7 12.6 0 12M0 12Q8.4 6 14 9Q7 12.6 0 12"/>
+<path class="b" d="M0 8Q-7.38 2 -12.3 5Q-6.15 8.6 0 8M0 8Q7.38 2 12.3 5Q6.15 8.6 0 8"/>
+<path class="b" d="M0 4Q-6.36 -2 -10.6 1Q-5.3 4.6 0 4M0 4Q6.36 -2 10.6 1Q5.3 4.6 0 4"/>
+<path class="b" d="M0 0Q-5.34 -6 -8.9 -3Q-4.45 0.6 0 0M0 0Q5.34 -6 8.9 -3Q4.45 0.6 0 0"/>
+<path class="b" d="M0 -4Q-4.32 -10 -7.2 -7Q-3.6 -3.4 0 -4M0 -4Q4.32 -10 7.2 -7Q3.6 -3.4 0 -4"/>
+<path class="b" d="M0 -8Q-3.3 -14 -5.5 -11Q-2.75 -7.4 0 -8M0 -8Q3.3 -14 5.5 -11Q2.75 -7.4 0 -8"/>
+<path class="b" d="M0 -12Q-2.28 -18 -3.8 -15Q-1.9 -11.4 0 -12M0 -12Q2.28 -18 3.8 -15Q1.9 -11.4 0 -12"/>
+</g>
+<rect class="a f" x="3" y="131.3" width="4.6" height="4.6" rx="1"/>
+<text x="9.5" y="135.3" font-size="4.7" font-weight="600" text-anchor="start">leaves on a fern</text>
+<rect class="h" x="45" y="105" width="37.5" height="29.5" rx="2"/>
+<rect class="a f" x="88.5" y="101" width="85.5" height="37.5" rx="3"/>
+<g transform="translate(110.5 117) scale(0.84)"><g transform="rotate(0)"><path class="a f" d="M0 -4C-5 -8 -4 -15 0 -15S5 -8 0 -4Z"/>
+</g><g transform="rotate(45)"><path class="a f" d="M0 -4C-5 -8 -4 -15 0 -15S5 -8 0 -4Z"/>
+</g><g transform="rotate(90)"><path class="a f" d="M0 -4C-5 -8 -4 -15 0 -15S5 -8 0 -4Z"/>
+</g><g transform="rotate(135)"><path class="a f" d="M0 -4C-5 -8 -4 -15 0 -15S5 -8 0 -4Z"/>
+</g><g transform="rotate(180)"><path class="a f" d="M0 -4C-5 -8 -4 -15 0 -15S5 -8 0 -4Z"/>
+</g><g transform="rotate(225)"><path class="a f" d="M0 -4C-5 -8 -4 -15 0 -15S5 -8 0 -4Z"/>
+</g><g transform="rotate(270)"><path class="a f" d="M0 -4C-5 -8 -4 -15 0 -15S5 -8 0 -4Z"/>
+</g><g transform="rotate(315)"><path class="a f" d="M0 -4C-5 -8 -4 -15 0 -15S5 -8 0 -4Z"/>
+</g><circle class="a f" cx="0" cy="0" r="4.8"/>
+<circle class="k" cx="2.5" cy="0" r="0.5"/>
+<circle class="k" cx="1.24" cy="2.17" r="0.5"/>
+<circle class="k" cx="-1.26" cy="2.16" r="0.5"/>
+<circle class="k" cx="-2.5" cy="-0.02" r="0.5"/>
+<circle class="k" cx="-1.23" cy="-2.18" r="0.5"/>
+<circle class="k" cx="1.28" cy="-2.15" r="0.5"/>
+</g>
+<rect class="a f" x="91.5" y="131.3" width="4.6" height="4.6" rx="1"/>
+<text x="98" y="135.3" font-size="4.7" font-weight="600" text-anchor="start">petals</text>
+<rect class="h" x="133.5" y="105" width="37.5" height="29.5" rx="2"/>
+<rect class="a f" x="0" y="140.8" width="85.5" height="37.5" rx="3"/>
+<g transform="translate(22 156.8) scale(0.84)"><path class="a f" d="M0 16C-13 12 -13 -8 0 -15C13 -8 13 12 0 16Z"/>
+<path class="b" d="M-6.3 -8q3.15 5 6.3 0q3.15 5 6.3 0"/>
+<path class="b" d="M-8.9 -3q2.97 5 5.93 0q2.97 5 5.93 0q2.97 5 5.93 0"/>
+<path class="b" d="M-9.7 2q2.42 5 4.85 0q2.42 5 4.85 0q2.42 5 4.85 0q2.42 5 4.85 0"/>
+<path class="b" d="M-9 7q3 5 6 0q3 5 6 0q3 5 6 0"/>
+<path class="b" d="M-6.6 12q3.3 5 6.6 0q3.3 5 6.6 0"/>
+<path class="a" d="M0 -15L0 -18"/>
+</g>
+<rect class="a f" x="3" y="171.1" width="4.6" height="4.6" rx="1"/>
+<text x="9.5" y="175.1" font-size="4.7" font-weight="600" text-anchor="start">a pine cone</text>
+<rect class="h" x="45" y="144.8" width="37.5" height="29.5" rx="2"/>
+<rect class="a f" x="88.5" y="140.8" width="85.5" height="37.5" rx="3"/>
+<g transform="translate(110.5 156.8) scale(0.84)"><ellipse class="b f" cx="-6" cy="-7" rx="4" ry="8" transform="rotate(-35 -6 -7)"/>
+<ellipse class="b f" cx="2" cy="-8" rx="4" ry="8" transform="rotate(12 2 -8)"/>
+<ellipse class="a f" cx="2" cy="3" rx="13" ry="7"/>
+<circle class="a f" cx="-12.5" cy="2" r="5"/>
+<path class="a2" d="M-4 -3Q-2 3 -4 9"/>
+<path class="a2" d="M0 -3.7Q2 3 0 9.7"/>
+<path class="a2" d="M4 -3.7Q6 3 4 9.7"/>
+<path class="a2" d="M8 -2.7Q10 3 8 8.7"/>
+<circle class="k" cx="-14" cy="1.2" r="0.8"/>
+<path class="b" d="M-15.500 3.600q1.600 1.600 3 .4M-14.500 -2.500Q-16 -7 -18 -7.500M-12 -3Q-12 -7.500 -13.500 -9"/>
+</g>
+<rect class="a f" x="91.5" y="171.1" width="4.6" height="4.6" rx="1"/>
+<text x="98" y="175.1" font-size="4.7" font-weight="600" text-anchor="start">stripes on a bee</text>
+<rect class="h" x="133.5" y="144.8" width="37.5" height="29.5" rx="2"/>
+
+</svg></div>
+  <div class="tip"><b>For grown-ups:</b> ask “Which part keeps coming back?” People’s patterns are often even; nature’s can change size as they go. Winter walk? Try icicles, boot prints and branches. Look with your eyes, and leave bugs and plants where they are.</div>
   <div class="foot"><span style="display:inline-flex;align-items:center;gap:1.5mm"><svg viewBox="14 16 172 154" style="width:7mm;height:6mm" aria-hidden="true"><defs><mask id="wh-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><polyline points="96,92 132,150 162,80" fill="none" stroke="#111111" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" mask="url(#wh-gap)"/><polyline points="32,64 64,150 104,86" fill="none" stroke="#111111" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 22Q103.6 38.4 120 42Q103.6 45.6 100 62Q96.4 45.6 80 42Q96.4 38.4 100 22Z" fill="#111111"/></svg>Little Wonderhands · Pattern Parade · free to print</span><span>Also a paperback: <i>Little Wonderhands Pattern Builders</i></span></div>
 </main>
 <script>
