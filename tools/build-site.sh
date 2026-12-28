@@ -10,7 +10,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="${1-$ROOT/_site}"
-SITE_PATHS=(index.html micro-apps practise-it-together build-it-for-real about apps hub grownups welcome)
+SITE_PATHS=(index.html micro-apps practise-it-together printables build-it-for-real about apps hub grownups welcome)
 
 [[ -n "$OUT" ]] || { echo "build-site: output path is empty" >&2; exit 1; }
 mkdir -p "$OUT"

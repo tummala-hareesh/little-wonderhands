@@ -12,7 +12,7 @@ const { test, expect } = require("@playwright/test");
 const { prepare, ROOT } = require("../helpers");
 
 const SCRIPT = path.join(ROOT, "tools", "build-site.sh");
-const ALLOWED_TOP = new Set(["index.html", "micro-apps", "practise-it-together", "build-it-for-real", "about", "apps", "hub", "grownups", "welcome", ".nojekyll"]); // must match tools/build-site.sh
+const ALLOWED_TOP = new Set(["index.html", "micro-apps", "practise-it-together", "printables", "build-it-for-real", "about", "apps", "hub", "grownups", "welcome", ".nojekyll"]); // must match tools/build-site.sh
 
 const tmp = (prefix) => fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 const run = (script, args, env = {}) =>
